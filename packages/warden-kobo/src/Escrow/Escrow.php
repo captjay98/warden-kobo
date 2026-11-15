@@ -31,6 +31,8 @@ final class Escrow
         'return_expired', 'seller_confirm', 'collection_expired', 'seller_contest', 'payment_blocked',
     ];
 
+    public const ARRIVAL_SMS = 'Your parcel arrived. Open your link to see your release and reject codes.';
+
     private readonly Warden $warden;
 
     public function __construct(private readonly int $workspaceId, private readonly Clock $clock, private readonly ?PayoutAccountResolver $resolver = null)
@@ -103,7 +105,12 @@ final class Escrow
             $this->warden->execute($deal, $plan, $key, $profile, $confirmed);
         }
 
-        return $this->transition($deal, $state, $target, $event, $actorRole, $key, $meta);
+        $result = $this->transition($deal, $state, $target, $event, $actorRole, $key, $meta);
+        if ($event === EscrowEvent::Arrive) {
+            (new SimulatedSmsGateway($this->workspaceId, $this->clock))->queue($deal->id, 'buyer', self::ARRIVAL_SMS);
+        }
+
+        return $result;
     }
 
     /**
