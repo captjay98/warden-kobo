@@ -41,3 +41,9 @@ Suggested fix: `orchestra/testbench` 11.3.0 as a dev dependency of the package (
 `docker-compose.yml` binds 127.0.0.1:5432. A developer who already runs Postgres on that port should skip compose and create
 the `wk_*` databases listed in `docker/postgres/init/01-databases.sql` by hand; compose only runs that file on a fresh volume.
 Docker was not started in this task (as instructed); tests were verified against an existing local Postgres 5432.
+
+## 3.1 Migrations
+- Section 3 already has `workspaces.clock_offset_seconds` (int, default 0), so no gap there for `WorkspaceClock`.
+- Section 3 omits columns later tasks need; added in the 3.1 migration: `sms_messages.deal_id` (nullable FK, so the sweeper can set `escrow_deals.sms_delivered_at`), `webhook_events.result` jsonb and `webhook_events.unmatched` boolean (design section 8 stores the result and flags unmatched), `id` on `escrow_code_attempts` and `webhook_events`, and `workspace_id` on `kobo_entries`, `escrow_codes`, `escrow_code_attempts`, `escrow_proofs`, `escrow_events` (the section says every table carries it). Suggested fix: add these to the section 3 table.
+- `naive_wallets` is in section 3, so 3.1 creates it; task 13.1 should add only `NaiveWalletService` and the model, not a second migration. `mcp_calls`, the `warden_drafts` MCP columns and `naive_wallets.label` stay with 9B.2 (section 19.15).
+- CHECK constraints added beyond the spec text: `kobo_entries.amount_minor > 0` and direction in (debit, credit); `kobo_holds` 0 <= frozen <= remaining <= placed; kind/status enums.
