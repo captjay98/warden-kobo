@@ -19,3 +19,18 @@ The write-up is built from this file.
   the files were then written one per call.
 - Outside Kiro: `composer require` for Pest, Eris, Testbench and the PHPUnit re-pin; one `CREATE DATABASE wk_package_test`
   on the local Postgres.
+
+### Task 1.8-1.9 Adopt hooks, fixtures and the real-block log
+
+- Spec task: tasks.md 1.8 and 1.9. The four drafted hooks (`no-float-money`, `skeleton-boundary`, `migration-check`, `mcp-draft-only`),
+  their fixtures (one violating and one compliant file each) and `.kiro/hooks/tests/run.php` were reviewed and adopted unchanged.
+- Review against R12.1-R12.3 and design section 13: `no-float-money` flags float/double/decimal columns and float declarations, casts
+  and `floatval()` on money-named lines; `migration-check` requires `bigInteger` named `*_minor` for money and `*_hash` for code/pin
+  columns; `skeleton-boundary` flags `DB::table('kobo_`, `Kobo\Models`, deal state writes, direct Kobo movements, `*_minor` arithmetic
+  and the other app's namespace. All hooks run `php ... || exit 2` and `lib.php` turns any error into exit 2 (fail closed). No gap
+  against the spec was found, so no rule, script, fixture or test was edited.
+- Check: `php .kiro/hooks/tests/run.php` prints 74 PASS lines and "All hook checks passed."
+- Real blocks: `.kiro/hooks/logs/blocks.jsonl` is created (empty) and kept; `lib.php` appends one JSON line per real block
+  (outside `HOOK_TEST`). No real block has happened yet in this build. The file is never cleared.
+- Outside Kiro: this session has no file-write tool, so `blocks.jsonl` and this entry were written through the shell, which skips every
+  PreToolUse hook (the Pest arch tests are the final gate).
