@@ -105,7 +105,7 @@ it('pays a changed account once confirmed and writes old/new fingerprints and co
     $event = DB::table('escrow_events')->where('deal_id', $t['deal']->id)->where('event', 'resolve')->first();
     $meta = json_decode((string) $event->meta, true);
     expect($meta['confirmed'])->toBe(['seller'])
-        ->and($meta['accounts']['seller'])->toBe(['old' => 'fp-seller-1', 'new' => 'fp-seller-2'])
+        ->and($meta['accounts']['seller'])->toEqual(['old' => 'fp-seller-1', 'new' => 'fp-seller-2'])
         ->and(array_key_exists('carrier', $meta['accounts']))->toBeFalse()
         ->and((int) DB::table('kobo_holds')->where('deal_id', $t['deal']->id)->value('remaining_minor'))->toBe(0);
 });

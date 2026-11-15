@@ -30,7 +30,7 @@ final class Deal
     public static function createFunded(int $workspaceId, int $draftId, Clock $clock): self
     {
         $now = $clock->now();
-        $deadline = $now->addHours(self::DISPATCH_DEADLINE_HOURS);
+        $deadline = $now->addHours(DeadlineRules::hours('dispatch'));
 
         $id = (int) DB::table('escrow_deals')->insertGetId([
             'workspace_id' => $workspaceId,

@@ -65,6 +65,8 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - feat(escrow): PayoutPlanner for every 6.3 row; tick 5.2
 - docs: devlog entry for 5.2; session and devlog hooks seen firing live
 
+**[live] 15 Nov.** 5.3 to 5.8: `Escrow::apply` (lock, role check, replay by key, table lookup, plan through `Warden::execute`, state and deadline, event row), `DeadlineRules` with config durations, blocked payment recorded after the rollback, and the resolver path with exact-sum and per-payee confirmation. The red tests written ahead of the code mostly passed untouched. Surprises: two of those tests were wrong, not the code. `toThrow(Class, "WK_SEED=..")` makes the second argument a required message substring, and `toBe` on a jsonb-decoded array depends on key order (jsonb sorts `new` before `old`), so I changed them to a plain class check and `toEqual`. Also `execute` now re-checks only the payees a plan actually pays, otherwise a cancel refund would be blocked by an unrelated swapped account. The P1 sequences use minimal payloads, so `Escrow` fills missing amounts and parties with documented defaults and always refunds the buyer to the charge's payer reference.
+
 ## Next
 
 - Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).

@@ -41,6 +41,12 @@ final class Warden
         $this->processor = $processor ?? new SandboxProcessor();
     }
 
+    /** The processor reference of a draft's charge: the account that paid, and so where a buyer refund goes (design 5.3). */
+    public static function payerReference(int $workspaceId, int $draftId): string
+    {
+        return "ws{$workspaceId}:draft{$draftId}";
+    }
+
     public function registerCondition(LiveCondition $condition): void
     {
         $this->conditions[] = $condition;
@@ -113,7 +119,7 @@ final class Warden
                 throw new RuntimeException('payload has no integer total_minor');
             }
 
-            $charge = $this->processor->charge(Money::kobo($total), "ws{$this->workspaceId}:draft{$draft->id}");
+            $charge = $this->processor->charge(Money::kobo($total), self::payerReference($this->workspaceId, $draft->id));
 
             DB::table('warden_approvals')->insert([
                 'workspace_id' => $this->workspaceId,
@@ -142,13 +148,14 @@ final class Warden
      * the plan. Any failed check throws WardenTamperException and rolls back, so zero rows are written. A repeat of a key
      * that already posted skips the checks and returns without writing.
      *
+     * @param  list<string>  $confirmedRoles  payees whose changed payout account a person confirmed (resolver only)
      * @return array{replayed: bool}
      *
      * @throws WardenTamperException
      */
-    public function execute(Deal $deal, MoneyPlan $plan, string $key, ExecuteProfile $profile = ExecuteProfile::Standard): array
+    public function execute(Deal $deal, MoneyPlan $plan, string $key, ExecuteProfile $profile = ExecuteProfile::Standard, array $confirmedRoles = []): array
     {
-        return DB::transaction(function () use ($deal, $plan, $key, $profile): array {
+        return DB::transaction(function () use ($deal, $plan, $key, $profile, $confirmedRoles): array {
             $row = DB::table('escrow_deals')->where('id', $deal->id)->where('workspace_id', $this->workspaceId)->lockForUpdate()->first();
             if ($row === null) {
                 throw new RuntimeException("deal {$deal->id} not found in this workspace");
@@ -172,7 +179,7 @@ final class Warden
                 throw new WardenTamperException('payload');
             }
 
-            $this->recheckPayoutAccounts($deal, $payload);
+            $this->recheckPayoutAccounts($deal, $payload, $plan, $confirmedRoles);
 
             $state = DealState::from((string) $row->state);
             if ($profile === ExecuteProfile::Standard && $state === DealState::DisputedPendingResolution) {
@@ -217,9 +224,15 @@ final class Warden
         });
     }
 
-    /** @param array<string, mixed> $payload */
-    private function recheckPayoutAccounts(Deal $deal, array $payload): void
+    /**
+     * Only payees this plan actually pays are re-checked.
+     *
+     * @param  array<string, mixed>  $payload
+     * @param  list<string>  $confirmedRoles
+     */
+    private function recheckPayoutAccounts(Deal $deal, array $payload, MoneyPlan $plan, array $confirmedRoles): void
     {
+        $paid = array_map(fn (array $c): string => $c['role'], $plan->captures);
         $approved = $payload['payout_accounts'] ?? [];
         if (! is_array($approved) || $approved === []) {
             return;
@@ -228,6 +241,9 @@ final class Warden
             throw new WardenTamperException('payout_account', 'no PayoutAccountResolver is configured');
         }
         foreach ($approved as $role => $fingerprint) {
+            if (! in_array((string) $role, $paid, true) || in_array((string) $role, $confirmedRoles, true)) {
+                continue;
+            }
             if (! hash_equals((string) $fingerprint, $this->resolver->fingerprint((string) $deal->id, (string) $role))) {
                 throw new WardenTamperException('payout_account', "for {$role}");
             }

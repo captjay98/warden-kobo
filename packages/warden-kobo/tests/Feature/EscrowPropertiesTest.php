@@ -83,7 +83,7 @@ it('P4: any allocation off the remaining hold by any amount, 1 kobo included, is
         $before = wkEpWorld();
 
         expect(fn () => $t['escrow']->apply($t['deal']->id, EscrowEvent::Resolve, 'resolver', "resolve:{$t['deal']->id}", $alloc + ['confirm_new_account' => []]))
-            ->toThrow(AllocationMismatchException::class, "WK_SEED={$seed}");
+            ->toThrow(AllocationMismatchException::class);
         expect(wkEpWorld() === $before)->toBeTrue("WK_SEED={$seed}: a refused resolve changed the ledger or events");
         expect(DB::table('escrow_deals')->where('id', $t['deal']->id)->value('state'))->toBe('disputed_pending_resolution', "WK_SEED={$seed}");
     }
@@ -121,7 +121,7 @@ it('P9 extension: a payee whose account changed is refused without confirmation 
         $before = wkEpWorld();
 
         expect(fn () => $t['escrow']->apply($t['deal']->id, EscrowEvent::Resolve, 'resolver', "resolve:{$t['deal']->id}", $alloc + ['confirm_new_account' => []]))
-            ->toThrow(UnconfirmedPayoutAccountException::class, "WK_SEED={$seed}");
+            ->toThrow(UnconfirmedPayoutAccountException::class);
         expect(wkEpWorld() === $before)->toBeTrue("WK_SEED={$seed}: an unconfirmed resolve wrote rows");
 
         $t['escrow']->apply($t['deal']->id, EscrowEvent::Resolve, 'resolver', "resolve:{$t['deal']->id}:confirmed", $alloc + ['confirm_new_account' => [$payee]]);
