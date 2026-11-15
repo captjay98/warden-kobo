@@ -69,6 +69,8 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 
 **[live] 15 Nov.** 6.2 to 6.7 and 8.1, 8.2: `Workspace` (advance 24/48/72, owner, scoped read models), `CodeIssuer`/`CodeEntry` (HMAC at rest, five-strikes lockout, entry runs through `Escrow::apply`), `SimulatedSmsGateway` (delivery at `queued_at + 60s`, pickup clock from delivery), `DeadlineSweeper` with `warden:sweep` every minute, and a real multi-process race harness (`tests/Support/Workers.php` plus `tests/Concurrency/worker.php`) for P5 and P6. Surprises: a Testbench app cannot be configured in `resolvingCallback` (the config repository does not exist yet), so the worker sets config after `create()`. And a global Pest helper named `wkWs` collided with one in another test file, which only shows in a full-suite run; I had only run single files, so that commit had a broken suite for a few minutes.
 
+**[live] 15 Nov.** 9A.1, 9A.2, 9A.6, 9A.7: the no-look scanner, theme contract, role-view lint, `forRole`/`forLedger`, `previewPayload` and the planner projections, then `PlainWords`, `Breakdown` and `<x-wk::breakdown>` with a reusable `WardenKobo\Testing\PlainWordsConsistency::violations($namespace)` that each app runs against its own `lang/en/outcomes.php`. Mutation proof recorded: adding 1 kobo to the planner's carrier fee turned 7 tests red, and an off-by-one in the formatter turned 5 red; both restored. What surprised me: my first consistency check could not catch a planner mutation at all, because sentences and rows were derived from the same plan they were checked against. It needed an independent invariant (plan legs plus freeze equal the hold), so I added that.
+
 ## Next
 
 - Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).
