@@ -36,6 +36,20 @@ final class NairaFormatter
         return ($negative ? '-' : '') . $out;
     }
 
+    /** Role screens (R19.6): whole naira without decimals, otherwise exactly two, never rounded. */
+    public static function forRole(int $kobo): string
+    {
+        return self::format(Money::kobo($kobo));
+    }
+
+    /** Ledger and console tape (R19.6): integer kobo with thousands separators, no naira sign. */
+    public static function forLedger(int $kobo): string
+    {
+        $sign = $kobo < 0 ? '-' : '';
+
+        return $sign.self::group(abs($kobo)).' kobo';
+    }
+
     /** Fixed-rate USD line, half-up in cents: $105.54. */
     public static function usd(Money $money): string
     {
