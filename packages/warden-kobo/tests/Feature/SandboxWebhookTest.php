@@ -1,3 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Support\Facades\DB;
+use WardenKobo\Clock\FakeClock;
+use WardenKobo\Tests\Support\LedgerSeed;
+use WardenKobo\Warden\Warden;
+
+uses(DatabaseMigrations::class);
+
+const WK_HOOK_SECRET = 'test-sandbox-secret';
+
+beforeEach(function () {
+    config()->set('warden-kobo.webhook_secret', WK_HOOK_SECRET);
+});
 
 /** @return array{0: int, 1: string, 2: array<string, mixed>} workspace, charge id, event */
 function wkHookApproved(int $total = 15500000): array
