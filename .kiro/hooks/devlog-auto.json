@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "devlog-auto",
+      "description": "At the end of a turn, if there are new commits, append an [auto] entry (time, commit subjects, tasks ticked) to docs/devlog.md. Facts only; never blocks.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "php .kiro/hooks/scripts/devlog-auto.php" },
+      "timeout": 10
+    }
+  ]
+}

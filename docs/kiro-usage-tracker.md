@@ -7,6 +7,7 @@ The honest per-task story is in `kiro-usage-log.md`; the day-by-day story is in 
 Generated evidence (written by hooks, not by hand):
 - `.kiro/hooks/logs/blocks.jsonl`: every write a guard hook refused.
 - `.kiro/hooks/logs/sessions.jsonl`: one line per finished agent turn, with tasks ticked and open and blocks so far.
+- `[auto]` entries in `docs/devlog.md`: commit subjects and tasks ticked, appended by a Stop hook.
 - `.kiro/hooks/logs/live-session-2026-11-15.txt`: the transcript of the first live block session.
 
 ## Features
@@ -18,6 +19,7 @@ Generated evidence (written by hooks, not by hand):
 | Steering, fileMatch | `.kiro/steering/ui.md` | UI rules load only for views and CSS | In use | `ui.md` front matter |
 | Hooks: guards (PreToolUse) | `.kiro/hooks/{no-float-money,skeleton-boundary,migration-check,mcp-draft-only,package-vocabulary}.json` | Refuse a write that breaks money, boundary, migration, MCP draft-only or neutral-vocabulary rules; fail closed | Seen live: 5 of 5 blocked | `blocks.jsonl`, live-session transcript, 91 cases in `tests/run.php` |
 | Hooks: Stop | `stop-gate.json`, `session-log.json` | Offer the hook suite and tests at the end of a turn; log every turn | Seen live (both) | `sessions.jsonl`, transcript |
+| Hooks: Stop, devlog | `devlog-auto.json` | New commits since the last turn become an `[auto]` entry in `docs/devlog.md`: time, subjects, tasks ticked | Script tested in a scratch repo; Stop seen firing live | `docs/devlog.md` |
 | Hooks: SessionStart (agent) | `session-rules.json` | Restates the rules to the model | Seen live | usage log, second live pass |
 | Hooks: PostFileCreate (agent) | `red-first-reminder.json` | Makes the agent show a new test failing first | Seen live | usage log, second live pass |
 | Hooks: PostFileSave | `pint-on-save.json` | Format saved PHP in the apps | Fires live (payload has `file_path`); Pint run not yet observed | usage log |

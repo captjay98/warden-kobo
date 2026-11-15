@@ -7,7 +7,7 @@
       "trigger": "SessionStart",
       "action": {
         "type": "agent",
-        "prompt": "Warden + Kobo rules for this session: write the failing test first and watch it fail, then implement. Money is integer kobo in *_minor bigInteger columns, never float or decimal. Money moves only through Warden::execute() and Kobo::run(). Time comes from the Clock classes only. The package names roles, not apps. An AI over MCP can draft; only a person approves; only Warden pays. If a hook blocks a write, fix the code and never edit the hook. Tick a task in tasks.md only after its tests are green."
+        "prompt": "Warden + Kobo rules for this session: write the failing test first and watch it fail, then implement. Money is integer kobo in *_minor bigInteger columns, never float or decimal. Money moves only through Warden::execute() and Kobo::run(). Time comes from the Clock classes only. The package names roles, not apps. An AI over MCP can draft; only a person approves; only Warden pays. If a hook blocks a write, fix the code and never edit the hook. Tick a task in tasks.md only after its tests are green. When you finish a meaningful piece of work, add a short [live] entry to docs/devlog.md saying what you did and what surprised you, including failures; commit subjects are logged automatically."
       }
     }
   ]
