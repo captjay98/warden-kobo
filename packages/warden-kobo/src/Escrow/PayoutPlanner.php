@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WardenKobo\Escrow;
 
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use WardenKobo\Money\Money;
 
@@ -39,6 +40,62 @@ final class PayoutPlanner
         }
 
         return $plan;
+    }
+
+    /**
+     * The plan an outcome would post for a payload, before any deal exists (design 18.5). Outcomes: release, cancel,
+     * reject_returned (carrier paid both legs, buyer refunded the rest), reject_not_returned (carrier, then seller and platform).
+     * Built from the same planner functions Escrow::apply uses, so what a screen says cannot drift from what posts.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    public static function projectDraft(array $payload, string $outcome): MoneyPlan
+    {
+        $total = $payload['total_minor'] ?? null;
+        if (! is_int($total)) {
+            throw new InvalidArgumentException('The payload has no integer total_minor.');
+        }
+        $item = self::item(new PlanInput($payload, $total))->minor();
+
+        return match ($outcome) {
+            'release' => self::plan(DealState::Arrived, 'release', new PlanInput($payload, $total)),
+            'cancel' => self::plan(DealState::Funded, 'cancel', new PlanInput($payload, $total)),
+            'reject_returned' => self::rejectThen($payload, $total, $item, 'seller_confirm', DealState::ReturnAtOrigin),
+            'reject_not_returned' => self::rejectThen($payload, $total, $item, 'return_expired', DealState::RejectedInReturnTransit),
+            default => throw new InvalidArgumentException("Unknown outcome '{$outcome}'."),
+        };
+    }
+
+    /** The projection for a funded deal: its approved payload, same outcome names as projectDraft(). */
+    public static function project(Deal $deal, string $outcome): MoneyPlan
+    {
+        $row = DB::table('warden_drafts')->where('id', $deal->draftId)->first();
+        if ($row === null) {
+            throw new InvalidArgumentException("Deal {$deal->id} has no draft.");
+        }
+
+        return self::projectDraft(json_decode((string) $row->payload, true, 512, JSON_THROW_ON_ERROR), $outcome);
+    }
+
+    /**
+     * The parcel is rejected at arrival (carrier fee captured, item frozen), then the second event settles the item.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private static function rejectThen(array $payload, int $total, int $item, string $event, DealState $then): MoneyPlan
+    {
+        $first = self::plan(DealState::Arrived, 'reject_parcel', new PlanInput($payload, $total));
+        $second = self::plan($then, $event, new PlanInput($payload, $item));
+
+        $paid = [];
+        foreach ([...$first->captures, ...$second->captures] as $leg) {
+            $key = $leg['role'].'|'.$leg['ref'];
+            $paid[$key] = isset($paid[$key])
+                ? ['role' => $leg['role'], 'ref' => $leg['ref'], 'amount_minor' => $paid[$key]['amount_minor'] + $leg['amount_minor']]
+                : $leg;
+        }
+
+        return new MoneyPlan(array_values($paid), $second->refundMinor, $second->refundRef);
     }
 
     /** `payment_blocked` is valid from every money-holding state; any other state never matches. */

@@ -13,6 +13,7 @@ use WardenKobo\Escrow\DealState;
 use WardenKobo\Escrow\MoneyPlan;
 use WardenKobo\Kobo\KoboException;
 use WardenKobo\Kobo\Kobo;
+use WardenKobo\Money\Fee;
 use WardenKobo\Money\Money;
 use WardenKobo\Processor\ProcessorDriver;
 use WardenKobo\Processor\SandboxProcessor;
@@ -45,6 +46,42 @@ final class Warden
     public static function payerReference(int $workspaceId, int $draftId): string
     {
         return "ws{$workspaceId}:draft{$draftId}";
+    }
+
+    /**
+     * Build the payload a draft would store, in memory and with no side effect (design 18.5): the same total and platform fee
+     * calculation the apps pass to draft(). Amounts must already be integer kobo.
+     *
+     * @param  array<string, mixed>  $input  parties, locations, item {description, amount_minor}, carrier_fee_minor, fee_bps, payout_accounts
+     * @return array<string, mixed>
+     *
+     * @throws \InvalidArgumentException when an amount is not an integer count of kobo
+     */
+    public static function previewPayload(array $input): array
+    {
+        $item = is_array($input['item'] ?? null) ? $input['item'] : [];
+        $amount = $item['amount_minor'] ?? null;
+        $carrier = $input['carrier_fee_minor'] ?? null;
+        $bps = $input['fee_bps'] ?? 0;
+        $returnFee = $input['return_fee_minor'] ?? $carrier;
+        foreach (['item.amount_minor' => $amount, 'carrier_fee_minor' => $carrier, 'fee_bps' => $bps, 'return_fee_minor' => $returnFee] as $name => $v) {
+            if (! is_int($v) || $v < 0) {
+                throw new \InvalidArgumentException("{$name} must be a whole, non-negative count of kobo (or basis points).");
+            }
+        }
+        $fee = Fee::bps(Money::kobo($amount), $bps)->minor();
+
+        return array_replace($input, [
+            'item' => $item,
+            'carrier_fee_minor' => $carrier,
+            'return_fee_minor' => $returnFee,
+            'fee_bps' => $bps,
+            'platform_fee_minor' => $fee,
+            'total_minor' => Money::kobo($amount)->add(Money::kobo($carrier))->minor(),
+            'version' => 1,
+            'kind' => 'deal',
+            'extras' => $input['extras'] ?? [],
+        ]);
     }
 
     public function registerCondition(LiveCondition $condition): void

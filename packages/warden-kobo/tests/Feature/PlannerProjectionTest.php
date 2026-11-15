@@ -64,3 +64,25 @@ it('project(Deal) equals projectDraft and the plan for the live hold', function 
     expect($projected)->toEqual(PayoutPlanner::projectDraft($payload, 'release'))
         ->and($projected)->toEqual(PayoutPlanner::plan(DealState::Arrived, 'release', new PlanInput($payload, 15_500_000)));
 });
+
+it('the projection equals what Escrow::apply actually posts for the release outcome', function () {
+    $ws = LedgerSeed::workspace();
+    $clock = new FakeClock(CarbonImmutable::parse('2026-11-15T12:00:00Z'));
+    $warden = new Warden($ws, $clock, new SandboxProcessor());
+    $payload = Warden::previewPayload(wkProjFeatureInput());
+    $draft = $warden->draft($payload, 'proposer:1');
+    $deal = $warden->approve($draft, $draft->payloadHash, 'buyer:1');
+    $resolver = new \WardenKobo\Tests\Support\ArrayPayoutAccountResolver(["{$deal->id}|seller" => 'fp-seller', "{$deal->id}|carrier" => 'fp-carrier']);
+    $escrow = new \WardenKobo\Escrow\Escrow($ws, $clock, $resolver);
+    $projected = PayoutPlanner::project($deal, 'release');
+
+    $escrow->apply($deal->id, \WardenKobo\Escrow\EscrowEvent::Dispatch, 'seller', 'd');
+    $escrow->apply($deal->id, \WardenKobo\Escrow\EscrowEvent::Arrive, 'carrier', 'a');
+    $escrow->apply($deal->id, \WardenKobo\Escrow\EscrowEvent::Release, 'carrier', 'r');
+
+    foreach ($projected->captures as $leg) {
+        $credited = (int) DB::table('kobo_entries as e')->join('kobo_accounts as a', 'a.id', '=', 'e.account_id')
+            ->where('a.ref', $leg['ref'])->where('e.direction', 'credit')->sum('e.amount_minor');
+        expect($credited)->toBe($leg['amount_minor']);
+    }
+});
