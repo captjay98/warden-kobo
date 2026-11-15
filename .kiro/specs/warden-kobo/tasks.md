@@ -66,7 +66,7 @@ The conventions, UI rules and cut list that apply to the whole plan are in the N
 ## 6. Codes, SMS, clock, sweeper (§6.5, §6.6, §7)
 
 - [x] 6.1 Test then implement `Clock`, `WorkspaceClock` (offset), `FakeClock`; add an arch test forbidding `now()`/`Carbon::now()` in `src/Escrow`, `src/Warden`, `src/Kobo`. (R9.1)
-- [ ] 6.2 Test then implement `Workspace::advance(24|48|72)` affecting only that workspace's clock. (R9.4)
+- [x] 6.2 Test then implement `Workspace::advance(24|48|72)` affecting only that workspace's clock. (R9.4)
 - [ ] 6.3 Test then implement `CodeIssuer` and `CodeEntry`: two distinct 4-digit codes, HMAC at rest, plaintext only in the one response, reissue revokes old pair, single use, invalid outside `arrived`, five failures lock for 15 minutes, correct entry resets. Property P8. (R7.1–R7.4)
 - [ ] 6.4 Test then implement `SimulatedSmsGateway`, `sms_queued_at`, delivery when the buyer opens the drawer or when the sweeper sees `queued_at + 60s`, `sms_delivered_at = queued_at + 60s`, and the 48h pickup deadline starting at `sms_delivered_at`. (R6.2, R16.4)
 - [ ] 6.5 Test then implement `DeadlineSweeper` (`warden:sweep`, scheduled every minute): applies due system events with key `sweep:{deal}:{state}:{deadline}`, expires drafts, delivers SMS; never retries a blocked payout. (R5.7, R9.2)
@@ -81,8 +81,8 @@ The conventions, UI rules and cut list that apply to the whole plan are in the N
 
 Sign-up and workspaces live once in the package (`src/Workspace`), mounted by both apps; the apps supply only config values and layout.
 
-- [ ] 8.1 Implement `Workspace` model, global `WorkspaceScope` on all workspace-owned models, and the owner workspace. (R16.1)
-- [ ] 8.2 Feature test: two workspaces with deals and clocks; neither can read, act on, or advance the other's data (404 on the other's token). (R16.1, R9.4)
+- [x] 8.1 Implement `Workspace` model, global `WorkspaceScope` on all workspace-owned models, and the owner workspace. (R16.1)
+- [x] 8.2 Feature test: two workspaces with deals and clocks; neither can read, act on, or advance the other's data (404 on the other's token). (R16.1, R9.4)
 - [ ] 8.3 Test then implement `JudgeSignup` and judge sign-in in the package: shared access code (`hash_equals`), name + password, no email, case-insensitive unique name, throttling by IP and name, `JUDGE_ACCESS_UNTIL` (default `2027-01-30T00:00:00Z`, real clock), `JUDGE_MAX_ACCOUNTS` (default 40), per-judge limits, each signup creates a workspace with a seeded sample deal, judges cannot change config. Package routes and views are published to and mounted by both apps. (R16.8–R16.11)
 - [ ] 8.4 Add the owner artisan command (`warden:owner`) and owner workspace. (R16.1)
 - [ ] 8.5 Add an arch test that fails if an app defines its own signup, workspace or auth-code logic. (R12.2)
