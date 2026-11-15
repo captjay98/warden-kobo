@@ -28,8 +28,8 @@ final class PlainWordsConsistency
 
     /** @return array<string, array{int, int, int}> label => [item, carrier fee, fee bps] */
     private const DEALS = [
-        'waybill' => [15_000_000, 500_000, 150],
-        'inputrun' => [18_200_000, 500_000, 0],
+        'reference-A' => [15_000_000, 500_000, 150],
+        'reference-B' => [18_200_000, 500_000, 0],
         'odd-kobo' => [15_000_100, 500_000, 150],
     ];
 

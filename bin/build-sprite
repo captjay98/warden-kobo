@@ -1,0 +1,28 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Build an app's icon sprite from the Lucide source in third_party/lucide.
+ *
+ * usage: bin/build-sprite <app dir> [icon names...]
+ * With no names, the icons used by the package and app views are collected. Writes <app>/resources/views/partials/icons.blade.php.
+ */
+
+use WardenKobo\Ui\SpriteBuilder;
+
+require __DIR__.'/../packages/warden-kobo/vendor/autoload.php';
+
+$app = $argv[1] ?? null;
+if ($app === null || ! is_dir($app)) {
+    fwrite(STDERR, "usage: bin/build-sprite <app dir> [icon names...]\n");
+    exit(2);
+}
+$root = dirname(__DIR__);
+$names = array_slice($argv, 2) ?: SpriteBuilder::namesIn([$root.'/packages/warden-kobo/resources/views', $app.'/resources/views']);
+$sprite = SpriteBuilder::build($names, $root.'/third_party/lucide/icons');
+$out = rtrim($app, '/').'/resources/views/partials/icons.blade.php';
+@mkdir(dirname($out), 0777, true);
+file_put_contents($out, $sprite);
+fwrite(STDOUT, 'wrote '.count($names)." icons to {$out}\n");
