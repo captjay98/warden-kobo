@@ -11,7 +11,7 @@ abstract class TestCase extends Orchestra
 {
     protected function getPackageProviders($app): array
     {
-        return [WardenKoboServiceProvider::class];
+        return [\Livewire\LivewireServiceProvider::class, WardenKoboServiceProvider::class];
     }
 
     protected function defineEnvironment($app): void
