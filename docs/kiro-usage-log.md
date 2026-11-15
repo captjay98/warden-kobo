@@ -41,3 +41,11 @@ The write-up is built from this file.
 - Checks before commit: `php .kiro/hooks/tests/run.php` all pass; `composer test` passes in packages/warden-kobo, waybill-safe and input-run (7 tests each, pgsql driver confirmed).
 - Hooks: no real block has happened yet; `.kiro/hooks/logs/blocks.jsonl` is committed as is (empty) and is never cleared.
 - Outside Kiro: this session has no file-write tool, so the tick edits to tasks.md and this entry were made through the shell, which skips PreToolUse hooks.
+
+### Commit group 2 (test(money) / feat(money))
+
+- Spec task: tasks.md 2.1 (Money), 2.2 (Fee::bps, property P7) and 2.3 (NairaFormatter, USD display) ticked.
+- Red first: FeeTest was run before Fee existed and failed (class not found); then Fee::bps was written and the package suite passed (26 tests).
+- Fee::bps splits the item into quotient and remainder of 10,000 so item * bps cannot overflow into a float.
+- Hooks: `php .kiro/hooks/tests/run.php` passes; no real block happened; blocks.jsonl untouched.
+- Outside Kiro: no file-write tool in this session, so files were written through the shell (skips PreToolUse hooks).

@@ -35,9 +35,9 @@ UI rules for every task below:
 
 ## 2. Money (§2)
 
-- [ ] 2.1 Test then implement `Money` value object: integer-only constructors, `kobo()`, `naira()` (×100), checked add/sub/mul with `MoneyOverflowException`, no float input accepted. (R4.1, R4.10)
-- [ ] 2.2 Test then implement `Fee::bps` half-up integer arithmetic; add property P7 (`fee + seller_share = item`, `0 <= fee <= item`) and example: 15,000,000 at 150 bps = 225,000; bps 0 = 0. (R4.8)
-- [ ] 2.3 Test then implement `NairaFormatter` (display only, `₦155,000`) and the fixed-rate USD display (`₦1,400 = $1`). (R4.10, R16.7)
+- [x] 2.1 Test then implement `Money` value object: integer-only constructors, `kobo()`, `naira()` (×100), checked add/sub/mul with `MoneyOverflowException`, no float input accepted. (R4.1, R4.10)
+- [x] 2.2 Test then implement `Fee::bps` half-up integer arithmetic; add property P7 (`fee + seller_share = item`, `0 <= fee <= item`) and example: 15,000,000 at 150 bps = 225,000; bps 0 = 0. (R4.8)
+- [x] 2.3 Test then implement `NairaFormatter` (display only, `₦155,000`) and the fixed-rate USD display (`₦1,400 = $1`). (R4.10, R16.7)
 
 ## 3. Schema and Kobo ledger (§3, §4)
 
