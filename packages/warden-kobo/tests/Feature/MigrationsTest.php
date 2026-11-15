@@ -112,8 +112,12 @@ it('rejects non-positive entry amounts and unknown directions at the database', 
         ->toThrow(QueryException::class);
     expect(fn () => DB::transaction(fn () => DB::table('kobo_entries')->insert($base + ['direction' => 'sideways', 'amount_minor' => 5])))
         ->toThrow(QueryException::class);
+    // Task 3.2 makes every posting balance, so the valid case is a balanced pair; firing the deferred
+    // balance check now leaves no pending trigger event for the teardown rollback.
     DB::table('kobo_entries')->insert($base + ['direction' => 'debit', 'amount_minor' => 5]);
-    expect(DB::table('kobo_entries')->count())->toBe(1);
+    DB::table('kobo_entries')->insert($base + ['direction' => 'credit', 'amount_minor' => 5]);
+    DB::statement('SET CONSTRAINTS ALL IMMEDIATE');
+    expect(DB::table('kobo_entries')->count())->toBe(2);
 });
 
 it('stores amounts above 2^31 without loss', function () {
