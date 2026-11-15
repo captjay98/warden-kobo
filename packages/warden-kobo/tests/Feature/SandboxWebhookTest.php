@@ -11,10 +11,13 @@ use WardenKobo\Warden\Warden;
 
 uses(DatabaseMigrations::class);
 
-const WK_HOOK_SECRET = 'test-sandbox-secret';
+function wkHookSecret(): string
+{
+    return 'test-sandbox-secret';
+}
 
 beforeEach(function () {
-    config()->set('warden-kobo.webhook_secret', WK_HOOK_SECRET);
+    config()->set('warden-kobo.webhook_secret', wkHookSecret());
 });
 
 /** @return array{0: int, 1: string, 2: array<string, mixed>} workspace, charge id, event */
@@ -45,7 +48,7 @@ function wkHookEvent(int $ws, int $draftId, string $chargeId, int $total): array
 function wkHookPost(array $event, ?string $signature = null)
 {
     $body = json_encode($event, JSON_THROW_ON_ERROR);
-    $signature ??= hash_hmac('sha256', $body, WK_HOOK_SECRET);
+    $signature ??= hash_hmac('sha256', $body, wkHookSecret());
 
     return test()->call('POST', '/webhooks/sandbox', [], [], [], [
         'HTTP_X_SIGNATURE' => $signature,
@@ -108,7 +111,7 @@ it('refuses every request when no secret is configured', function () {
 
 it('refuses a malformed body with 400 after a valid signature', function () {
     $body = 'not json';
-    test()->call('POST', '/webhooks/sandbox', [], [], [], ['HTTP_X_SIGNATURE' => hash_hmac('sha256', $body, WK_HOOK_SECRET)], $body)
+    test()->call('POST', '/webhooks/sandbox', [], [], [], ['HTTP_X_SIGNATURE' => hash_hmac('sha256', $body, wkHookSecret())], $body)
         ->assertStatus(400);
 });
 
