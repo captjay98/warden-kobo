@@ -56,3 +56,13 @@ The write-up is built from this file.
 - Checks before commit: `php .kiro/hooks/tests/run.php` all pass. Group 4 tests (WardenDraft, WardenApprove, Deal, DealState, Canonical, SandboxProcessor, PayoutAccountResolver) pass: 42 tests. The whole package suite has 28 failures, all in 9A.1-9A.2 tests (NoLookInPackageTest, ThemeContractTest, RoleViewLintTest, NairaFormatterRoleTest) whose implementations (NoLookScanner, ThemeContract, role-view lint, NairaFormatter::forRole/forLedger) are missing; those belong to the 9A commit, not this one.
 - Hooks: no real block happened; blocks.jsonl untouched.
 - Outside Kiro: no file-write tool in this session, so the tick edits and this entry were made through the shell (skips PreToolUse hooks).
+
+## .kiro hardening (Kiro CLI v3 pass)
+
+- Added: `package-vocabulary` guard hook (with fixtures and cases in `tests/run.php`), `post-task-verify` and `pre-task-reminder`
+  (spec-task triggers), `red-first-reminder` (agent hook), `pint-on-save`, `stop-gate`, the `builder` and `reviewer` agents,
+  the `warden-mcp-tool` skill and `.kiro/README.md`. `tests/ready.php` now checks non-guard hooks, agents and skills.
+- Verified with scripts only: hook suite passes, `ready.php` passes except the open items below, JSON and PHP parse.
+- Not yet verified in a live Kiro session: that the new trigger hooks (PostTaskExec, PreTaskExec, Stop, PostFileSave,
+  PostFileCreate) fire and that the agents load. Their stdin payload fields are taken from the docs, not observed.
+- Open: `hooks/logs/blocks.jsonl` is empty. It needs real blocked writes through Kiro's file tools.
