@@ -51,6 +51,16 @@ ticked. My earlier estimate of about 40 done, taken from commit titles, was wron
 disqualification, so the evidence matters as much as the features. Added `docs/kiro-usage-tracker.md`, this devlog, and a `Stop`
 hook that appends one line per agent turn to `.kiro/hooks/logs/sessions.jsonl`.
 
+**[live] 21:45 First hooks-and-spec turn.** Resumed the spec at task 5.2 (`PayoutPlanner`) and had the `builder` agent do it red first:
+23 new tests, every §6.3 row in exact kobo, failing with "class not found" before any code existed, then green. Both Stop hooks
+fired in this real session without us asking: `sessions.jsonl` has the turn and `devlog.md` got its first `[auto]` entry.
+The 11 old `PlannerProjectionTest` tests did not go green: they call `projectDraft` and `Warden::previewPayload`, which belong to
+9A.6, so the test commit for "9A.6" really did run ahead of its implementation. The design's `plan()` signature also disagrees
+with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tasks ticked.
+
+**[auto] 15 Nov 21:41 UTC.** 1 commit, tasks ticked 33 of 146.
+- chore(kiro): Stop hook that appends commit facts to the devlog
+
 ## Next
 
 - Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).
