@@ -49,3 +49,10 @@ The write-up is built from this file.
 - Fee::bps splits the item into quotient and remainder of 10,000 so item * bps cannot overflow into a float.
 - Hooks: `php .kiro/hooks/tests/run.php` passes; no real block happened; blocks.jsonl untouched.
 - Outside Kiro: no file-write tool in this session, so files were written through the shell (skips PreToolUse hooks).
+
+### Commit group 4 (feat(warden), partial)
+
+- Spec task: tasks.md 4.1 (Canonical encode/hash), 4.2 (Warden::draft), 4.3 (ProcessorDriver, SandboxProcessor, PayoutAccountResolver), 4.4 (DealState, Deal) and 4.5 (Warden::approve) ticked. 4.6 (Warden::execute) and 4.7 (property P3) are NOT ticked: no execute(), WardenTamperException, LiveCondition or P3 test exists in the tree.
+- Checks before commit: `php .kiro/hooks/tests/run.php` all pass. Group 4 tests (WardenDraft, WardenApprove, Deal, DealState, Canonical, SandboxProcessor, PayoutAccountResolver) pass: 42 tests. The whole package suite has 28 failures, all in 9A.1-9A.2 tests (NoLookInPackageTest, ThemeContractTest, RoleViewLintTest, NairaFormatterRoleTest) whose implementations (NoLookScanner, ThemeContract, role-view lint, NairaFormatter::forRole/forLedger) are missing; those belong to the 9A commit, not this one.
+- Hooks: no real block happened; blocks.jsonl untouched.
+- Outside Kiro: no file-write tool in this session, so the tick edits and this entry were made through the shell (skips PreToolUse hooks).

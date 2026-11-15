@@ -49,11 +49,11 @@ UI rules for every task below:
 
 ## 4. Warden gate (§5)
 
-- [ ] 4.1 Test then implement `Canonical::encode/hash`: sorted keys, floats rejected, stable bytes; golden hash fixtures. (R5.1)
-- [ ] 4.2 Test then implement `Warden::draft` storing payload, hash, 32-byte random token, `expires_at = +24h`. (R5.1, R5.7, R14.1)
-- [ ] 4.3 Implement `ProcessorDriver` + `SandboxProcessor` (deterministic `charge_id`) and the `PayoutAccountResolver` interface with a test double. (R10.1)
-- [ ] 4.4 Test then implement the `DealState` enum and the `Deal` model with creation in `funded` (state, deadline columns, version). The `TransitionTable` and the rules around it stay in 5.1; this task only provides what approval needs. (R6.1)
-- [ ] 4.5 Test then implement `Warden::approve`: wrong hash refused, expired draft refused, atomic approval + hold under key `fund:{charge_id}`, deal created in `funded` with 24h dispatch deadline, rollback leaves nothing. (R5.2, R5.7)
+- [x] 4.1 Test then implement `Canonical::encode/hash`: sorted keys, floats rejected, stable bytes; golden hash fixtures. (R5.1)
+- [x] 4.2 Test then implement `Warden::draft` storing payload, hash, 32-byte random token, `expires_at = +24h`. (R5.1, R5.7, R14.1)
+- [x] 4.3 Implement `ProcessorDriver` + `SandboxProcessor` (deterministic `charge_id`) and the `PayoutAccountResolver` interface with a test double. (R10.1)
+- [x] 4.4 Test then implement the `DealState` enum and the `Deal` model with creation in `funded` (state, deadline columns, version). The `TransitionTable` and the rules around it stay in 5.1; this task only provides what approval needs. (R6.1)
+- [x] 4.5 Test then implement `Warden::approve`: wrong hash refused, expired draft refused, atomic approval + hold under key `fund:{charge_id}`, deal created in `funded` with 24h dispatch deadline, rollback leaves nothing. (R5.2, R5.7)
 - [ ] 4.6 Test then implement `Warden::execute` with `Standard` profile: payload-hash recompute, live payout-fingerprint re-check, hold-active check, registered `LiveCondition`s, zero rows on `WardenTamperException`. (R5.3, R5.5, R5.6)
 - [ ] 4.7 Property P3: mutating any byte of the stored payload JSON, or changing a live fingerprint, throws `WardenTamperException` with zero new entries. (R11.3)
 
