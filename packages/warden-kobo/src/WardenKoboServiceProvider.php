@@ -19,6 +19,9 @@ final class WardenKoboServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/warden-kobo.php', 'warden-kobo');
 
+        // Tokens only: no cookie or session ever authenticates an MCP call (R20.13).
+        $this->app['config']->set('sanctum.stateful', []);
+
         $this->app->bind(JudgeSignup::class, fn ($app) => new JudgeSignup(
             $app->bound(JudgeSignup::REAL_CLOCK) ? $app->make(JudgeSignup::REAL_CLOCK) : new SystemClock(),
         ));

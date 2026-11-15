@@ -20,6 +20,9 @@ Kiroween 2026, Skeleton Crew entry. MIT licence.
 | PHPUnit | 12.5.33 (Pest 4.7.8 conflicts with PHPUnit above 12.5.33) |
 | Property testing | giorgiosironi/eris 1.3.0 |
 | Package test harness | orchestra/testbench 11.3.0 |
+| MCP server framework (`laravel/mcp`) | 1.2.0 |
+| MCP bearer tokens (`laravel/sanctum`) | 4.4.0 (`sanctum.stateful` is empty: tokens only, no cookie auth) |
+| AST scan for the draft-only rule (`nikic/php-parser`, dev) | 5.9.0 |
 
 Every dependency in each `composer.json` is an exact version, never a range. Each app installs
 `warden-kobo/warden-kobo` 0.1.0 through a Composer path repository (`../packages/warden-kobo`).
