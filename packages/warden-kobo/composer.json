@@ -1,0 +1,28 @@
+{
+    "name": "warden-kobo/warden-kobo",
+    "description": "Kobo double-entry integer ledger, Warden approval gate and Escrow state machine for Laravel.",
+    "type": "library",
+    "license": "MIT",
+    "version": "0.1.0",
+    "require": {
+        "php": "^8.4",
+        "illuminate/support": "13.42.0",
+        "illuminate/database": "13.42.0",
+        "illuminate/contracts": "13.42.0",
+        "livewire/livewire": "4.4.8"
+    },
+    "autoload": {
+        "psr-4": {
+            "WardenKobo\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "WardenKobo\\WardenKoboServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
