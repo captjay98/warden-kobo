@@ -1,0 +1,22 @@
+---
+inclusion: always
+---
+
+# Structure
+
+```
+warden-kobo/
+  .kiro/                  specs, steering, hooks, agents, MCP settings
+  LICENSE                 MIT, Jamal Ibrahim Umar
+  README.md
+  packages/warden-kobo/   shared package, namespace WardenKobo\ (src/Kobo, src/Warden, src/Escrow, src/Mcp, src/Demo, UI components)
+  waybill-safe/           standalone Laravel app (App 1)
+  input-run/              standalone Laravel app (App 2)
+  docs/                   spec-input, pitch, spec-issues, kiro-usage-log, ui/mocks, ui/screens.md, ui/shots (png ignored)
+```
+
+Where code goes:
+
+- Ledger, gate, state machine, clock, codes, sweeper, MCP kit, shared UI components: the package.
+- Roles config, fee bps, payout resolver, conditions, screens, app-specific MCP servers and tools, lang files: the app.
+- Each app installs the package through a Composer path repository. Neither app imports the other. Each links to the other only in its top bar.
