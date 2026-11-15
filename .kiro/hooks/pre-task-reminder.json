@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "pre-task-reminder",
+      "description": "Before a spec task: restate the rules the steering files already hold, at the moment they matter.",
+      "trigger": "PreTaskExec",
+      "action": {
+        "type": "agent",
+        "prompt": "Before you start this task: write the failing test first and watch it fail, then implement. Money is integer kobo in *_minor bigInteger columns, never float or decimal. Time comes from the Clock classes only. The package stays neutral (roles, not app words). Never edit .kiro/hooks, their scripts or their tests to get past a block; fix the code. When the task is done, tick it in tasks.md only after its tests are green."
+      }
+    }
+  ]
+}

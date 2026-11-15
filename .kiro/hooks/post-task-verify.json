@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "post-task-verify",
+      "description": "After a spec task: run the hook suite and composer test in every project with uncommitted changes. A task is not done until these pass.",
+      "trigger": "PostTaskExec",
+      "action": { "type": "command", "command": "php .kiro/hooks/scripts/post-task-verify.php" },
+      "timeout": 600
+    }
+  ]
+}

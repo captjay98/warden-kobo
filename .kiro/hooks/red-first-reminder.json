@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "red-first-reminder",
+      "description": "When a test file is created, make the agent prove it failed before the code existed.",
+      "trigger": "PostFileCreate",
+      "matcher": "(^|/)tests/.*Test\\.php$",
+      "action": {
+        "type": "agent",
+        "prompt": "A test file was just created. Run it now and show that it fails for the right reason (the behaviour is missing, not a typo or an import error) before you write the implementation. Record the failing output in your next message."
+      }
+    }
+  ]
+}

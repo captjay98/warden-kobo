@@ -34,3 +34,10 @@ The write-up is built from this file.
   (outside `HOOK_TEST`). No real block has happened yet in this build. The file is never cleared.
 - Outside Kiro: this session has no file-write tool, so `blocks.jsonl` and this entry were written through the shell, which skips every
   PreToolUse hook (the Pest arch tests are the final gate).
+
+### Commit group 1 (feat(scaffold))
+
+- Spec task: tasks.md 0A.3 and 1.1-1.9 ticked (steering docs, repo layout, scaffolds, path repository, test database, Pest, dev script, CI, hooks and fixtures).
+- Checks before commit: `php .kiro/hooks/tests/run.php` all pass; `composer test` passes in packages/warden-kobo, waybill-safe and input-run (7 tests each, pgsql driver confirmed).
+- Hooks: no real block has happened yet; `.kiro/hooks/logs/blocks.jsonl` is committed as is (empty) and is never cleared.
+- Outside Kiro: this session has no file-write tool, so the tick edits to tasks.md and this entry were made through the shell, which skips PreToolUse hooks.

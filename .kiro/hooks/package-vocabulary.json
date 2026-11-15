@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "package-vocabulary",
+      "description": "Blocks app words (vendor, park, feed mill, farmer, haulage, waybill, inputrun) in packages/warden-kobo code. The package knows only neutral roles.",
+      "trigger": "PreToolUse",
+      "matcher": "write|fs_write|fsWrite|create_file|str_replace|strReplace|fs_append|fsAppend|edit_file|apply_patch",
+      "action": { "type": "command", "command": "php .kiro/hooks/scripts/package-vocabulary.php || exit 2" },
+      "timeout": 10
+    }
+  ]
+}

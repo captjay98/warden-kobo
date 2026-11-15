@@ -48,7 +48,7 @@ $check = static function (string $label, bool $ok, string $detail = '') use (&$f
     }
 };
 
-foreach (['no-float-money', 'skeleton-boundary', 'migration-check', 'mcp-draft-only'] as $hook) {
+foreach (['no-float-money', 'skeleton-boundary', 'migration-check', 'mcp-draft-only', 'package-vocabulary'] as $hook) {
     $script = ".kiro/hooks/scripts/{$hook}.php";
     foreach (['violating' => 2, 'compliant' => 0] as $kind => $expected) {
         foreach (glob(".kiro/hooks/fixtures/{$hook}/{$kind}/*.php") ?: [] as $file) {

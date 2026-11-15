@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "pint-on-save",
+      "description": "Format saved PHP files in waybill-safe/ and input-run/ with the app's own Pint. Skips the package and Blade views.",
+      "trigger": "PostFileSave",
+      "matcher": "(waybill-safe|input-run)/.*\\.php$",
+      "action": { "type": "command", "command": "php .kiro/hooks/scripts/pint-on-save.php" },
+      "timeout": 30
+    }
+  ]
+}

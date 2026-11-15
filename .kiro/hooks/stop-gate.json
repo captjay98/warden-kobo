@@ -1,0 +1,19 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "stop-gate",
+      "description": "At the end of an agent turn, offer to run the hook suite. Asks first so quick questions are not slowed down.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "php .kiro/hooks/tests/run.php" },
+      "timeout": 120,
+      "confirm": {
+        "question": "Run the hook suite before you finish?",
+        "options": [
+          { "id": "run", "label": "Yes, run it", "run": true },
+          { "id": "skip", "label": "Not this time", "run": false }
+        ]
+      }
+    }
+  ]
+}

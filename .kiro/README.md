@@ -1,0 +1,55 @@
+# .kiro: how Warden + Kobo uses Kiro
+
+Every Kiro feature used here, the file that holds it, the rule it enforces and where to see it work.
+Check everything with `php .kiro/hooks/tests/run.php` (hooks) and `php .kiro/hooks/tests/ready.php` (whole `.kiro`).
+
+| Kiro feature | File | What it enforces | Evidence |
+|---|---|---|---|
+| Spec | `specs/warden-kobo/` | Requirements, design and a task list the build follows red first | `tasks.md` ticks; `docs/spec-issues.md` |
+| Steering (always) | `steering/{product,tech,structure,roles,money,boundary,mcp}.md` | Kobo/Warden/Escrow, pinned stack, neutral roles, integer kobo, skeleton boundary, draft-only MCP | read on every session |
+| Steering (fileMatch) | `steering/ui.md` | Tokens, 390px first, self-hosted fonts; loads only for views and CSS | |
+| Hook: no float money | `hooks/no-float-money.json` | No float, double or decimal money (R12.1) | `hooks/logs/blocks.jsonl` |
+| Hook: skeleton boundary | `hooks/skeleton-boundary.json` | Apps never touch ledger tables or deal state, never import each other (R12.2) | `hooks/logs/blocks.jsonl` |
+| Hook: migration check | `hooks/migration-check.json` | Money columns are `bigInteger` ending `_minor` (R12.3) | `hooks/logs/blocks.jsonl` |
+| Hook: MCP draft only | `hooks/mcp-draft-only.json` | MCP code can draft, never approve, execute or reveal a code (R12.5) | `hooks/logs/blocks.jsonl` |
+| Hook: package vocabulary | `hooks/package-vocabulary.json` | No app words in `packages/` (roles.md) | `hooks/logs/blocks.jsonl` |
+| Hook: after a spec task | `hooks/post-task-verify.json` | Runs the hook suite and `composer test` in each changed project | task output |
+| Hook: before a spec task | `hooks/pre-task-reminder.json` | Agent hook: red first, integer kobo, Clock only, never edit hooks | task output |
+| Hook: new test file | `hooks/red-first-reminder.json` | Agent hook: show the new test failing before implementing | |
+| Hook: format on save | `hooks/pint-on-save.json` | Pint on saved PHP in the two apps | |
+| Hook: end of turn | `hooks/stop-gate.json` | Offers to run the hook suite (asks first) | |
+| Custom agent: builder | `agents/builder.md` | Red-first implementer with scoped shell and write permissions | |
+| Custom agent: reviewer | `agents/reviewer.md` | Read-only review of a diff against the boundary, money and MCP rules | |
+| Skill | `skills/warden-mcp-tool/SKILL.md` | How to add an MCP tool without breaking draft-only | |
+| MCP (build time) | `settings/mcp.json` | `laravel-boost`, `postgres-readonly`, `playwright`, `warden`; commands and `${ENV}` only | `packages/warden-kobo/tests/Unit/Mcp/McpSettingsTest.php` |
+| MCP (the product) | `packages/warden-kobo/src/Mcp/` | "Your AI can draft. Only you can approve. Only Warden can pay." | tests in the package |
+
+The hooks fail closed: an unreadable payload, a script crash or a missing `php` blocks the write.
+They guard Kiro's file tools only; a write through the shell skips them, so the Pest arch tests in CI
+(`packages/warden-kobo/tests/Arch/`) are the final gate. `docs/kiro-usage-log.md` records, per task group,
+what was done with Kiro and what was done outside it.
+
+## Permissions (set these on your machine)
+
+Kiro CLI v3 keeps permissions outside the repository (`~/.kiro/settings/permissions.yaml`, or the per-workspace file under
+`~/.kiro/workspace-roots/`), so a cloned repo cannot grant itself access. A reasonable starting set:
+
+```yaml
+rules:
+  - capability: shell
+    effect: allow
+    match: ["php *", "composer *", "git status*", "git diff*", "git log*", "git add *", "docker compose *", "npm *", "npx *"]
+  - capability: fs_write
+    effect: allow
+    match: ["packages/**", "waybill-safe/**", "input-run/**", "docs/**", ".kiro/specs/**"]
+  - capability: fs_read
+    effect: deny
+    match: ["**/.env", "**/.env.*"]
+    exclude: ["**/.env.example", "**/.env.testing"]
+  - capability: mcp
+    effect: allow
+    match: ["warden/*", "laravel-boost/*", "postgres-readonly/*", "playwright/*"]
+```
+
+Kiro always asks before it writes `.kiro/hooks/**` and `.kiro/agents/**`, and never writes `.kiro/settings/**`.
+That matches the rule here: never edit a hook to get past a block; fix the code.
