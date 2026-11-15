@@ -60,3 +60,8 @@ Docker was not started in this task (as instructed); tests were verified against
 
 ## 9A.3-9A.5 Baseline gaps found in this worktree
 - HEAD commit 7843b8f says 9A.1-9A.2 landed, but `src/Ui/NoLookScanner.php`, `src/Ui/RoleViewLint.php` and `NairaFormatter::forRole()/forLedger()` are not in the tree, so `NoLookInPackageTest`, `RoleViewLintTest`, `ThemeContractTest` and `NairaFormatterRoleTest` fail at baseline. `<x-wk::money>` uses `NairaFormatter::format()` until `forRole()` exists; switch it then.
+
+## 5.2 Planner signature and the `resolve` row
+- Design 6.2 step 6 says `PayoutPlanner::plan(state, event, payload, hold)`, but task 9A.6 and its tests use `PayoutPlanner::plan(DealState, string $event, PlanInput)` with `PlanInput(payload, remainingMinor)`. Followed the tests (the more literal reading of 9A.6). `MoneyPlan` carries `captures`, `refundMinor`, `refundRef`, `freezeMinor`, `releaseFrozen` and `total()`.
+- The design 6.3 `resolve` row takes its legs from the resolver's input, so `plan()` refuses it. It belongs to task 5.6.
+- Events with no money leg (`dispatch`, `arrive`, `return_logged`) have no 6.3 row, so `plan()` refuses them; the engine (5.3) must not ask the planner for those.
