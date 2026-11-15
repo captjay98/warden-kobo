@@ -41,11 +41,11 @@ UI rules for every task below:
 
 ## 3. Schema and Kobo ledger (§3, §4)
 
-- [ ] 3.1 Write migrations for all tables in §3 with `*_minor` bigInteger money columns, `workspace_id` FKs, unique constraints (`kobo_postings (workspace_id, idempotency_key)`, `escrow_events (workspace_id, idempotency_key)`, `webhook_events`, `warden_drafts.token`, `warden_approvals.draft_id`). (R4.1, R12.3)
-- [ ] 3.2 Test then add Postgres triggers: append-only on `kobo_entries`, `kobo_postings`, `warden_approvals`, `escrow_events` (UPDATE/DELETE raise); deferred constraint trigger asserting `SUM(debit) = SUM(credit)` per posting at commit. Tests try each violation directly via SQL. (R4.2, R4.3)
-- [ ] 3.3 Test then implement `Kobo::run($key, $operation, $callback)`: transaction, deal-row then hold-row `FOR UPDATE`, replay by key returns stored result with zero rows written, unique-violation race falls back to reading the stored result. (R4.7, R4.9)
-- [ ] 3.4 Test then implement `placeHold`, `capture` (N-leg split), `refund`, `freeze`, `releaseFrozen` and `snapshot()` returning `{placed, remaining, available, frozen}`; capture/refund may draw only on `available` unless `FromFrozen`. Test: a split whose last leg fails leaves zero rows (all legs or none). (R4.4, R4.5, R4.6)
-- [ ] 3.5 Property P1 (conservation, ledger part) and P2 (idempotency, N = 1..5) over random Kobo operation sequences, including illegal ones that must change nothing. (R11.1, R11.2)
+- [x] 3.1 Write migrations for all tables in §3 with `*_minor` bigInteger money columns, `workspace_id` FKs, unique constraints (`kobo_postings (workspace_id, idempotency_key)`, `escrow_events (workspace_id, idempotency_key)`, `webhook_events`, `warden_drafts.token`, `warden_approvals.draft_id`). (R4.1, R12.3)
+- [x] 3.2 Test then add Postgres triggers: append-only on `kobo_entries`, `kobo_postings`, `warden_approvals`, `escrow_events` (UPDATE/DELETE raise); deferred constraint trigger asserting `SUM(debit) = SUM(credit)` per posting at commit. Tests try each violation directly via SQL. (R4.2, R4.3)
+- [x] 3.3 Test then implement `Kobo::run($key, $operation, $callback)`: transaction, deal-row then hold-row `FOR UPDATE`, replay by key returns stored result with zero rows written, unique-violation race falls back to reading the stored result. (R4.7, R4.9)
+- [x] 3.4 Test then implement `placeHold`, `capture` (N-leg split), `refund`, `freeze`, `releaseFrozen` and `snapshot()` returning `{placed, remaining, available, frozen}`; capture/refund may draw only on `available` unless `FromFrozen`. Test: a split whose last leg fails leaves zero rows (all legs or none). (R4.4, R4.5, R4.6)
+- [x] 3.5 Property P1 (conservation, ledger part) and P2 (idempotency, N = 1..5) over random Kobo operation sequences, including illegal ones that must change nothing. (R11.1, R11.2)
 
 ## 4. Warden gate (§5)
 
@@ -70,7 +70,7 @@ UI rules for every task below:
 
 ## 6. Codes, SMS, clock, sweeper (§6.5, §6.6, §7)
 
-- [ ] 6.1 Test then implement `Clock`, `WorkspaceClock` (offset), `FakeClock`; add an arch test forbidding `now()`/`Carbon::now()` in `src/Escrow`, `src/Warden`, `src/Kobo`. (R9.1)
+- [x] 6.1 Test then implement `Clock`, `WorkspaceClock` (offset), `FakeClock`; add an arch test forbidding `now()`/`Carbon::now()` in `src/Escrow`, `src/Warden`, `src/Kobo`. (R9.1)
 - [ ] 6.2 Test then implement `Workspace::advance(24|48|72)` affecting only that workspace's clock. (R9.4)
 - [ ] 6.3 Test then implement `CodeIssuer` and `CodeEntry`: two distinct 4-digit codes, HMAC at rest, plaintext only in the one response, reissue revokes old pair, single use, invalid outside `arrived`, five failures lock for 15 minutes, correct entry resets. Property P8. (R7.1–R7.4)
 - [ ] 6.4 Test then implement `SimulatedSmsGateway`, `sms_queued_at`, delivery when the buyer opens the drawer or when the sweeper sees `queued_at + 60s`, `sms_delivered_at = queued_at + 60s`, and the 48h pickup deadline starting at `sms_delivered_at`. (R6.2, R16.4)
