@@ -1,3 +1,21 @@
 .kiro/settings/.kirocrew-cli-settings.lock
 # regenerable from docs/ui/mocks
 docs/ui/shots/**/*.png
+
+# kirocrew
+.kiro/settings/.kirocrew-cli-settings.lock
+
+# env
+.env
+.env.*
+!.env.example
+
+# dependencies
+vendor/
+node_modules/
+
+# Playwright output
+test-results/
+playwright-report/
+playwright/.cache/
+blob-report/
