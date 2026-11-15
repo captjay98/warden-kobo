@@ -18,3 +18,26 @@ recorded so 1.5 does not pick 5.x.
 The package `composer.json` carries `"version": "0.1.0"` so the apps can require an exact pin
 (`0.1.0`) from a path repository instead of a dev branch constraint. Composer advises against a
 hard-coded version for registry packages; it is the literal way to satisfy "pins are exact" for a path repo.
+
+## 1.5 Pest 4.7.8 conflicts with PHPUnit 12.5.44
+
+Task 1.2 pinned `phpunit/phpunit` 12.5.44 in the apps. Pest 4.7.8 declares `conflicts: phpunit/phpunit >12.5.33`,
+so composer refuses the pair. Suggested fix: pin PHPUnit 12.5.33 with Pest 4.7.8 (done in all three projects).
+Revisit when a Pest 4.x release lifts the conflict.
+
+## 1.4 `.env.testing` is ignored by the root `.gitignore`
+
+Task 1.1 ignores `.env*` except `.env.example`, which would leave the `.env.testing` files that task 1.4 requires untracked.
+Suggested fix: also allow `.env.testing` (added `!.env.testing` to the root `.gitignore`). The files hold local test settings
+and a test-only `APP_KEY`, no real secrets.
+
+## 1.4 Package needs a Laravel test harness
+
+The package has no application of its own, but its Kobo/Warden/Escrow tests need real Postgres through Laravel's database layer.
+Suggested fix: `orchestra/testbench` 11.3.0 as a dev dependency of the package (`tests/TestCase.php`).
+
+## 1.4 Docker Compose and an already-running local Postgres
+
+`docker-compose.yml` binds 127.0.0.1:5432. A developer who already runs Postgres on that port should skip compose and create
+the `wk_*` databases listed in `docker/postgres/init/01-databases.sql` by hand; compose only runs that file on a fresh volume.
+Docker was not started in this task (as instructed); tests were verified against an existing local Postgres 5432.

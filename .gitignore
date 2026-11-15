@@ -9,6 +9,7 @@ docs/ui/shots/**/*.png
 .env
 .env.*
 !.env.example
+!.env.testing
 
 # dependencies
 vendor/
