@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "skeleton-boundary",
+      "trigger": "PreToolUse",
+      "matcher": "write|fs_write|fsWrite|create_file|str_replace|strReplace|fs_append|fsAppend|edit_file|apply_patch",
+      "action": { "type": "command", "command": "php .kiro/hooks/scripts/skeleton-boundary.php || exit 2" },
+      "timeout": 10
+    }
+  ]
+}

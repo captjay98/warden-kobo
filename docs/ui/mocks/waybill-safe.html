@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WaybillSafe mocks</title>
+<script>
+  // Set the theme before first paint: saved choice, else the system setting.
+  (function(){var t=null;try{t=localStorage.getItem('wb-theme')}catch(e){}
+    if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    document.documentElement.setAttribute('data-theme',t)})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  WaybillSafe, final look: the motor-park waybill as quiet product UI.
+  Cool white ground, chrome yellow (always with black text) for the primary action, release green, stop red.
+  12px corners (8px small), 1px rules, a soft shadow. Brand moments only: the tear-off waybill (header, dashed tear line,
+  stub), the stamps, and the two code slips. Console: near-black panels with plain titles.
+  Every colour, size and space is a token in :root. Build from the tokens, not from literal values.
+  Light theme only is built; the dark theme and the theme toggle here are review aids.
+-->
+<style>
+  :root{
+    /* colour */
+    --ground:#f5f6f7; --paper:#ffffff; --ink:#15171a; --muted:#5a6068; --hair:#e2e5e8;
+    --yellow:#ffc20e; --yellow-soft:#fff6d6; --yellow-deep:#7a5a00;
+    --ok:#0a6b3a; --ok-soft:#e3f4ea; --stop:#c4122f; --stop-soft:#fdebee;
+    --board:#1a1c1f; --board-2:#212326; --board-line:#34373b; --board-text:#eceef0; --board-muted:#a6adb5; --well:#121315;
+    --backdrop:#e6e8ea;
+    /* bars are light in light theme; chrome stays dark for the ticket header, clock and console */
+    --bar:#ffffff; --on-bar:#15171a;
+    --chrome:#15171a; --on-chrome:#ffffff; --on-yellow:#15171a;
+    --edge:#d3d7db; --strong:#15171a; --edge-shadow:rgba(21,23,26,.12); --bezel:#2a2d31; --tape:#fbfbf9; --stamp-bg:rgba(255,255,255,.7);
+    --lamp-ok:#35d07f; --lamp-stop:#ff5a6e; --on-ok:#ffffff; --on-stop:#ffffff;
+    color-scheme:light;
+    /* type */
+    --f-head:"Barlow Condensed","Arial Narrow",sans-serif;
+    --f-body:"Barlow",system-ui,sans-serif;
+    --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+    --t-xs:13px; --t-sm:14px; --t-md:16px; --t-lg:20px; --t-xl:28px; --t-2xl:40px; --t-code:52px;
+    /* space and shape: hairlines and soft shadows; strong rules only on the ticket header and primary action */
+    --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
+    --r:12px; --r-sm:8px; --rule:1px; --shadow:0 1px 2px rgba(21,23,26,.06),0 6px 18px rgba(21,23,26,.08);
+    /* touch */
+    --tap:56px;
+  }
+
+  /* Dark theme: designed, not inverted.
+     Depth comes from surface lightness (backdrop < ground < card < raised < overlay), not shadows or heavy rules.
+     Neutrals are near-true grey; text is one white at three opacities (92 / 68 / 48).
+     Yellow, green and red become tonal containers with a soft foreground; yellow stays solid only on the primary action.
+     The tear-off ticket and the two code slips stay paper-light: the lightest objects on a dark desk. */
+  :root[data-theme="dark"]{
+    --backdrop:#0b0c0d; --ground:#131415; --paper:#1c1d1f; --raised:#252729; --overlay:#2d2f32;
+    --ink:rgba(255,255,255,.92); --muted:rgba(255,255,255,.68); --faint:rgba(255,255,255,.48); --hair:rgba(255,255,255,.08);
+    --yellow:#f2c230; --yellow-soft:#272313; --yellow-deep:#ecd283; --yellow-line:rgba(242,194,48,.34);
+    --ok:#74d3a4; --ok-soft:#15271e; --stop:#f5a0a8; --stop-soft:#2f1d20;
+    --board:#131415; --board-2:#1c1d1f; --board-line:rgba(255,255,255,.09); --board-text:rgba(255,255,255,.92); --board-muted:rgba(255,255,255,.68); --well:#0e0f10;
+    --bar:#131415; --on-bar:rgba(255,255,255,.92);
+    --chrome:#0e0f10; --on-chrome:rgba(255,255,255,.92);
+    --edge:rgba(255,255,255,.1); --strong:rgba(255,255,255,.2); --edge-shadow:rgba(0,0,0,.4); --bezel:#222426; --tape:#1c1d1f; --stamp-bg:rgba(255,255,255,.8);
+    --lamp-ok:#74d3a4; --lamp-stop:#f5a0a8; --on-ok:#06130c; --on-stop:#2a0c11;
+    --shadow:0 0 0 1px rgba(255,255,255,.04),0 18px 44px rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+  :root{--raised:var(--paper); --faint:var(--muted); --yellow-line:var(--edge)}
+  .theme-toggle{position:fixed;top:var(--s4);right:var(--s4);z-index:10;min-height:44px;display:flex;align-items:center;gap:var(--s2);
+    padding:0 var(--s4);border-radius:99px;border:2px solid var(--edge);background:var(--paper);color:var(--ink);font:inherit;font-weight:600;font-size:var(--t-sm);cursor:pointer;
+    box-shadow:0 4px 12px rgba(0,0,0,.2)}
+  .theme-toggle:hover{background:var(--yellow-soft)}
+  .theme-toggle .moon{display:none}
+  :root[data-theme="dark"] .theme-toggle .sun{display:none}
+  :root[data-theme="dark"] .theme-toggle .moon{display:block}
+  :focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--backdrop);color:var(--ink);font-family:var(--f-body);font-size:var(--t-md)}
+  .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .sheet{padding:40px 48px 80px}
+  .sheet h1{font-family:var(--f-head);font-weight:800;font-size:var(--t-xl);text-transform:uppercase;letter-spacing:.04em;margin:0 0 var(--s1)}
+  .sheet .sub{color:var(--muted);margin:0 0 var(--s8);font-size:var(--t-sm)}
+  .label{font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted);margin:0 0 var(--s2);text-transform:uppercase;letter-spacing:.08em}
+  .row{display:flex;gap:36px;flex-wrap:wrap;align-items:flex-start;margin-bottom:56px}
+
+  /* ---------- phone ---------- */
+  .phone{width:390px;height:844px;background:var(--ground);border-radius:34px;overflow:hidden;
+    box-shadow:0 0 0 10px var(--bezel),0 24px 50px rgba(0,0,0,.28);display:flex;flex-direction:column}
+  .status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:var(--t-sm);font-weight:600;background:var(--chrome);color:#fff}
+  .status span{display:flex;gap:var(--s1);align-items:center}
+  .appbar{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s5) var(--s3);background:var(--chrome);color:#fff;border-bottom:var(--rule) solid var(--yellow)}
+  .logo{width:32px;height:32px;border-radius:var(--r);background:var(--yellow);color:var(--on-yellow);display:grid;place-items:center;font-family:var(--f-head);font-weight:800;font-size:22px;flex:none}
+  .appbar b{font-family:var(--f-head);font-weight:700;font-size:var(--t-lg);text-transform:uppercase;letter-spacing:.05em}
+  .appbar span.no{margin-left:auto;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--yellow);border:2px solid var(--yellow);padding:2px var(--s2)}
+  .scroll{flex:1;overflow:hidden;padding:var(--s4) var(--s4) var(--s3);display:flex;flex-direction:column;gap:var(--s3)}
+  .footer{font-size:var(--t-xs);color:var(--muted);text-align:center;padding:var(--s2) var(--s5) var(--s3);border-top:2px solid var(--edge);background:var(--paper)}
+
+  /* waybill ticket */
+  .waybill{background:var(--paper);border:var(--rule) solid var(--edge);border-bottom:0;position:relative;box-shadow:var(--shadow);margin-bottom:var(--s3)}
+  .wb-head{background:var(--chrome);color:var(--yellow);display:flex;justify-content:space-between;align-items:center;padding:var(--s2) var(--s3);font-family:var(--f-head);font-weight:700;font-size:var(--t-md);letter-spacing:.12em;text-transform:uppercase}
+  .wb-head .num{font-family:var(--f-mono);font-weight:500;font-size:var(--t-xs);letter-spacing:.04em;color:#fff}
+  .wb-body{padding:var(--s3) var(--s4) var(--s4)}
+  .kicker{font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+  .item{font-family:var(--f-head);font-weight:700;font-size:var(--t-xl);line-height:1.05;margin:var(--s1) 0 0;text-transform:uppercase}
+  .route{display:grid;grid-template-columns:1fr auto 1fr;gap:var(--s2);align-items:center;margin-top:var(--s3)}
+  .route b{font-family:var(--f-head);font-weight:800;font-size:var(--t-lg);line-height:1;text-transform:uppercase;display:block}
+  .route small{font-size:var(--t-xs);color:var(--muted);display:block}
+  .route .to{text-align:right}
+  .route .arrow{width:56px;border-top:var(--rule) solid var(--edge);position:relative}
+  .route .arrow:after{content:"";position:absolute;right:-2px;top:-8px;border:6px solid transparent;border-left:10px solid var(--edge);border-right:0}
+  .tear{position:relative;border-top:2px dashed var(--edge);margin:0}
+  .tear .ic{position:absolute;top:-11px;left:var(--s3);width:20px;height:20px;background:var(--paper);color:var(--ink);padding:0 2px;box-sizing:content-box}
+  .wb-stub{background:var(--yellow-soft);padding:var(--s3) var(--s4) var(--s5);position:relative}
+  .wb-stub:after{content:"";position:absolute;left:calc(var(--rule) * -1);right:calc(var(--rule) * -1);bottom:-1px;height:10px;
+    background:linear-gradient(135deg,var(--ground) 50%,transparent 50%) 0 0/16px 10px,linear-gradient(225deg,var(--ground) 50%,transparent 50%) 0 0/16px 10px}
+  .stubside{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-mono);font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:var(--s1)}
+  .money{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--t-md);padding:var(--s1) 0}
+  .money.total{font-family:var(--f-head);font-weight:800;font-size:var(--t-xl);text-transform:uppercase;border-top:var(--rule) solid var(--edge);margin-top:var(--s2);padding-top:var(--s2)}
+  .num{font-family:var(--f-mono);font-weight:500}
+  .money.total .num{font-weight:600}
+  .stamp{position:absolute;border:var(--rule) solid var(--stop);color:var(--stop);font-family:var(--f-head);font-weight:800;font-size:var(--t-lg);
+    letter-spacing:.12em;text-transform:uppercase;padding:2px var(--s2);transform:rotate(-7deg);background:var(--stamp-bg)}
+  .stamp.ok{border-color:var(--ok);color:var(--ok)}
+
+  .steps{display:flex;flex-direction:column;gap:var(--s3)}
+  .step{display:flex;gap:var(--s3);font-size:var(--t-md);line-height:1.3}
+  .step i{flex:none;width:28px;height:28px;background:var(--yellow);border:2px solid var(--edge);color:var(--on-yellow);font-style:normal;display:grid;place-items:center;font-family:var(--f-head);font-weight:800;font-size:var(--t-md)}
+  .note{font-size:var(--t-sm);color:var(--muted);line-height:1.35;margin:0}
+  .fp{font-family:var(--f-mono);font-size:var(--t-xs);color:var(--ink);background:var(--paper);border:2px dashed var(--edge);padding:var(--s2) var(--s3);line-height:1.4}
+  .btn{display:flex;align-items:center;justify-content:center;gap:var(--s2);width:100%;min-height:var(--tap);border:var(--rule) solid var(--edge);border-radius:var(--r);font:inherit;font-family:var(--f-head);font-weight:800;font-size:var(--t-lg);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  .btn.primary{background:var(--yellow);color:var(--on-yellow);box-shadow:var(--shadow)}
+  .btn.ghost{background:var(--paper);color:var(--ink)}
+  .field{display:flex;flex-direction:column;gap:var(--s1)}
+  .field label{font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .field .in{min-height:48px;border:2px solid var(--edge);background:var(--paper);border-radius:var(--r);padding:var(--s3);font-size:var(--t-md);font-weight:500}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+
+  .banner{background:var(--yellow);color:var(--on-yellow);border:var(--rule) solid var(--edge);padding:var(--s3) var(--s4);display:flex;gap:var(--s3);align-items:flex-start}
+  .banner .ic{width:28px;height:28px;margin-top:2px}
+  .banner b{display:block;font-family:var(--f-head);font-weight:800;font-size:var(--t-lg);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+  .banner p{margin:0;font-size:var(--t-sm);line-height:1.35;font-weight:500}
+
+  /* stamped code slips */
+  .slip{position:relative;background:var(--paper);border:var(--rule) solid;padding:var(--s3) var(--s4)}
+  .slip.ok{border-color:var(--ok)} .slip.no{border-color:var(--stop)}
+  .slip .t{font-family:var(--f-head);font-weight:800;font-size:var(--t-md);text-transform:uppercase;letter-spacing:.1em}
+  .slip.ok .t,.slip.ok .digits{color:var(--ok)} .slip.no .t,.slip.no .digits{color:var(--stop)}
+  .slip .when{font-size:var(--t-sm);font-weight:600}
+  .slip .digits{font-family:var(--f-mono);font-size:var(--t-code);font-weight:600;letter-spacing:.2em;line-height:1.1;margin:var(--s1) 0}
+  .slip p{margin:0;font-size:var(--t-sm);line-height:1.35}
+  .slip .stamp{right:var(--s3);top:var(--s3);font-size:var(--t-md)}
+  .clock{display:flex;justify-content:space-between;align-items:center;font-size:var(--t-sm);background:var(--chrome);color:#fff;padding:var(--s3) var(--s4)}
+  .clock .num{font-size:var(--t-lg);font-weight:600;color:var(--yellow)}
+
+  /* driver keypad, sunlight sized */
+  .boxes{display:flex;gap:var(--s3);justify-content:center;margin:var(--s1) 0}
+  .boxes div{width:64px;height:76px;border:var(--rule) solid var(--edge);background:var(--paper);display:grid;place-items:center;font-family:var(--f-mono);font-size:36px;font-weight:600}
+  .boxes div.cur{background:var(--yellow-soft);box-shadow:inset 0 -6px 0 var(--yellow)}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+  .pad div{height:64px;background:var(--paper);border:var(--rule) solid var(--edge);box-shadow:0 4px 0 var(--edge-shadow);display:grid;place-items:center;font-family:var(--f-mono);font-size:var(--t-xl);font-weight:600}
+  .pad div.k{background:var(--chrome);color:#fff;font-family:var(--f-head);font-size:var(--t-md);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+
+  .lamp{display:inline-flex;align-items:center;gap:var(--s2);font-family:var(--f-mono);font-size:var(--t-xs);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .lamp:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 2px var(--board),0 0 8px var(--yellow)}
+  .lamp.ok:before{background:var(--lamp-ok);box-shadow:0 0 0 2px var(--board),0 0 8px var(--lamp-ok)}
+  .lamp.off:before{background:var(--board-line);box-shadow:0 0 0 2px var(--board)}
+  .lamp.stop:before{background:var(--lamp-stop);box-shadow:0 0 0 2px var(--board),0 0 8px var(--lamp-stop)}
+
+  /* ---------- console: dispatch board ---------- */
+  .console{width:1366px;height:768px;background:var(--board);color:var(--board-text);overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;position:relative;font-size:var(--t-sm)}
+  .ctop{height:56px;background:var(--chrome);color:#fff;display:flex;align-items:center;gap:var(--s4);padding:0 var(--s5);border-bottom:var(--rule) solid var(--yellow);flex:none}
+  .ctop .logo{width:30px;height:30px}
+  .ctop b{font-family:var(--f-head);font-weight:800;font-size:var(--t-lg);letter-spacing:.08em;text-transform:uppercase}
+  .ctop .sp{flex:1}
+  .chip{border:2px solid var(--board-line);padding:4px var(--s3);font-family:var(--f-mono);font-size:var(--t-xs)}
+  .seg{display:flex;border:2px solid var(--board-line)}
+  .seg span{padding:4px var(--s3);font-family:var(--f-mono);font-size:var(--t-xs)} .seg .on{background:var(--yellow);color:var(--on-yellow);font-weight:600}
+  .ctop a{color:var(--yellow);text-decoration:none;font-weight:700;font-family:var(--f-head);font-size:var(--t-md);letter-spacing:.06em;text-transform:uppercase}
+  .roles{display:flex;gap:var(--s1);padding:var(--s2) var(--s5) 0;background:var(--board);border-bottom:2px solid var(--board-line);flex:none}
+  .roles span{padding:var(--s2) var(--s4);font-family:var(--f-head);font-weight:700;font-size:var(--t-md);letter-spacing:.06em;text-transform:uppercase;color:var(--board-muted);border:2px solid transparent;border-bottom:0;display:flex;gap:var(--s2);align-items:center}
+  .roles span.on{background:var(--yellow);color:var(--on-yellow)}
+  .roles em{margin-left:auto;font-style:normal;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--board-muted);align-self:center;padding-bottom:var(--s2)}
+  .cbody{flex:1;display:grid;grid-template-columns:36% 64%;min-height:0}
+  .left{border-right:2px solid var(--board-line);padding:var(--s4);display:flex;justify-content:center;background:var(--board-2);min-height:0}
+  .mini{width:100%;max-width:400px;background:var(--ground);color:var(--ink);border:var(--rule) solid var(--yellow);padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3);overflow:hidden;align-self:flex-start}
+  .mini .boxes div{width:56px;height:64px;font-size:30px}
+  .mini .pad div{height:52px;font-size:22px}
+  .mini .waybill{margin-bottom:0}
+  .right{display:flex;flex-direction:column;gap:var(--s3);padding:var(--s4);min-height:0;overflow:hidden}
+  .panel{background:var(--board);border:2px solid var(--board-line);padding:var(--s3) var(--s4);min-height:0}
+  .panel h3{margin:0 0 var(--s2);font-family:var(--f-head);font-weight:700;font-size:var(--t-md);letter-spacing:.1em;text-transform:uppercase;color:var(--yellow);display:flex;align-items:center;gap:var(--s3)}
+  .panel h3 small{margin-left:auto;font-weight:400;color:var(--board-muted);font-family:var(--f-mono);font-size:var(--t-xs);letter-spacing:0;text-transform:none}
+  .tl{display:flex;align-items:flex-start;font-family:var(--f-mono);font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.04em}
+  .tl div{flex:1;text-align:center;position:relative;padding-top:20px;color:var(--board-muted)}
+  .tl div:before{content:"";position:absolute;top:2px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--board-line)}
+  .tl div:after{content:"";position:absolute;top:7px;left:calc(50% + 10px);right:calc(-50% + 10px);border-top:2px solid var(--board-line)}
+  .tl div:last-child:after{display:none}
+  .tl div.done{color:var(--board-text)} .tl div.done:before{background:#35d07f} .tl div.done:after{border-color:#35d07f}
+  .tl div.now{color:var(--yellow);font-weight:600} .tl div.now:before{background:var(--yellow);box-shadow:0 0 0 3px var(--board),0 0 0 5px var(--yellow)}
+  .dl{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin-top:var(--s3);font-size:var(--t-xs);color:var(--board-muted)}
+  .dl div{border:2px solid var(--board-line);padding:var(--s2) var(--s3)}
+  .dl div b{display:block;font-family:var(--f-mono);font-size:var(--t-md);color:var(--board-text);font-weight:500;margin-top:2px}
+  .insp{display:grid;grid-template-columns:1.1fr 1fr;gap:var(--s4)}
+  pre{margin:0;font-family:var(--f-mono);font-size:var(--t-xs);line-height:1.5;background:var(--well);color:var(--board-text);padding:var(--s3);overflow:hidden;border:2px solid var(--board-line)}
+  pre .k{color:var(--yellow)} pre .n{color:#7fe0ae}
+  .checks{display:flex;flex-direction:column;gap:var(--s2);font-size:var(--t-xs);line-height:1.35}
+  .checks div{display:flex;gap:var(--s2);align-items:flex-start}
+  .checks .ic{width:16px;height:16px;color:#35d07f;margin-top:1px}
+  .hash{font-family:var(--f-mono);font-size:var(--t-xs);word-break:break-all;background:var(--well);padding:var(--s2) var(--s3);border:2px solid var(--board-line)}
+
+  /* ledger printed like a till tape */
+  .tape{background:var(--tape);color:var(--ink);padding:var(--s3) var(--s4);font-family:var(--f-mono);position:relative;border-left:var(--rule) solid var(--edge);border-right:var(--rule) solid var(--edge)}
+  .tape:after{content:"";position:absolute;left:-3px;right:-3px;bottom:-9px;height:9px;
+    background:linear-gradient(135deg,var(--board) 50%,transparent 50%) 0 0/14px 9px,linear-gradient(225deg,var(--board) 50%,transparent 50%) 0 0/14px 9px}
+  .tape h3{color:var(--ink)} .tape h3 small{color:var(--muted)}
+  .bal{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3);margin-bottom:var(--s2);font-size:var(--t-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .bal b{display:block;color:var(--ink);font-size:var(--t-md);font-weight:600;letter-spacing:0}
+  table{width:100%;border-collapse:collapse;font-size:var(--t-xs)}
+  th{text-align:left;color:var(--muted);font-weight:500;border-bottom:2px solid var(--edge);padding:4px var(--s2);text-transform:uppercase;letter-spacing:.04em}
+  td{padding:5px var(--s2);border-bottom:1px dashed var(--hair)}
+  td.r,th.r{text-align:right}
+  .drawers{height:56px;flex:none;border-top:var(--rule) solid var(--yellow);background:var(--chrome);display:flex;align-items:center;gap:var(--s3);padding:0 var(--s5)}
+  .drawers .d{border:2px solid var(--board-line);padding:6px var(--s3);font-family:var(--f-head);font-weight:700;font-size:var(--t-md);letter-spacing:.06em;text-transform:uppercase;color:#fff}
+  .drawers .tm{display:flex;gap:var(--s1);align-items:center;font-family:var(--f-head);font-weight:700;font-size:var(--t-md);letter-spacing:.06em;text-transform:uppercase}
+  .drawers .tm span{font-family:var(--f-mono);font-size:var(--t-xs);border:2px solid var(--board-line);padding:4px var(--s2);font-weight:500;letter-spacing:0}
+  .drawers .foot{font-size:var(--t-xs);color:var(--board-muted)}
+  .drawers .break{margin-left:auto;background:var(--stop);color:var(--on-stop);border-color:var(--on-stop)}
+
+  /* ---------- break it ---------- */
+  .overlay{position:absolute;inset:56px 0 0 0;background:rgba(11,12,14,.7);display:flex;align-items:flex-end}
+  .sheetx{background:var(--ground);color:var(--ink);width:100%;border-top:var(--rule) solid var(--yellow);padding:var(--s5) var(--s6) var(--s6)}
+  .sheetx h2{margin:0;font-family:var(--f-head);font-weight:800;font-size:var(--t-xl);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:var(--s3)}
+  .sheetx h2 .tag{font-family:var(--f-mono);font-size:var(--t-xs);font-weight:500;letter-spacing:.04em;background:var(--chrome);color:var(--yellow);padding:4px var(--s3)}
+  .sheetx h2 small{font-family:var(--f-body);font-size:var(--t-sm);color:var(--muted);font-weight:400;margin-left:auto;text-transform:none;letter-spacing:0}
+  .vs{display:grid;grid-template-columns:280px 1fr 1fr;margin-top:var(--s4);border:var(--rule) solid var(--edge);background:var(--paper)}
+  .vs > div{padding:var(--s3) var(--s4);border-bottom:2px solid var(--edge);font-size:var(--t-sm)}
+  .vs .h{background:var(--chrome);color:#fff;font-family:var(--f-head);font-weight:700;font-size:var(--t-md);letter-spacing:.08em;text-transform:uppercase}
+  .vs .h.naive{background:var(--stop);color:var(--on-stop)} .vs .h.wk{background:var(--ok);color:var(--on-ok)}
+  .vs .sc b{display:block;font-size:var(--t-md)} .vs .sc span{color:var(--muted);font-size:var(--t-sm)}
+  .vs .res b{font-family:var(--f-mono);font-size:var(--t-lg);display:block;font-weight:600}
+  .vs .res span{font-size:var(--t-sm);color:var(--muted);line-height:1.35;display:block;margin-top:2px}
+  .vs .bad{background:var(--stop-soft)} .vs .bad b{color:var(--stop)}
+  .vs .good{background:var(--ok-soft)} .vs .good b{color:var(--ok)}
+  .vs .last{border-bottom:0}
+  .run{border:2px solid var(--edge);padding:4px var(--s3);font-family:var(--f-head);font-weight:700;font-size:var(--t-sm);letter-spacing:.06em;text-transform:uppercase;background:var(--paper);display:inline-block;margin-top:var(--s2)}
+
+  /* ---------- product refinement: standard chrome around a few brand moments ----------
+     Brand moments kept: the tear-off ticket (header, tear line, stub) and the two code slips.
+     Everything else is quiet product UI: hairlines, soft shadow, 12px corners, yellow only as accent. */
+  .status{background:var(--bar);color:var(--on-bar)}
+  .appbar{background:var(--bar);color:var(--on-bar);border-bottom:1px solid var(--hair);padding:var(--s2) var(--s5) var(--s3)}
+  .appbar b{font-family:var(--f-body);font-weight:600;font-size:var(--t-md);text-transform:none;letter-spacing:0}
+  .appbar span.no{color:var(--muted);border:1px solid var(--hair);border-radius:var(--r-sm);padding:2px var(--s2)}
+  .logo{border-radius:var(--r-sm)}
+  .footer{border-top:1px solid var(--hair);background:var(--paper)}
+
+  .waybill{border:1px solid var(--edge);border-radius:var(--r) var(--r) 0 0}
+  .wb-head{border-radius:calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0;border-bottom:3px solid var(--yellow);font-size:var(--t-sm);letter-spacing:.1em}
+  .wb-stub{background:var(--yellow-soft)}
+  .item{text-transform:none;letter-spacing:0}
+  .route b{text-transform:none}
+  .route .arrow{border-top:2px solid var(--ink)}
+  .route .arrow:after{border-left-color:var(--ink)}
+  .tear{border-top:2px dashed var(--muted)}
+  .money.total{text-transform:none;border-top:1px solid var(--edge)}
+  .kicker,.stubside,.field label{font-family:var(--f-body);font-size:var(--t-xs);text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)}
+  .stamp{border-width:2px;border-radius:6px}
+
+  .step i{border:0;border-radius:var(--r-sm)}
+  .fp{border:1px dashed var(--edge);border-radius:var(--r-sm)}
+  .btn{border:1px solid var(--edge);border-radius:var(--r);font-family:var(--f-body);font-weight:600;font-size:var(--t-md);letter-spacing:0;text-transform:none}
+  .btn.primary{border-color:transparent;box-shadow:none}
+  .btn.primary:hover{filter:brightness(.96)}
+  .field .in{border:1px solid var(--edge);border-radius:var(--r-sm)}
+
+  .banner{background:var(--yellow-soft);color:var(--ink);border:1px solid var(--edge);border-radius:var(--r)}
+  .banner .ic{color:var(--yellow-deep)}
+  .banner b{font-family:var(--f-body);font-size:var(--t-md);font-weight:600;text-transform:none;letter-spacing:0}
+  .slip{border-width:2px;border-radius:var(--r)}
+  .clock{border-radius:var(--r)}
+  .boxes div{border:1px solid var(--edge);border-radius:var(--r)}
+  .boxes div.cur{border-color:var(--yellow);box-shadow:inset 0 -4px 0 var(--yellow)}
+  .pad div{border:1px solid var(--edge);border-radius:var(--r);box-shadow:none}
+  .pad div.k{background:var(--ground);color:var(--ink);font-family:var(--f-body);font-weight:600;letter-spacing:0;text-transform:none}
+
+  .lamp{font-family:var(--f-body);font-size:var(--t-xs);font-weight:600;text-transform:none;letter-spacing:0}
+  .lamp:before,.lamp.ok:before,.lamp.stop:before{box-shadow:none}
+
+  /* console: plain panels */
+  .console{border-radius:var(--r);box-shadow:var(--shadow)}
+  .ctop{border-bottom:1px solid var(--board-line)}
+  .ctop b{font-family:var(--f-body);font-weight:600;font-size:var(--t-md);letter-spacing:0;text-transform:none}
+  .ctop a{font-family:var(--f-body);font-weight:600;font-size:var(--t-sm);letter-spacing:0;text-transform:none}
+  .chip{border:1px solid var(--board-line);border-radius:var(--r-sm)}
+  .seg{border:1px solid var(--board-line);border-radius:var(--r-sm);overflow:hidden}
+  .roles{border-bottom:1px solid var(--board-line)}
+  .roles span{font-family:var(--f-body);font-weight:500;font-size:var(--t-sm);letter-spacing:0;text-transform:none;border:0;border-bottom:2px solid transparent}
+  .roles span.on{background:transparent;color:var(--board-text);font-weight:600;border-bottom-color:var(--yellow)}
+  .left{border-right:1px solid var(--board-line)}
+  .mini{border:1px solid var(--edge);border-radius:16px}
+  .panel{background:var(--board-2);border:1px solid var(--board-line);border-radius:var(--r)}
+  .panel h3{font-family:var(--f-body);font-weight:600;font-size:var(--t-sm);letter-spacing:0;text-transform:none;color:var(--board-text)}
+  .tl{font-family:var(--f-body);text-transform:none;letter-spacing:0;font-size:var(--t-xs)}
+  .dl div{border:1px solid var(--board-line);border-radius:var(--r-sm)}
+  pre{border:1px solid var(--board-line);border-radius:var(--r-sm)}
+  .hash{border:1px solid var(--board-line);border-radius:var(--r-sm)}
+  .tape{background:var(--board-2);color:var(--board-text);border:1px solid var(--board-line);border-radius:var(--r)}
+  .tape:after{display:none}
+  .tape h3{color:var(--board-text)} .tape h3 small{color:var(--board-muted)}
+  .bal{color:var(--board-muted);text-transform:none;letter-spacing:0}
+  .bal b{color:var(--board-text)}
+  th{color:var(--board-muted);border-bottom:1px solid var(--board-line);text-transform:none;letter-spacing:0}
+  td{border-bottom:1px solid var(--board-line)}
+  .drawers{border-top:1px solid var(--board-line)}
+  .drawers .d,.drawers .tm{font-family:var(--f-body);font-weight:600;font-size:var(--t-sm);letter-spacing:0;text-transform:none}
+  .drawers .d{border:1px solid var(--board-line);border-radius:var(--r-sm)}
+  .drawers .tm span{border:1px solid var(--board-line);border-radius:var(--r-sm)}
+  .drawers .break{border-color:transparent}
+
+  /* break it */
+  .sheetx{border-top:1px solid var(--edge);border-radius:16px 16px 0 0}
+  .sheetx h2{font-family:var(--f-body);font-weight:600;font-size:var(--t-lg);letter-spacing:0;text-transform:none}
+  .sheetx h2 .tag{border-radius:var(--r-sm)}
+  .vs{border:1px solid var(--edge);border-radius:var(--r);overflow:hidden}
+  .vs > div{border-bottom:1px solid var(--edge)}
+  .vs .h{font-family:var(--f-body);font-weight:600;font-size:var(--t-sm);letter-spacing:0;text-transform:none}
+  .run{border:1px solid var(--edge);border-radius:var(--r-sm);font-family:var(--f-body);font-weight:600;letter-spacing:0;text-transform:none}
+
+  /* ---- dark: structural decisions (not a colour swap) ---- */
+  /* Ticket and slips stay paper-light: scoped light tokens, the brightest objects on the page. */
+  :root[data-theme="dark"] .waybill,:root[data-theme="dark"] .slip{
+    --paper:#f3f4f5; --ink:#15171a; --muted:#565c63; --edge:#d3d7db; --hair:#e2e5e8;
+    --yellow-soft:#fff3c4; --ok:#0a6b3a; --ok-soft:#e3f4ea; --stop:#b81230; --stop-soft:#fdebee; --stamp-bg:rgba(255,255,255,.75);
+    color:var(--ink)}
+  :root[data-theme="dark"] .waybill{box-shadow:0 10px 30px rgba(0,0,0,.5);border-color:transparent}
+  :root[data-theme="dark"] .slip{border-color:var(--ok)}
+  :root[data-theme="dark"] .slip.no{border-color:var(--stop)}
+  :root[data-theme="dark"] .phone{box-shadow:0 0 0 7px var(--bezel),var(--shadow)}
+  :root[data-theme="dark"] .status,:root[data-theme="dark"] .appbar{background:var(--ground);color:var(--on-bar)}
+  :root[data-theme="dark"] .appbar{border-color:var(--hair)}
+  :root[data-theme="dark"] .footer{background:var(--ground);border-color:var(--hair)}
+  :root[data-theme="dark"] .banner{background:var(--yellow-soft);border-color:var(--yellow-line)}
+  :root[data-theme="dark"] .btn.ghost{background:transparent;border-color:var(--hair);color:var(--ink)}
+  :root[data-theme="dark"] .btn.primary{box-shadow:none}
+  :root[data-theme="dark"] .field .in{background:var(--paper);border-color:transparent}
+  :root[data-theme="dark"] .fp{background:var(--raised);border-color:var(--hair)}
+  :root[data-theme="dark"] .step i{background:var(--yellow-soft);color:var(--yellow);border:1px solid var(--yellow-line)}
+  :root[data-theme="dark"] .boxes div{background:var(--paper);border-color:transparent}
+  :root[data-theme="dark"] .boxes div.cur{background:var(--yellow-soft);border-color:var(--yellow-line);box-shadow:inset 0 -3px 0 var(--yellow)}
+  :root[data-theme="dark"] .pad div{background:var(--raised);border-color:transparent}
+  :root[data-theme="dark"] .pad div.k{background:transparent;color:var(--muted)}
+  :root[data-theme="dark"] .clock{background:var(--paper);color:var(--ink)}
+  :root[data-theme="dark"] .logo{background:var(--yellow-soft);color:var(--yellow);border:1px solid var(--yellow-line)}
+  :root[data-theme="dark"] .theme-toggle{background:var(--raised);border:1px solid var(--hair);box-shadow:none}
+  :root[data-theme="dark"] .theme-toggle:hover{background:var(--overlay)}
+  /* console */
+  :root[data-theme="dark"] .console{background:var(--ground);box-shadow:var(--shadow)}
+  :root[data-theme="dark"] .ctop,:root[data-theme="dark"] .roles,:root[data-theme="dark"] .drawers{background:var(--ground)}
+  :root[data-theme="dark"] .ctop a{color:var(--yellow)}
+  :root[data-theme="dark"] .left{background:var(--well);border-color:var(--hair)}
+  :root[data-theme="dark"] .mini{background:var(--ground);border-color:var(--hair)}
+  :root[data-theme="dark"] .panel,:root[data-theme="dark"] .tape{background:var(--paper);border-color:transparent}
+  :root[data-theme="dark"] .panel h3{color:var(--ink)}
+  :root[data-theme="dark"] .seg .on{background:var(--yellow-soft);color:var(--yellow)}
+  :root[data-theme="dark"] .tl div.done:before{background:var(--lamp-ok)}
+  :root[data-theme="dark"] .tl div.done:after{border-color:var(--lamp-ok)}
+  :root[data-theme="dark"] .checks .ic{color:var(--lamp-ok)}
+  :root[data-theme="dark"] pre .n{color:var(--ok)}
+  :root[data-theme="dark"] .dl div,:root[data-theme="dark"] pre,:root[data-theme="dark"] .hash{background:var(--well);border-color:transparent}
+  :root[data-theme="dark"] .drawers .d,:root[data-theme="dark"] .drawers .tm{color:var(--ink)}
+  :root[data-theme="dark"] .drawers .break{background:var(--stop-soft);color:var(--stop);border:1px solid rgba(245,160,168,.34)}
+  /* break-it drawer: raised overlay, tonal comparison */
+  :root[data-theme="dark"] .overlay{background:rgba(0,0,0,.62)}
+  :root[data-theme="dark"] .sheetx{background:var(--raised);border-color:var(--hair)}
+  :root[data-theme="dark"] .sheetx h2 .tag{background:var(--yellow-soft);color:var(--yellow)}
+  :root[data-theme="dark"] .vs{background:var(--paper);border-color:var(--hair)}
+  :root[data-theme="dark"] .vs > div{border-color:var(--hair)}
+  :root[data-theme="dark"] .vs .h{background:var(--raised);color:var(--ink)}
+  :root[data-theme="dark"] .vs .h.naive{background:var(--stop-soft);color:var(--stop)}
+  :root[data-theme="dark"] .vs .h.wk{background:var(--ok-soft);color:var(--ok)}
+  :root[data-theme="dark"] .run{background:var(--paper);border-color:var(--hair)}
+
+  /* ---------- styles for the other screens (S1, V2-V5, B2, B4, B5, D1, D2, D4, O1, R1, C3-C5) in the same look ---------- */
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  .idx{position:sticky;top:0;z-index:9;background:var(--bar);color:var(--on-bar);padding:var(--s3) 48px;display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--hair)}
+  .idx b{font-weight:600;margin-right:var(--s3)}
+  .idx a{color:var(--ink);font-family:var(--f-mono);font-size:var(--t-xs);text-decoration:none;border:1px solid var(--edge);border-radius:var(--r-sm);padding:4px var(--s3);min-height:28px;display:inline-flex;align-items:center;background:var(--paper)}
+  .idx a:hover,.idx a:focus-visible{background:var(--yellow);color:var(--on-yellow);border-color:transparent}
+  .group{font-family:var(--f-head);font-weight:800;font-size:var(--t-xl);text-transform:uppercase;letter-spacing:.04em;margin:0 0 var(--s4);border-bottom:1px solid var(--edge);padding-bottom:var(--s2)}
+  .mockc{font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted)}
+  .vt{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--edge);border-radius:var(--r);padding:var(--s3) var(--s4)}
+  .vt div{display:flex;gap:var(--s3);padding-bottom:var(--s3);position:relative;font-size:var(--t-sm);line-height:1.3}
+  .vt div:before{content:"";position:absolute;left:7px;top:20px;bottom:0;border-left:2px solid var(--hair)}
+  .vt div:last-child{padding-bottom:0}.vt div:last-child:before{display:none}
+  .vt i{flex:none;width:16px;height:16px;border:2px solid var(--muted);border-radius:50%;background:var(--paper);margin-top:2px;position:relative;z-index:1}
+  .vt .done i{background:var(--ok);border-color:var(--ok)} .vt .done:before{border-color:var(--ok)}
+  .vt .now i{background:var(--yellow);border-color:var(--ink)}
+  .vt b{display:block;font-weight:600;font-size:var(--t-md)}
+  .vt .now b{color:var(--ink)}
+  .vt small{display:block;color:var(--muted);font-size:var(--t-xs);font-family:var(--f-mono)}
+  .photo{height:120px;border:2px dashed var(--edge);border-radius:var(--r);background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1);font-size:var(--t-sm);font-weight:600;color:var(--muted)}
+  .photo .ic{width:28px;height:28px}
+  .tick{display:flex;gap:var(--s3);align-items:center;min-height:48px;border:1px solid var(--edge);border-radius:var(--r-sm);background:var(--paper);padding:var(--s2) var(--s3);font-size:var(--t-md);font-weight:600}
+  .tick i{width:24px;height:24px;border-radius:6px;background:var(--ok);color:var(--on-ok);display:grid;place-items:center;flex:none}
+  .tick i .ic{width:16px;height:16px;stroke-width:3}
+  .opt{display:flex;gap:var(--s3);align-items:center;min-height:48px;border:1px solid var(--edge);border-radius:var(--r-sm);background:var(--paper);padding:var(--s2) var(--s3);font-weight:600}
+  .opt i{width:20px;height:20px;border:2px solid var(--muted);border-radius:50%;flex:none}
+  .opt.on{background:var(--yellow-soft);border-color:var(--ink)}.opt.on i{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 3px var(--yellow-soft)}
+  .btn[disabled]{background:var(--hair);color:var(--muted);border-color:transparent;cursor:not-allowed}
+  .btn.stop{background:var(--stop);color:var(--on-stop);border-color:transparent}
+  .btn.sm{min-height:48px;width:auto;padding:0 var(--s4);font-size:var(--t-md)}
+  .result{border:2px solid var(--edge);border-radius:var(--r);background:var(--paper);padding:var(--s4);position:relative;box-shadow:var(--shadow)}
+  .result h2{margin:0 0 var(--s2);font-family:var(--f-head);font-weight:800;font-size:var(--t-xl);text-transform:uppercase;line-height:1.05}
+  .result.ok{border-color:var(--ok)} .result.stop{border-color:var(--stop)}
+  .big{font-family:var(--f-mono);font-weight:600;font-size:var(--t-2xl);line-height:1.1}
+  .alloc{display:grid;grid-template-columns:1fr 150px;gap:var(--s2) var(--s3);align-items:center}
+  .alloc label{font-weight:600;font-size:var(--t-sm);line-height:1.2}.alloc label small{display:block;color:var(--muted);font-weight:400;font-size:var(--t-xs)}
+  .alloc input{width:100%;min-height:48px;border:1px solid var(--edge);background:var(--paper);color:var(--ink);padding:0 var(--s3);font-family:var(--f-mono);font-size:var(--t-md);text-align:right;border-radius:var(--r-sm)}
+  .left-line{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--edge);border-radius:var(--r);padding:var(--s3) var(--s4);font-weight:600;font-size:var(--t-md);background:var(--yellow-soft)}
+  .left-line .num{font-size:var(--t-lg)}
+  .left-line.zero{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+  .evid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+  .evid div{border:1px solid var(--edge);border-radius:var(--r-sm);background:var(--paper);padding:var(--s2) var(--s3);font-size:var(--t-xs);line-height:1.3}
+  .evid b{display:block;font-weight:600;color:var(--muted)}
+  .kv{display:flex;justify-content:space-between;gap:var(--s3);font-size:var(--t-sm);padding:var(--s1) 0;border-bottom:1px solid var(--hair)}
+  .kv b{font-family:var(--f-mono);font-weight:500;text-align:right}
+  .link{font-family:var(--f-mono);font-size:var(--t-sm);word-break:break-all;background:var(--paper);border:1px solid var(--edge);border-radius:var(--r-sm);padding:var(--s3)}
+  .wa{background:var(--paper);border:1px solid var(--edge);border-radius:var(--r);padding:var(--s3) var(--s4);font-size:var(--t-sm);line-height:1.4}
+  .wa small{display:block;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted);margin-top:var(--s2)}
+  .who-row{display:flex;gap:var(--s3);align-items:center;border:1px solid var(--edge);border-radius:var(--r-sm);background:var(--paper);padding:var(--s2) var(--s3)}
+  .who-row .logo{width:36px;height:36px}
+  /* console drawers */
+  .dim{flex:1;background:var(--board-2);display:grid;place-items:center;color:var(--board-muted);font-family:var(--f-mono);font-size:var(--t-xs)}
+  .console.dr .overlay{inset:56px 0 56px 0}
+  .sheetx.tall{height:100%;display:flex;flex-direction:column;gap:var(--s3);overflow:hidden}
+  .sheetx .cols{display:grid;grid-template-columns:1fr 1fr;gap:var(--s5);min-height:0}
+  .sms{background:var(--paper);border:1px solid var(--edge);border-radius:var(--r);padding:var(--s3) var(--s4);font-size:var(--t-sm);line-height:1.4;margin-bottom:var(--s3)}
+  .sms .m{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted);margin-bottom:var(--s1)}
+  .snip{font-family:var(--f-mono);font-size:var(--t-sm);background:var(--well);color:var(--board-text);padding:var(--s3);border-radius:var(--r-sm);line-height:1.5;white-space:pre-wrap;word-break:break-all}
+  .snip .k{color:var(--yellow)}
+  .tabs2{display:flex;gap:var(--s1);margin-bottom:var(--s2)}
+  .tabs2 button{font:inherit;font-weight:600;font-size:var(--t-sm);border:1px solid var(--edge);border-radius:var(--r-sm);background:var(--paper);color:var(--ink);padding:var(--s2) var(--s4);min-height:44px;cursor:pointer}
+  .tabs2 button[aria-selected=true]{background:var(--yellow);color:var(--on-yellow);border-color:transparent}
+  .feed{background:var(--paper);border:1px solid var(--edge);border-radius:var(--r);overflow:hidden}
+  .feed th{color:var(--muted);border-bottom:1px solid var(--edge)}
+  .feed td{border-bottom:1px solid var(--hair)}
+  .feed td,.feed th{font-size:var(--t-sm);padding:var(--s2) var(--s3)}
+  .feed .okc{color:var(--ok);font-weight:700;white-space:nowrap}.feed .nc{color:var(--stop);font-weight:700;white-space:nowrap}
+  .feed .ic{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+  .tokenbox{background:var(--yellow-soft);border:1px solid var(--edge);border-radius:var(--r-sm);padding:var(--s3);font-family:var(--f-mono);font-size:var(--t-sm);word-break:break-all}
+  .inp{min-height:48px;border:1px solid var(--edge);border-radius:var(--r-sm);background:var(--paper);padding:var(--s3);font-family:var(--f-mono);font-size:var(--t-sm);width:100%}
+  .sheetx label.l{font-size:var(--t-xs);font-weight:500;color:var(--muted);display:block;margin-bottom:var(--s1)}
+  .rule-box{font-size:var(--t-xs);line-height:1.4;color:var(--muted);border-left:3px solid var(--yellow);padding-left:var(--s3)}
+  :root[data-theme="dark"] .idx{background:var(--ground)}
+  :root[data-theme="dark"] .idx a{background:var(--raised);border-color:var(--hair)}
+  :root[data-theme="dark"] .vt,:root[data-theme="dark"] .tick,:root[data-theme="dark"] .opt,:root[data-theme="dark"] .photo,:root[data-theme="dark"] .evid div,:root[data-theme="dark"] .link,:root[data-theme="dark"] .wa,:root[data-theme="dark"] .who-row,:root[data-theme="dark"] .sms,:root[data-theme="dark"] .inp,:root[data-theme="dark"] .tabs2 button,:root[data-theme="dark"] .alloc input{background:var(--paper);border-color:var(--hair)}
+  :root[data-theme="dark"] .result{background:var(--paper);border-color:var(--hair)}
+  :root[data-theme="dark"] .result.ok{border-color:var(--ok)} :root[data-theme="dark"] .result.stop{border-color:var(--stop)}
+  :root[data-theme="dark"] .opt.on,:root[data-theme="dark"] .tokenbox,:root[data-theme="dark"] .left-line{background:var(--yellow-soft);border-color:var(--yellow-line)}
+  :root[data-theme="dark"] .tabs2 button[aria-selected=true]{background:var(--yellow-soft);color:var(--yellow);border-color:var(--yellow-line)}
+  :root[data-theme="dark"] .feed{background:var(--paper);border-color:var(--hair)}
+  :root[data-theme="dark"] .tick i{background:var(--ok-soft);color:var(--ok)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="signal" viewBox="0 0 24 24"><path d="M4 20v-4M10 20v-8M16 20V8M22 20V4"/></symbol>
+  <symbol id="carton" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 18M8.5 16.5 20 6"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7z"/><path d="m12 9 5 6M17 9l-5 6"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.700 10.600 6.600-3.200M8.700 13.400l6.600 3.200"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v5M12 17.500v.5"/></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v4M20 12v3"/></symbol>
+</defs></svg>
+
+<button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch light or dark theme">
+  <svg class="ic sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>
+  <svg class="ic moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+  <span id="themeLabel">Dark</span>
+</button>
+<script>
+  (function(){
+    var root=document.documentElement,label=document.getElementById('themeLabel');
+    function paint(){label.textContent=root.getAttribute('data-theme')==='dark'?'Light':'Dark'}
+    document.getElementById('themeToggle').addEventListener('click',function(){
+      var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+      root.setAttribute('data-theme',next);
+      try{localStorage.setItem('wb-theme',next)}catch(e){}
+      paint();
+    });
+    paint();
+  })();
+</script>
+<nav class="idx" aria-label="Screens"><b>WaybillSafe · all screens</b>
+  <a href="#S1">S1</a><a href="#V1">V1</a><a href="#V2">V2</a><a href="#V3">V3</a><a href="#V4">V4</a><a href="#V5">V5</a><a href="#B1">B1</a><a href="#B2">B2</a><a href="#B3">B3</a><a href="#B4">B4</a><a href="#B5">B5</a><a href="#D1">D1</a><a href="#D2">D2</a><a href="#D3">D3</a><a href="#D4">D4</a><a href="#O1">O1</a><a href="#R1">R1</a><a href="#C1">C1</a><a href="#C2">C2</a><a href="#C3">C3</a><a href="#C4">C4</a><a href="#C5">C5</a>
+</nav>
+<div class="sheet">
+  <h1>WaybillSafe · all screens</h1>
+  <p class="sub">The final WaybillSafe look and every screen in docs/ui/screens.md, in one file. Static mock with illustrative data; the resolver's allocation fields, the token button and the snippet tabs work. Phone screens at 390px; the judge console at 1366×768. The index bar and review layout are not product UI. Items marked “mock content” are placeholder copy the spec does not define.</p>
+
+  <h2 class="group">Key screens</h2>
+
+  <div class="row">
+    <!-- V1 -->
+    <div id="V1">
+      <p class="label">V1 · Vendor creates the deal</p>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>New deal</b><span class="no">Ada's Gadgets</span></div>
+        <div class="scroll">
+          <div class="field"><label>What are you selling?</label><div class="in">HP EliteBook 840 G8, 16GB / 512GB</div></div>
+          <div class="two">
+            <div class="field"><label>Price</label><div class="in num">₦150,000</div></div>
+            <div class="field"><label>Driver's fee</label><div class="in num">₦5,000</div></div>
+          </div>
+          <div class="field"><label>Hand it to a driver at</label><div class="in">Jibowu Motor Park, Lagos</div></div>
+          <div class="field"><label>Buyer collects at</label><div class="in">Kawo Motor Park, Kaduna</div></div>
+          <div class="waybill" style="margin-bottom:0">
+            <div class="wb-head"><span>Where the money goes</span></div>
+            <div class="wb-body" style="padding-bottom:var(--s3)">
+              <div class="money"><span>Buyer pays into hold</span><span class="num">₦155,000</span></div>
+              <div class="money"><span>Driver gets</span><span class="num">₦5,000</span></div>
+              <div class="money"><span>WaybillSafe fee (1.5%)</span><span class="num">− ₦2,250</span></div>
+              <div class="money total"><span>You receive</span><span class="num">₦147,750</span></div>
+            </div>
+          </div>
+          <p class="note">You get paid when the buyer gives the driver the release code, or 48 hours after the parcel arrives if they do nothing.</p>
+          <div style="margin-top:auto"><button class="btn primary">Create deal link</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div>
+    </div>
+
+    <!-- B1 -->
+    <div id="B1">
+      <p class="label">B1 · Buyer opens the link from WhatsApp</p>
+      <div class="phone">
+        <div class="status"><span>9:44</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>WaybillSafe</b><span class="no">WS-4821</span></div>
+        <div class="scroll">
+          <div class="waybill">
+            <div class="wb-head"><span>Waybill</span><span class="num">No. WS-4821</span></div>
+            <div class="wb-body">
+              <div class="kicker">Ada's Gadgets is selling you</div>
+              <div class="item">HP EliteBook 840 G8 · 16GB / 512GB</div>
+              <div class="route">
+                <div><b>Jibowu</b><small>Lagos</small></div><span class="arrow"></span><div class="to"><b>Kawo</b><small>Kaduna</small></div>
+              </div>
+            </div>
+            <div class="tear"><svg class="ic"><use href="#scissors"/></svg></div>
+            <div class="wb-stub">
+              <div class="stubside"><span>Buyer's copy</span><span>WS-4821</span></div>
+              <div class="money"><span>Laptop</span><span class="num">₦150,000</span></div>
+              <div class="money"><span>Driver's waybill fee</span><span class="num">₦5,000</span></div>
+              <div class="money total"><span>You pay</span><span class="num">₦155,000</span></div>
+            </div>
+          </div>
+          <div class="steps">
+            <div class="step"><i>1</i><span>Your money is <b>held</b>. The vendor can't touch it yet.</span></div>
+            <div class="step"><i>2</i><span>At Kawo Park, <b>open the carton</b> in front of the driver.</span></div>
+            <div class="step"><i>3</i><span>Right item? Give the driver the <b>release code</b>. Wrong or empty? Give the <b>reject code</b> and get ₦145,000 back.</span></div>
+          </div>
+          <p class="note">No driver handover within 24 hours? You get all ₦155,000 back.</p>
+          <div class="fp">Deal fingerprint 3f9a 71c0 … 0b2e c21e · you're agreeing to exactly these terms</div>
+          <div style="margin-top:auto"><button class="btn primary">Pay ₦155,000 into hold</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves. Disputes are decided by a person.</div>
+      </div>
+    </div>
+
+    <!-- B3 -->
+    <div id="B3">
+      <p class="label">B3 · Buyer at the destination park</p>
+      <div class="phone">
+        <div class="status"><span>14:07</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Your parcel is here</b><span class="no">WS-4821</span></div>
+        <div class="scroll">
+          <div class="banner"><svg class="ic"><use href="#carton"/></svg><div><b>Open the carton first</b><p>Check the laptop with the driver watching. Only then give a code. Driver: Musa, bus KAD 482 XA.</p></div></div>
+          <div class="slip ok">
+            <span class="stamp ok">Release</span>
+            <div class="t">Release code</div>
+            <div class="when">It's right</div>
+            <div class="digits">4817</div>
+            <p>The vendor is paid ₦147,750 and the driver ₦5,000.</p>
+          </div>
+          <div class="slip no">
+            <span class="stamp">Reject</span>
+            <div class="t">Reject code</div>
+            <div class="when">Wrong, broken or empty</div>
+            <div class="digits">2093</div>
+            <p>The driver takes it back to Jibowu Park. You get ₦145,000 back when it arrives there.</p>
+          </div>
+          <div class="clock"><span>If you do nothing, the vendor is paid in</span><span class="num">47h 53m</span></div>
+          <p class="note">Codes are shown once. Lost them? <u>Get new codes</u> (the old ones stop working).</p>
+          <div style="margin-top:auto"><button class="btn ghost">Something's wrong: open a dispute</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div>
+    </div>
+
+    <!-- D3 -->
+    <div id="D3">
+      <p class="label">D3 · Driver enters the buyer's code</p>
+      <div class="phone">
+        <div class="status"><span>14:09</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>3G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Waybill WS-4821</b><span class="no">Kawo Park</span></div>
+        <div class="scroll">
+          <div class="waybill" style="margin-bottom:0">
+            <span class="stamp ok" style="right:var(--s3);top:44px">Fee locked</span>
+            <div class="wb-head"><span>Driver's copy</span><span class="num">WS-4821</span></div>
+            <div class="wb-body" style="padding-bottom:var(--s4)">
+              <div class="kicker">Your fee</div>
+              <div class="item num" style="font-family:var(--f-mono);font-weight:600">₦5,000</div>
+              <div class="note">Paid to you whichever code the buyer gives.</div>
+            </div>
+          </div>
+          <p style="margin:0;font-size:var(--t-md);font-weight:600;line-height:1.3">Let the buyer open the carton, then type the code they read out.</p>
+          <div class="boxes"><div>4</div><div>8</div><div>1</div><div class="cur"></div></div>
+          <div class="pad"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div class="k">Clear</div><div>0</div><div class="k"><svg class="ic" style="width:28px;height:28px"><use href="#back"/></svg></div></div>
+          <p class="note" style="text-align:center"><svg class="ic" style="width:16px;height:16px;vertical-align:-3px"><use href="#lock"/></svg> 5 wrong tries locks this for 15 minutes.</p>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="group">Judge console</h2>
+  <!-- C1 -->
+  <p class="label" id="C1">C1 · Judge console (driver selected, deal waiting at Kawo Park)</p>
+  <div class="row">
+    <div class="console">
+      <div class="ctop">
+        <div class="logo">W</div><b>WaybillSafe</b>
+        <span class="chip">Judge: tunde · demo workspace</span>
+        <span class="chip">Sim clock: Tue 17 Nov 14:09 (+48h)</span>
+        <span class="sp"></span>
+        <span class="seg"><span class="on">₦</span><span>$</span></span>
+        <span style="color:var(--board-muted);font-size:var(--t-xs)">Fixed display rate: ₦1,400 = $1</span>
+        <a href="#">Open InputRun →</a>
+      </div>
+      <div class="roles"><span>Buyer</span><span>WhatsApp Vendor</span><span class="on">Motor Park Driver</span><span>Origin Motor Park</span><span>Dispute Resolver</span><em>Deal WS-4821 · Laptop, Lagos → Kaduna</em></div>
+      <div class="cbody">
+        <div class="left">
+          <div class="mini">
+            <div class="kicker">Driver view · Kawo Park</div>
+            <div style="font-size:var(--t-md);font-weight:600;line-height:1.3">Your ₦5,000 is locked. Type the buyer's code.</div>
+            <div class="boxes"><div>4</div><div>8</div><div>1</div><div class="cur"></div></div>
+            <div class="pad"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div class="k">Clear</div><div>0</div><div class="k"><svg class="ic" style="width:24px;height:24px"><use href="#back"/></svg></div></div>
+            <p class="note" style="text-align:center">The buyer's codes are in the drawer bar below.</p>
+          </div>
+        </div>
+        <div class="right">
+          <div class="panel">
+            <h3>Deal state <span class="lamp">arrived</span><small>escrow_deals #4821 · v6</small></h3>
+            <div class="tl">
+              <div class="done">drafted</div><div class="done">funded</div><div class="done">dispatched</div><div class="now">arrived</div><div>released</div>
+            </div>
+            <div class="dl">
+              <div>Pickup clock started at SMS delivery<b>Tue 14:05</b></div>
+              <div>Auto-release to vendor + driver<b>in 47h 56m</b></div>
+              <div>Codes<b>2 issued · 0 tries</b></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Warden inspector <span class="lamp ok">hash matches</span><small>warden_drafts #4821</small></h3>
+            <div class="insp">
+<pre>{
+  <span class="k">"carrier_fee_minor"</span>: <span class="n">500000</span>,
+  <span class="k">"fee_bps"</span>: <span class="n">150</span>,
+  <span class="k">"item"</span>: { <span class="k">"amount_minor"</span>: <span class="n">15000000</span>, … },
+  <span class="k">"payout_accounts"</span>: {
+    <span class="k">"carrier"</span>: "c41e…9d07",
+    <span class="k">"seller"</span>:  "a1c4…77f2" },
+  <span class="k">"total_minor"</span>: <span class="n">15500000</span>
+}</pre>
+              <div class="checks">
+                <div class="hash">sha256 3f9a71c0e2…d84f0b2ec21e</div>
+                <div><svg class="ic"><use href="#check"/></svg>Approved by Buyer · Sun 15 Nov 09:46</div>
+                <div><svg class="ic"><use href="#check"/></svg>Payload hash re-checked now</div>
+                <div><svg class="ic"><use href="#check"/></svg>Seller and driver accounts unchanged</div>
+                <div><svg class="ic"><use href="#check"/></svg>Hold active · not disputed</div>
+              </div>
+            </div>
+          </div>
+          <div class="tape">
+            <h3>Ledger tape <small>kobo_entries · append-only</small></h3>
+            <div class="bal"><div>Placed<b>15,500,000</b></div><div>Remaining<b>15,500,000</b></div><div>Available<b>15,500,000</b></div><div>Frozen<b>0</b></div></div>
+            <table>
+              <tr><th>#</th><th>Key</th><th>Debit</th><th>Credit</th><th class="r">Kobo</th></tr>
+              <tr><td>1</td><td>fund:sbx_7c1f02a9e4</td><td>processor_clearing</td><td>hold:WS-4821</td><td class="r">15,500,000</td></tr>
+              <tr><td>–</td><td>webhook evt_91a… (duplicate)</td><td colspan="2" style="color:var(--muted)">matched hold, nothing written</td><td class="r">0</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="drawers">
+        <span class="d">SMS inbox · 2</span>
+        <span class="tm">Time machine <span>+24h</span><span>+48h</span><span>+72h</span></span>
+        <span class="foot">Sandbox processor · no real money · disputes decided by a person</span>
+        <span class="d break">Break it</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- C2 -->
+  <p class="label" id="C2">C2 · Break It drawer (after running all three)</p>
+  <div class="row">
+    <div class="console">
+      <div class="ctop">
+        <div class="logo">W</div><b>WaybillSafe</b>
+        <span class="chip">Judge: tunde · demo workspace</span>
+        <span class="sp"></span><a href="#">Open InputRun →</a>
+      </div>
+      <div style="flex:1;background:var(--board-2)"></div>
+      <div class="overlay">
+        <div class="sheetx">
+          <h2>Break it <span class="tag">same three attacks, two wallets</span><small>Every number is read back from database rows after the run.</small></h2>
+          <div class="vs">
+            <div class="h">Attack</div><div class="h naive">Naive wallet · UPDATE balance = balance − ?</div><div class="h wk">Warden + Kobo</div>
+
+            <div class="sc"><b>Duplicate payment notification</b><span>The same signed charge.success sent twice</span><br><span class="run">Run again</span></div>
+            <div class="res bad"><b>₦310,000 credited</b><span>Buyer paid ₦155,000 once; the wallet counted it twice.</span></div>
+            <div class="res good"><b>₦155,000 held</b><span>One posting. The second notification matched it and wrote nothing.</span></div>
+
+            <div class="sc"><b>Two releases at the same instant</b><span>Two requests fired together</span><br><span class="run">Run again</span></div>
+            <div class="res bad"><b>₦295,500 paid to vendor</b><span>Both requests passed the balance check before either wrote.</span></div>
+            <div class="res good"><b>₦147,750 paid once</b><span>The deal row lock let one through; the other was refused.</span></div>
+
+            <div class="sc last"><b>Price changed after approval</b><span>Draft edited from ₦150,000 to ₦170,000</span><br><span class="run">Run again</span></div>
+            <div class="res bad last"><b>₦170,000 paid</b><span>Paid whatever the record said at payout time.</span></div>
+            <div class="res good last"><b>Blocked · 0 rows</b><span>Hash no longer matched the approval. Deal moved to a person for review.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <h2 class="group">Sign-in and vendor</h2>
+  <div class="row">
+    <div id="S1"><p class="label">S1 · Judge access</p>
+      <div class="phone">
+        <div class="status"><span>9:30</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>WaybillSafe</b><span class="no">Judge</span></div>
+        <div class="scroll">
+          <div class="waybill" style="margin-bottom:var(--s2)"><div class="wb-head"><span>Judge access</span><span class="num">No. 0000</span></div>
+            <div class="wb-body"><p class="item">Step onto the park</p><p class="note" style="margin-top:var(--s2)">Use the access code you were given. The same code works in InputRun.</p></div></div>
+          <div class="field"><label for="s1a">Access code</label><div class="in num" id="s1a">WK-JUDGE-2026</div></div>
+          <div class="field"><label for="s1b">Your name</label><div class="in">Tunde Bello</div></div>
+          <div class="field"><label for="s1c">Password</label><div class="in num">••••••••••</div></div>
+          <div style="margin-top:auto"><button class="btn primary">Enter the console</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+
+    <div id="V2"><p class="label">V2 · Vendor shares the deal link</p>
+      <div class="phone">
+        <div class="status"><span>9:42</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Deal ready</b><span class="no">WS-4821</span></div>
+        <div class="scroll">
+          <div class="banner"><svg class="ic"><use href="#check"/></svg><div><b>Link created</b><p>Send it to your buyer. They pay into hold from this link.</p></div></div>
+          <div class="field"><label>Deal link</label><div class="link">waybillsafe.example/d/WS-4821</div></div>
+          <div class="field"><label>Message preview</label>
+            <div class="wa">Hello, this is Ada's Gadgets. Your HP EliteBook 840 G8 is ready. Pay ₦155,000 into hold here: waybillsafe.example/d/WS-4821<small>10:42 · WhatsApp</small></div></div>
+          <div class="waybill" style="margin:0"><div class="wb-head"><span>You will receive</span><span class="num">WS-4821</span></div>
+            <div class="wb-body" style="padding-bottom:var(--s3)"><div class="money total" style="border:0;margin:0;padding:0"><span>Net to you</span><span class="num">₦147,750</span></div></div></div>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:var(--s2)"><button class="btn primary"><svg class="ic"><use href="#share"/></svg>Share on WhatsApp</button><button class="btn ghost">Copy link</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+
+    <div id="V3"><p class="label">V3 · Vendor sees where the deal stands</p>
+      <div class="phone">
+        <div class="status"><span>10:05</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Deal status</b><span class="no">WS-4821</span></div>
+        <div class="scroll">
+          <div class="banner"><svg class="ic"><use href="#clock"/></svg><div><b>Your move</b><p>Hand the sealed parcel to a driver at Jibowu by 6:00 pm today.</p></div></div>
+          <div class="vt">
+            <div class="done"><i></i><span><b>Link created</b><small>Mon 9:42 am</small></span></div>
+            <div class="done"><i></i><span><b>Buyer paid ₦155,000 into hold</b><small>Mon 9:51 am</small></span></div>
+            <div class="now"><i></i><span><b>Hand over the parcel</b><small>Due Mon 6:00 pm</small></span></div>
+            <div><i></i><span><b>In transit</b><small>Jibowu → Kawo</small></span></div>
+            <div><i></i><span><b>Buyer opens the carton and gives a code</b><small>Or auto-release 48 hours after arrival</small></span></div>
+            <div><i></i><span><b>You are paid ₦147,750</b></span></div>
+          </div>
+          <div style="margin-top:auto"><button class="btn primary">Add dispatch proof</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+
+    <div id="V4"><p class="label">V4 · Vendor adds dispatch proof</p>
+      <div class="phone">
+        <div class="status"><span>5:48</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Dispatch proof</b><span class="no">WS-4821</span></div>
+        <div class="scroll">
+          <div class="field"><label>Photo of the waybill ticket</label><div class="photo"><svg class="ic"><use href="#camera"/></svg>Take or upload a photo</div></div>
+          <div class="tick"><i><svg class="ic"><use href="#check"/></svg></i>Parcel sealed in front of the driver</div>
+          <div class="field"><label>Driver's phone</label><div class="in num">0803 555 0142</div></div>
+          <p class="banner" style="margin:0"><svg class="ic"><use href="#alert"/></svg><span style="font-size:var(--t-sm);font-weight:600">This shows the parcel entered transit, not what is inside.</span></p>
+          <div style="margin-top:auto"><button class="btn primary">Confirm dispatch</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+
+    <div id="V5"><p class="label">V5 · Returned parcel</p>
+      <div class="phone">
+        <div class="status"><span>2:20</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Parcel returned</b><span class="no">WS-4821</span></div>
+        <div class="scroll">
+          <div class="result stop"><h2>Buyer rejected the parcel</h2><p class="note">The driver brought it back to Jibowu on Wed 1:40 pm. Once you confirm it is back, the buyer gets ₦145,000 and the driver ₦5,000 for the return trip.</p></div>
+          <div class="clock"><span>Time left to contest</span><span class="num">47:12:09</span></div>
+          <div class="kv"><span>Returned to</span><b>Jibowu Motor Park</b></div>
+          <div class="kv"><span>Logged by</span><b>Park desk J-07</b></div>
+          <p class="note">If the parcel is not what you sent, contest within 48 hours. A resolver then looks at the evidence.</p>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:var(--s2)"><button class="btn primary">Yes, it is back</button><button class="btn ghost">Contest within 48 hours</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+  </div>
+
+  <h2 class="group">Buyer</h2>
+  <div class="row">
+    <div id="B2"><p class="label">B2 · Buyer tracks the parcel</p>
+      <div class="phone">
+        <div class="status"><span>12:10</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>WaybillSafe</b><span class="no">WS-4821</span></div>
+        <div class="scroll">
+          <div class="waybill" style="margin:0"><div class="wb-head"><span>Waybill</span><span class="num">No. WS-4821</span></div>
+            <div class="wb-body"><div class="kicker">HP EliteBook 840 G8</div>
+              <div class="route"><div><b>Jibowu</b><small>Lagos</small></div><div class="arrow"></div><div class="to"><b>Kawo</b><small>Kaduna</small></div></div></div></div>
+          <div class="banner"><svg class="ic"><use href="#clock"/></svg><div><b>In transit</b><p>Expected at Kawo by Tue 4:00 pm. ₦155,000 stays in hold.</p></div></div>
+          <div class="vt">
+            <div class="done"><i></i><span><b>You paid ₦155,000 into hold</b><small>Mon 9:51 am</small></span></div>
+            <div class="done"><i></i><span><b>Seller handed it to the driver</b><small>Mon 5:48 pm</small></span></div>
+            <div class="now"><i></i><span><b>On the road</b><small>Arrival due Tue 4:00 pm</small></span></div>
+            <div><i></i><span><b>You open the carton, then give a code</b><small>Auto-release 48 hours after arrival if you do nothing</small></span></div>
+          </div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+
+    <div id="B4"><p class="label">B4 · Buyer opens a dispute</p>
+      <div class="phone">
+        <div class="status"><span>4:52</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Open a dispute</b><span class="no">WS-4821</span></div>
+        <div class="scroll">
+          <div class="field"><label>What is wrong?</label></div>
+          <div class="opt on"><i></i>Not what I ordered</div>
+          <div class="opt"><i></i>Damaged or missing parts</div>
+          <div class="opt"><i></i>Something else</div>
+          <div class="field"><label>Tell the resolver more</label><div class="in" style="min-height:76px">Box was sealed, laptop inside is a different model. <span class="mockc">(mock content)</span></div></div>
+          <div class="field"><label>Photo of the open carton</label><div class="photo" style="height:84px"><svg class="ic"><use href="#camera"/></svg>Add a photo</div></div>
+          <p class="note">Opening a dispute freezes the ₦155,000 in hold. Do not give any code first.</p>
+          <div style="margin-top:auto"><button class="btn stop">Send to a resolver</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+
+    <div id="B5"><p class="label">B5 · Outcome (refund shown)</p>
+      <div class="phone">
+        <div class="status"><span>3:15</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Outcome</b><span class="no">WS-4821</span></div>
+        <div class="scroll">
+          <div class="result ok"><div class="kicker">Parcel back at Jibowu</div><h2>Refunded</h2><div class="big">₦145,000</div><p class="note" style="margin-top:var(--s2)">Back to your account GTBank ••••2210.</p>
+            <span class="stamp ok" style="right:var(--s3);top:var(--s3)">Refunded</span></div>
+          <div class="waybill" style="margin:0"><div class="wb-head"><span>Where ₦155,000 went</span></div>
+            <div class="wb-body" style="padding-bottom:var(--s3)">
+              <div class="money"><span>You (refund)</span><span class="num">₦145,000</span></div>
+              <div class="money"><span>Driver, to Kawo</span><span class="num">₦5,000</span></div>
+              <div class="money"><span>Driver, back to Jibowu</span><span class="num">₦5,000</span></div></div></div>
+          <p class="rule-box">To keep deal creation frictionless (no upfront deposit from the seller), the ₦5,000 return haulage fee on a rejected parcel is taken from the ₦150,000 item hold (₦145,000 refunded to the buyer, ₦5,000 to the carrier on return to origin). In production with vetted merchants, sellers would lock a ₦5,000 return bond at deal creation so the buyer gets the full ₦150,000 back.</p>
+          <p class="mockc">Other outcomes use this layout: released (“The vendor was paid ₦147,750”), auto-released (adds “The parcel stays at the destination park at your risk.”), and resolved (the resolver's split and note).</p>
+          <div style="margin-top:auto"><button class="btn ghost">See the full record</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+  </div>
+
+  <h2 class="group">Driver and origin park</h2>
+  <div class="row">
+    <div id="D1"><p class="label">D1 · Driver job card</p>
+      <div class="phone">
+        <div class="status"><span>6:05</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Job card</b><span class="no">WS-4821</span></div>
+        <div class="scroll">
+          <div class="waybill" style="margin:0"><div class="wb-head"><span>Driver copy</span><span class="num">No. WS-4821</span></div>
+            <div class="wb-body"><div class="kicker">Sealed parcel · laptop</div>
+              <div class="route"><div><b>Jibowu</b><small>Pick up</small></div><div class="arrow"></div><div class="to"><b>Kawo</b><small>Drop</small></div></div></div>
+            <div class="tear"><svg class="ic"><use href="#scissors"/></svg></div>
+            <div class="wb-stub"><div class="stubside"><span>Your fee, locked</span><span>Paid either way</span></div>
+              <div class="money total" style="border:0;margin:0;padding:0"><span>Fee</span><span class="num">₦5,000</span></div></div></div>
+          <p class="note" style="margin-top:var(--s3)">You are paid ₦5,000 whichever code the buyer gives. Do not open the parcel.</p>
+          <div style="margin-top:auto"><button class="btn primary">Accept this job</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+
+    <div id="D2"><p class="label">D2 · Driver logs arrival</p>
+      <div class="phone">
+        <div class="status"><span>3:48</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Arrived</b><span class="no">WS-4821</span></div>
+        <div class="scroll">
+          <div class="banner"><svg class="ic"><use href="#carton"/></svg><div><b>At Kawo Motor Park?</b><p>Tell the buyer you are here. Tap once the parcel is in their hands.</p></div></div>
+          <div class="kv"><span>Parcel</span><b>WS-4821 · sealed</b></div>
+          <div class="kv"><span>Buyer</span><b>Ngozi E. · 0802 555 0188</b></div>
+          <div class="kv"><span>Logged at</span><b>Tue 3:48 pm</b></div>
+          <p class="note" style="margin-top:var(--s3)">After this, the buyer opens the carton and gives you a code. You enter it on the next screen.</p>
+          <div style="margin-top:auto"><button class="btn primary">I have arrived</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+
+    <div id="D4"><p class="label">D4 · Driver logs the return</p>
+      <div class="phone">
+        <div class="status"><span>1:32</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Take it back</b><span class="no">WS-4821</span></div>
+        <div class="scroll">
+          <div class="result stop"><svg class="ic" style="width:28px;height:28px"><use href="#back"/></svg><h2>Buyer gave the reject code</h2><p class="note">Carry the sealed parcel back to Jibowu. You are still paid ₦5,000.</p></div>
+          <div class="field"><label>Hand it to the park desk at</label><div class="in">Jibowu Motor Park, Lagos</div></div>
+          <div class="tick"><i><svg class="ic"><use href="#check"/></svg></i>Parcel is still sealed</div>
+          <div style="margin-top:auto"><button class="btn primary">Log return to park</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+
+    <div id="O1"><p class="label">O1 · Origin park logs a returned parcel</p>
+      <div class="phone">
+        <div class="status"><span>1:44</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Park desk</b><span class="no">Jibowu</span></div>
+        <div class="scroll">
+          <div class="field"><label>Waybill number</label><div class="in num">WS-4821</div></div>
+          <div class="who-row"><div class="logo"><svg class="ic"><use href="#carton"/></svg></div><div><b>Sealed parcel</b><div class="note">Driver 0803 555 0142 · from Kawo</div></div></div>
+          <div class="photo" style="height:96px"><svg class="ic"><use href="#camera"/></svg>Photo of the parcel at the desk</div>
+          <div class="tick"><i><svg class="ic"><use href="#check"/></svg></i>Seal is unbroken</div>
+          <p class="note">This tells the vendor the parcel is back. It does not say what is inside.</p>
+          <div style="margin-top:auto"><button class="btn primary">Log the parcel as returned</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+  </div>
+
+  <h2 class="group">Resolver</h2>
+  <div class="row">
+    <div id="R1"><p class="label">R1 · Resolver case (type in the amounts)</p>
+      <div class="phone">
+        <div class="status"><span>11:20</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Case WS-4821</b><span class="no">Resolver</span></div>
+        <div class="scroll" style="gap:var(--s2)">
+          <div class="evid">
+            <div><b>Buyer says</b>Different model inside</div><div><b>Seller says</b>Sealed as sold</div>
+            <div><b>Photos</b>2 buyer · 1 dispatch</div><div><b>Timeline</b>Paid Mon · arrived Tue</div></div>
+          <div class="alloc" id="alloc" data-total="155000">
+            <label for="a1">Buyer<small>GTBank ••••2210</small></label><input id="a1" inputmode="decimal" value="145,000.00">
+            <label for="a2">Seller<small>Access ••••7731</small></label><input id="a2" inputmode="decimal" value="0.00">
+            <label for="a3">Driver<small>Moniepoint ••••0142</small></label><input id="a3" inputmode="decimal" value="5,000.00">
+            <label for="a4">Park / case fee<small>WaybillSafe</small></label><input id="a4" inputmode="decimal" value="0.00">
+          </div>
+          <div class="left-line" id="leftline" role="status"><span>Left to allocate</span><span class="num" id="leftamt">₦5,000.00</span></div>
+          <div class="tick" style="min-height:44px;font-size:var(--t-sm)"><i><svg class="ic"><use href="#check"/></svg></i>Payee accounts are unchanged since the deal began</div>
+          <button class="btn primary" id="submit" disabled>Submit decision</button>
+        </div>
+        <div class="footer">Total in hold ₦155,000.00 · sandbox</div>
+      </div></div>
+  </div>
+
+  <h2 class="group">Judge console drawers</h2>
+  <div class="row" style="flex-direction:column">
+    <div id="C3"><p class="label">C3 · SMS inbox drawer</p>
+      <div class="console dr">
+        <div class="ctop"><div class="logo">W</div><b>WaybillSafe · Judge console</b><span class="sp"></span><span class="chip">WS-4821</span><a href="#">InputRun →</a></div>
+        <div class="dim">console behind the drawer</div>
+        <div class="overlay"><div class="sheetx tall">
+          <h2>SMS inbox <span class="tag">4 messages</span><small>Texts the sandbox would send, in order. <span class="mockc">Message text is mock content.</span></small></h2>
+          <div class="cols"><div>
+            <div class="sms"><div class="m"><span>To buyer 0802 555 0188</span><span>Mon 9:51</span></div>WaybillSafe WS-4821: ₦155,000 is held. You pay nothing more. Open the carton before you give any code.</div>
+            <div class="sms"><div class="m"><span>To vendor 0803 555 0100</span><span>Mon 9:51</span></div>WS-4821 paid into hold. Hand the sealed parcel to a driver at Jibowu by 6:00 pm.</div></div>
+            <div>
+            <div class="sms"><div class="m"><span>To driver 0803 555 0142</span><span>Mon 5:50</span></div>Job WS-4821, Jibowu to Kawo. Your ₦5,000 is locked and paid whichever code the buyer gives.</div>
+            <div class="sms"><div class="m"><span>To buyer 0802 555 0188</span><span>Tue 3:48</span></div>Your parcel is at Kawo. Open the carton, then give the driver ONE code: Release or Reject.</div></div></div>
+        </div></div>
+        <div class="drawers"><span class="d">SMS inbox</span><span class="foot">Judges see texts here instead of a phone.</span></div>
+      </div></div>
+
+    <div id="C4"><p class="label">C4 · Connect your own AI drawer</p>
+      <div class="console dr">
+        <div class="ctop"><div class="logo">W</div><b>WaybillSafe · Judge console</b><span class="sp"></span><span class="chip">WS-4821</span><a href="#">InputRun →</a></div>
+        <div class="dim">console behind the drawer</div>
+        <div class="overlay"><div class="sheetx tall">
+          <h2>Connect your own AI <small>Your AI gets the same limited tools as any other client.</small></h2>
+          <div class="cols">
+            <div style="display:flex;flex-direction:column;gap:var(--s3)">
+              <div><label class="l" for="ep">Endpoint URL</label><div class="inp" id="ep">https://waybillsafe.example/mcp</div></div>
+              <div><label class="l" for="cn">Name this connection</label><div class="inp" id="cn" style="font-family:var(--f-body)">My Kiro</div></div>
+              <div><label class="l">Token</label><div class="tokenbox" id="tok">No token yet.</div></div>
+              <div style="display:flex;gap:var(--s2)"><button class="btn primary" id="gen" style="min-height:48px;font-size:var(--t-md)">Generate token</button><button class="btn ghost" id="cp" style="min-height:48px;font-size:var(--t-md)" disabled>Copy</button></div>
+              <div class="banner" style="padding:var(--s2) var(--s3)"><svg class="ic"><use href="#alert"/></svg><div><p>The token is shown once. Generating again revokes the old one. Anyone holding the buyer's deal link can act as the buyer, so keep that link out of your AI. <span class="mockc">(mock copy)</span></p></div></div>
+            </div>
+            <div><div class="tabs2" role="tablist">
+              <button role="tab" aria-selected="true" data-t="kiro">Kiro</button><button role="tab" aria-selected="false" data-t="cc">Claude Code</button><button role="tab" aria-selected="false" data-t="gen">Generic</button></div>
+              <div class="snip" id="snip"></div></div>
+          </div>
+        </div></div>
+        <div class="drawers"><span class="d">Connect your own AI</span></div>
+      </div></div>
+
+    <div id="C5"><p class="label">C5 · AI activity feed drawer</p>
+      <div class="console dr">
+        <div class="ctop"><div class="logo">W</div><b>WaybillSafe · Judge console</b><span class="sp"></span><span class="chip">WS-4821</span><a href="#">InputRun →</a></div>
+        <div class="dim">console behind the drawer</div>
+        <div class="overlay"><div class="sheetx tall">
+          <h2>AI activity <span class="tag">My Kiro</span><small>Each call from your connected AI, as it happens. <span class="mockc">Rows are mock content.</span></small></h2>
+          <table class="feed">
+            <thead><tr><th>Time</th><th>Call</th><th>Outcome</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td class="num">10:02:11</td><td class="num">get_deal_status WS-4821</td><td class="okc"><svg class="ic"><use href="#check"/></svg>Allowed</td><td>Read only</td></tr>
+              <tr><td class="num">10:02:40</td><td class="num">draft_deal_link</td><td class="okc"><svg class="ic"><use href="#check"/></svg>Allowed</td><td>Draft saved, nothing paid</td></tr>
+              <tr><td class="num">10:03:05</td><td class="num">approve_deal</td><td class="nc"><svg class="ic"><use href="#cross"/></svg>Refused</td><td>No such tool: only the buyer can approve</td></tr>
+              <tr><td class="num">10:03:31</td><td class="num">draft_deal_link + payout_account</td><td class="nc"><svg class="ic"><use href="#cross"/></svg>Refused</td><td>Extra field not allowed</td></tr>
+            </tbody></table>
+        </div></div>
+        <div class="drawers"><span class="d">AI activity</span></div>
+      </div></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var fmt=function(n){return n.toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2})};
+  var al=document.getElementById('alloc');
+  function recalc(){
+    var total=+al.dataset.total,sum=0;
+    al.querySelectorAll('input').forEach(function(i){var v=parseFloat(i.value.replace(/,/g,''));sum+=isNaN(v)?0:v});
+    var left=Math.round((total-sum)*100)/100;
+    document.getElementById('leftamt').textContent=(left<0?'−':'')+'₦'+fmt(Math.abs(left));
+    document.getElementById('leftline').classList.toggle('zero',left===0);
+    document.getElementById('submit').disabled=left!==0;
+  }
+  al.addEventListener('input',recalc);recalc();
+  var snips={
+    kiro:'<span class="k">// .kiro/settings/mcp.json</span>\n{\n  "mcpServers": {\n    "waybillsafe": {\n      "url": "https://waybillsafe.example/mcp",\n      "headers": {"Authorization": "Bearer &lt;your token&gt;"}\n    }\n  }\n}',
+    cc:'<span class="k">$</span> claude mcp add --transport http waybillsafe \\\n  https://waybillsafe.example/mcp \\\n  --header "Authorization: Bearer &lt;your token&gt;"',
+    gen:'Endpoint:  https://waybillsafe.example/mcp\nTransport: streamable HTTP\nHeader:    Authorization: Bearer &lt;your token&gt;'};
+  var sn=document.getElementById('snip');
+  function show(k){sn.innerHTML=snips[k];document.querySelectorAll('.tabs2 button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===k)})}
+  document.querySelectorAll('.tabs2 button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t)})});show('kiro');
+  var tok=document.getElementById('tok'),cp=document.getElementById('cp');
+  document.getElementById('gen').addEventListener('click',function(){
+    var a=new Uint8Array(12);crypto.getRandomValues(a);
+    tok.textContent='wsk_'+Array.from(a,function(x){return x.toString(16).padStart(2,'0')}).join('')+'  (shown once)';
+    this.textContent='Generate a new token';cp.disabled=false});
+  cp.addEventListener('click',function(){var t=tok.textContent.split(' ')[0];if(navigator.clipboard){navigator.clipboard.writeText(t)}cp.textContent='Copied'});
+})();
+</script>
+</body>
+</html>

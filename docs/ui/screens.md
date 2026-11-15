@@ -1,0 +1,164 @@
+# Warden + Kobo: screen list
+
+Draft for review. Design direction below. **Final designs:** one mock per app, each holding every mocked screen in the final look: `docs/ui/mocks/waybill-safe.html` (S1, V1-V5, B1-B5, D1-D4, O1, R1, C1-C5) and `docs/ui/mocks/input-run.html` (F1+F2, F3-F6, M1, M2, H1, A1, C1, C4, C5). Their `:root` blocks hold the token values. The earlier feed-sack InputRun look and the separate "remaining screens" files were retired on 15 Nov 2026.
+Every role screen is designed at 390px first (R16.12); the judge console at 1366×768 (R16.2).
+Mocked screens are marked ●.
+
+## Source of truth for the build
+
+The two final mocks and this file are what the build agents work from. Match the final mocks first; where a screen is not in them, take it from the `-screens` mocks and apply the final look. Do not fall back to default component-library styling. This file does not repeat token values: they are the CSS variables in the `:root` blocks of the two final mocks (and `:root[data-theme="dark"]`). Carry them over as theme tokens, never as literal values. If this file and a mock disagree about a value, the mock wins. Note: `waybill-safe.html` ends its CSS with a block of override rules that soften the look (12px corners, 1px rules, a dark ledger); the computed look is what counts, not the earlier rules above it.
+
+## Two apps, two looks, one skeleton
+
+| | WaybillSafe | InputRun |
+|---|---|---|
+| Feels like | A motor-park waybill: a tear-off ticket with a serial number, stamps and a dashed tear line | Quiet and utilitarian: white space, one font family, colour only for go and stop |
+| Main surface | A deal link opened from WhatsApp | A chat with the buying agent |
+| Ground and colour | Cool white ground, white paper, near-black ink, chrome yellow (always with black text), stop red, release green, near-black console panels | Cool near-white ground, white cards, deep green for go, red only for blocked and rejected |
+| Type | Barlow Condensed (headings, uppercase), Barlow (body), IBM Plex Mono (waybill numbers, codes, amounts) | Hanken Grotesk throughout, JetBrains Mono for codes, amounts and accounts |
+| Shape | 12px corners (8px small), 1px rules, a 2px dashed tear line, rotated 2px-bordered stamps | 12px corners, 1px hairline borders, no shadows or decorative rules |
+| Shared | The judge console layout, the ledger tape, the Warden inspector, the code screens' rules (open first, then a code), the Time Machine and Break It | |
+
+The shared console is the "same skeleton" moment: identical structure, each app's skin.
+
+## Design direction: WaybillSafe (motor-park waybill)
+
+**Idea.** Every deal is a waybill. Anything the user must remember or act on looks like something printed, stamped or torn off at a motor park.
+
+**Tokens.** Values: the `:root` of `waybill-safe.html`. Roles: ground, paper (cards and ticket), ink, muted, hair, edge; yellow (primary action and active state, always with black text), yellow-soft (banner and the buyer's or driver's copy), yellow-deep (text on yellow-soft); ok and ok-soft (release); stop and stop-soft (reject and blocked); board, board-2, board-line, board-text and board-muted (console panels); tape. Body text contrast is at least 4.5:1 everywhere. On 15 Nov 2026 the key token pairs were checked and pass in both themes; task 9A.11 repeats the check on the built theme.
+
+**Type scale.** 13 / 14 / 16 / 20 / 28 / 40 / 52 px (`--t-xs` to `--t-code`). Nothing below 12px, including the console. Headings and stamps are Barlow Condensed, body is Barlow, and all naira amounts, serials, hashes and codes are IBM Plex Mono.
+
+**Components.**
+- *Waybill ticket* (B1, D3, V1 breakdown): black header band with the word WAYBILL in yellow and the serial `No. WS-4821` in mono; body with the item and a route line `JIBOWU → KAWO`; a 2px dashed tear line with a scissors icon; a pale-yellow buyer's or driver's copy with the money lines. 12px corners.
+- *Code slip* (B3): white slip with a 2px green (release) or red (reject) border and 12px corners, a rotated stamp reading RELEASE or REJECT, the four digits at 52px mono. Colour is never the only signal: the label and stamp always say which code it is.
+- *Driver keypad* (D3): large keys with a pressable look and one digit box per code digit, designed to be read in sun. Sizes as in the mock.
+- *Buttons*: one primary per screen, yellow with black text, 56px high, 12px corners. Secondary is white with a 1px border.
+- *Banner*: pale yellow (`yellow-soft`) with ink text and a 1px border, for the one instruction that must not be missed ("Open the carton first").
+- *Icons*: one outline family, 2px stroke, round caps. No emoji.
+
+**Console (dispatch board).** Near-black panels (`board-2`) with 1px lines and 12px corners; panel titles in white; state shown as lamps (yellow = current, green = done or ok, red = stopped) always with a text label; the deal timeline is a row of lamps; the ledger is a mono table on the same dark panel. The role view on the left keeps the light phone look.
+
+**Break It.** A light sheet rising from the bottom (16px top corners, 1px top edge). Naive wallet column has a red header and pale red cells; Warden + Kobo has a green header and pale green cells.
+
+**Dark mode (`waybill-safe.html`).** Same approach as InputRun: elevation by lightness (backdrop, ground, card, raised and overlay steps; values: the `:root[data-theme="dark"]` block of `waybill-safe.html`), near-true grey, text at white 92 / 68 / 48%, hairlines at white 8%. Yellow, green and red become tonal containers with soft foregrounds; solid yellow (with dark text) stays only on the primary action. The tear-off ticket and the Release and Reject slips stay paper-light in dark (scoped light tokens), so they are the brightest objects on screen. Console panels are plain cards on the ground with no yellow rules; the Break It sheet is a raised overlay with tonal naive (red) and Warden + Kobo (green) headers. The app bar and status bar use the ground colour; the logo tile is a yellow container. Build scope: the spec builds the light theme only for the submission (no requirement or task covers dark), so the toggle and the dark tokens stay in the mocks. Owner to confirm.
+
+**Do not.** Use cream or beige grounds; put an icon before every heading; use a purple or green gradient; use emoji.
+
+## Design direction: InputRun (clean, quiet, utilitarian)
+
+**Idea.** A farmer at a gate, in sun, with a phone and ten seconds. The interface stays out of the way: one font family, white space and type size make the hierarchy, and colour appears only where it means something. Green means confirmed or go; red means blocked or rejected; nothing else is coloured. The blocked payment is still the strongest screen in the app, but it earns that with a clear heading and a side-by-side account comparison, not with decoration.
+
+**Source of truth.** `docs/ui/mocks/input-run.html` (all InputRun screens, light and dark). It replaces the earlier feed-sack-label look (stencil type, double rules, maize accent, solid green app bar), which is retired.
+
+**Tokens.** Values: the `:root` (light) and `:root[data-theme="dark"]` blocks of `input-run.html`. Roles: ground, card, ink, muted, hair, bubble (the farmer's chat message), green (primary action, confirmed state, release code), green-ink (hover), green-soft (confirmed or selected container), on-green, red (blocked and rejected only), red-soft, on-red; the dark set adds elevation steps. The key token pairs were checked on 15 Nov 2026 and pass in both themes.
+
+No maize or yellow accent. Never use a literal colour in a component; every colour comes from a token so both themes work.
+
+**Dark mode.** Follows the system setting by default (`prefers-color-scheme`), with a manual override that is remembered. It is designed, not inverted:
+- *Elevation by lightness.* Four steps (backdrop, ground, card, raised); shadows are only a faint ambient edge. Cards have no visible border; the tone difference separates them.
+- *Neutral greys.* Near-true grey with no green cast. Text is one white at 92%, 68% and 48%.
+- *Tonal state containers.* Confirmed and blocked states are dark tinted containers with a soft green or red foreground and a 38% line. Only the primary action is a solid green fill, with dark text.
+- *Blocked payment (F5)* is a red container with a pale red heading; the old and new accounts sit on the raised step, and the new account is tinted red.
+- *Unselected code card* keeps full opacity; only its digits drop to the faint ink level.
+- The logo tile is a green container with a green line, not a solid fill.
+The mock has a Light / Dark toggle in its top-right corner; it is a review control, not product UI. Build scope: the spec builds the light theme only for the submission (no requirement or task covers dark), so the dark tokens stay in the mock. Owner to confirm. If dark is added later, put the theme choice in settings with System, Light and Dark.
+
+**Type.** Hanken Grotesk for everything; JetBrains Mono only for codes, naira amounts, bank accounts, ids and timestamps. No display or stencil faces. Scale: 12 / 14 / 16 / 20 / 28 / 44 px. Headings are 700, body 400, labels 600. 44px is only for the four-digit codes. Nothing below 12px, including the console.
+
+**Shape and spacing.** 12px radius on cards, buttons and inputs (8px for small inner boxes, full pill for tabs and chips). One 1px `hair` border on every surface. No double rules, dashes, stencil lines, heavy colour bands, gradients or shadows inside the product. Spacing is the 4px scale (4, 8, 12, 16, 20, 24, 32). Tap targets are 52px for primary actions, steppers and inputs, never below 44px.
+
+**Components.**
+- *App bar*: light, a 32px green logo tile, the app or screen name at 20px, and the person or order id muted on the right. Not a solid green bar.
+- *Chat* (F1): the farmer's message is a quiet filled `bubble`, right-aligned, with a small tail-less corner. The agent's reply is plain text on the ground under a small "Buying agent" label. The agent's tool use is a single muted line with a search icon (`Searched Sample Feed Mill Catalog · 3 mills deliver to Zaria`). No avatars.
+- *Order card* (F2): white card with the itemised line, a bag stepper (minus, count, plus), delivery, a bold total, a thin `meter` showing the total against the limit with the amount under it, a green-soft payee line (`Pays Kano Feed Mill · GTBank ••••4417`), one sentence of what happens if anything changes, and one primary button, "Approve this exact order". The stepper stops at the last quantity that keeps the total under the limit.
+- *Farm gate* (F4): a large stepper for "bags counted" and a one-line verdict. Counting the ordered number highlights the Release code card; any other number highlights the Reject code card and says why. The inactive code card dims. Each code card has a label, a short condition, the four digits at 44px mono, and one line of what it does with the money. Colour is never the only signal; the label always says Release or Reject.
+- *Payment blocked* (F5, C1): a white card with a red 1px border. Inside: a red kicker "Nothing was paid" with a shield-cross icon, the heading "We stopped this payment" at 28px, one sentence of cause, two account boxes side by side ("You approved" in green-soft, "Now on file" in red-soft with "Changed after approval"), a "Still held for you" line with the amount, and a short note that a person will review. Below the card sits a four-step trail with dots (done = green, blocked = red, waiting = hollow). Do not shrink this into a small card.
+- *Buttons*: primary is a green fill with `on-green` text; secondary is a card fill with a green border and green text. One primary per screen. Disabled and hover states are defined on both.
+- *Icons*: one outline family, 2px stroke, round caps, 20px. No emoji.
+
+**Console.** Same structure as WaybillSafe (top bar, role tabs, role view on the left at 36%, panels on the right, drawer bar at the bottom), skinned with the same tokens. The right side is a tab set, Warden inspector, Agent log and Ledger, with pill tabs (green fill when selected). Panels are plain cards with a `hair` border, not ruled paper. The Warden inspector is check rows with a tick or cross icon plus text, and a mono fingerprint line. The Agent log is a timeline of time and call, with the ignored-instruction row in red. The ledger is a small table in mono. The "Break it" button in the drawer bar is the one red fill in the console.
+
+**Per-screen notes.** F3 order tracking, F6 agent off, M1, M2, H1, A1, C4 and C5 are in `input-run.html` and use the components above. F6 is a plain card that says there is no AI key, or the daily limit was reached, and shows no stand-in replies.
+
+**Do not.** Use stencil or display faces, maize or yellow, double rules, dashed stitch lines, a solid green app bar, chat bubbles with tails or avatars, an icon beside every heading, gradients, emoji, a literal colour value in a component, or hide the limit meter behind a tap.
+
+## Rules both apps share
+
+- 390px phone first (R16.12); 1366×768 console (R16.2). Tap targets at least 44px (the mocks use 52–64px for primary actions).
+- Body text contrast at least 4.5:1; large text and icons at least 3:1. State is never colour alone: a label or icon always goes with it.
+- Colours, type sizes, spacing and radii are tokens. One icon family per app, 2px stroke.
+- Themes: both final mocks include a dark theme and a review toggle. For the submission the build is light only (owner to confirm); any new colour is added as a token in every theme the mock defines.
+- Each screen has one primary action.
+- Respect `prefers-reduced-motion`; the only motion in the product is 150–250ms state change (keypad press, drawer slide).
+- Screen copy, amounts and ids in the mocks are the product copy. Do not reword them without a product decision.
+
+## WaybillSafe
+
+**Sign-in**
+- ● S1 Judge access: access code, judge name, password. Same code works in InputRun.
+
+**Vendor** (WhatsApp vendor = proposer + seller)
+- ● V1 Create deal: item, price, driver fee, origin and destination park; live breakdown ("you receive ₦147,750").
+- ● V2 Share link: WhatsApp share button and the link preview text.
+- ● V3 Deal status: timeline, what the vendor must do next and by when.
+- ● V4 Dispatch proof: waybill ticket photo, "parcel sealed" tick, driver phone. Label: "shows the parcel entered transit, not what is inside".
+- ● V5 Returned parcel: confirm it's back, or contest within 48h.
+
+**Buyer** (approver + buyer)
+- ● B1 Deal link: the exact terms, how the hold works in three steps, the deal fingerprint, "Pay ₦155,000 into hold".
+- ● B2 Tracking: timeline with each deadline in plain words.
+- ● B3 Parcel arrived: "open the carton first", Release and Reject codes, auto-release countdown.
+- ● B4 Open a dispute: reason and photo.
+- ● B5 Outcome: released, refunded ₦145,000, or resolved.
+
+**Driver** (carrier)
+- ● D1 Job card: pickup park, drop park, fee locked.
+- ● D2 Log arrival.
+- ● D3 Enter the buyer's code: keypad, "you're paid ₦5,000 whichever code they give", lockout note, and the hint "The buyer's codes are in the drawer bar".
+- ● D4 Log the return at the origin park.
+
+**Origin park**
+- ● O1 Log a returned parcel.
+
+**Resolver**
+- ● R1 Dispute case: evidence, timeline, naira allocation per party (type ₦147,750.00) with a live "₦0.00 left to allocate" line, submit disabled until it is zero, changed-account confirmation per payee.
+
+**Judge console** (desktop, stacks below the role view on a phone)
+- ● C1 Console: role switcher, role view, deal state with deadlines, Warden inspector, ledger tape, drawer bar (SMS inbox, Time Machine, Break It, Buyer's codes note, Connect your own AI), ₦/$ toggle, link to InputRun.
+- ● C2 Break It drawer: naive wallet beside Warden + Kobo for the three attacks, plus a fourth scenario, "Hostile agent": a real MCP client calls the app's own endpoint (approve tool, extra payout_account field, revise after approval, account swap).
+- ● C3 SMS inbox drawer.
+- ● C4 Connect your own AI drawer: endpoint URL, name this connection, generate or regenerate the token (shown once), copy-ready Kiro, Claude Code and generic snippets. WaybillSafe states the buyer-link caveat; InputRun states "Your AI cannot approve, even with the link."
+- ● C5 AI activity feed: each call from the judge's connected AI as it happens, with outcome icon and label.
+
+## InputRun
+
+**Farmer** (approver + buyer)
+- ● F1 Chat: the request, the agent's reply, its catalog search shown as a step.
+- ● F2 Draft order card: sample-catalog label, line items, total against the farmer's limit, payee account, "Approve this exact order".
+- ● F3 Order tracking.
+- ● F4 Feed at the farm gate: "count the bags first", Release and Reject codes.
+- ● F5 Payment blocked: "the mill's account changed after you approved; nothing was paid; a person will check it".
+- ● F6 Agent off: no AI key, or the daily limit reached. Says so; no stand-in replies.
+
+**Feed mill** (seller)
+- ● M1 Order received, then dispatch proof.
+- ● M2 Rejected load back at the depot: confirm or contest.
+
+**Haulage driver** (carrier)
+- ● H1 Job card, log arrival at the farm gate, enter the farmer's code.
+
+**Arbiter** (resolver)
+- ● A1 Same as R1, with InputRun's labels.
+
+**Judge console**
+- ● C1 Same layout as WaybillSafe, plus an agent panel listing the tool calls.
+
+## Decided (owner, 15 Nov 2026)
+1. Two separate looks, as mocked.
+2. The short deal fingerprint is shown to the buyer (B1) and the farmer (F2); the full hash only in the console.
+3. Codes are shown once, with "get new codes" (revokes the old pair).
+
+## Changed after R20 (MCP)
+- B1 and F2 show the line "Drafted by your connected AI (<client name>)" when the draft came over MCP. These two and C2 are the mocked screens whose content changes, so R19.1 applies and the owner reviews them at the UI gates.
+- InputRun approval (F2) needs the farmer's signed-in session; a link or an AI token alone is sent to sign in.

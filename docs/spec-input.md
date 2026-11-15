@@ -186,5 +186,5 @@ Partial deliveries, live payment APIs, real SMS/WhatsApp sending, vehicle tracki
 production KYC.
 
 ## Deliverables beyond code
-A live URL for each app that stays up until 29 Jan 2027, a demo video under 3 minutes, and
+A live URL for each app that stays up until at least 30 Jan 2027 00:00 UTC (judging ends 29 Jan 2027 1:00 pm PT), a demo video under 3 minutes, and
 the Kiro write-up (specs, hooks, steering, MCP, property tests).
