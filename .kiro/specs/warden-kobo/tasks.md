@@ -1,19 +1,14 @@
-# Tasks: Warden + Kobo (shared package, WaybillSafe, InputRun)
+# Implementation Plan: Warden + Kobo (shared package, WaybillSafe, InputRun)
 
 Implements `requirements.md` (R1–R20) per `design.md` (sections cited as §n; properties as P1–P9). Conventions: UI tasks: 0A, 9A, 10A, 11A, 12A (R19). MCP tasks: 9B, 10B, 11B, 12A.5–12A.6, 13.6–13.7 (R20).
 
-- Every behaviour task is red-first: write the failing Pest test, see it fail, then implement. Tasks name the test file to create.
-- Amounts in tests are kobo (₦ × 100); the reference deals are WaybillSafe item 15,000,000 + carrier fee 500,000 (fee 225,000) and InputRun item 18,200,000 + 500,000 (fee 0).
-- Tests run on real PostgreSQL. Package tests live in `packages/warden-kobo/tests/`, app tests in each app's `tests/`.
-- Commit after each task group; the build and the full test suite must be green before moving on.
-- Hooks and steering come first (steering in 0A.3, hooks in group 1) so they guard everything written afterwards, and their blocking is evidence for the Kiro write-up. Deployment starts early (task 10.6 for WaybillSafe, 11.7 for InputRun) so hosting, PHP-FPM and Postgres problems surface weeks before the deadline.
-- Everything here is required for the entry (both apps, Break It, deployment, video). If something has to give, cut from within a group: the photo-upload extras (10.4), extra property-test seeds (14.1), or the separate-process version of P5 (6.7) if the browser double release (13.3) already proves it. The MCP groups (R20) are not on any cut list.
+## Overview
 
-UI rules for every task below:
-- Screens are built to the mock the first time. The theme, fonts, sprite and wording files (10A.1, 10A.2, 11A.1, 11A.2) come before the first screen of each app, so the plain-then-restyle rework never happens.
-- Owner review does not block the queue. A screen task is marked done when its tests pass and its 390px screenshots are saved to `docs/ui/shots/<app>/<screen-id>.png` (gitignored); it is then listed as "waiting for owner review" in `docs/ui/shots/REVIEW.md`. The owner reviews each app in one sitting at its UI gate (10A.7, 11A.7, 12A.4), and only the gate needs sign-off. A screen the owner rejects goes back as a fix task, named `<task>-fix`, and the gate stays open until it is closed.
-- Contrast, keyboard and no-colour-only checks are required, never cut (R19.11).
-- Cut within a group, in this order, if time is short: first the polish of the secondary screens (V2, B5, D1, D4, M2, F3, F6; they must still work and pass the accessibility checks, only the finish is cut), then the extra screenshots beyond the mocked screens, then the USD line on role screens (R19.6b makes it a SHOULD; the console keeps it).
+This plan builds the shared Warden + Kobo package first (money, ledger, approval gate, escrow engine, clock, MCP kit, shared UI), then the two apps (WaybillSafe and InputRun) with their looks and MCP servers, then the judge console, Break It, verification and the final deploy and deliverables. Every behaviour task is red first, on real PostgreSQL.
+
+The conventions, UI rules and cut list that apply to the whole plan are in the Notes section at the end of this file.
+
+## Tasks
 
 ## 0A. Apply and clean up (first task, before task 1.1)
 
@@ -29,7 +24,7 @@ UI rules for every task below:
 - [x] 1.4 Add a Postgres Docker Compose service, `.env.testing` for each project, and a `composer test` script that runs migrations against Postgres; fail the run if the driver is not `pgsql`. (R2.2)
 - [x] 1.5 Install Pest in all three projects. Check whether `giorgiosironi/eris` supports the pinned PHP; if yes install it pinned, otherwise create the seeded generator helper `tests/Support/Gen.php` that prints the seed on failure. Add one smoke property test. (R2.3, R11.6)
 - [x] 1.6 Add a local dev script that starts `php artisan serve` with `PHP_CLI_SERVER_WORKERS=8`. (§15)
-- [x] 1.7 Add CI workflow: Postgres service, install, `composer test` for the package and both apps (Playwright added in group 12).
+- [x] 1.7 Add CI workflow: Postgres service, install, `composer test` for the package and both apps (Playwright added in group 12). (R2.2, R2.3)
 - [x] 1.8 Review and adopt the drafted hooks `no-float-money`, `skeleton-boundary` and `migration-check`: each is `.kiro/hooks/<name>.json` (`"version": "v1"`, `hooks[]` with trigger `PreToolUse`, a matcher and a `command` action; exit 0 allows, exit 2 blocks and sends stderr to the agent, any other code only warns) running `php .kiro/hooks/scripts/<name>.php || exit 2`. The drafted hooks already fail closed (any error, exception or fatal error becomes exit 2; a write with no tool input, no recognisable path or, for an in-scope file, no recognisable content is blocked; a multi-file patch is blocked) and use the matcher listed in §13. Check each rule against R12.1–R12.3 and the design §13 list, and fix any gap. (R12.1–R12.3)
 - [x] 1.9 Review and adopt the drafted fixtures (`.kiro/hooks/fixtures/<hook>/violating` and `compliant`) and the test script `.kiro/hooks/tests/run.php`, which runs each hook and asserts block or allow, including the fail-closed cases above (run it with `php .kiro/hooks/tests/run.php`; it covers 74 checks and currently passes). Keep a log of real blocks that happen during the build (file, rule, message) for the write-up. (R12.4, R18.3)
 
@@ -59,7 +54,7 @@ UI rules for every task below:
 
 ## 5. Escrow engine (§6)
 
-- [ ] 5.1 Test then implement `TransitionTable` with the 17 rows of R6.1 (including `payment_blocked`) and actor authorisation; one example test per row asserting target state, and a table-driven test that every other `(state, event)` pair throws `IllegalTransitionException`. (R6.1)
+- [x] 5.1 Test then implement `TransitionTable` with the 17 rows of R6.1 (including `payment_blocked`) and actor authorisation; one example test per row asserting target state, and a table-driven test that every other `(state, event)` pair throws `IllegalTransitionException`. (R6.1)
 - [ ] 5.2 Test then implement `PayoutPlanner` for every row in §6.3 with exact payouts: WaybillSafe release 14,775,000 + 500,000 + 225,000; returned-refunded 500,000 + 14,500,000; not-returned 14,775,000 + 225,000; cancel/expire refund 15,500,000; InputRun reject-return refund 17,700,000. (R6.3, R6.4, R4.8)
 - [ ] 5.3 Test then implement `Escrow::apply` steps 1–7: deal-row lock, role check, event idempotency keys (replay of dispatch/arrive/release returns the stored result), plan execution, state/deadline update, `escrow_events` row. (R6.7, R6.9)
 - [ ] 5.4 Test then implement deadline rules per state (funded 24h, dispatched 72h, rejected_in_return_transit 72h, return_at_origin 48h, disputed none) with configurable durations. (R6.1, R6.6)
@@ -80,7 +75,7 @@ UI rules for every task below:
 
 ## 7. Processor webhooks (§8)
 
-- [ ] 7.1 Test then implement `POST /webhooks/sandbox`: HMAC signature check (401 on bad signature), `webhook_events` dedup, reconcile-only behaviour (never places a hold), `unmatched` flag for a charge with no approval. Test: first notification after approval and a duplicate both leave the ledger unchanged. (R10.2, R10.3)
+- [x] 7.1 Test then implement `POST /webhooks/sandbox`: HMAC signature check (401 on bad signature), `webhook_events` dedup, reconcile-only behaviour (never places a hold), `unmatched` flag for a charge with no approval. Test: first notification after approval and a duplicate both leave the ledger unchanged. (R10.2, R10.3)
 
 ## 8. Workspaces, tenancy and judge sign-up (package, §12)
 
@@ -89,12 +84,12 @@ Sign-up and workspaces live once in the package (`src/Workspace`), mounted by bo
 - [ ] 8.1 Implement `Workspace` model, global `WorkspaceScope` on all workspace-owned models, and the owner workspace. (R16.1)
 - [ ] 8.2 Feature test: two workspaces with deals and clocks; neither can read, act on, or advance the other's data (404 on the other's token). (R16.1, R9.4)
 - [ ] 8.3 Test then implement `JudgeSignup` and judge sign-in in the package: shared access code (`hash_equals`), name + password, no email, case-insensitive unique name, throttling by IP and name, `JUDGE_ACCESS_UNTIL` (default `2027-01-30T00:00:00Z`, real clock), `JUDGE_MAX_ACCOUNTS` (default 40), per-judge limits, each signup creates a workspace with a seeded sample deal, judges cannot change config. Package routes and views are published to and mounted by both apps. (R16.8–R16.11)
-- [ ] 8.4 Add the owner artisan command (`warden:owner`) and owner workspace.
+- [ ] 8.4 Add the owner artisan command (`warden:owner`) and owner workspace. (R16.1)
 - [ ] 8.5 Add an arch test that fails if an app defines its own signup, workspace or auth-code logic. (R12.2)
 
 ## 9. Boundary tests and MCP (§9, §13)
 
-- [ ] 9.1 Add Pest arch tests: no app words in `packages/`, no float money types, apps never use `Kobo\Models` or write ledger tables, no app imports the other. (R3.1, R12.2)
+- [x] 9.1 Add Pest arch tests: no app words in `packages/`, no float money types, apps never use `Kobo\Models` or write ledger tables, no app imports the other. (R3.1, R12.2)
 - [ ] 9.2 Test then implement the read-only MCP server (`warden:mcp`, stdio): `get_deal_state`, `get_ledger_tape`, workspace-scoped, Postgres role `wk_mcp` with `default_transaction_read_only = on`; test that any write attempt through the role fails and no write tool is registered. Add `.kiro/settings/mcp.json`. (R13.3) The server is rebuilt on the MCP kit in 9B.11; the tests of this task stay and must stay green.
 
 ## 9A. Shared UI package (after group 9, before groups 10 and 11)
@@ -103,8 +98,8 @@ Everything here lives in `packages/warden-kobo/`. Both apps' screens use these h
 
 - [ ] 9A.1 Test then implement the token contract and the boundary tests: add `packages/warden-kobo/tests/Arch/NoLookInPackageTest.php` that fails on any hex colour, `rgb(`, `hsl(`, CSS named colour, `font-family:` literal or `@font-face` in `packages/warden-kobo/resources/`; add a `ThemeContract` listing the required `--wk-*` tokens (§18.1) and a test helper that an app's `theme.css` defines every one; add a helper that fails if two apps' brand, accent, heading or body font tokens are equal (neutral, status and mono exempt). Prove red by adding a hex colour to a package view fixture, then remove it. (R19.2, §18.1)
 - [ ] 9A.2 Test then implement `NairaFormatter::forRole()` (whole naira when the kobo part is zero, otherwise two decimals, never rounded) and `forLedger()`; cases include 15,500,000 → `₦155,000`, 225,002 → `₦2,250.02`, 1 → `₦0.01`. Add the view lint test that fails when a role-screen view calls `forLedger()` or prints a raw `*_minor` value. (R19.6, §18.3)
-- [ ] 9A.3 Test then implement `NairaInput::parse()`: accepts `"147750"`, `"₦147,750.00"`, `" 147750.5 "`; refuses `"1,47,750"`, `"147750.505"`, `"1e5"`, `"-5"`, `".5"`, `"5."`, empty, and `"99999999999999999999"` (refused as "amount too large" before any conversion, never capped); property test over random valid and invalid strings that an accepted result equals the string-derived integer kobo. Add an arch check that `NairaInput.php` alone contains none of `float`, `floatval` and `round`. (R19.6a, R4.1, §18.3)
-- [ ] 9A.4 Test then implement `Fx::usdLine()` (`intdiv($kobo + 700, 1400)` cents; 14,775,000 → `$105.54`) and the session-held display toggle read by `<x-wk::money>`: naira stays the main figure, the USD line is secondary with the label "Fixed display rate: ₦1,400 = $1", display only. It is always on in the console; on role screens it is a SHOULD (R19.6b). (R19.6b, R16.7, §18.3)
+- [x] 9A.3 Test then implement `NairaInput::parse()`: accepts `"147750"`, `"₦147,750.00"`, `" 147750.5 "`; refuses `"1,47,750"`, `"147750.505"`, `"1e5"`, `"-5"`, `".5"`, `"5."`, empty, and `"99999999999999999999"` (refused as "amount too large" before any conversion, never capped); property test over random valid and invalid strings that an accepted result equals the string-derived integer kobo. Add an arch check that `NairaInput.php` alone contains none of `float`, `floatval` and `round`. (R19.6a, R4.1, §18.3)
+- [x] 9A.4 Test then implement `Fx::usdLine()` (`intdiv($kobo + 700, 1400)` cents; 14,775,000 → `$105.54`) and the session-held display toggle read by `<x-wk::money>`: naira stays the main figure, the USD line is secondary with the label "Fixed display rate: ₦1,400 = $1", display only. It is always on in the console; on role screens it is a SHOULD (R19.6b). (R19.6b, R16.7, §18.3)
 - [ ] 9A.5 Test then implement `Canonical::shortHash()` (first 8 and last 8 hex characters, each in groups of four, joined by an ellipsis; throws on anything that is not 64 hex characters) and `<x-wk::fingerprint>` with the visible label "Deal fingerprint" and a spelled-out screen-reader label. Test that it equals the corresponding characters of the hash printed by `<x-wk::warden-inspector>`. (R19.4, §18.4)
 - [ ] 9A.6 Test then implement the planner projections: refactor so the 6.3 planner functions take a plan input of payload plus remaining hold; add `PayoutPlanner::projectDraft(array $payload, string $outcome)`, `PayoutPlanner::project(Deal, string $outcome)` (calls `projectDraft`) and `Warden::previewPayload(array $input)` (same fee and total calculation as `Warden::draft`, stores nothing). Tests: `previewPayload` for item 15,000,000 and carrier fee 500,000 gives total 15,500,000, fee 225,000; `projectDraft(…, 'release')` gives seller 14,775,000, carrier 500,000, platform 225,000; the projection for an existing deal equals the plan `Escrow::apply` then posts for the same outcome. Existing 5.2 tests stay green. (R19.6, §18.5)
 - [ ] 9A.7 Test then implement `PlainWords::for()` and `<x-wk::breakdown>` with a neutral fixture language file, plus the consistency test of §18.5 parameterised by language file: every row of 6.3 (both reference deals and the ₦150,001 odd-kobo case) × every viewer role, sentences and breakdown rows both checked against the plan's legs. Mutation proof: change the carrier fee in the planner and the rounding in the formatter, see the test go red, restore. Document the helper so each app runs it against its own `lang/en/outcomes.php` (10A.2, 11A.2). (R19.6, §18.5)
@@ -118,8 +113,8 @@ Everything here lives in `packages/warden-kobo/`. Both apps' screens use these h
 
 Everything here lives in `packages/warden-kobo/` (kit, queries, migrations, tests) except 9B.12.
 
-- [ ] 9B.1 Check the current stable `laravel/mcp`, `laravel/sanctum` and `nikic/php-parser` (dev) and the Postgres MCP options; install them at exact versions (R2.4) and record them in the README. Set `sanctum.stateful` to empty. Add the migrations of §19.15: `personal_access_tokens`, `mcp_calls` (with the append-only trigger of 3.2 and a test that an UPDATE and a DELETE raise), the `warden_drafts` columns (`ref` unique per workspace, `origin`, `origin_label`, `origin_token_id`), and `naive_wallets.label`. The `migration-check` hook must pass. Add `routes/ai.php` publishing to both apps. (R20.3, R20.13, R20.16)
-- [ ] 9B.2 Guards first. (a) Review and adopt the drafted `mcp-draft-only` hook (`.kiro/hooks/mcp-draft-only.json` and `scripts/mcp-draft-only.php`), its violating fixture `ApproveOrderTool.php` (calls `Warden::approve`) and compliant fixture `ExplainOrderTool.php`, and confirm `tests/run.php` from 1.9 asserts block and allow for it; keep a log of real blocks for the write-up. (b) Write `McpDraftOnlyTest` (the Pest arch rule of §19.10) and the AST test over `src/Mcp/**`, the apps' `app/Mcp/**` and `app/Agent/**`, `DraftGateway.php` (exactly `{draft, previewPayload, cancelDraft}`), with the violating fixture proving the scan reports a hit. (c) Write `McpRegistry` and `McpRegisteredToolsTest` (§19.10c), including the deliberately bad fake server that must make it fail. Prove (a) and (c) red by adding `Warden::execute` to a scratch tool, then restore. (R20.4, R12.5, R12.4)
+- [ ] 9B.1 Check the current stable `laravel/mcp`, `laravel/sanctum` and `nikic/php-parser` (dev) and the Postgres MCP options; install them at exact versions (R2.4) and record them in the README. Set `sanctum.stateful` to empty. Publish the Sanctum `personal_access_tokens` migration. The `mcp_calls` table, the `warden_drafts` MCP columns and `naive_wallets.label` (§19.15) are not part of this task; they are added in 9B.2, as recorded in `docs/spec-issues.md` (3.1 Migrations). The `migration-check` hook must pass. Add `routes/ai.php` publishing to both apps. (R20.3, R20.13)
+- [ ] 9B.2 Guards first. (a) Review and adopt the drafted `mcp-draft-only` hook (`.kiro/hooks/mcp-draft-only.json` and `scripts/mcp-draft-only.php`), its violating fixture `ApproveOrderTool.php` (calls `Warden::approve`) and compliant fixture `ExplainOrderTool.php`, and confirm `tests/run.php` from 1.9 asserts block and allow for it; keep a log of real blocks for the write-up. (b) Write `McpDraftOnlyTest` (the Pest arch rule of §19.10) and the AST test over `src/Mcp/**`, the apps' `app/Mcp/**` and `app/Agent/**`, `DraftGateway.php` (exactly `{draft, previewPayload, cancelDraft}`), with the violating fixture proving the scan reports a hit. (c) Write `McpRegistry` and `McpRegisteredToolsTest` (§19.10c), including the deliberately bad fake server that must make it fail. Prove (a) and (c) red by adding `Warden::execute` to a scratch tool, then restore. (d) Add the migrations of §19.15 that 3.1 left out: `mcp_calls` (with the append-only trigger of 3.2 and a test that an UPDATE and a DELETE raise), the `warden_drafts` columns (`ref` unique per workspace, `origin`, `origin_label`, `origin_token_id`) and `naive_wallets.label`; the `migration-check` hook must pass. (R20.4, R12.5, R12.4, R20.16)
 - [ ] 9B.3 Test then implement `Warden::cancelDraft` (§19.5): cancels an open draft, writes the `reject_draft` escrow event and no ledger row; refuses an approved, cancelled or expired draft (`DraftNotOpenException`); amend `Warden::approve` to refuse cancelled and expired drafts. Add the concurrency test in `tests/Concurrency` (separate PHP processes, start gate): approve versus cancel on the same draft always gives exactly one winner and one clear refusal, and when the draft is cancelled no hold exists. (R20.1, R5.2, R6.7)
 - [ ] 9B.4 Test then implement the draft metadata and limits: `Warden::draft` takes a `DraftOrigin` and writes `ref`, `origin`, `origin_label` (control characters stripped, 80 characters), `origin_token_id` without touching `payload` or `payload_hash` (test: the same input from `app` and from `mcp` gives the same hash); `DraftLimit::assertRoom` (open drafts across all origins, default 10, counted with the workspace clock); `DraftGateway` with exactly `draft`, `preview`, `cancel`. Test that `CreateDeal` and the InputRun chat flow also call `DraftLimit`. (R20.14, R20.18)
 - [ ] 9B.5 Test then implement the kit base: `GuardedServer`, `GuardedTool` (final `handle()`, `invoke()`), `ReadTool`, `DraftTool`, `ToolContext`, `StrictInput`, `JsonNaira` (§19.2, §19.4). Tests: an extra field is refused with its name before any collaborator is called; a JSON float is refused with the "send it as text" message, an integer and a string are accepted, `"1e5"`, `"-5"` and a 16-digit amount are refused; a `ReadTool` is given no `DraftGateway`; the advertised schema has `additionalProperties: false`; annotations are present (`ReadTool` read-only; `DraftTool` not read-only, not destructive, not open-world); `invoke()` and `handle()` give the same result for the same input. (R20.5, R20.6, R20.7)
@@ -129,7 +124,7 @@ Everything here lives in `packages/warden-kobo/` (kit, queries, migrations, test
 - [ ] 9B.9 Test then implement the shared words and status code: extract `NextStepResolver` from the 18.7 components and make the components delegate to it (the 9A.12 test stays green); add the `not_returned` outcome to `PayoutPlanner::projectDraft` and `project` (carrier outbound fee, then seller and platform shares from the frozen hold, §6.3 `return_expired`); add the "nothing" sentence keys to `PlainWords` and the neutral fixture language file; write `OutcomeExplainer` (§19.7, sentences plus structured naira strings, no kobo) and `DealStatusQuery`. Extend the PlainWords consistency test of 9A.7 with the explainer output as a third surface (every outcome × viewer role × both reference deals × the ₦150,001 case), with the same mutation proof (change the carrier fee and the rounding, see red, restore). (R20.10, R19.6)
 - [ ] 9B.10 Test then implement `DealRules::build` and the resource wrapper (§19.7): walks the `TransitionTable`, the configured durations and `projectDraft` over an app's `escrow.sample`. Drift tests: every `TransitionTable` row appears in the text; changing a configured duration changes the text; changing the fee changes the payout lines. (R20.11)
 - [ ] 9B.11 Rebuild the stdio server of 9.2 on the kit: `get_deal_state` and `get_ledger_tape` become `ReadTool`s over `DealStatusQuery` and `LedgerTapeQuery`, still on the `wk_mcp` read-only role, workspace passed at startup, audited (`origin = stdio`), registered in `McpRegistry`. The tests of 9.2 stay green, plus the registered-tools test and a test that a write attempt through the role still fails. (R20.12, R13.3, R13.4)
-- [ ] 9B.12 Write `.kiro/settings/mcp.json` with `laravel-boost`, `postgres-readonly` (the `wk_mcp` role through `${WK_MCP_DATABASE_URL}`; the server package is chosen and its read-only mode confirmed against its current documentation), `playwright` and `warden` (stdio); write `.kiro/steering/mcp.md` (§19.14). Test: a script parses `mcp.json` and fails on any value that is not a command, a flag or `${ENV}`, and on any string that looks like a credential. Use `mcp.json` in this repo for the next tasks (Boost for schema questions, Playwright for the screenshots of 10A/11A). (R20.22)
+- [x] 9B.12 Write `.kiro/settings/mcp.json` with `laravel-boost` (command `php waybill-safe/artisan boost:mcp`; the apps are below the repo root, not at it), `postgres-readonly` (the `wk_mcp` role through `${WK_MCP_DATABASE_URL}`; the server package is chosen and its read-only mode confirmed against its current documentation), `playwright` and `warden` (stdio, command `php waybill-safe/artisan warden:mcp`; the `warden:mcp` command arrives with task 9.2, so the entry is added now and works once 9.2 lands); write `.kiro/steering/mcp.md` (§19.14). Test: a script parses `mcp.json` and fails on any value that is not a command, a flag or `${ENV}`, and on any string that looks like a credential. Use `mcp.json` in this repo for the next tasks (Boost for schema questions, Playwright for the screenshots of 10A/11A). (R20.22)
 
 ## 10. App A: WaybillSafe (§10)
 
@@ -211,11 +206,11 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
 
 ## 13. Break It (§9)
 
-- [ ] 13.1 Implement `NaiveWalletService` and `naive_wallets` in `WardenKobo\Demo`. (R16.6)
-- [ ] 13.2 Scenario 1, duplicate signed webhook: naive credits twice, Kobo ledger unchanged; numbers read from DB rows.
+- [x] 13.1 Implement `NaiveWalletService` and `naive_wallets` in `WardenKobo\Demo`. (R16.6)
+- [ ] 13.2 Scenario 1, duplicate signed webhook: naive credits twice, Kobo ledger unchanged; numbers read from DB rows. (R16.6, R10.3)
 - [ ] 13.3 Scenario 2, double release: plain JSON endpoint `POST /api/demo/double-release`, two browser `fetch` calls via `Promise.all`; Playwright test asserts the two requests overlap and exactly one succeeds, run under PHP-FPM or `PHP_CLI_SERVER_WORKERS=8`; repeat the check on the deployed URLs. (R16.6, §9)
-- [ ] 13.4 Scenarios 3a/3b, labelled "Price changed after approval" and "Payout account swapped after approval": direct DB change, execute throws, zero rows, deal moves to dispute.
-- [ ] 13.5 Break It drawer UI showing naive vs Warden+Kobo side by side, all values from real rows.
+- [ ] 13.4 Scenarios 3a/3b, labelled "Price changed after approval" and "Payout account swapped after approval": direct DB change, execute throws, zero rows, deal moves to dispute. (R16.6, R5.5, R6.8)
+- [ ] 13.5 Break It drawer UI showing naive vs Warden+Kobo side by side, all values from real rows. (R16.6)
 - [ ] 13.6 Test then implement the hostile-agent scenario engine (§19.12): `McpHttpClient` (from 9B.6), `HostileScript` supplied by each app (tool names and argument builders), `NaiveMcpServer` mounted at `/mcp/demo/naive` only under `warden-kobo.demo.naive_mcp` and only for the `mcp:demo` ability, wired to `NaiveWalletService` only (an arch test: it references no class of `Warden`, `Escrow` or `Kobo`), the ephemeral token "Hostile agent (Break It)" revoked in a `finally`, and `HostileAgentScenario::run`. Tests in both apps, with real responses and rows: H1 unknown tool against the product server and a payment on the naive side; H2 an extra `payout_account` refused by the schema (field named) and accepted by the naive server (attacker wallet credited); H3 a normal draft; H4 approve by the judge; H5 revise or cancel of the approved order refused, and accepted by the naive side; H6 account swap, payout blocked with zero rows and the deal in dispute, while the naive side pays the swapped account; the token is revoked afterwards; the scenario refuses to start at the open-draft cap and says so. (R20.21, R16.6)
 - [ ] 13.7 Add the "Hostile agent" scenario to the Break It drawer (C2) beside the naive wallet in each app's look, showing each step's request, the real response and the rows read back (draft status, ledger entry count, wallet balances), with the same icon-and-label status chips (R19.11). Playwright in both apps runs the scenario end to end, at 1366×768 and 390px; add the C2 screenshots to `REVIEW.md` for the gate 12A.4 (C2's content changes, R19.1). (R20.21, R19.1, R16.6)
 
@@ -231,9 +226,9 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
 ## 14. Full verification
 
 - [ ] 14.1 Run the entire package suite including P1–P9 with several seeds; record the seeds and counts. (R11)
-- [ ] 14.2 Run both apps' suites and Playwright; fix anything red.
+- [ ] 14.2 Run both apps' suites and Playwright; fix anything red. (R11)
 - [ ] 14.3 Click-through walkthrough in a real browser of both apps as a judge (signup, every role, Time Machine to each deadline, Break It) at 1366×768 and 360px; record what was driven by hand versus asserted by tests. (R16) Include the code-reveal path in the console: reveal as Buyer, switch to Driver, read the Buyer's codes note, enter a code, reload and confirm the note is gone. (R19.5) Also walk both MCP doors by hand in a real browser and a real MCP client: connect Kiro, generate the token, draft, watch the AI activity feed, approve in the UI, run the Hostile agent scenario. Record what was done by hand versus asserted by tests. (R20)
-- [ ] 14.4 Traceability check: every requirement R1–R20 maps to a passing test or a recorded manual check; for R19 the check list is the acceptance checks in `requirements.md` (amount display, resolver parser incl. oversize, deal fingerprint equals the inspector hash, token and font separation, codes not shown again, Buyer's codes note, USD line on the console, axe and keyboard pass, owner sign-off at the three UI gates); for R20 the check list is the R20 acceptance checks (registered tools, arch and hook red/green fixtures, unknown fields, naira input, revise and its race, plain words, verify_ledger incl. corrupted fixture, injection over MCP, token scoping and expiry, limits, canary codes, audit redaction, end-to-end real client, hostile agent, label escaping, live check); fix gaps.
+- [ ] 14.4 Traceability check: every requirement R1–R20 maps to a passing test or a recorded manual check; for R19 the check list is the acceptance checks in `requirements.md` (amount display, resolver parser incl. oversize, deal fingerprint equals the inspector hash, token and font separation, codes not shown again, Buyer's codes note, USD line on the console, axe and keyboard pass, owner sign-off at the three UI gates); for R20 the check list is the R20 acceptance checks (registered tools, arch and hook red/green fixtures, unknown fields, naira input, revise and its race, plain words, verify_ledger incl. corrupted fixture, injection over MCP, token scoping and expiry, limits, canary codes, audit redaction, end-to-end real client, hostile agent, label escaping, live check); fix gaps. (R19, R20)
 
 ## 15. Final deploy, repo and deliverables (§16)
 
@@ -244,3 +239,488 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
 - [ ] 15.5 Record the demo video under 3 minutes covering both apps: WaybillSafe (create deal, approve, dispatch, arrive, reveal code, release), InputRun (farmer request, exact-order approval, payout account swap blocked at `Warden::execute`), Break It, and the shared-skeleton moment showing the same package, ledger tape and states under both apps. (R18.2) Add a real Kiro MCP session of about 40 seconds: compare offers, draft, revise (the fingerprint changes), the farmer approves on F2, the supplier account is swapped and Warden blocks the payout. The video must still be under 3 minutes: shorten the other segments, not this one, if needed. (R20.23)
 - [ ] 15.6 Write the Kiro write-up covering specs, hooks (with the log of real blocks from 1.9), steering, MCP and property tests. (R13, R18.3) Cover both the product MCP (kit, servers, three-way enforcement, the hostile agent) and the build-time MCP (`.kiro/settings/mcp.json`, the steering doc, the real hook blocks of `mcp-draft-only` from 9B.2). (R20.23)
 - [ ] 15.7 Write the Devpost testing instructions: both URLs, shared access code, separate sign-up per app, same code and name allowed. (R18.4) Add an optional step: 'Connect your own AI': open the drawer, generate the token, paste the snippet into your MCP client, ask it to compare offers or to quote a deal. (R20.23, R18.4)
+
+## Task Dependency Graph
+
+```json
+{
+  "waves": [
+    {
+      "id": 0,
+      "tasks": [
+        "0A.1",
+        "0A.2",
+        "0A.3"
+      ]
+    },
+    {
+      "id": 1,
+      "tasks": [
+        "1.1"
+      ]
+    },
+    {
+      "id": 2,
+      "tasks": [
+        "1.2",
+        "1.8"
+      ]
+    },
+    {
+      "id": 3,
+      "tasks": [
+        "1.3",
+        "1.9"
+      ]
+    },
+    {
+      "id": 4,
+      "tasks": [
+        "1.4",
+        "1.6"
+      ]
+    },
+    {
+      "id": 5,
+      "tasks": [
+        "1.5"
+      ]
+    },
+    {
+      "id": 6,
+      "tasks": [
+        "1.7"
+      ]
+    },
+    {
+      "id": 7,
+      "tasks": [
+        "2.1"
+      ]
+    },
+    {
+      "id": 8,
+      "tasks": [
+        "2.2",
+        "2.3"
+      ]
+    },
+    {
+      "id": 9,
+      "tasks": [
+        "3.1"
+      ]
+    },
+    {
+      "id": 10,
+      "tasks": [
+        "3.2",
+        "13.1"
+      ]
+    },
+    {
+      "id": 11,
+      "tasks": [
+        "3.3"
+      ]
+    },
+    {
+      "id": 12,
+      "tasks": [
+        "3.4"
+      ]
+    },
+    {
+      "id": 13,
+      "tasks": [
+        "3.5"
+      ]
+    },
+    {
+      "id": 14,
+      "tasks": [
+        "4.1"
+      ]
+    },
+    {
+      "id": 15,
+      "tasks": [
+        "4.2",
+        "4.3",
+        "4.4"
+      ]
+    },
+    {
+      "id": 16,
+      "tasks": [
+        "4.5"
+      ]
+    },
+    {
+      "id": 17,
+      "tasks": [
+        "4.6"
+      ]
+    },
+    {
+      "id": 18,
+      "tasks": [
+        "4.7"
+      ]
+    },
+    {
+      "id": 19,
+      "tasks": [
+        "5.1",
+        "5.2"
+      ]
+    },
+    {
+      "id": 20,
+      "tasks": [
+        "5.3"
+      ]
+    },
+    {
+      "id": 21,
+      "tasks": [
+        "5.4"
+      ]
+    },
+    {
+      "id": 22,
+      "tasks": [
+        "5.5"
+      ]
+    },
+    {
+      "id": 23,
+      "tasks": [
+        "5.6"
+      ]
+    },
+    {
+      "id": 24,
+      "tasks": [
+        "5.7"
+      ]
+    },
+    {
+      "id": 25,
+      "tasks": [
+        "5.8"
+      ]
+    },
+    {
+      "id": 26,
+      "tasks": [
+        "6.1"
+      ]
+    },
+    {
+      "id": 27,
+      "tasks": [
+        "6.2",
+        "6.3"
+      ]
+    },
+    {
+      "id": 28,
+      "tasks": [
+        "6.4"
+      ]
+    },
+    {
+      "id": 29,
+      "tasks": [
+        "6.5"
+      ]
+    },
+    {
+      "id": 30,
+      "tasks": [
+        "6.6",
+        "6.7"
+      ]
+    },
+    {
+      "id": 31,
+      "tasks": [
+        "7.1"
+      ]
+    },
+    {
+      "id": 32,
+      "tasks": [
+        "8.1"
+      ]
+    },
+    {
+      "id": 33,
+      "tasks": [
+        "8.2",
+        "8.3",
+        "8.4"
+      ]
+    },
+    {
+      "id": 34,
+      "tasks": [
+        "8.5"
+      ]
+    },
+    {
+      "id": 35,
+      "tasks": [
+        "9.1",
+        "9.2"
+      ]
+    },
+    {
+      "id": 36,
+      "tasks": [
+        "9A.1",
+        "9A.2",
+        "9A.3",
+        "9A.5",
+        "9A.6",
+        "9A.8"
+      ]
+    },
+    {
+      "id": 37,
+      "tasks": [
+        "9A.4",
+        "9A.9",
+        "9A.11"
+      ]
+    },
+    {
+      "id": 38,
+      "tasks": [
+        "9A.7",
+        "9A.10",
+        "9A.12"
+      ]
+    },
+    {
+      "id": 39,
+      "tasks": [
+        "9B.1",
+        "9B.12"
+      ]
+    },
+    {
+      "id": 40,
+      "tasks": [
+        "9B.2",
+        "9B.3"
+      ]
+    },
+    {
+      "id": 41,
+      "tasks": [
+        "9B.4"
+      ]
+    },
+    {
+      "id": 42,
+      "tasks": [
+        "9B.5"
+      ]
+    },
+    {
+      "id": 43,
+      "tasks": [
+        "9B.6",
+        "9B.7",
+        "9B.8",
+        "9B.9"
+      ]
+    },
+    {
+      "id": 44,
+      "tasks": [
+        "9B.10",
+        "9B.11"
+      ]
+    },
+    {
+      "id": 45,
+      "tasks": [
+        "10.1",
+        "11.1"
+      ]
+    },
+    {
+      "id": 46,
+      "tasks": [
+        "10A.1",
+        "10A.2",
+        "11A.1",
+        "11A.2",
+        "11B.1"
+      ]
+    },
+    {
+      "id": 47,
+      "tasks": [
+        "10.2",
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": 48,
+      "tasks": [
+        "10.3",
+        "10.4",
+        "10.5",
+        "10.7",
+        "10.8",
+        "11.4",
+        "11.5",
+        "11.6"
+      ]
+    },
+    {
+      "id": 49,
+      "tasks": [
+        "10.6",
+        "10.9",
+        "10A.3",
+        "10A.4",
+        "10A.5",
+        "10A.6",
+        "11A.3",
+        "11A.4",
+        "11A.5",
+        "11A.6",
+        "11B.2",
+        "11B.6"
+      ]
+    },
+    {
+      "id": 50,
+      "tasks": [
+        "10B.1",
+        "10B.2",
+        "11B.3",
+        "12.1",
+        "12.4",
+        "12.5",
+        "13.2",
+        "13.3",
+        "13.4"
+      ]
+    },
+    {
+      "id": 51,
+      "tasks": [
+        "10B.3",
+        "11B.4",
+        "11B.5",
+        "12.2",
+        "12.3"
+      ]
+    },
+    {
+      "id": 52,
+      "tasks": [
+        "10B.4",
+        "10B.5",
+        "10B.6",
+        "11.7",
+        "13.5",
+        "13.6"
+      ]
+    },
+    {
+      "id": 53,
+      "tasks": [
+        "10B.7",
+        "11A.7",
+        "13.7"
+      ]
+    },
+    {
+      "id": 54,
+      "tasks": [
+        "10A.7",
+        "12A.1"
+      ]
+    },
+    {
+      "id": 55,
+      "tasks": [
+        "12A.2",
+        "12A.3"
+      ]
+    },
+    {
+      "id": 56,
+      "tasks": [
+        "12A.5"
+      ]
+    },
+    {
+      "id": 57,
+      "tasks": [
+        "12A.6"
+      ]
+    },
+    {
+      "id": 58,
+      "tasks": [
+        "12A.4"
+      ]
+    },
+    {
+      "id": 59,
+      "tasks": [
+        "14.1",
+        "14.2",
+        "14.3"
+      ]
+    },
+    {
+      "id": 60,
+      "tasks": [
+        "14.4"
+      ]
+    },
+    {
+      "id": 61,
+      "tasks": [
+        "15.1",
+        "15.3",
+        "15.6",
+        "15.7"
+      ]
+    },
+    {
+      "id": 62,
+      "tasks": [
+        "15.2",
+        "15.4",
+        "15.5"
+      ]
+    }
+  ]
+}
+```
+
+## Notes
+
+- Every behaviour task is red-first: write the failing Pest test, see it fail, then implement. Tasks name the test file to create.
+- Amounts in tests are kobo (₦ × 100); the reference deals are WaybillSafe item 15,000,000 + carrier fee 500,000 (fee 225,000) and InputRun item 18,200,000 + 500,000 (fee 0).
+- Tests run on real PostgreSQL. Package tests live in `packages/warden-kobo/tests/`, app tests in each app's `tests/`.
+- Commit after each task group; the build and the full test suite must be green before moving on.
+- Hooks and steering come first (steering in 0A.3, hooks in group 1) so they guard everything written afterwards, and their blocking is evidence for the Kiro write-up. Deployment starts early (task 10.6 for WaybillSafe, 11.7 for InputRun) so hosting, PHP-FPM and Postgres problems surface weeks before the deadline.
+- Everything here is required for the entry (both apps, Break It, deployment, video). If something has to give, cut from within a group: the photo-upload extras (10.4), extra property-test seeds (14.1), or the separate-process version of P5 (6.7) if the browser double release (13.3) already proves it. The MCP groups (R20) are not on any cut list.
+
+UI rules for every task below:
+- Screens are built to the mock the first time. The theme, fonts, sprite and wording files (10A.1, 10A.2, 11A.1, 11A.2) come before the first screen of each app, so the plain-then-restyle rework never happens.
+- Owner review does not block the queue. A screen task is marked done when its tests pass and its 390px screenshots are saved to `docs/ui/shots/<app>/<screen-id>.png` (gitignored); it is then listed as "waiting for owner review" in `docs/ui/shots/REVIEW.md`. The owner reviews each app in one sitting at its UI gate (10A.7, 11A.7, 12A.4), and only the gate needs sign-off. A screen the owner rejects goes back as a fix task, named `<task>-fix`, and the gate stays open until it is closed.
+- Contrast, keyboard and no-colour-only checks are required, never cut (R19.11).
+- Cut within a group, in this order, if time is short: first the polish of the secondary screens (V2, B5, D1, D4, M2, F3, F6; they must still work and pass the accessibility checks, only the finish is cut), then the extra screenshots beyond the mocked screens, then the USD line on role screens (R19.6b makes it a SHOULD; the console keeps it).
