@@ -61,6 +61,10 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 15 Nov 21:41 UTC.** 1 commit, tasks ticked 33 of 146.
 - chore(kiro): Stop hook that appends commit facts to the devlog
 
+**[auto] 15 Nov 22:08 UTC.** 2 commits, tasks ticked 34 of 146 (+1).
+- feat(escrow): PayoutPlanner for every 6.3 row; tick 5.2
+- docs: devlog entry for 5.2; session and devlog hooks seen firing live
+
 ## Next
 
 - Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).

@@ -9,13 +9,16 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use WardenKobo\Clock\Clock;
 use WardenKobo\Escrow\Deal;
+use WardenKobo\Escrow\DealState;
+use WardenKobo\Escrow\MoneyPlan;
+use WardenKobo\Kobo\KoboException;
 use WardenKobo\Kobo\Kobo;
 use WardenKobo\Money\Money;
 use WardenKobo\Processor\ProcessorDriver;
 use WardenKobo\Processor\SandboxProcessor;
 
 /**
- * The approval gate (design 5). draft() is 4.2, approve() is 4.5; execute() follows in 4.6.
+ * The approval gate (design 5). draft() is 4.2, approve() is 4.5, execute() is 4.6.
  *
  * shortcut: the workspace is bound at construction, as in Kobo, until the Workspace model lands in 8.1.
  * shortcut: the approver is a plain string reference until ActorRef exists.
@@ -26,9 +29,21 @@ final class Warden
 
     private readonly ProcessorDriver $processor;
 
-    public function __construct(private readonly int $workspaceId, private readonly Clock $clock, ?ProcessorDriver $processor = null)
-    {
+    /** @var list<LiveCondition> */
+    private array $conditions = [];
+
+    public function __construct(
+        private readonly int $workspaceId,
+        private readonly Clock $clock,
+        ?ProcessorDriver $processor = null,
+        private readonly ?PayoutAccountResolver $resolver = null,
+    ) {
         $this->processor = $processor ?? new SandboxProcessor();
+    }
+
+    public function registerCondition(LiveCondition $condition): void
+    {
+        $this->conditions[] = $condition;
     }
 
     /**
@@ -119,5 +134,103 @@ final class Warden
 
             return $deal;
         });
+    }
+
+    /**
+     * The only path that moves money out of a hold (design 5.3). In one transaction under the deal-row lock: recompute the
+     * payload hash (Standard), re-resolve live payout fingerprints, check the hold, run live conditions (Standard), then post
+     * the plan. Any failed check throws WardenTamperException and rolls back, so zero rows are written. A repeat of a key
+     * that already posted skips the checks and returns without writing.
+     *
+     * @return array{replayed: bool}
+     *
+     * @throws WardenTamperException
+     */
+    public function execute(Deal $deal, MoneyPlan $plan, string $key, ExecuteProfile $profile = ExecuteProfile::Standard): array
+    {
+        return DB::transaction(function () use ($deal, $plan, $key, $profile): array {
+            $row = DB::table('escrow_deals')->where('id', $deal->id)->where('workspace_id', $this->workspaceId)->lockForUpdate()->first();
+            if ($row === null) {
+                throw new RuntimeException("deal {$deal->id} not found in this workspace");
+            }
+
+            $kobo = new Kobo($this->workspaceId, $this->clock);
+            $subKeys = ["{$key}:release", "{$key}:capture", "{$key}:refund", "{$key}:freeze"];
+            if (DB::table('kobo_postings')->where('workspace_id', $this->workspaceId)->whereIn('idempotency_key', $subKeys)->exists()) {
+                return ['replayed' => true];
+            }
+
+            $draft = DB::table('warden_drafts')->where('id', $deal->draftId)->first();
+            $approval = DB::table('warden_approvals')->where('draft_id', $deal->draftId)->first();
+            if ($draft === null || $approval === null) {
+                throw new WardenTamperException('approval', 'no approved draft for this deal');
+            }
+            /** @var array<string, mixed> $payload */
+            $payload = json_decode((string) $draft->payload, true, 512, JSON_THROW_ON_ERROR);
+
+            if ($profile === ExecuteProfile::Standard && ! hash_equals((string) $approval->approved_hash, Canonical::hash($payload))) {
+                throw new WardenTamperException('payload');
+            }
+
+            $this->recheckPayoutAccounts($deal, $payload);
+
+            $state = DealState::from((string) $row->state);
+            if ($profile === ExecuteProfile::Standard && $state === DealState::DisputedPendingResolution) {
+                throw new WardenTamperException('deal_state', "deal is {$state->value}");
+            }
+            try {
+                $snapshot = $kobo->snapshot($deal->id);
+            } catch (KoboException $e) {
+                throw new WardenTamperException('hold', $e->getMessage());
+            }
+            if ($plan->total() > $snapshot['remaining'] || ($plan->releaseFrozen === false && $plan->total() > $snapshot['available'])) {
+                throw new WardenTamperException('hold', 'plan exceeds the money that may be drawn');
+            }
+
+            if ($profile === ExecuteProfile::Standard) {
+                foreach ($this->conditions as $condition) {
+                    if (! $condition->check($deal, $payload, $plan)) {
+                        throw new WardenTamperException($condition->name());
+                    }
+                }
+            }
+
+            if ($plan->releaseFrozen) {
+                $kobo->releaseFrozen($deal->id, "{$key}:release");
+            }
+            if ($plan->captures !== []) {
+                $legs = array_map(fn (array $c): array => [
+                    'kind' => $c['role'] === 'platform' ? 'platform_fee' : 'party',
+                    'ref' => $c['ref'],
+                    'amount_minor' => $c['amount_minor'],
+                ], $plan->captures);
+                $kobo->capture($deal->id, $legs, "{$key}:capture");
+            }
+            if ($plan->refundMinor > 0) {
+                $kobo->refund($deal->id, $plan->refundMinor, (string) $plan->refundRef, "{$key}:refund");
+            }
+            if ($plan->freezeMinor > 0) {
+                $kobo->freeze($deal->id, $plan->freezeMinor, "{$key}:freeze");
+            }
+
+            return ['replayed' => false];
+        });
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function recheckPayoutAccounts(Deal $deal, array $payload): void
+    {
+        $approved = $payload['payout_accounts'] ?? [];
+        if (! is_array($approved) || $approved === []) {
+            return;
+        }
+        if ($this->resolver === null) {
+            throw new WardenTamperException('payout_account', 'no PayoutAccountResolver is configured');
+        }
+        foreach ($approved as $role => $fingerprint) {
+            if (! hash_equals((string) $fingerprint, $this->resolver->fingerprint((string) $deal->id, (string) $role))) {
+                throw new WardenTamperException('payout_account', "for {$role}");
+            }
+        }
     }
 }
