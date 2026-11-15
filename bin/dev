@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Local dev server for one app: bin/dev waybill-safe [port]   or   bin/dev input-run [port]
+# PHP_CLI_SERVER_WORKERS=8 lets the built-in server handle parallel requests (needed for the
+# concurrency and double-release checks). Default ports: waybill-safe 8001, input-run 8002.
+set -euo pipefail
+app="${1:-}"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+case "$app" in
+  waybill-safe) port="${2:-8001}" ;;
+  input-run)    port="${2:-8002}" ;;
+  *) echo "usage: bin/dev <waybill-safe|input-run> [port]" >&2; exit 1 ;;
+esac
+cd "$root/$app"
+export PHP_CLI_SERVER_WORKERS=8
+exec php artisan serve --host=127.0.0.1 --port="$port"
