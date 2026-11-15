@@ -1,0 +1,19 @@
+<?php
+
+namespace WardenKobo\Escrow;
+
+use Carbon\Carbon;
+use Carbon\CarbonImmutable;
+
+final class Bad
+{
+    public function a() { return now(); }
+    public function b() { return \now(); }
+    public function c() { return Carbon::now(); }
+    public function d() { return CarbonImmutable::now(); }
+    public function e() { return \Carbon\Carbon::now(); }
+    public function f() { return date('Y-m-d'); }
+    public function g() { return time(); }
+    public function h() { return new \DateTime(); }
+    public function i() { return new DateTimeImmutable; }
+}

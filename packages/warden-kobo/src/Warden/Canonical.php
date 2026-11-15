@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WardenKobo\Warden;
 
+use InvalidArgumentException;
 use JsonException;
 
 /**
@@ -31,6 +32,20 @@ final class Canonical
     public static function hash(array $payload): string
     {
         return hash('sha256', self::encode($payload));
+    }
+
+    /**
+     * Display form of a hash: first 8 and last 8 hex characters, each in groups
+     * of four, e.g. "abcd 1234...ef56 7890". Takes the lowercase 64-character hex
+     * that hash() produces; uppercase or any other shape is refused.
+     */
+    public static function shortHash(string $hash): string
+    {
+        if (preg_match('/\A[0-9a-f]{64}\z/', $hash) !== 1) {
+            throw new InvalidArgumentException('A hash must be 64 lowercase hex characters.');
+        }
+
+        return implode(' ', str_split(substr($hash, 0, 8), 4)).'...'.implode(' ', str_split(substr($hash, -8), 4));
     }
 
     private static function normalise(mixed $value, string $path): mixed

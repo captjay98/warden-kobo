@@ -47,3 +47,16 @@ Docker was not started in this task (as instructed); tests were verified against
 - Section 3 omits columns later tasks need; added in the 3.1 migration: `sms_messages.deal_id` (nullable FK, so the sweeper can set `escrow_deals.sms_delivered_at`), `webhook_events.result` jsonb and `webhook_events.unmatched` boolean (design section 8 stores the result and flags unmatched), `id` on `escrow_code_attempts` and `webhook_events`, and `workspace_id` on `kobo_entries`, `escrow_codes`, `escrow_code_attempts`, `escrow_proofs`, `escrow_events` (the section says every table carries it). Suggested fix: add these to the section 3 table.
 - `naive_wallets` is in section 3, so 3.1 creates it; task 13.1 should add only `NaiveWalletService` and the model, not a second migration. `mcp_calls`, the `warden_drafts` MCP columns and `naive_wallets.label` stay with 9B.2 (section 19.15).
 - CHECK constraints added beyond the spec text: `kobo_entries.amount_minor > 0` and direction in (debit, credit); `kobo_holds` 0 <= frozen <= remaining <= placed; kind/status enums.
+
+## 6.1 Clock signature takes a Workspace that does not exist yet
+- Design section 7 shows `Clock::now(Workspace $w)`, but the `Workspace` model is task 8.1 (and `Workspace::advance` is 6.2), so a Workspace-typed signature cannot compile or be unit-tested at 6.1. Implemented `Clock::now(): CarbonImmutable` with `SystemClock`, `FakeClock` and `WorkspaceClock(Clock $base, int $offsetSeconds)`; callers build `new WorkspaceClock($base, $workspace->clock_offset_seconds)`. Suggested fix: change design section 7 to this shape (or add a `Workspace::clock()` factory in 8.1). No container binding of `Clock` was added since the offset is per workspace.
+- The arch test scanner lives in `tests/Support/DirectNowScanner.php` (WardenKobo\Tests\Support), not `src`, so it is not shipped.
+- `tests/Arch/NoLookInPackageTest.php` fails in this worktree (`WardenKobo\Ui\NoLookScanner` not found; `src/Ui` has no scanner here). Not touched by 6.1; belongs to another task.
+
+## 9A.5 Inspector equality test cannot run in 9A.5
+- The task asks for a test that `<x-wk::fingerprint>` equals the corresponding characters of the hash printed by `<x-wk::warden-inspector>`, but that component is built in 9A.9.
+- Suggested fix: add the equality test in 9A.9. A pending Pest test ("equals the characters of the hash printed by warden-inspector" in `packages/warden-kobo/tests/Unit/Ui/FingerprintComponentTest.php`) marks the spot; turn it into a real test there.
+- `Canonical::shortHash()` accepts lowercase hex only (what `Canonical::hash()` emits); uppercase is refused.
+
+## 9A.3-9A.5 Baseline gaps found in this worktree
+- HEAD commit 7843b8f says 9A.1-9A.2 landed, but `src/Ui/NoLookScanner.php`, `src/Ui/RoleViewLint.php` and `NairaFormatter::forRole()/forLedger()` are not in the tree, so `NoLookInPackageTest`, `RoleViewLintTest`, `ThemeContractTest` and `NairaFormatterRoleTest` fail at baseline. `<x-wk::money>` uses `NairaFormatter::format()` until `forRole()` exists; switch it then.

@@ -15,5 +15,6 @@ final class WardenKoboServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(dirname(__DIR__).'/database/migrations');
+        $this->loadViewsFrom(dirname(__DIR__).'/resources/views', 'wk');
     }
 }

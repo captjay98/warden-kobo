@@ -1,0 +1,19 @@
+<?php
+
+namespace WardenKobo\Escrow;
+
+use Carbon\CarbonImmutable;
+use WardenKobo\Clock\Clock;
+
+// now() in a comment, and "time()" in a string, are not calls.
+final class Good
+{
+    public function __construct(private Clock $clock) {}
+
+    public function a(): CarbonImmutable { return $this->clock->now(); }
+    public function b(): CarbonImmutable { return CarbonImmutable::parse('2026-01-01'); }
+    public function c(): \DateTimeImmutable { return new \DateTimeImmutable('2026-01-01'); }
+    public function now(): string { return 'time()'; }
+    public function d(): int { return $this->now() === '' ? 1 : static::time(); }
+    public static function time(): int { return 1; }
+}
