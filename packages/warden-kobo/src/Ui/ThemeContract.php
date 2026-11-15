@@ -36,7 +36,7 @@ final class ThemeContract
     }
 
     /** @return array<string, string> */
-    private static function values(string $css): array
+    public static function values(string $css): array
     {
         $css = (string) preg_replace('~/\*.*?\*/~s', '', $css);
         preg_match_all('/(--wk-[a-z-]+)\s*:\s*([^;}]*)/', $css, $m, PREG_SET_ORDER);

@@ -1,0 +1,7 @@
+:root {
+  --wk-bg: #f4f6f8; --wk-surface: #ffffff; --wk-line: #d5dbe1; --wk-ink: #101418; --wk-muted: #b9c0c7;
+  --wk-brand: #ffd400; --wk-brand-soft: #fff6c2; --wk-accent: #101418; --wk-accent-soft: #e6e9ec;
+  --wk-ok: #176b3a; --wk-ok-soft: #dff3e6; --wk-warn: #7a4a00; --wk-warn-soft: #fff0d1; --wk-danger: #e88a8e; --wk-danger-soft: #fde4e5;
+  --wk-font-display: "Barlow Condensed"; --wk-font-body: "Barlow"; --wk-font-mono: "IBM Plex Mono";
+  --wk-radius: 12px; --wk-focus-ring: 3px solid #101418;
+}
