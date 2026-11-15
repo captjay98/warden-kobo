@@ -8,7 +8,7 @@ use WardenKobo\Ui\ThemeContract;
 
 /**
  * WCAG 2.2 AA check of an app's theme.css (design 18.8). Parses the token values, resolves each foreground and background
- * pair the package components use, and reports every pair under 4.5:1. WaybillSafe's yellow brand is checked as a fill with
+ * pair the package components use, and reports every pair under 4.5:1. An app whose brand colour is a light yellow is checked as a fill with
  * `--wk-ink` on top (`brandIsFill: true`), never as text on a light ground.
  */
 final class ThemeContrast
