@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "session-log",
+      "description": "Append one line per finished agent turn (time, session, git head, tasks ticked and open, blocks so far) to .kiro/hooks/logs/sessions.jsonl. Evidence for the Kiro usage tracker. Never blocks.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "php .kiro/hooks/scripts/session-log.php" },
+      "timeout": 10
+    }
+  ]
+}

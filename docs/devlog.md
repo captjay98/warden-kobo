@@ -1,0 +1,58 @@
+# Devlog
+
+Kiroween 2026, Skeleton Crew. Newest entries go at the bottom. Entries marked **[reconstructed]** were written afterwards from
+`git log` and `kiro-usage-log.md`, not at the time. Entries marked **[live]** were written as the work happened.
+Submission deadline: Friday 4 December 2026, 2:00 PM PT. Judging ends 29 January 2027.
+
+## 14 Nov 2026
+
+**[reconstructed] Spec first.** 23:27, first commit: the spec-builder input and the pitch. The idea is a Laravel skeleton for money
+that moves only when the exact approved thing happens, shown by two apps: WaybillSafe (a motor-park delivery escrow) and
+InputRun (an AI agent buys farm inputs, the farmer approves the exact order).
+
+## 15 Nov 2026
+
+**[reconstructed] 14:00 The spec lands.** Requirements, design, a 146-task plan, the final HTML mocks and four draft guard hooks
+(no float money, skeleton boundary, migration check, MCP draft-only), each with a violating and a compliant fixture.
+The hooks were drafted before any code existed so the first line of code was already guarded.
+
+**[reconstructed] 15:08 to 15:22 Scaffold in fourteen minutes.** Steering docs, repo layout, two Laravel 13 apps and the package
+wired by a Composer path repository, Postgres test config, Pest, CI, and the hooks adopted. Two things the spec did not predict,
+recorded in `docs/spec-issues.md`: Pest 4.7.8 refuses PHPUnit above 12.5.33, so the apps pin 12.5.33; and the root `.gitignore`
+ignored `.env.testing`, which the test setup needs.
+
+**[reconstructed] 15:23 to 16:14 The money and the ledger.** `Money`, `Fee::bps` (half-up integer maths), `NairaFormatter`,
+append-only Postgres triggers, `Kobo::run`, then `Warden::draft` and `Warden::approve` with a canonical payload hash.
+Property tests P1 (conservation), P2 (idempotency) and P7 (fee) run with Eris, which prints its seed on failure.
+
+**[reconstructed] 16:16 to 17:03 Tests ahead of code.** The build kept going and committed tests for the escrow engine, the planner,
+judge sign-in, the UI scanners and the MCP transport, several without their implementation. Commit titles said "5.6 Resolver" while
+the code for it did not exist. I did not notice until the package suite showed 61 red tests.
+
+**[live] 18:38 Last step commit.** `NaiveWalletService`, the "naive" side of the hostile-agent demo.
+
+**[live] 20:00 Auditing `.kiro` against Kiro CLI v3.** Findings: no custom agents, no task or Stop hooks, an empty block log, a
+Laravel Boost entry that pointed at an `artisan` that is not at the repo root. Added a package-vocabulary guard hook, session and
+task hooks, two agents, a skill, a `.kiro/README.md` and a readiness script (`.kiro/hooks/tests/ready.php`).
+
+**[live] 21:00 What a live session taught us.** Ran real `kiro-cli` 3.3.0 sessions in a scratch copy of `.kiro`.
+- All five guard hooks refused their violating fixtures. Six rows in `blocks.jsonl`.
+- The agents written as Markdown were not discovered at all. `kiro-cli agent list` showed none, and `agent validate` read them as
+  JSON. They are JSON now, and `builder` writes where `reviewer` is refused.
+- `PreTaskExec` and `PostTaskExec` did not fire in two headless `/spec run` attempts, because the agent did each task inline.
+  So `Stop` and `SessionStart` carry those checks, and the two task hooks are marked as not seen headless.
+- Laravel Boost only registers its commands when the app runs as `local`. With no `.env`, `php artisan list` shows no `boost:`
+  commands at all.
+
+**[live] 21:20 Honest accounting.** An audit of the spec found 33 tasks genuinely done (7 more than were ticked) and nothing wrongly
+ticked. My earlier estimate of about 40 done, taken from commit titles, was wrong. 113 tasks remain, 61 package tests are red.
+
+**[live] 21:30 Reading the rules.** Submission closes 4 December, 19 days away, not 29 January. "Insufficient use of Kiro" is a
+disqualification, so the evidence matters as much as the features. Added `docs/kiro-usage-tracker.md`, this devlog, and a `Stop`
+hook that appends one line per agent turn to `.kiro/hooks/logs/sessions.jsonl`.
+
+## Next
+
+- Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).
+- A cut list against 4 December, then the two apps, Break It, the judge console, deployment and the video.
+- A public blog post for the bonus prize, built from this file.
