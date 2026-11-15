@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * One concurrent worker for the P5/P6 tests: boots the package in its own PHP process, waits at a start gate (a file that
+ * appears), runs one action against the shared Postgres database and prints a single JSON line.
+ *
+ * usage: php worker.php '<json spec>'
+ */
+
+use Carbon\CarbonImmutable;
+use Orchestra\Testbench\Foundation\Application;
+use WardenKobo\Clock\FakeClock;
+use WardenKobo\Escrow\DeadlineSweeper;
+use WardenKobo\Escrow\Escrow;
+use WardenKobo\Escrow\EscrowEvent;
+use WardenKobo\Tests\Support\ArrayPayoutAccountResolver;
+use WardenKobo\WardenKoboServiceProvider;
+
+require __DIR__.'/../bootstrap.php';
+
+$spec = json_decode($argv[1] ?? '{}', true, 512, JSON_THROW_ON_ERROR);
+
+$app = Application::create(options: ['extra' => ['providers' => [WardenKoboServiceProvider::class]]]);
+(function ($app): void {
+    $app['config']->set('database.default', 'pgsql');
+    $app['config']->set('database.connections.pgsql', [
+        'driver' => 'pgsql',
+        'host' => getenv('DB_HOST') ?: '127.0.0.1',
+        'port' => getenv('DB_PORT') ?: '5432',
+        'database' => getenv('DB_DATABASE') ?: 'wk_package_test',
+        'username' => getenv('DB_USERNAME') ?: 'postgres',
+        'password' => getenv('DB_PASSWORD') ?: 'postgres',
+        'charset' => 'utf8',
+        'prefix' => '',
+        'search_path' => 'public',
+        'sslmode' => 'prefer',
+    ]);
+    $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('k', 32)));
+    Illuminate\Support\Facades\DB::purge();
+})($app);
+
+$clock = new FakeClock(CarbonImmutable::parse($spec['now']));
+$resolver = new ArrayPayoutAccountResolver($spec['fingerprints'] ?? []);
+
+// Connect before the gate so the race is on the work, not on process start.
+Illuminate\Support\Facades\DB::select('select 1');
+$deadline = microtime(true) + 15;
+while (! file_exists($spec['gate'])) {
+    if (microtime(true) > $deadline) {
+        fwrite(STDOUT, json_encode(['error' => 'gate timeout'])."\n");
+        exit(1);
+    }
+    usleep(200);
+}
+
+try {
+    $result = match ($spec['action']) {
+        'sweep' => (new DeadlineSweeper($clock, $resolver))->sweep(),
+        'apply' => (new Escrow($spec['workspace'], $clock, $resolver))->apply($spec['deal'], EscrowEvent::from($spec['event']), $spec['role'], $spec['key'], $spec['input'] ?? []),
+        default => throw new InvalidArgumentException('unknown action'),
+    };
+    fwrite(STDOUT, json_encode(['ok' => true, 'result' => $result])."\n");
+} catch (Throwable $e) {
+    fwrite(STDOUT, json_encode(['ok' => false, 'error' => $e::class, 'message' => $e->getMessage()])."\n");
+}

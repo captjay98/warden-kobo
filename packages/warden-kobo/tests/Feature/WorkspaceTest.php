@@ -19,14 +19,14 @@ uses(DatabaseMigrations::class);
 
 afterEach(fn () => CurrentWorkspace::clear());
 
-function wkWs(string $name = 'w'): Workspace
+function wkMakeWorkspace(string $name = 'w'): Workspace
 {
     return Workspace::create(['name' => $name]);
 }
 
 it('advances only its own clock by 24, 48 or 72 hours', function (int $hours) {
-    $a = wkWs('a');
-    $b = wkWs('b');
+    $a = wkMakeWorkspace('a');
+    $b = wkMakeWorkspace('b');
     $base = new FakeClock(CarbonImmutable::parse('2026-11-15T12:00:00Z'));
 
     $a->advance($hours);
@@ -37,7 +37,7 @@ it('advances only its own clock by 24, 48 or 72 hours', function (int $hours) {
 })->with([24, 48, 72]);
 
 it('accumulates advances and refuses any other amount', function () {
-    $w = wkWs();
+    $w = wkMakeWorkspace();
     $w->advance(24);
     $w->advance(48);
 
@@ -56,8 +56,8 @@ it('has one owner workspace, created once', function () {
 });
 
 it('scopes workspace-owned models to the current workspace and fails closed with none', function () {
-    $a = wkWs('a');
-    $b = wkWs('b');
+    $a = wkMakeWorkspace('a');
+    $b = wkMakeWorkspace('b');
     $clock = new FakeClock(CarbonImmutable::parse('2026-11-15T12:00:00Z'));
     $da = (new Warden($a->id, $clock))->draft(['total_minor' => 100], 'p');
     $db = (new Warden($b->id, $clock))->draft(['total_minor' => 200], 'p');
@@ -74,8 +74,8 @@ it('scopes workspace-owned models to the current workspace and fails closed with
 });
 
 it('keeps two workspaces apart: deals, actions and clocks', function () {
-    $a = wkWs('a');
-    $b = wkWs('b');
+    $a = wkMakeWorkspace('a');
+    $b = wkMakeWorkspace('b');
     $clock = new FakeClock(CarbonImmutable::parse('2026-11-15T12:00:00Z'));
     $wa = new Warden($a->id, $clock);
     $draft = $wa->draft(['total_minor' => 1_000_000], 'p');

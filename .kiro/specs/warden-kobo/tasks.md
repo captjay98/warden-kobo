@@ -68,10 +68,10 @@ The conventions, UI rules and cut list that apply to the whole plan are in the N
 - [x] 6.1 Test then implement `Clock`, `WorkspaceClock` (offset), `FakeClock`; add an arch test forbidding `now()`/`Carbon::now()` in `src/Escrow`, `src/Warden`, `src/Kobo`. (R9.1)
 - [x] 6.2 Test then implement `Workspace::advance(24|48|72)` affecting only that workspace's clock. (R9.4)
 - [x] 6.3 Test then implement `CodeIssuer` and `CodeEntry`: two distinct 4-digit codes, HMAC at rest, plaintext only in the one response, reissue revokes old pair, single use, invalid outside `arrived`, five failures lock for 15 minutes, correct entry resets. Property P8. (R7.1–R7.4)
-- [ ] 6.4 Test then implement `SimulatedSmsGateway`, `sms_queued_at`, delivery when the buyer opens the drawer or when the sweeper sees `queued_at + 60s`, `sms_delivered_at = queued_at + 60s`, and the 48h pickup deadline starting at `sms_delivered_at`. (R6.2, R16.4)
-- [ ] 6.5 Test then implement `DeadlineSweeper` (`warden:sweep`, scheduled every minute): applies due system events with key `sweep:{deal}:{state}:{deadline}`, expires drafts, delivers SMS; never retries a blocked payout. (R5.7, R9.2)
-- [ ] 6.6 Property P6: sweep once, N times, and from several concurrent workers gives identical ledger state, each transition once. (R9.3, R11.7)
-- [ ] 6.7 Concurrency test P5 in `tests/Concurrency`: spawn separate PHP processes with a start gate for release/release and release/reject on real Postgres; exactly one outcome and one refusal. (R6.7, R11.5)
+- [x] 6.4 Test then implement `SimulatedSmsGateway`, `sms_queued_at`, delivery when the buyer opens the drawer or when the sweeper sees `queued_at + 60s`, `sms_delivered_at = queued_at + 60s`, and the 48h pickup deadline starting at `sms_delivered_at`. (R6.2, R16.4)
+- [x] 6.5 Test then implement `DeadlineSweeper` (`warden:sweep`, scheduled every minute): applies due system events with key `sweep:{deal}:{state}:{deadline}`, expires drafts, delivers SMS; never retries a blocked payout. (R5.7, R9.2)
+- [x] 6.6 Property P6: sweep once, N times, and from several concurrent workers gives identical ledger state, each transition once. (R9.3, R11.7)
+- [x] 6.7 Concurrency test P5 in `tests/Concurrency`: spawn separate PHP processes with a start gate for release/release and release/reject on real Postgres; exactly one outcome and one refusal. (R6.7, R11.5)
 
 ## 7. Processor webhooks (§8)
 
