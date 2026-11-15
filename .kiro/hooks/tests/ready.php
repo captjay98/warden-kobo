@@ -276,6 +276,10 @@ if (!is_file('.kiro/settings/mcp.json')) {
             }
         }
     }
+    foreach (['laravel-boost', 'warden'] as $srv) {
+        $art = (string) (($m['mcpServers'][$srv]['args'][0] ?? ''));
+        add('mcp', "{$srv} runs an artisan that exists ({$art})", ...ok($art !== '' && is_file($art), 'no such file; the apps are not at the repo root'));
+    }
     add('mcp', 'mcp.json parses and holds no secret', ...ok(is_array($m) && $bad === [], 'suspicious: ' . implode(', ', array_unique($bad))));
 }
 $agents = glob('.kiro/agents/*') ?: [];
@@ -283,9 +287,9 @@ if ($agents === []) {
     add('agents', 'custom implementing agent', 'MANUAL', '.kiro/agents is empty; the build runs on the default agent. Hooks and steering apply to it either way. Decide whether to add a Warden engineer agent.');
 }
 foreach ($agents as $af) {
-    $body = (string) file_get_contents($af);
-    $named = preg_match('/\A---\R(?:.*\R)*?name:\s*' . preg_quote(basename($af, '.md'), '/') . '\R(?:.*\R)*?---\R/', $body) === 1;
-    add('agents', basename($af) . ' has front matter naming itself', ...ok($named, 'name must equal the file name'));
+    $a = json_decode((string) file_get_contents($af), true);
+    $ok = is_array($a) && ($a['name'] ?? '') === basename($af, '.json') && trim((string) ($a['prompt'] ?? '')) !== '' && is_array($a['tools'] ?? null);
+    add('agents', basename($af) . ' is a JSON agent with name, tools and prompt (the CLI lists only JSON agents)', ...ok($ok, 'name must equal the file name; needs tools and prompt'));
 }
 foreach (glob('.kiro/skills/*/SKILL.md') ?: [] as $sf) {
     $body = (string) file_get_contents($sf);

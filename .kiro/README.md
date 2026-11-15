@@ -13,13 +13,14 @@ Check everything with `php .kiro/hooks/tests/run.php` (hooks) and `php .kiro/hoo
 | Hook: migration check | `hooks/migration-check.json` | Money columns are `bigInteger` ending `_minor` (R12.3) | `hooks/logs/blocks.jsonl` |
 | Hook: MCP draft only | `hooks/mcp-draft-only.json` | MCP code can draft, never approve, execute or reveal a code (R12.5) | `hooks/logs/blocks.jsonl` |
 | Hook: package vocabulary | `hooks/package-vocabulary.json` | No app words in `packages/` (roles.md) | `hooks/logs/blocks.jsonl` |
-| Hook: after a spec task | `hooks/post-task-verify.json` | Runs the hook suite and `composer test` in each changed project | task output |
+| Hook: after a spec task | `hooks/post-task-verify.json` | Runs the hook suite and `composer test` in each changed project (IDE and interactive; not seen firing headless) | |
+| Hook: session start | `hooks/session-rules.json` | Agent hook: the rules, restated when a session starts (seen reaching the model) | live probe, see usage log |
 | Hook: before a spec task | `hooks/pre-task-reminder.json` | Agent hook: red first, integer kobo, Clock only, never edit hooks | task output |
 | Hook: new test file | `hooks/red-first-reminder.json` | Agent hook: show the new test failing before implementing | |
 | Hook: format on save | `hooks/pint-on-save.json` | Pint on saved PHP in the two apps | |
-| Hook: end of turn | `hooks/stop-gate.json` | Offers to run the hook suite (asks first) | |
-| Custom agent: builder | `agents/builder.md` | Red-first implementer with scoped shell and write permissions | |
-| Custom agent: reviewer | `agents/reviewer.md` | Read-only review of a diff against the boundary, money and MCP rules | |
+| Hook: end of turn | `hooks/stop-gate.json` | Offers the hook suite and the tests of every changed project (asks first); the verified carrier of post-task-verify | `hooks/logs/live-session-2026-11-15.txt` |
+| Custom agent: builder | `agents/builder.json` | Red-first implementer with scoped shell and write permissions | |
+| Custom agent: reviewer | `agents/reviewer.json` | Read-only review of a diff against the boundary, money and MCP rules | |
 | Skill | `skills/warden-mcp-tool/SKILL.md` | How to add an MCP tool without breaking draft-only | |
 | MCP (build time) | `settings/mcp.json` | `laravel-boost`, `postgres-readonly`, `playwright`, `warden`; commands and `${ENV}` only | `packages/warden-kobo/tests/Unit/Mcp/McpSettingsTest.php` |
 | MCP (the product) | `packages/warden-kobo/src/Mcp/` | "Your AI can draft. Only you can approve. Only Warden can pay." | tests in the package |

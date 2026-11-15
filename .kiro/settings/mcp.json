@@ -2,7 +2,7 @@
   "mcpServers": {
     "laravel-boost": {
       "command": "php",
-      "args": ["artisan", "boost:mcp"]
+      "args": ["waybill-safe/artisan", "boost:mcp"]
     },
     "postgres-readonly": {
       "command": "npx",
@@ -14,7 +14,7 @@
     },
     "warden": {
       "command": "php",
-      "args": ["artisan", "warden:mcp"]
+      "args": ["waybill-safe/artisan", "warden:mcp"]
     }
   }
 }

@@ -3,7 +3,7 @@
   "hooks": [
     {
       "name": "pre-task-reminder",
-      "description": "Before a spec task: restate the rules the steering files already hold, at the moment they matter.",
+      "description": "Before a spec task: restate the rules. Same note as post-task-verify: not seen firing headless; session-rules carries the same text at session start.",
       "trigger": "PreTaskExec",
       "action": {
         "type": "agent",

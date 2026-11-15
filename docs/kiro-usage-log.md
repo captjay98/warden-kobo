@@ -63,6 +63,19 @@ The write-up is built from this file.
   (spec-task triggers), `red-first-reminder` (agent hook), `pint-on-save`, `stop-gate`, the `builder` and `reviewer` agents,
   the `warden-mcp-tool` skill and `.kiro/README.md`. `tests/ready.php` now checks non-guard hooks, agents and skills.
 - Verified with scripts only: hook suite passes, `ready.php` passes except the open items below, JSON and PHP parse.
-- Not yet verified in a live Kiro session: that the new trigger hooks (PostTaskExec, PreTaskExec, Stop, PostFileSave,
-  PostFileCreate) fire and that the agents load. Their stdin payload fields are taken from the docs, not observed.
-- Open: `hooks/logs/blocks.jsonl` is empty. It needs real blocked writes through Kiro's file tools.
+- Live check (kiro-cli 3.3.0, `--v3`, in a scratch copy of `.kiro`): one session asked the agent to write each guard hook's
+  violating fixture. All five writes were refused (no-float-money, skeleton-boundary, migration-check, mcp-draft-only,
+  package-vocabulary) and six block rows were logged. The `Stop` hook also fired and asked "Run the hook suite before you
+  finish?". The rows are in `.kiro/hooks/logs/blocks.jsonl`; the transcript is `.kiro/hooks/logs/live-session-2026-11-15.txt`.
+- Second live pass (scratch copy, probe hooks that log their stdin): `PostFileCreate`, `PostFileSave`, `PostToolUse`, `Stop` and
+  `SessionStart` all fire, and their payloads carry `file_path` (absolute). A `SessionStart` agent hook and the `PostFileCreate`
+  agent hook (`red-first-reminder`) both reached the model. `PreTaskExec` and `PostTaskExec` did NOT fire in two headless
+  `kiro-cli chat --v3 --no-interactive "/spec run"` runs: the agent did each task inline. So `stop-gate` now runs the
+  post-task checks, `session-rules` restates the pre-task rules, and the two task hooks stay for the IDE and interactive CLI
+  and are labelled as unseen headless.
+- Agents: the CLI discovered only JSON agents (`kiro-cli agent list` showed none for the `.md` files, and `agent validate`
+  read them as JSON). `builder` and `reviewer` are now JSON ("v3 format" in the list). Live: `builder` wrote under `packages/`;
+  `reviewer` refused the same write and described itself as the read-only reviewer. The skill appeared in the agent's skill list.
+- Spec: `tasks.md` now passes `validate_spec_format` (heading, overview, dependency graph with 63 waves, notes).
+- Laravel Boost: `laravel/boost` 2.10.4 pinned in both apps; `php waybill-safe/artisan boost:mcp` answers an MCP
+  `initialize` when the app runs as `local` (it registers no commands otherwise, so `.env` must come from `.env.example`).

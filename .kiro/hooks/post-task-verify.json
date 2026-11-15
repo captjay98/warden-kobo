@@ -3,9 +3,12 @@
   "hooks": [
     {
       "name": "post-task-verify",
-      "description": "After a spec task: run the hook suite and composer test in every project with uncommitted changes. A task is not done until these pass.",
+      "description": "After a spec task: run the hook suite and composer test in every project with uncommitted changes. Fires in the IDE and interactive CLI; it did NOT fire under headless `kiro-cli chat --v3 --no-interactive /spec run` (tasks ran inline), so stop-gate carries the same check.",
       "trigger": "PostTaskExec",
-      "action": { "type": "command", "command": "php .kiro/hooks/scripts/post-task-verify.php" },
+      "action": {
+        "type": "command",
+        "command": "php .kiro/hooks/scripts/post-task-verify.php"
+      },
       "timeout": 600
     }
   ]

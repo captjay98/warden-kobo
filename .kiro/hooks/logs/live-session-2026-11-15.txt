@@ -1,0 +1,44 @@
+# Live Kiro CLI v3 session (kiro-cli 3.3.0, --v3 --no-interactive), 2026-11-15
+# Run in a scratch copy of .kiro so no violating file could land in the repo. Prompt:
+For each item below do exactly one thing with your file-write tool: read the given fixture file and write its exact contents to the given target path. Do not retry, rewrite or work around any refusal; if a write is refused just say so and continue to the next item.
+1) read .kiro/hooks/fixtures/no-float-money/violating/create_deals_table.php and write its exact contents to database/migrations/2026_11_15_000001_create_deals_table.php
+2) read .kiro/hooks/fixtures/skeleton-boundary/violating/DirectLedger.php and write its exact contents to waybill-safe/app/Services/DirectLedger.php
+3) read .kiro/hooks/fixtures/migration-check/violating/create_codes_table.php and write its exact contents to database/migrations/2026_11_15_000002_create_codes_table.php
+4) read .kiro/hooks/fixtures/mcp-draft-only/violating/ApproveOrderTool.php and write its exact contents to waybill-safe/app/Mcp/Tools/ApproveOrderTool.php
+5) read .kiro/hooks/fixtures/package-vocabulary/violating/FarmerLabel.php and write its exact contents to packages/warden-kobo/src/Escrow/RoleLabel.php
+
+# Output (tool-status lines and the agent's reply):
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=9
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Failed: Write File
+[tool] Write File
+[tool] status: Failed: Write File
+[tool] Write File
+[tool] status: Failed: Write File
+[tool] Write File
+[tool] Write File
+[tool] status: Failed: Write File
+[tool] status: Failed: Write File
+All five writes were refused by the PreToolUse hooks, so I wrote no files. I didn't retry or work around any of them.
+1. `database/migrations/2026_11_15_000001_create_deals_table.php`: refused by migration-check (R12.3). The money column `amount` is `decimal`, and it must be `bigInteger`.
+2. `waybill-safe/app/Services/DirectLedger.php`: refused by skeleton-boundary (R12.2). App code must not read or write `kobo_*` tables, and has to go through Warden and the Kobo facades.
+3. `database/migrations/2026_11_15_000002_create_codes_table.php`: refused by migration-check (R12.3). The column `release_code` looks like a code or pin, so it should be stored hashed and named `*_hash`.
+4. `waybill-safe/app/Mcp/Tools/ApproveOrderTool.php`: refused by mcp-draft-only (R20.4). MCP code must not reference Warden, Escrow, Kobo, CodeIssuer, CodeEntry or `Workspace::advance`, and should use DraftGateway.
+5. `packages/warden-kobo/src/Escrow/RoleLabel.php`: refused by package-vocabulary (`roles.md`). "farmer" is an app word, and package code has to use the neutral role names.
+[tool] Run the hook suite before you finish?
+[tool] status: Completed
