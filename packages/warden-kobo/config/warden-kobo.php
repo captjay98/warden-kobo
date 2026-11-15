@@ -15,6 +15,18 @@ return [
         'collection' => 48,
     ],
 
+    // Judge access (design 12, R16.9-R16.11). Judges cannot change any of this; the owner does, through the environment.
+    'judge' => [
+        'access_code' => (string) env('JUDGE_ACCESS_CODE', ''),
+        // Real clock, never the Time Machine. Not earlier than the end of the Kiroween judging period (R16.10).
+        'access_until' => (string) env('JUDGE_ACCESS_UNTIL', '2027-01-30T00:00:00Z'),
+        'max_accounts' => (int) env('JUDGE_MAX_ACCOUNTS', 40),
+        'max_live_deals' => (int) env('JUDGE_MAX_LIVE_DEALS', 3),
+        'max_console_actions_per_day' => (int) env('JUDGE_MAX_CONSOLE_ACTIONS', 300),
+        'home' => '/console',
+        'layout' => 'wk::judge.layout',
+    ],
+
     'mcp' => [
         // Open drafts per workspace across the app and MCP together (R20.14).
         'max_open_drafts' => (int) env('WK_MCP_MAX_OPEN_DRAFTS', 10),

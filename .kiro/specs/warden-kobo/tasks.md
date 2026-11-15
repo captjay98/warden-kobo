@@ -83,9 +83,9 @@ Sign-up and workspaces live once in the package (`src/Workspace`), mounted by bo
 
 - [x] 8.1 Implement `Workspace` model, global `WorkspaceScope` on all workspace-owned models, and the owner workspace. (R16.1)
 - [x] 8.2 Feature test: two workspaces with deals and clocks; neither can read, act on, or advance the other's data (404 on the other's token). (R16.1, R9.4)
-- [ ] 8.3 Test then implement `JudgeSignup` and judge sign-in in the package: shared access code (`hash_equals`), name + password, no email, case-insensitive unique name, throttling by IP and name, `JUDGE_ACCESS_UNTIL` (default `2027-01-30T00:00:00Z`, real clock), `JUDGE_MAX_ACCOUNTS` (default 40), per-judge limits, each signup creates a workspace with a seeded sample deal, judges cannot change config. Package routes and views are published to and mounted by both apps. (R16.8–R16.11)
-- [ ] 8.4 Add the owner artisan command (`warden:owner`) and owner workspace. (R16.1)
-- [ ] 8.5 Add an arch test that fails if an app defines its own signup, workspace or auth-code logic. (R12.2)
+- [x] 8.3 Test then implement `JudgeSignup` and judge sign-in in the package: shared access code (`hash_equals`), name + password, no email, case-insensitive unique name, throttling by IP and name, `JUDGE_ACCESS_UNTIL` (default `2027-01-30T00:00:00Z`, real clock), `JUDGE_MAX_ACCOUNTS` (default 40), per-judge limits, each signup creates a workspace with a seeded sample deal, judges cannot change config. Package routes and views are published to and mounted by both apps. (R16.8–R16.11)
+- [x] 8.4 Add the owner artisan command (`warden:owner`) and owner workspace. (R16.1)
+- [x] 8.5 Add an arch test that fails if an app defines its own signup, workspace or auth-code logic. (R12.2)
 
 ## 9. Boundary tests and MCP (§9, §13)
 
