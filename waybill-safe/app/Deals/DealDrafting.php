@@ -9,6 +9,7 @@ use InvalidArgumentException;
 use WardenKobo\Escrow\PayoutPlanner;
 use WardenKobo\Escrow\PlainWords;
 use WardenKobo\Mcp\Context\DraftOrigin;
+use WardenKobo\Mcp\DraftGateway;
 use WardenKobo\Money\InvalidNairaInputException;
 use WardenKobo\Money\NairaInput;
 use WardenKobo\Warden\Draft;
@@ -44,6 +45,12 @@ final class DealDrafting
         $payload = $this->quote($input)['payload'];
 
         return $this->engine->warden()->draft($payload, $payload['parties']['proposer'], $origin, $originLabel, $tokenId);
+    }
+
+    /** The same draft through the MCP door's gateway: same terms, same payload, same hash (R20.19). @param array<string, mixed> $input */
+    public function draftVia(DraftGateway $gateway, array $input, DraftOrigin $origin): Draft
+    {
+        return $gateway->draft($this->terms($input), $origin);
     }
 
     /**

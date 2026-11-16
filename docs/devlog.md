@@ -79,6 +79,49 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 
 **[live] 16 Nov.** WaybillSafe 10.1 to 10.5 and 10.7 to 10.9, with 10A.1 and 10A.2: roles, escrow config, the payout-account resolver, the waybill theme with self-hosted fonts and the `font-src 'self'` header, language files checked against the planner, and the screens CreateDeal, DealApproval, DispatchProof, ArrivalPanel, ParcelArrived (with the package CodeReveal), CodeEntryPanel, OriginReturn, SellerCollection, ResolverPanel and DealTracking (B2/B5). An end-to-end test walks all 13 paths of R6.1 through the screens with the reference amounts, including the auto-release outcome sentence and a payout-account swap that ends in dispute with nothing paid. Things that bit: the package `BoundaryTest` forbids apps from even reading `escrow_deals` or `warden_drafts`, so the resolver reads through a new `DealPayload` query; the `skeleton-boundary` hook's `Kobo\Models` rule also matches `WardenKobo\Models`, so the app uses `Draft->originLabel` instead of the package model. And a real bug the tests found: Livewire update requests do not run route middleware, so a component action had no workspace. `WorkspaceFromSession` is now Livewire persistent middleware, and `Engine` falls back to the signed-in user's own workspace. Also, the scaffolded app shipped a bunny.net font through Vite; Vite and Tailwind are gone and the CSS is plain files served from `public/css`. 10.6 (deploy) is not done: it needs hosting credentials.
 
+**[auto] 16 Nov 01:18 UTC.** 39 commits, tasks ticked 85 of 146 (+51).
+- feat(warden): execute with Standard/Resolver profiles, live conditions, tamper property P3; tick 4.6-4.7
+- docs(spec): tick 4.6 and 4.7 (tests green: WardenExecuteTest, WardenTamperPropertyTest)
+- feat(escrow): Escrow::apply, deadline rules, blocked payment, resolver; tick 5.3-5.8
+- feat(workspace): Workspace model with advance(), owner, WorkspaceScope and scoped read models; tick 6.2, 8.1, 8.2
+- feat(escrow): CodeIssuer and CodeEntry with HMAC at rest, lockout and P8; tick 6.3
+- feat(escrow): SimulatedSmsGateway, arrival SMS, pickup clock from sms_delivered_at; tick 6.4
+- feat(escrow): DeadlineSweeper and warden:sweep scheduled every minute; tick 6.5
+- test(concurrency): P5 release races and P6 concurrent sweeps in separate PHP processes; tick 6.6, 6.7
+- feat(escrow): previewPayload and planner projections; tick 9A.6
+- feat(ui): NoLookScanner, ThemeContract, RoleViewLint, NairaFormatter forRole/forLedger; tick 9A.1, 9A.2
+- feat(ui): PlainWords, Breakdown component and the 18.5 consistency check; tick 9A.7
+- feat(ui): icon, status-chip, SpriteBuilder with Lucide source, emoji and status-colour lints; tick 9A.8
+- feat(ui): code-card, countdown, next-step, timeline, ledger tape, inspector, NextStepResolver; tick 9A.5, 9A.9, 9A.12
+- feat(ui): CodeReveal, ConsoleState and the wkCodes store; tick 9A.10
+- feat(ui): ThemeContrast, ThirdPartyFonts and the axe/keyboard Playwright helper; tick 9A.11
+- fix(ui): keep app words out of ThemeContrast docblock
+- feat(workspace): judge sign-up and sign-in, owner command, app-auth arch test; tick 8.3-8.5
+- chore(mcp): pin laravel/sanctum 4.4.0 and nikic/php-parser 5.9.0, tokens table, routes/ai.php; tick 9B.1
+- feat(mcp): draft-only AST scan, registered-tools check, mcp_calls, cancelDraft and the gateway; tick 9B.2, 9B.3
+- feat(warden): open-draft cap enforced inside Warden::draft for every door; tick 9B.4
+- feat(mcp): GuardedServer that lists only GuardedTools and describes them; tick 9B.5
+- feat(mcp): transport pipeline, connection tokens, McpHttpClient with in-process and real-HTTP tests; tick 9B.6
+- feat(mcp): McpAudit row in a finally for every call, Redactor, canary tests; tick 9B.7
+- feat(mcp): LedgerVerifier and verify_ledger with a raw-SQL oracle, corrupted fixtures and P1 cross-check; tick 9B.8
+- feat(escrow): not_returned projection, nothing sentences, OutcomeExplainer, DealStatusQuery; tick 9B.9
+- feat(mcp): generated deal-rules resource; move checks out of src/Mcp to satisfy mcp-draft-only; tick 9B.10
+- feat(mcp): read-only stdio server warden:mcp on the kit, wk_mcp role command, LedgerTapeQuery; tick 9.2, 9B.11
+- feat(workspace): Engine entry point and WorkspaceFromSession middleware for the apps
+- feat(waybill-safe): roles, escrow config, payout accounts resolver, RoleLabel; tick 10.1
+- feat(waybill-safe): waybill theme tokens, self-hosted fonts, sprite, layout with sandbox footer and font-src header; tick 10A.1
+- fix(waybill-safe): read deal parties through the package's DealPayload query, not the tables
+- feat(waybill-safe): outcomes and next-step language files checked against the planner; tick 10A.2
+- feat(waybill-safe): CreateDeal with live breakdown and DealDrafting shared with the vendor's AI; tick 10.2
+- feat(waybill-safe): DealApproval with exact terms and fingerprint; approve refuses a payload changed before approval; tick 10.3
+- feat(waybill-safe): DispatchProof with fixed label, private validated upload, signed photo route; package Proofs; tick 10.4
+- feat(waybill-safe): ArrivalPanel, ParcelArrived with the package CodeReveal, CodeEntryPanel keypad; release and reject paths; tick 10.5
+- feat(waybill-safe): OriginReturn, SellerCollection, ResolverPanel with live difference and account confirmation, buyer dispute; tick 10.7
+- feat(waybill-safe): return-fee rule as one partial, README build step with --check; tick 10.8
+- feat(waybill-safe): DealTracking and outcome page, end-to-end test of every R6.1 path; Livewire persistent workspace middleware; tick 10.9
+
+**[live] 17 Nov.** 10B.1: `list_parks`, `quote_deal` and `draft_deal_link` for WaybillSafe on the kit. Red first (8 tests, all `Class not found`), then green. The form and the AI door share `DealDrafting`; a new `draftVia` sends the same terms through the `DraftGateway`, and a test shows the stored hash equals the form's. Naira arrives as kobo from `JsonNaira`, so the tools turn it back into a two-decimal string with integer maths for the shared parser. Surprise: a `ReadTool` context carries no gateway, so `quote_deal` calls `DealDrafting::quote` instead of `DraftGateway::preview` as the design table says.
+
 ## Next
 
 - Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).
