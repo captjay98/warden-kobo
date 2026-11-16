@@ -12,6 +12,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Warden re-checks the live payout accounts of a deal through this at execute time (design 5.3).
+        $this->app->bind(\WardenKobo\Workspace\SampleDealSeeder::class, \App\Escrow\SandboxAccountsSeeder::class);
         $this->app->singleton(\WardenKobo\Warden\PayoutAccountResolver::class, \App\Escrow\PayoutAccounts::class);
     }
 
