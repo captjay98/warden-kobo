@@ -14,13 +14,7 @@
 <body>
     @include('partials.icons')
     <div class="ir-app">
-        <header class="ir-bar">
-            <a class="ir-bar__brand" href="/">
-                <span class="ir-bar__logo"><x-wk::icon name="truck" /></span>
-                <span>InputRun</span>
-            </a>
-            <a class="ir-bar__link" href="{{ config('app.other_app_url', '#') }}">WaybillSafe</a>
-        </header>
+        @include('partials.topbar')
         <main id="main" class="ir-main">
             {{ $slot ?? '' }}
             @yield('content')

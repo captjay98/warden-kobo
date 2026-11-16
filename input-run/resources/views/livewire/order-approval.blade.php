@@ -21,6 +21,9 @@
         <p class="ir-money ir-money--total"><span>You pay</span><span class="wk-mono">{{ $naira($payload['total_minor']) }}</span></p>
         <div class="ir-meter" role="img" aria-label="{{ $naira($payload['total_minor']) }} of your {{ $naira($limit) }} limit"><span style="width: {{ $percent }}%"></span></div>
         <p class="ir-muted">{{ $naira($payload['total_minor']) }} of your {{ $naira($limit) }} limit</p>
+        @if ($payee === null && ! empty($payload['extras']['payee_label']))
+            <p class="ir-payee">Pays {{ $payload['extras']['mill'] ?? '' }} &middot; <span class="wk-mono">{{ $payload['extras']['payee_label'] }}</span></p>
+        @endif
         @if ($payee !== null)
             <p class="ir-payee">Pays {{ $payload['extras']['mill'] ?? '' }} &middot; <span class="wk-mono">{{ $payee->bank }} {{ $payee->account_number_masked }}</span></p>
         @endif

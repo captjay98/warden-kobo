@@ -11,7 +11,7 @@ final class RoleLabel
 {
     public static function for(string $role): string
     {
-        $label = config("roles.{$role}");
+        $label = config("roles.{$role}.label");
         if (! is_string($label) || $label === '') {
             throw new InvalidArgumentException("No label for role '{$role}' in config/roles.php.");
         }

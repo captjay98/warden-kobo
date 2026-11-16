@@ -49,7 +49,7 @@ final class AgentRunner
     /** @throws AgentUnavailableException */
     public function run(int $workspaceId, ?int $userId, string $request): AgentReply
     {
-        $this->guard($workspaceId);
+        $this->guard($workspaceId, $userId);
         $previous = CurrentWorkspace::id();
         CurrentWorkspace::set($workspaceId);
 
@@ -61,10 +61,19 @@ final class AgentRunner
     }
 
     /** @throws AgentUnavailableException */
-    private function guard(int $workspaceId): void
+    private function guard(int $workspaceId, ?int $userId = null): void
     {
         if (! $this->available()) {
             throw new AgentUnavailableException('No AI key is configured on this server, so the agent is off.');
+        }
+        // A member has an hourly allowance of their own (R26.6); a judge's sandbox keeps the workspace limit below.
+        $member = $userId === null ? null : \WardenKobo\Auth\WkUser::query()->where('kind', 'member')->find($userId);
+        if ($member !== null) {
+            try {
+                app(\WardenKobo\Members\MemberLimits::class)->assertAiCall($member);
+            } catch (\WardenKobo\Members\MemberLimitException) {
+                throw new AgentUnavailableException('You have reached your hourly limit of AI requests. Try again in a while.');
+            }
         }
         $perHour = (int) config('inputrun.agent.per_workspace_per_hour');
         $ceiling = (int) config('inputrun.agent.daily_ceiling');
@@ -94,7 +103,8 @@ final class AgentRunner
         $draftRef = null;
         $text = '';
 
-        DB::table('agent_messages')->insert(['workspace_id' => $workspaceId, 'role' => 'user', 'body' => mb_substr($request, 0, 2000), 'created_at' => now(), 'updated_at' => now()]);
+        $memberId = $userId !== null && DB::table('users')->where('id', $userId)->where('kind', 'member')->exists() ? $userId : null;
+        DB::table('agent_messages')->insert(['workspace_id' => $workspaceId, 'user_id' => $memberId, 'role' => 'user', 'body' => mb_substr($request, 0, 2000), 'created_at' => now(), 'updated_at' => now()]);
         for ($i = 0; $i < self::MAX_STEPS; $i++) {
             $turn = $this->client->complete($messages, $definitions);
             $calls = $turn['tool_calls'] ?? [];
@@ -120,7 +130,7 @@ final class AgentRunner
             $text = $draftRef !== null ? 'I drafted the order. Open it to check it and approve it.' : 'I could not finish that request. Please try again.';
         }
         DB::table('agent_messages')->insert([
-            'workspace_id' => $workspaceId, 'role' => 'agent', 'body' => mb_substr($text, 0, 4000), 'steps' => json_encode(array_map(fn (array $s): array => ['tool' => $s['tool']], $steps), JSON_THROW_ON_ERROR),
+            'workspace_id' => $workspaceId, 'user_id' => $memberId, 'role' => 'agent', 'body' => mb_substr($text, 0, 4000), 'steps' => json_encode(array_map(fn (array $s): array => ['tool' => $s['tool']], $steps), JSON_THROW_ON_ERROR),
             'draft_ref' => $draftRef, 'created_at' => now(), 'updated_at' => now(),
         ]);
 

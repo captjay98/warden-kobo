@@ -58,6 +58,7 @@ final class ArbiterPanel extends Component
     public function mount(string $ref, Engine $engine): void
     {
         $this->ref = $ref;
+        $this->requireRole($engine, 'resolver');
         $this->dealOrFail($engine);
     }
 
@@ -72,7 +73,7 @@ final class ArbiterPanel extends Component
             return;
         }
         try {
-            $engine->escrow()->apply($deal->id, EscrowEvent::Resolve, 'resolver', 'resolve:'.$deal->id.':'.md5((string) json_encode($amounts + $this->confirm)), $amounts + ['confirm_new_account' => array_values($this->confirm)]);
+            $this->gate()->apply($this->actor(), $deal, EscrowEvent::Resolve, 'resolve:'.$deal->id.':'.md5((string) json_encode($amounts + $this->confirm)), $amounts + ['confirm_new_account' => array_values($this->confirm)]);
             $this->done = 'Resolved';
         } catch (AllocationMismatchException $e) {
             $this->error = 'The split must add up to exactly what is held. '.$e->getMessage();

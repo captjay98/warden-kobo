@@ -20,7 +20,8 @@ final class FarmProfileResource extends GuardedResource
 
     protected function read(ToolContext $context): string
     {
-        $farm = DB::table('farm_profiles')->where('workspace_id', $context->workspaceId)->first();
+        $user = $context->userId === null ? null : \WardenKobo\Auth\WkUser::query()->find($context->userId);
+        $farm = \App\Catalog\FarmProfiles::current($context->workspaceId, $user);
 
         return $farm === null
             ? "# Farm profile\n\nNo farm profile is set.\n"

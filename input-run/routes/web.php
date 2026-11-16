@@ -13,20 +13,41 @@ use App\Livewire\MillDispatch;
 use App\Livewire\OrderApproval;
 use App\Livewire\OrderTracking;
 use App\Http\Controllers\ProofPhotoController;
+use App\Http\Middleware\AccountFirst;
+use App\Livewire\DriversPage;
+use App\Livewire\MessagesPage;
+use App\Livewire\OrdersPage;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use WardenKobo\Http\Middleware\RequireSignedIn;
 use WardenKobo\Livewire\Console;
 use WardenKobo\Http\Middleware\RefuseBearerOnApproval;
 use WardenKobo\Http\Middleware\SweepOnRead;
 use WardenKobo\Http\Middleware\WorkspaceFromSession;
 
-Route::view('/', 'home')->name('home');
+// The landing page for a visitor; a member goes to My orders and a judge to the console (R26.1 to R26.3).
+Route::get('/', function (Request $request) {
+    return match ($request->user()?->kind) {
+        'member' => redirect('/orders'),
+        'judge', 'owner' => redirect('/console'),
+        default => view('home'),
+    };
+})->middleware('web')->name('home');
+
+// A member's own pages send a signed-out visitor to member sign-in.
+Route::middleware([RequireSignedIn::class, WorkspaceFromSession::class, SweepOnRead::class])->group(function () {
+    Route::get('/orders', OrdersPage::class)->name('orders.index');
+    Route::get('/inbox', MessagesPage::class)->name('inbox');
+    Route::get('/drivers', DriversPage::class)->name('drivers');
+});
 
 // Deadlines that passed are applied before any of these renders (sweep-on-read, R27.1). Every order screen belongs to the signed-in judge's workspace (R16.1). The approval link needs the farmer's session
 // too (R20.25): a visitor who is not signed in is sent to sign in and comes back here.
-Route::middleware([RefuseBearerOnApproval::class, WorkspaceFromSession::class, SweepOnRead::class])->group(function () {
+Route::middleware([RefuseBearerOnApproval::class, AccountFirst::class, WorkspaceFromSession::class, SweepOnRead::class])->group(function () {
     Route::get('/console', Console::class)->name('console');
     Route::get('/chat', AgentChat::class)->name('chat');
     Route::get('/o/{token}', OrderApproval::class)->name('orders.show');
+    Route::get('/orders/{ref}/pay', OrderApproval::class)->name('orders.pay');
     Route::get('/orders/{ref}/dispatch', MillDispatch::class)->name('orders.dispatch');
     Route::get('/orders/{ref}/job', HaulageJob::class)->name('orders.job');
     Route::get('/orders/{ref}/gate', FarmGate::class)->name('orders.gate');

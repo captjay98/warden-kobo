@@ -43,7 +43,8 @@ final class AgentChat extends Component
     public function render(AgentRunner $runner, Engine $engine): View
     {
         $ws = $engine->workspaceId();
-        $messages = DB::table('agent_messages')->where('workspace_id', $ws)->orderBy('id')->limit(40)->get()->map(fn ($m): array => [
+        $messages = DB::table('agent_messages')->where('workspace_id', $ws)
+            ->when(auth()->user()?->kind === 'member', fn ($q) => $q->where('user_id', auth()->id()), fn ($q) => $q->whereNull('user_id'))->orderBy('id')->limit(40)->get()->map(fn ($m): array => [
             'role' => (string) $m->role, 'body' => (string) $m->body,
             'steps' => $m->steps === null ? [] : array_column(json_decode((string) $m->steps, true) ?? [], 'tool'),
             'link' => $m->draft_ref === null ? null : $this->linkFor((string) $m->draft_ref),

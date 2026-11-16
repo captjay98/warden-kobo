@@ -6,7 +6,9 @@ namespace App\Deals;
 
 use App\Catalog\CatalogQuery;
 use App\Escrow\PayoutAccounts;
+use WardenKobo\Auth\WkUser;
 use WardenKobo\Demo\BreakItAdapter;
+use WardenKobo\Parties\PartyGate;
 use WardenKobo\Mcp\Context\DraftOrigin;
 use WardenKobo\Warden\Draft;
 use WardenKobo\Workspace\Engine;
@@ -20,7 +22,10 @@ final class BreakItDemo implements BreakItAdapter
     {
         $item = collect(CatalogQuery::search('layer feed'))->firstWhere('mill', 'Kano Feed Mill');
         $draft = $this->drafting->draft([['item_id' => $item['item_id'], 'qty' => 10]], 'standard', DraftOrigin::App, 'Break It demo order')['draft'];
-        $deal = $this->engine->warden()->approve($draft, $draft->payloadHash, (string) $draft->payload['parties']['approver']);
+        // The judge holds every role in their own sandbox, so the gate lets them approve as the farmer (R22.9).
+        $judge = auth()->user() ?? WkUser::query()->where('workspace_id', $this->engine->workspaceId())->whereIn('kind', ['judge', 'owner'])->orderBy('id')->first();
+        abort_unless($judge instanceof WkUser, 404);
+        $deal = app(PartyGate::class)->approve($judge, $draft, $draft->payloadHash);
 
         return ['draft' => $draft, 'deal' => $deal->id];
     }

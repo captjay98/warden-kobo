@@ -344,3 +344,13 @@ it('saves a payout account in the Profile component and never keeps the full num
 it('mounts the account pages from the package', function (string $route) {
     $this->get(route($route))->assertOk();
 })->with(['warden-kobo.member.signup', 'warden-kobo.member.signin']);
+
+// 18.1: sign-up announces the new member, so an app can add its own first records (the package knows none).
+it('dispatches MemberRegistered once, after the account exists', function () {
+    \Illuminate\Support\Facades\Event::fake([\WardenKobo\Accounts\MemberRegistered::class]);
+
+    $user = app(MemberSignup::class)->register('Ngozi', '08031234567', 'long-password');
+
+    \Illuminate\Support\Facades\Event::assertDispatchedTimes(\WardenKobo\Accounts\MemberRegistered::class, 1);
+    \Illuminate\Support\Facades\Event::assertDispatched(\WardenKobo\Accounts\MemberRegistered::class, fn ($e) => $e->user->is($user));
+});

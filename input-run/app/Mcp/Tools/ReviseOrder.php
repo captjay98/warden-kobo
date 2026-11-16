@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Catalog\OrderRefusedException;
+use App\Mcp\Tools\Concerns\ActsForFarmer;
 use App\Mcp\Tools\Concerns\OrderShape;
 use WardenKobo\Mcp\Context\ToolContext;
 use WardenKobo\Mcp\Input\Field;
@@ -15,6 +16,7 @@ use WardenKobo\Warden\DraftLimitException;
 /** `revise_order`: replaces an open draft. The old draft is cancelled and its link can no longer be approved. */
 final class ReviseOrder extends DraftTool
 {
+    use ActsForFarmer;
     use OrderShape;
 
     protected string $name = 'revise_order';
@@ -29,7 +31,7 @@ final class ReviseOrder extends DraftTool
     protected function run(ToolContext $context, array $input): ToolResult
     {
         try {
-            return $this->orderResult($this->drafting()->revise((string) $input['order_ref'], $this->orderLines($input), (string) $input['delivery_option'], $context->origin, $context->gateway(), $context->clientLabel, $context->tokenId));
+            return $this->orderResult($this->drafting()->revise((string) $input['order_ref'], $this->orderLines($input), (string) $input['delivery_option'], $context->origin, $context->gateway(), $context->clientLabel, $context->tokenId, $this->farmer($context)));
         } catch (OrderRefusedException $e) {
             return $this->refuse($e);
         } catch (DraftLimitException) {

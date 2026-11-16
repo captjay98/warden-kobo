@@ -15,15 +15,10 @@ const WK_DIRECT_ENGINE_PATTERN = '/(?:\bescrow\(\)\s*->|\bEscrow\s*::|\bwarden\(
 const WK_ROLE_FROM_REQUEST_PATTERN = '/(?:request\(\)|\$request)\s*->\s*(?:input|get|query|post|string|header)\s*\(\s*[\'"](?:role|actor_role|actor|x-role)[\'"]|request\(\s*[\'"](?:role|actor_role|actor)[\'"]/i';
 
 /**
- * Files that still call the engine directly, until task 18.1 routes (17.1 removed WaybillSafe's) every action through PartyGate. This is a ratchet:
+ * Files that still call the engine directly, until every action goes through PartyGate (17.1 emptied WaybillSafe's, 18.1 InputRun's, so it is now empty). This is a ratchet:
  * a new file may not be added, and an entry that no longer calls the engine must be removed.
  */
-const WK_DIRECT_ENGINE_BASELINE = [
-    'input-run/app/Catalog/SampleSeeder.php', 'input-run/app/Deals/BreakItDemo.php', 'input-run/app/Deals/OrderDrafting.php',
-    'input-run/app/Livewire/FarmGate.php', 'input-run/app/Livewire/OrderApproval.php', 'input-run/app/Livewire/DepotReturn.php',
-    'input-run/app/Livewire/HaulageJob.php', 'input-run/app/Livewire/OrderTracking.php', 'input-run/app/Livewire/ArbiterPanel.php',
-    'input-run/app/Livewire/MillCollection.php', 'input-run/app/Livewire/MillDispatch.php',
-];
+const WK_DIRECT_ENGINE_BASELINE = [];
 
 $appCode = function (): array {
     $root = dirname(__DIR__, 4);

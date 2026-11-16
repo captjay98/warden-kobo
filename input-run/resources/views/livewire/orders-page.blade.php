@@ -1,0 +1,21 @@
+<div class="ir-stack">
+    <h1>{{ __('accounts.orders.title') }}</h1>
+    @if ($notice !== null)
+        <p class="ir-error" role="alert">{{ $notice }}</p>
+    @endif
+    <div class="ir-tabs" role="group" aria-label="{{ __('accounts.orders.title') }}">
+        <button type="button" class="ir-tab" wire:click="show('open')" @if ($tab === 'open') aria-current="true" @endif>{{ __('accounts.orders.open') }} · {{ count($open) }}</button>
+        <button type="button" class="ir-tab" wire:click="show('finished')" @if ($tab === 'finished') aria-current="true" @endif>{{ __('accounts.orders.finished') }} · {{ count($done) }}</button>
+    </div>
+    <x-wk::deal-list :rows="$rows" :now="$now">
+        <x-slot:empty>
+            <p>{{ __('accounts.orders.empty') }}</p>
+            <a class="ir-button" href="{{ route('chat') }}">{{ __('accounts.orders.create') }}</a>
+        </x-slot:empty>
+        @foreach ($rows as $row)
+            <x-wk::deal-row :row="$row" :now="$now" :role-label="\App\Support\RoleLabel::for($row->roleKey)"
+                :state-label="__('accounts.orders.state.'.$row->state)" :href="$row->ref !== null ? route('orders.track', ['ref' => $row->ref]) : null" namespace="next" wire:key="row-{{ $row->kind }}-{{ $row->ref ?? $row->inviteId }}" />
+        @endforeach
+    </x-wk::deal-list>
+    <a class="ir-button" href="{{ route('chat') }}">{{ __('accounts.orders.create') }}</a>
+</div>

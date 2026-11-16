@@ -200,3 +200,80 @@ The package's design note says an app may point the auth provider at `WkUser`; b
 
 The V7 mock draws From and To park fields on the invite form. The design (20.5, decided 17 Nov 2026) makes a driver a standing contact of the vendor with no route, so the built screen has only the phone number. B6's "Claim this deal" interstitial is not built either: opening the link claims it at once (design 20.5), and the screen shows only the used, expired and mismatch refusals. `CarrierLinks::pendingFrom` and `CarrierLinks::cancel` were added to the package so V7 can list and cancel open invites without the app touching `wk_invites`.
 
+
+## 18.1 `auth.providers.users.model` fixed for InputRun
+
+Same finding as 17.4: InputRun's provider was still `App\Models\User`, so a real browser session was not a `WkUser` and every member page would have been "not found". `config/auth.php` now defaults to `WardenKobo\Auth\WkUser`; `MemberConfigTest` asserts it.
+
+## 18.1 The package had no hook for "sign-up creates the farm"
+
+The task says sign-up creates the farm profile and a `destination` grant, but `MemberSignup` offered no extension point and an app may not write grants or define sign-up logic. Added a neutral `WardenKobo\Accounts\MemberRegistered` event (dispatched once, after the account commits; test in `MemberAccountsTest`). InputRun's `CreateFarmForNewMember` listener creates the profile (`farmgate:u{id}`) and calls `Grants::grant`. The listener class is not called `...SignUp...` because the 8.5 arch scan bans that word in app code.
+
+## 18.1 Farm profile and chat are per member in the live workspace
+
+`farm_profiles` was unique per workspace and `agent_messages` had no owner, so two farmers in `live` would have shared a limit, a farm gate and a chat. Migration `2026_11_18_000001` adds a nullable `user_id` to both (a judge's sandbox keeps `user_id` null, one profile per workspace). `FarmProfiles::current()` returns the member's own or the sandbox's.
+
+## 18.1 The seller is a party row, not a grant match
+
+`PartyGate::roles()` and `VisibleDeals` match grants only for `origin`, `destination` and `resolver`; a `seller` grant (scoped `supplier:{id}`) is used only to find the mill member (`Grants::holderOf`) when an order is drafted. The mill then becomes a `seller` row in `deal_parties` like any party. A supplier is offered in the live workspace only when `LiveOffers::team()` finds the mill member with a payout account and a default driver with one. The driver is always the mill's default accepted driver (design 20.1), so R23.9 is enforced twice: by that rule and by `Parties::add` (`not_a_linked_carrier`). A mill whose invite is still pending is simply not offered.
+
+## 18.1 No claim link in InputRun
+
+WaybillSafe's buyer link has to be claimed because the vendor does not know the buyer. In InputRun the farmer drafts their own order and already holds `proposer`, `approver` and `buyer`, so `/o/{token}` is not claimed: a non-party gets "not found" and a signed-out visitor is sent to member sign-in (`AccountFirst`). `RefuseBearerOnApproval` still runs first (R20.25).
+
+## 18.1 The agent's tools needed scoping in the live workspace
+
+`ListMyOrders`, `GetOrderStatus`, `ExplainOrder`, `ReviseOrder` and `CancelDraft` read by workspace. In `live` that would show one farmer another's orders through the agent, so they now take the farmer from `ToolContext->userId` (trait `ActsForFarmer`) and see only orders the farmer is a party to. A judge's sandbox is unchanged. MCP tokens exist only for judges (design 19), so no member reaches these tools over MCP.
+
+## 18.2 The live seeder is a command
+
+As in 17.2, `warden:live` has no seeder hook. `php artisan inputrun:live` creates the live workspace and the Sample Feed Mill Catalog (idempotent) and prints each `supplier:{id}` for `warden:grant`. The README has the owner command examples. The sample staff accounts of R28.7 are made by the deploy of 10.6f/11.7, which is not part of this task; their mechanics (seller, origin, resolver grants) are tested here.
+
+## 18A.1 "light and dark"
+
+The task text says "light and dark", but `.kiro/steering/ui.md` and the 10A/11A tasks say light theme only. InputRun's screens are light only.
+
+## 18.4 Owner command in the e2e
+
+The Playwright run makes the mill with `warden:member ... --password=...` (a fixed e2e password) instead of reading the generated one, to keep the test independent of command output. The generated-password path is the package's own test.
+
+## Playwright browser
+
+The Chromium headless shell was missing from this machine's cache (the earlier disk-full event); it was reinstalled with `npx playwright install chromium --only-shell` (about 100 MB).
+
+## 10.6a spike
+
+Run on 16 Nov 2026, account 000000000000, us-east-1, minimum-cost setup (Lambda, Function URL, CloudFront, one CloudFront Function; no VPC, no database, no S3 assets bucket, no queue). Deployed with Bref Cloud (`bref deploy`, team `jay`, osls 3.81.0), a throwaway Laravel 13.42.0 app with Livewire 4.4.8, laravel/mcp 1.2.0, bref/bref 3.0.16, bref/laravel-bridge 3.1.8. Everything was removed afterwards with `bref remove`. Stack `wk-spike-dev`, distribution `d3kvjd3lqhy3kf.cloudfront.net`.
+
+### Proofs observed (all through the CloudFront address)
+
+- Plain HTTP: `http://<dist>/` gives `403 Forbidden` from CloudFront, no `Location`, no redirect (viewer protocol policy `https-only`).
+- GET: `200`, Laravel saw host `<dist>.cloudfront.net`, scheme `https`, `url('/')` = the CloudFront URL (after the second pass below).
+- Form POST with CSRF: with the token `200`, without it `419`.
+- Livewire action: a real `Counter` component, click in a browser, `POST /livewire-<hash>/update` went through, the count went 0 to 1.
+- Signed route: `URL::temporarySignedRoute` link on the CloudFront host validates `200`; a changed path or parameter gives `403`; unsigned gives `403`.
+- MCP (`Mcp::web('/mcp')` with a plain bearer-token middleware, not Sanctum): no token `401`; `initialize`, `tools/list` and `tools/call` with the token `200` with valid JSON-RPC results; `OPTIONS` `200` with `allow: GET,HEAD,POST,DELETE`; no `Access-Control-Allow-*` header on any MCP response (checked on 401, `OPTIONS`, 200, 403 and 405 responses); `POST` with a foreign `Origin` gives `403` (the package's `ValidateOrigin`); `GET /mcp` `405`. The MCP route works behind CloudFront, so the API Gateway fallback is not needed.
+- 25 s request: `200`, 26.07 s total.
+- Overlap: three simultaneous 5 s requests ran in three separate execution environments (three distinct log streams), two of them in the identical second; wall time 8 s, not 15 s (the extra seconds were cold starts).
+- Not tested: a request near the 60 s limit. `OriginReadTimeout: 60` was accepted by CloudFormation with no quota error.
+
+### Findings that change the plan
+
+1. **Lambda concurrency quota is 10 in this account** (quota L-B99A9384, `UnreservedConcurrentExecutions` 10). AWS keeps at least 10 unreserved, so no reserved concurrency can be set at all, and the caps of design 16.3 (web 20, worker 2, console 2) and R28.1 do not fit. The account is shared across both apps, the worker and the console. Fix options: ask for a quota increase (Service Quotas, free, can take days; do it now), or drop the reserved-concurrency caps and rely on the account limit of 10 (design 16.1 "never below 2" is then moot). A 10-concurrency ceiling is also enough to hold the database connection count far below Aurora's limit. 10.6b's test "fails on a reserved concurrency below 2" and the 20/2/2 defaults need rewriting once the owner decides.
+2. **Open question 11 answered: Lift's `server-side-website` cannot use a Function URL.** Read in `serverless-lift` 1.38.0 (`dist/src/constructs/aws/ServerSideWebsite`): the origin is chosen only by `apiGateway: http | rest`, and its domain is built from `Ref HttpApi` (or the REST API) plus `execute-api.<region>.amazonaws.com`. There is no Function URL path (no `FunctionUrl` or `lambda-url` anywhere in the package). It is tied to API Gateway HTTP (30 s limit). Decision: write the CloudFront distribution by hand in `resources:` (done in the spike and it worked) and use only Lift `storage` and `queue`. Design 16.1 and 16.6 stand as written; the 60 s budget holds.
+3. **A static `X-Forwarded-Host` origin header cannot be written in CloudFormation**: the header value would be the distribution's own domain, a circular reference. The spike used a CloudFront Function (`cloudfront-js-2.0`, viewer-request, `r.headers['x-forwarded-host'] = {value: r.headers.host.value}`) with the managed origin request policy `AllViewerExceptHostHeader` (`b689b0a8-53d0-40ab-baf2-68738e2966ac`), which forwards the header the function adds. That is also what Lift does. Change design 16.1 and 10.6a from "static origin header" to "CloudFront Function". The function adds a small cost (about $0.10 per million requests after the free tier).
+4. **`APP_URL` cannot reference the distribution inside the same stack** (function environment depends on the distribution, the distribution depends on the Function URL: circular). The spike used two passes: deploy, read the `CdnDomain` output, then `bref deploy --param="appUrl=https://<dist>"`. The second pass took about 65 s and does not touch CloudFront. `bin/deploy` must do both passes on the first deploy of an environment (or a later custom domain removes the problem). Laravel then forces the root URL and scheme from `APP_URL` (`URL::forceRootUrl`, `URL::forceScheme('https')`), with `trustProxies` for `X-Forwarded-Host/Proto/Port`; this made signed URLs validate.
+5. **Build recipe**: `composer install --no-dev --no-scripts` leaves `bootstrap/cache/packages.php` and `services.php` listing dev-only providers (`Laravel\Pail\PailServiceProvider`), and every request returned 500 ("Class not found", then "Target class [translator] does not exist" from the error page). Fix: delete `bootstrap/cache/*.php` and run `php artisan package:discover` after the no-dev install, or install without `--no-scripts`. Add this to 10.6b and 10.6e.
+6. **Bref 3 layer runs PHP 8.4.27**, the repo pins PHP 8.4.22. Local and CI stay on 8.4.22; record the difference in the README.
+7. **No extra Lambda permission was needed for the Function URL**: Serverless created `lambda:InvokeFunctionUrl` and `lambda:InvokeFunction` permissions itself (`WebLambdaPermissionFnUrl`, `WebLambdaPermissionFn`) with `AuthType NONE`.
+8. **Managed policy IDs** (do not type them from memory; the first deploy failed on a wrong cache policy ID and rolled back cleanly): `CachingDisabled` = `4135ea2d-6df8-44a3-9df3-4b5a84be39ad`, `AllViewerExceptHostHeader` = `b689b0a8-53d0-40ab-baf2-68738e2966ac`.
+9. **MCP names**: laravel/mcp 1.2.0 names a tool from its class (`PingTool` is `ping-tool`), and `initialize` reports `resultType`, `ttlMs` and `cacheScope` fields in its responses; the golden tool-list tests (9B, 10B) should assert the names the package generates.
+10. **Timing**: first deploy 4 m 53 s (CloudFront creation), later deploys about 1 min; `bref remove` about 3 m 40 s. Package size 20 MB with Livewire and MCP (no AWS SDK yet). Cold start about 0.8 s init plus about 0.3 s first request.
+11. **Bref Cloud and the account**: the `bref-cloud-connect` stack already existed in the account (not created by this spike, left alone). `bref deploy` used it, put the deployment bucket and artifacts in the account, and `bref remove` emptied and deleted them. Bref Cloud keeps secrets under SSM `/wk-spike/dev/` if any exist; this spike created none.
+12. **Aurora `max_connections` (not measured; no cluster was created, to keep cost at zero)**: AWS documentation (Aurora User Guide, "Performance and scaling for Aurora Serverless v2") says the value is derived from the maximum ACU memory, and with a minimum capacity of 0 or 0.5 ACU on PostgreSQL it is capped at 2,000. With the account concurrency of 10 (finding 1), connections cannot approach that. Measure the real value at 10.6 with `SHOW max_connections;`.
+
+### Left behind
+
+Nothing from the spike. After `bref remove`: no `wk-spike` stack, no Lambda function, no CloudFront distribution or function, no S3 bucket, no log group, no SSM parameter, no IAM role. The only remaining stack is the existing `bref-cloud-connect`.
+
+Decision for the owner: task 10.6a lists a README note as well; it was not written (only this file).

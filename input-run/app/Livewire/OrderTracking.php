@@ -50,14 +50,29 @@ final class OrderTracking extends Component
     public function mount(string $ref, Engine $engine): void
     {
         $this->ref = $ref;
-        $this->dealOrFail($engine);
+        $draft = $this->draftOrFail($engine);
+        $deal = \WardenKobo\Escrow\Deal::findByDraft($engine->workspaceId(), $draft->id);
+
+        // A member lands on the screen of their own role for this state (design 20.7); a judge keeps the tracking page.
+        if ($this->actor()->kind === 'member') {
+            $priority = \WardenKobo\Deals\MyDeals::DEFAULT_PRIORITY;
+            $roles = $this->rolesOn($draft);
+            usort($roles, fn (string $a, string $b): int => array_search($a, $priority, true) <=> array_search($b, $priority, true));
+            $route = \App\Support\RoleScreens::route($roles[0], $deal?->state->value ?? 'drafted');
+            if ($route !== 'orders.track') {
+                $this->redirectRoute($route, ['ref' => $ref], navigate: false);
+
+                return;
+            }
+        }
+        abort_if($deal === null, 404);
     }
 
     public function cancel(Engine $engine): void
     {
         $deal = $this->dealOrFail($engine);
         try {
-            $engine->escrow()->apply($deal->id, EscrowEvent::Cancel, 'buyer', "cancel:{$deal->id}");
+            $this->gate()->apply($this->actor(), $deal, EscrowEvent::Cancel, "cancel:{$deal->id}");
         } catch (IllegalTransitionException) {
             $this->error = 'The load was already sent, so the deal can no longer be cancelled.';
         } catch (WardenTamperException) {

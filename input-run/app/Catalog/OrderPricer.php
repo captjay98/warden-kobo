@@ -29,6 +29,7 @@ final class OrderPricer
         $min = (int) config('inputrun.min_qty');
         $max = (int) config('inputrun.max_qty');
         $workspace = WorkspaceContext::id();
+        $offered = LiveOffers::supplierIds((int) $workspace);
         $priced = [];
         $supplierId = null;
         $itemsMinor = 0;
@@ -41,6 +42,9 @@ final class OrderPricer
             $item = DB::table('catalog_items as i')->join('suppliers as s', 's.id', '=', 'i.supplier_id')
                 ->where('i.workspace_id', $workspace)->where('i.id', $line['item_id'] ?? 0)->where('s.allowlisted', true)
                 ->first(['i.id', 'i.name', 'i.unit_price_minor', 's.id as supplier_id', 's.name as supplier', 's.party_ref']);
+            if ($item !== null && $offered !== null && ! in_array((int) $item->supplier_id, $offered, true)) {
+                $item = null; // a mill with no mill account or no accepted driver is not offered in the live workspace
+            }
             if ($item === null) {
                 throw new OrderRefusedException("That item is not in the {$label}.");
             }

@@ -7,7 +7,9 @@ namespace App\Catalog;
 use App\Deals\OrderDrafting;
 use App\Escrow\PayoutAccounts;
 use Illuminate\Support\Facades\DB;
+use WardenKobo\Auth\WkUser;
 use WardenKobo\Mcp\Context\DraftOrigin;
+use WardenKobo\Parties\PartyGate;
 use WardenKobo\Workspace\CurrentWorkspace;
 use WardenKobo\Workspace\Engine;
 use WardenKobo\Workspace\JudgeLimits;
@@ -38,13 +40,33 @@ final class SampleSeeder implements SampleDealSeeder
     public function seed(int $workspaceId): void
     {
         $now = now();
+        self::seedCatalog($workspaceId, true);
+        DB::table('farm_profiles')->insert([
+            'workspace_id' => $workspaceId, 'farm_name' => 'Ade Poultry Farm', 'limit_minor' => (int) config('inputrun.default_limit_minor'),
+            'farm_gate_ref' => "farmgate:ws{$workspaceId}", 'created_at' => $now, 'updated_at' => $now,
+        ]);
+        PayoutAccounts::store($workspaceId, "farmer:ws{$workspaceId}", 'Moniepoint', '5012345678');
+        PayoutAccounts::store($workspaceId, "carrier:ws{$workspaceId}", 'Opay', '8012345678');
+
+        $this->seedReferenceOrder($workspaceId);
+    }
+
+    /**
+     * The "Sample Feed Mill Catalog" rows of a workspace. A judge's sandbox also gets a seeded payout account per mill; the live
+     * workspace does not (a mill's account comes from its own member, R21.10).
+     */
+    public static function seedCatalog(int $workspaceId, bool $withAccounts): void
+    {
+        $now = now();
         foreach (self::SUPPLIERS as $s) {
             $ref = 'supplier:'.strtolower(str_replace([' ', '&'], ['-', 'and'], $s['name'])).":ws{$workspaceId}";
             $supplierId = (int) DB::table('suppliers')->insertGetId([
                 'workspace_id' => $workspaceId, 'name' => $s['name'], 'city' => $s['city'], 'allowlisted' => true,
                 'party_ref' => $ref, 'created_at' => $now, 'updated_at' => $now,
             ]);
-            PayoutAccounts::store($workspaceId, $ref, $s['bank'], $s['number']);
+            if ($withAccounts) {
+                PayoutAccounts::store($workspaceId, $ref, $s['bank'], $s['number']);
+            }
             foreach ($s['items'] as [$name, $category, $description, $price]) {
                 DB::table('catalog_items')->insert([
                     'workspace_id' => $workspaceId, 'supplier_id' => $supplierId, 'name' => $name, 'category' => $category,
@@ -56,14 +78,6 @@ final class SampleSeeder implements SampleDealSeeder
                 'fee_minor' => $s['delivery'], 'created_at' => $now, 'updated_at' => $now,
             ]);
         }
-        DB::table('farm_profiles')->insert([
-            'workspace_id' => $workspaceId, 'farm_name' => 'Ade Poultry Farm', 'limit_minor' => (int) config('inputrun.default_limit_minor'),
-            'farm_gate_ref' => "farmgate:ws{$workspaceId}", 'created_at' => $now, 'updated_at' => $now,
-        ]);
-        PayoutAccounts::store($workspaceId, "farmer:ws{$workspaceId}", 'Moniepoint', '5012345678');
-        PayoutAccounts::store($workspaceId, "carrier:ws{$workspaceId}", 'Opay', '8012345678');
-
-        $this->seedReferenceOrder($workspaceId);
     }
 
     /**
@@ -83,7 +97,10 @@ final class SampleSeeder implements SampleDealSeeder
         try {
             $item = collect(CatalogQuery::search('layer feed'))->firstWhere('mill', 'Kano Feed Mill');
             $draft = app(OrderDrafting::class)->draft([['item_id' => $item['item_id'], 'qty' => 10]], 'standard', DraftOrigin::App, 'Sample order')['draft'];
-            app(Engine::class)->warden()->approve($draft, $draft->payloadHash, (string) $draft->payload['parties']['approver']);
+            $judge = WkUser::query()->where('workspace_id', $workspaceId)->where('kind', 'judge')->orderBy('id')->first();
+            if ($judge !== null) {
+                app(PartyGate::class)->approve($judge, $draft, $draft->payloadHash);
+            }
         } finally {
             $previous === null ? CurrentWorkspace::clear() : CurrentWorkspace::set($previous);
         }

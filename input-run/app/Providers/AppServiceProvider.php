@@ -19,7 +19,8 @@ class AppServiceProvider extends ServiceProvider
         }
         $this->app->bind(\WardenKobo\Workspace\SampleDealSeeder::class, \App\Catalog\SampleSeeder::class);
         // Warden re-checks the live payout accounts of a deal through this at execute time (design 5.3).
-        $this->app->singleton(\WardenKobo\Warden\PayoutAccountResolver::class, \App\Escrow\PayoutAccounts::class);
+        // A member's payee ref is `user:{id}` (read from their saved account); the sandbox's seeded refs keep the app's own table (design 20.3).
+        $this->app->singleton(\WardenKobo\Warden\PayoutAccountResolver::class, fn () => new \WardenKobo\Accounts\MemberPayoutAccountResolver(new \App\Escrow\PayoutAccounts()));
         $this->app->bind(\App\Agent\AgentClient::class, \App\Agent\HttpAgentClient::class);
         // Live conditions: every Warden built in this app re-reads the limit and the allowlist at commit time (R5.4).
         $this->app->bind(\App\Escrow\BudgetCapCondition::class);
@@ -32,6 +33,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Sign-up makes a farmer: a farm profile and the farm-gate grant (R22.5).
+        \Illuminate\Support\Facades\Event::listen(\WardenKobo\Accounts\MemberRegistered::class, \App\Listeners\CreateFarmForNewMember::class);
+        config(['warden-kobo.accounts.layout' => 'layouts.account']);
         // S1 (judge sign-up and sign-in) is drawn in the farm look; the package only supplies the form.
         config(['warden-kobo.judge.layout' => 'layouts.judge', 'warden-kobo.judge.home' => '/console', 'warden-kobo.console.layout' => 'layouts.console']);
         config(['warden-kobo.console.roles' => $this->consoleRoles()]);

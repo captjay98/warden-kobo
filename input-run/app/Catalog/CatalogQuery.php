@@ -24,6 +24,10 @@ final class CatalogQuery
             ->where('i.workspace_id', WorkspaceContext::id())->where('s.allowlisted', true)
             ->orderBy('i.unit_price_minor')->orderBy('i.id')
             ->select('i.id as item_id', 'i.name', 'i.description', 'i.unit', 'i.unit_price_minor', 's.id as supplier_id', 's.name as supplier', 's.city');
+        $offered = LiveOffers::supplierIds((int) WorkspaceContext::id());
+        if ($offered !== null) {
+            $q->whereIn('s.id', $offered);
+        }
         $words = preg_split('/\s+/', mb_strtolower(trim($query)), -1, PREG_SPLIT_NO_EMPTY) ?: [];
         foreach ($words as $word) {
             $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $word).'%';

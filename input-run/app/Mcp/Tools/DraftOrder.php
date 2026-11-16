@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Catalog\OrderRefusedException;
+use App\Mcp\Tools\Concerns\ActsForFarmer;
 use App\Mcp\Tools\Concerns\OrderShape;
 use WardenKobo\Mcp\Context\ToolContext;
 use WardenKobo\Mcp\Tools\DraftTool;
@@ -14,6 +15,7 @@ use WardenKobo\Warden\DraftLimitException;
 /** `draft_order`: drafts an order from catalog item ids and quantities. Prices, mill and payout account are read from the catalog. */
 final class DraftOrder extends DraftTool
 {
+    use ActsForFarmer;
     use OrderShape;
 
     protected string $name = 'draft_order';
@@ -28,7 +30,7 @@ final class DraftOrder extends DraftTool
     protected function run(ToolContext $context, array $input): ToolResult
     {
         try {
-            return $this->orderResult($this->drafting()->draft($this->orderLines($input), (string) $input['delivery_option'], $context->origin, null, $context->gateway(), $context->clientLabel, $context->tokenId));
+            return $this->orderResult($this->drafting()->draft($this->orderLines($input), (string) $input['delivery_option'], $context->origin, null, $context->gateway(), $context->clientLabel, $context->tokenId, null, $this->farmer($context)));
         } catch (OrderRefusedException $e) {
             return $this->refuse($e);
         } catch (DraftLimitException) {

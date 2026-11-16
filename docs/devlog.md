@@ -197,6 +197,9 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 16 Nov 15:37 UTC.** 1 commit, tasks ticked 148 of 179.
 - docs: README sweep-on-read note; devlog and session logs
 
+**[auto] 16 Nov 16:46 UTC.** 1 commit, tasks ticked 153 of 179 (+5).
+- feat(waybill-safe): member accounts, party-gated deals, standing drivers, landing, My deals, inbox; tick 17.1-17.4, 17A.1
+
 ## Next
 
 - Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).

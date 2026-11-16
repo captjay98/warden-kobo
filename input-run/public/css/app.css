@@ -193,3 +193,25 @@ a { color: var(--wk-brand); }
 .wk-inbox__new { display: inline-flex; align-items: center; gap: var(--ir-s1); font-weight: 600; color: var(--wk-ink); }
 .wk-inbox__body { margin: 0; }
 .wk-note { font-size: var(--ir-t-sm); color: var(--wk-muted); }
+
+/* Member navigation, landing, tabs (18A.1): the clean and quiet look, drawn with this app's tokens. */
+.ir-nav { display: flex; gap: var(--ir-s1); padding: 0 var(--ir-s3); background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); overflow-x: auto; }
+.ir-nav a { display: inline-flex; align-items: center; gap: var(--ir-s1); min-height: var(--ir-tap); padding: 0 var(--ir-s3); color: var(--wk-ink); text-decoration: none; font-size: var(--ir-t-sm); font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; }
+.ir-nav a[aria-current="page"] { border-bottom-color: var(--wk-brand); color: var(--wk-brand); }
+.ir-nav .wk-icon, .ir-nav svg { width: 18px; height: 18px; }
+.ir-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ir-s1); }
+.ir-tab { min-height: var(--ir-tap); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); background: var(--wk-surface); color: var(--wk-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.ir-tab[aria-current="true"] { background: var(--wk-brand); border-color: var(--wk-brand); color: var(--ir-on-brand); }
+.ir-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: var(--ir-s2); }
+.ir-steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: var(--ir-s3); align-items: start; padding: var(--ir-s3); background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); }
+.ir-steps li::before { content: counter(step); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px; background: var(--wk-brand-soft); color: var(--wk-brand); font-weight: 700; font-family: var(--wk-font-mono); }
+.ir-actions { display: grid; gap: var(--ir-s2); }
+.ir-center { text-align: center; }
+.ir-chip { display: inline-block; padding: 2px var(--ir-s2); border: 1px solid var(--wk-line); border-radius: 99px; font-size: var(--ir-t-xs); font-weight: 600; color: var(--wk-muted); }
+.ir-landing a:not(.ir-button), .ir-account-card a:not(.ir-button):not(.wk-button) { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Account forms from the package (sign-up, sign-in, verify, profile): 44px+ controls, tokens only (18A.1). */
+.wk-account h1, .wk-account h2 { margin: 0 0 var(--ir-s2); }
+.wk-form button { min-height: var(--ir-tap); }
+.wk-deal-row__title { display: inline-flex; align-items: center; min-height: var(--ir-tap); }
+.wk-account a, .wk-account button { min-height: 44px; }

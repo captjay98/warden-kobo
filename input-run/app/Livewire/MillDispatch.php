@@ -24,6 +24,8 @@ use WardenKobo\Workspace\Engine;
 #[Layout('layouts.app')]
 final class MillDispatch extends Component
 {
+    use \App\Livewire\Concerns\FindsDeal;
+
     use WithFileUploads;
 
     public const LABEL = 'Dispatch proof: shows the load entered transit, not what is inside';
@@ -44,8 +46,8 @@ final class MillDispatch extends Component
 
     public function mount(string $ref, Engine $engine): void
     {
-        abort_if($engine->warden()->draftByRef($ref) === null, 404);
         $this->ref = $ref;
+        $this->draftOrFail($engine);
     }
 
     public function submit(Engine $engine): void
@@ -59,12 +61,14 @@ final class MillDispatch extends Component
             'carrier_phone.regex' => 'Enter the driver\'s Nigerian phone number, for example 08012345678.',
         ]);
 
-        $dealId = $this->dealId($engine);
+        $deal = $this->dealOrFail($engine);
+        $this->authorizeEvent($deal, EscrowEvent::Dispatch);
+        $dealId = $deal->id;
         $ws = $engine->workspaceId();
         $path = $this->photo->storeAs("proofs/ws{$ws}", Str::random(40).'.'.$this->photo->extension(), 'local');
         try {
             $engine->proofs()->record($dealId, 'dispatch', ['photo_path' => $path, 'sealed' => true, 'carrier_phone' => $this->carrier_phone]);
-            $engine->escrow()->apply($dealId, EscrowEvent::Dispatch, 'seller', "dispatch:{$dealId}");
+            $this->gate()->apply($this->actor(), $deal, EscrowEvent::Dispatch, "dispatch:{$dealId}");
             $this->sent = true;
         } catch (IllegalTransitionException) {
             $this->error = 'This deal cannot be dispatched now.';
@@ -77,15 +81,5 @@ final class MillDispatch extends Component
             'status' => DealStatusQuery::forRef($engine->workspaceId(), $this->ref, 'seller'),
             'label' => self::LABEL,
         ])->title('Dispatch IR-'.$this->ref);
-    }
-
-    private function dealId(Engine $engine): int
-    {
-        $draft = $engine->warden()->draftByRef($this->ref);
-        abort_if($draft === null, 404);
-        $deal = Deal::findByDraft($engine->workspaceId(), $draft->id);
-        abort_if($deal === null, 404);
-
-        return $deal->id;
     }
 }

@@ -39,7 +39,7 @@ final class HaulageJob extends Component
     {
         $deal = $this->dealOrFail($engine);
         try {
-            $engine->escrow()->apply($deal->id, EscrowEvent::Arrive, 'carrier', "arrive:{$deal->id}");
+            $this->gate()->apply($this->actor(), $deal, EscrowEvent::Arrive, "arrive:{$deal->id}");
             $this->logged = true;
         } catch (IllegalTransitionException) {
             $this->error = 'Arrival can only be logged while the load is on its way.';

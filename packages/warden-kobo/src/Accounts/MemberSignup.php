@@ -49,7 +49,7 @@ final class MemberSignup
         }
 
         try {
-            return DB::transaction(function () use ($name, $e164, $password): WkUser {
+            $registered = DB::transaction(function () use ($name, $e164, $password): WkUser {
                 if (DB::table('users')->where('kind', 'member')->count() >= (int) config('warden-kobo.members.max_accounts', 200)) {
                     throw new AccountCapReachedException();
                 }
@@ -69,5 +69,8 @@ final class MemberSignup
         } catch (UniqueConstraintViolationException) {
             throw new DuplicatePhoneException();
         }
+        event(new MemberRegistered($registered));
+
+        return $registered;
     }
 }
