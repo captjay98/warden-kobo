@@ -1,12 +1,14 @@
 # Implementation Plan: Warden + Kobo (shared package, WaybillSafe, InputRun)
 
-Implements `requirements.md` (R1–R20) per `design.md` (sections cited as §n; properties as P1–P9). Conventions: UI tasks: 0A, 9A, 10A, 11A, 12A (R19). MCP tasks: 9B, 10B, 11B, 12A.5–12A.6, 13.6–13.7 (R20).
+Implements `requirements.md` (R1–R29) per `design.md` (sections cited as §n; properties as P1–P12). Conventions: UI tasks: 0A, 9A, 10A, 11A, 12A, 16A, 17A, 18A (R19). MCP tasks: 9B, 10B, 11B, 12A.5–12A.6, 13.6–13.7, 19 (R20, R29). Accounts, parties, invites, inbox and sweep-on-read: 16, 16A, 16B, 17, 18 (R21–R27). AWS settings: 10.6a–10.6g, 11.7 (R28).
 
 ## Overview
 
 This plan builds the shared Warden + Kobo package first (money, ledger, approval gate, escrow engine, clock, MCP kit, shared UI), then the two apps (WaybillSafe and InputRun) with their looks and MCP servers, then the judge console, Break It, verification and the final deploy and deliverables. Every behaviour task is red first, on real PostgreSQL.
 
 The conventions, UI rules and cut list that apply to the whole plan are in the Notes section at the end of this file.
+
+Order change (17 Nov 2026): the account groups (16 to 18, 16A, 16B, 17A, 18A) come before the AWS deploy tasks (10.6b onward, 11.7, 15.x) in the Task Dependency Graph, so the first live deploy already has real accounts. The spike 10.6a stays early because it is a throwaway that touches no repo code.
 
 ## Tasks
 
@@ -69,7 +71,7 @@ The conventions, UI rules and cut list that apply to the whole plan are in the N
 - [x] 6.2 Test then implement `Workspace::advance(24|48|72)` affecting only that workspace's clock. (R9.4)
 - [x] 6.3 Test then implement `CodeIssuer` and `CodeEntry`: two distinct 4-digit codes, HMAC at rest, plaintext only in the one response, reissue revokes old pair, single use, invalid outside `arrived`, five failures lock for 15 minutes, correct entry resets. Property P8. (R7.1–R7.4)
 - [x] 6.4 Test then implement `SimulatedSmsGateway`, `sms_queued_at`, delivery when the buyer opens the drawer or when the sweeper sees `queued_at + 60s`, `sms_delivered_at = queued_at + 60s`, and the 48h pickup deadline starting at `sms_delivered_at`. (R6.2, R16.4)
-- [x] 6.5 Test then implement `DeadlineSweeper` (`warden:sweep`, scheduled every minute): applies due system events with key `sweep:{deal}:{state}:{deadline}`, expires drafts, delivers SMS; never retries a blocked payout. (R5.7, R9.2)
+- [x] 6.5 Test then implement `DeadlineSweeper` (`warden:sweep`, scheduled every minute): applies due system events with key `sweep:{deal}:{state}:{deadline}`, expires drafts, delivers SMS; never retries a blocked payout. (R5.7, R9.2) **Schedule superseded by R27 (task 16B.2): hourly, not every minute; sweep-on-read added in 16B.1.**
 - [x] 6.6 Property P6: sweep once, N times, and from several concurrent workers gives identical ledger state, each transition once. (R9.3, R11.7)
 - [x] 6.7 Concurrency test P5 in `tests/Concurrency`: spawn separate PHP processes with a start gate for release/release and release/reject on real Postgres; exactly one outcome and one refusal. (R6.7, R11.5)
 
@@ -135,7 +137,14 @@ Everything here lives in `packages/warden-kobo/` (kit, queries, migrations, test
 - [x] 10.3 `DealApproval`: shows exact payload and hash, approving funds 15,500,000; a payload changed before approval is refused. (R14.2, R5.2) Build the screen to its mock (`docs/ui/mocks/`, `docs/ui/screens.md`) with the 9A components and the app theme (10A.1/10A.2, 11A.1/11A.2); do not build a plain version first. The matching 10A/11A task finishes it and takes the screenshots.
 - [x] 10.4 `DispatchProof` with the fixed label text and photo upload validation (JPEG/PNG, 5 MB, private disk, signed route). (R14.3) Build the screen to its mock (`docs/ui/mocks/`, `docs/ui/screens.md`) with the 9A components and the app theme (10A.1/10A.2, 11A.1/11A.2); do not build a plain version first. The matching 10A/11A task finishes it and takes the screenshots.
 - [x] 10.5 `ArrivalPanel`, `CodeReveal` (shown once), `CodeEntry`; release and reject paths. (R14.4, R7) Build the screen to its mock (`docs/ui/mocks/`, `docs/ui/screens.md`) with the 9A components and the app theme (10A.1/10A.2, 11A.1/11A.2); do not build a plain version first. The matching 10A/11A task finishes it and takes the screenshots.
-- [ ] 10.6 First deploy of WaybillSafe: container image with PHP-FPM (at least 8 workers), scheduler, one queue worker, its own Postgres, nightly backup, uptime check, TLS; set the judge access code, `JUDGE_ACCESS_UNTIL`, cap 40. Verify on the live URL: judge sign-up works, one deal goes create, approve, dispatch, arrive, release end to end, the scheduler runs, and two simultaneous requests are served in parallel. Record the hosting provider and any problems in the README notes. (R18.1, R16.8–R16.10) The deploy recipe also carries what 10B.7 needs (the `mcp` routes, the Sanctum tables, HTTPS-only enforcement, `MCP_SELF_URL`); the live MCP check itself is 10B.7, because the endpoint does not exist yet when this first deploy happens. (R20.15)
+- [ ] 10.6a SPIKE, the first deploy task, before any code change for the AWS target (design 16): in a throwaway Laravel app outside the three projects (same pinned PHP, Laravel, Livewire and `laravel/mcp` versions; not committed), deploy one Bref 3 function (`php-84-fpm`) behind a Lambda Function URL (`AuthType NONE`, no OAC) behind CloudFront (HTTPS-only viewer policy, origin request policy without `Host`, static `X-Forwarded-Host` origin header, origin response timeout 60 s). It serves a Laravel `GET` route, a form `POST` with CSRF, a Livewire-style `POST` (a component action), a signed route, and a Laravel MCP web route (`Mcp::web`) with a Sanctum-style bearer token. Prove: plain HTTP is refused with 403 (not redirected); `/mcp` answers `initialize` and `tools/list` and carries no `Access-Control-Allow-*` header on `OPTIONS` or `POST`; the signed URL validates through CloudFront; a 25 s request completes; two simultaneous requests overlap. Record the account's Lambda concurrency and any quota found (design 16.8, item 9) and every result in `docs/spec-issues.md` and the README notes. Also check whether Serverless Lift's `server-side-website` can use a Lambda Function URL as its origin or is tied to API Gateway HTTP (30 s limit); if it cannot, the CloudFront distribution is written by hand and only Lift `storage` and `queue` are used (design 16.1, open question 11). Record Aurora's `max_connections` at the minimum capacity for the concurrency caps of 16.3. If the MCP route fails behind CloudFront, record why and fall back to an API Gateway HTTP API for MCP only (design 19.15), then repeat the MCP checks on that address. (R18.1, R20.15)
+- [ ] 10.6b `serverless.yml` for each app (Serverless Framework with the Bref plugin, versions pinned): the web function with its Function URL, the `php-84-console` function on one EventBridge rule every hour running `warden:sweep` (no per-minute rule, R28.6) and used for migrations and the owner commands, the SQS queue and its Bref worker function, the private files bucket (Block Public Access, CORS from the CloudFront URL only, lifecycle expiring `livewire-tmp/` after 1 day), the public assets bucket, the CloudFront distribution as in 10.6a (default behaviour to the Function URL; `/build/*`, `/fonts/*`, `/css/*`, `/js/*` and the other `public/` files to the assets bucket), an IAM role limited to that app's bucket, queue and (InputRun) the Bedrock model of 11.6a, web function timeout 60 s, reserved concurrency caps web 20, worker 2, console 2 (web never below 2; no RDS Proxy, R28.1), Lift `storage` and `queue` constructs (and `server-side-website` if 10.6a allows). Add `bref/bref`, `bref/laravel-bridge`, `aws/aws-sdk-php` and `league/flysystem-aws-s3-v3` at exact versions (R2.4; they are not in either app's lock file yet) and record them in the README. Test: a script parses each `serverless.yml` and fails on a literal secret, on a viewer protocol policy other than `https-only`, on a missing lifecycle rule, on a reserved concurrency below 2, on any RDS Proxy resource, and on any schedule more often than hourly. (R18.1, R20.15, R2.4, R28.1, R28.6)
+- [ ] 10.6c Files on S3, both apps (design 10, 16.4): red first, tests with `Storage::fake('s3')` that `DispatchProof` and `MillDispatch` store on the configured proofs disk, that `ProofPhotoController` still refuses an unsigned or other-workspace request and, on S3, redirects to a temporary URL of at most 5 minutes; Livewire temporary uploads use the `s3` disk with presigned URLs; the `max:5120` and JPEG/PNG rules stay; no file input has `multiple` (a view lint). Local and tests keep the `local` disk by configuration. Proof photos are shown through presigned URLs of at most 5 minutes; the "no request leaves the app's host" checks (10A.1, 11A.1, 15.1) allow only the app's own S3 bucket (R28.3, R28.4). (R14.3, R19.9)
+- [ ] 10.6d Aurora resume handling, both apps (design 16.2, R18.5): red first, a test with a connector double that fails once with a resume-shaped connection error proves the request succeeds on the one retry, and a second failure surfaces normally; `pgsql` config sets `sslmode=require` and `connect_timeout=30` from env; slow Livewire actions (approve, dispatch, code entry, resolver submit, the agent's send, Break It) show a "waking up" state through `wire:loading` (view test for the element and its text, Playwright check that it is visible while a delayed request is pending). Measure the real resume time at 10.6 and adjust the retry window if design 16.8 item 4 says so. Direct connections, no RDS Proxy. (R18.5, R28.1)
+- [ ] 10.6e Logging and build-time caches, both apps (design 16.1): `LOG_CHANNEL=stderr` in the deploy environment; a build step runs `config:cache`, `route:cache`, `view:cache` and `event:cache`; test that the caches build without error and that no code path writes outside `storage/` or `/tmp` at runtime (compiled views, cache and sessions are not on the file system live). (R18.1)
+- [ ] 10.6f Secrets and the judge access code, both apps (R28.2, R28.5): `bin/deploy` creates `APP_KEY` and `JUDGE_ACCESS_CODE` as SSM SecureString parameters once per environment (code: 10 characters from an alphabet without look-alike characters), never overwrites an existing one, prints the code once, and writes nothing secret to the repo; `serverless.yml` reads the secrets with `bref-ssm:` and the function role gets `ssm:GetParameters` on that path only. Test: a script fails on a literal secret or a missing `bref-ssm:` reference, and the code generator is tested for length and alphabet. The owner runs the deploy script and reads the code; the agent asks the owner when this step is ready.
+- [ ] 10.6g Bref bridge settings, both apps (R28.2): add `bref/laravel-bridge` (exact version), set `SESSION_DRIVER=database` and `CACHE_STORE=database` for the deploy, trim `aws/aws-sdk-php` to S3, SQS and (InputRun only) BedrockRuntime with its Composer script, and run migrations and `warden:live` from the `php-84-console` function. Test that a `config:cache` run resolves the session driver to `database`, that the vendor tree holds only those services, and that the package zip is under Lambda's size limit. (R28.2)
+- [ ] 10.6 First deploy of WaybillSafe on AWS serverless (design 16), with the `serverless.yml` of 10.6b: create the shared Aurora PostgreSQL Serverless v2 cluster (minimum 0 ACU, auto-pause after 5 minutes, Aurora PostgreSQL 17, public, security group open on 5432, `rds.force_ssl = 1`, automated backups with at least 7 days' retention), the `waybill_safe` database and its own user with a long random password in the Lambda environment; set the judge access code (generated by 10.6f), `JUDGE_ACCESS_UNTIL`, cap 40; run migrations and `warden:live` from the console function; check sign-up, phone verification through the inbox and a two-browser vendor and buyer deal on the live workspace. Verify on the CloudFront URL: judge sign-up works; one deal goes create, approve, dispatch (with a photo uploaded straight to S3, then viewed), arrive, release end to end; two simultaneous requests are served in parallel (Lambda concurrency; Break It's double release overlaps); the SQS worker runs a job; the hourly rule fires `warden:sweep` and a deadline that passed with no visitor is applied on the next page load (sweep-on-read); after more than 5 idle minutes the cluster is paused and the first request succeeds, showing the waking-up state; plain HTTP is refused with 403; backup is Aurora's automated backups (no separate job). Record the Region, the Aurora version and any problems in the README notes. (R18.1, R18.5, R16.8–R16.10) The deploy recipe also carries what 10B.7 needs (the `mcp` routes, the Sanctum tables, HTTPS-only enforcement, `MCP_SELF_URL` set to the CloudFront URL); the live MCP check itself is 10B.7, because the endpoint does not exist yet when this first deploy happens. (R20.15)
 - [x] 10.7 `OriginReturn`, `SellerCollection`, `ResolverPanel` (including per-party account confirmation and tamper evidence), dispute flow. (R6, R8) Build the screen to its mock (`docs/ui/mocks/`, `docs/ui/screens.md`) with the 9A components and the app theme (10A.1/10A.2, 11A.1/11A.2); do not build a plain version first. The matching 10A/11A task finishes it and takes the screenshots.
 - [x] 10.8 Return-fee rule as one Blade partial used on the deal page and by a README build step; test the text is verbatim. (R14.5)
 - [x] 10.9 End-to-end feature test of every path in R6.1 through the HTTP layer, with the reference amounts. The `completed_auto_released` path asserts that the buyer's outcome page (B5) shows "The parcel stays at the destination park at your risk". (R6.5)
@@ -148,7 +157,7 @@ Order: 10A.1 and 10A.2 go right after task 10.1 and before 10.2, so tasks 10.2�
 - [x] 10A.4 Finish the buyer screens B1–B5: B1 shows the exact terms, the three-step "how the hold works", the deal fingerprint (`<x-wk::fingerprint>`), and "Pay ₦155,000 into hold"; B2 tracking with plain-word deadlines; B3 "open the carton first", Release and Reject code cards (shown once, "Get new codes" after a reload, countdown to auto-release, §18.6); B4 dispute reason and photo; B5 outcome in plain words (released, refunded ₦145,000, resolved); for `completed_auto_released` B5 shows "The parcel stays at the destination park at your risk" (R6.5). Playwright: the codes never reappear after a reload or a console refresh. Save screenshots and add to `REVIEW.md`. (R19.4, R19.5, R19.6, R19.10, R6.5)
 - [x] 10A.5 Finish the driver, origin and resolver screens D1–D4, O1, R1: D3 keypad with "you're paid ₦5,000 whichever code they give", the lockout note and the hint "The buyer's codes are in the drawer bar"; R1 with naira inputs parsed by `NairaInput`, the remaining hold and live difference ("₦0.00 left to allocate"), submit disabled until the difference is zero, and per-payee account confirmation; the server still enforces the exact-sum rule on kobo. Tests include `"₦147,750.00"` typed into a payee field and an oversized value refused with a message. Save screenshots and add to `REVIEW.md`. (R19.6a, R19.8, R19.10)
 - [x] 10A.6 Skin S1 (judge access) in the waybill look; 390px and 360px checks; save the screenshot and add to `REVIEW.md`. (R19.2, R16.12)
-- [ ] 10A.7 UI gate for WaybillSafe (after 10.9): run axe on every role screen (zero AA violations), a keyboard-only pass through every action, the 360px no-horizontal-scroll and 44px target checks, `AssertNoThirdPartyFonts`, and confirm status is never shown by colour alone on V3, B2, B5 and R1; if the USD line is built on role screens, check it on three of them. Then the owner reviews all WaybillSafe screenshots in `REVIEW.md` in one sitting; each rejected screen becomes a `-fix` task. The gate is done when every listed screen is approved, and this is the only owner sign-off for the app's screens. (R19.10, R19.11) Include the MCP label line ("Drafted by your connected AI (…)") on B1 (10A.7) and F2 (11A.7); the screenshots are taken from a draft made by 10B.3/11B.3, and the owner reviews them in the same sitting (R19.1).
+- [ ] 10A.7 UI gate for WaybillSafe (after 10.9): run axe on every role screen (zero AA violations), a keyboard-only pass through every action, the 360px no-horizontal-scroll and 44px target checks, `AssertNoThirdPartyFonts`, and confirm status is never shown by colour alone on V3, B2, B5 and R1; if the USD line is built on role screens, check it on three of them. Then the owner reviews all WaybillSafe screenshots in `REVIEW.md` in one sitting; each rejected screen becomes a `-fix` task. The gate is done when every listed screen is approved, and this is the only owner sign-off for the app's screens. It also covers the new account screens of 17A.1 (landing, sign-up, sign-in, verify, profile, My deals, inbox, claim link, My drivers). (R19.10, R19.11) Include the MCP label line ("Drafted by your connected AI (…)") on B1 (10A.7) and F2 (11A.7); the screenshots are taken from a draft made by 10B.3/11B.3, and the owner reviews them in the same sitting (R19.1).
 
 ## 10B. WaybillSafe MCP (after 10.9, before the gate 10A.7)
 
@@ -160,7 +169,7 @@ Files under `waybill-safe/app/Mcp/`.
 - [x] 10B.4 Security tests for this server through the real HTTP client: token scoping A/B; revoked and expired refused; rate limit, draft cap and body cap; every tool and resource called on a deal in `arrived` with a planted canary Release and Reject Code never returns, logs or audits it; the audit row of `draft_deal_link` has the deal link cut to its last 4 characters; unknown fields refused on `quote_deal`, `draft_deal_link` and `cancel_deal_link`; fields such as `supplier_id` or `payout_account` refused by name. (R20.8, R20.13, R20.14, R20.16)
 - [x] 10B.5 Plain-words tests for this server: the sentences of `quote_deal` and `explain_deal` match the planner's legs for the reference deal and for the ₦150,001 case (fee ₦2,250.02), through the consistency test with WaybillSafe's language file; mutation proof (change the fee rounding, see red, restore). (R20.19, R19.6)
 - [x] 10B.6 End-to-end test with a real HTTP MCP client (`e2e/mcp-waybill-safe.spec.ts`, Playwright with `fetch` JSON-RPC, and `McpHttpClient` in Pest): connect with the judge token, `draft_deal_link`, open the link and approve in the UI as the buyer, swap the vendor's payout account (the testing-only artisan command available when `APP_ENV=testing`), run the release path; the payout is blocked, zero rows are written, the deal is `disputed_pending_resolution`, and `verify_ledger` still reports every check passing. (R20.19, R6.8)
-- [ ] 10B.7 Redeploy WaybillSafe with MCP and check it live with a real MCP client: HTTPS only, the judge's token, `list_parks`, `quote_deal`, `draft_deal_link`, `verify_ledger`, an unknown field refused, no CORS header, plain HTTP refused, token expiry equals `JUDGE_ACCESS_UNTIL`. Record any hosting problem in the README notes. (R20.15, R18.1)
+- [ ] 10B.7 Redeploy WaybillSafe with MCP and check it live with a real MCP client on the CloudFront URL (`MCP_SELF_URL` is that URL; or the API Gateway address if 10.6a fell back): HTTPS only, the judge's token, `list_parks`, `quote_deal`, `draft_deal_link`, `verify_ledger`, an unknown field refused, no CORS header, plain HTTP refused, token expiry equals `JUDGE_ACCESS_UNTIL`. Record any hosting problem in the README notes. (R20.15, R18.1)
 
 ## 11. App B: InputRun (§11)
 
@@ -173,7 +182,8 @@ Files under `waybill-safe/app/Mcp/`.
 - [x] 11.4 Test then implement the no-key state ("No AI key is configured...", no fabricated output), the per-workspace rate limiter, and an app-wide daily call ceiling (config) so total spend is bounded however many judges sign up. (R15.5, R15.6)
 - [x] 11.5 Prompt-injection test: catalog description with injected instructions plus a scripted client that obeys them; the draft keeps the real supplier, price and payout fingerprint; no tool can write a payout account. (R15.8) The same test runs again over MCP in 11B.4 (a scripted MCP client that obeys the injected instructions). (R15.8, R20)
 - [x] 11.6 Farmer flow: request, draft, approve (₦187,000 hold), deliver, release/reject, same engine. Feature tests incl. post-approval supplier payout swap leading to tamper, dispute, and resolver confirmation. (R15.3, R15.4, R6.8) Build the screen to its mock (`docs/ui/mocks/`, `docs/ui/screens.md`) with the 9A components and the app theme (10A.1/10A.2, 11A.1/11A.2); do not build a plain version first. The matching 10A/11A task finishes it and takes the screenshots. The approve route is behind the `auth` session guard and CSRF; an unauthenticated visit to the approval link redirects to sign-in and returns to F2 afterwards. 11B.6 adds the bearer refusal and the agent-cannot-approve tests. (R20.25)
-- [ ] 11.7 First deploy of InputRun, same recipe as 10.6: choose the AI provider, set `AGENT_API_KEY`, `AGENT_API_URL`, `AGENT_MODEL`, set a monthly spend cap with the provider and the app-wide daily call ceiling; verify on the live URL: sign-up, a real agent draft, approve, release, and the no-key message when the key is removed. (R15.5, R15.6, R18.1) Include the live MCP check of 10B.7 for InputRun: a real MCP client with a judge's token lists tools, compares offers, drafts, revises and cancels; an unknown field is refused; no CORS header; plain HTTP is refused. (R20.15)
+- [ ] 11.6a Test then implement `App\Agent\BedrockConverseAgentClient` (design 11): it implements `AgentClient` and is bound in `AppServiceProvider` when `inputrun.agent.driver` is `bedrock`; `HttpAgentClient` and the switch stay for local development, tests and the Playwright mock agent. It calls the `bedrock-runtime` Converse API through `aws/aws-sdk-php` (added at an exact version in 10.6b) with the default credential chain (the Lambda IAM role live; no key), `AGENT_MODEL` (`us.amazon.nova-2-lite-v1:0`, from the Bedrock model card) and `AGENT_REGION`. Red first, with `Aws\MockHandler`: a tool-call round trip (chat-completions-style messages and tools mapped to `toolConfig.tools[].toolSpec`, a `toolUse` reply mapped back to `tool_calls` with the same id, the `toolResult` sent on the next call), a plain text reply, and `AccessDeniedException` (and an unset `AGENT_MODEL`) becoming `AgentUnavailableException`, which the chat shows as the off state with no fabricated output. Update the off-state wording to "No AI model is available on this server, so the agent is off." (design 11; owner to confirm, design 16.8 item 7) in the views, F6 and the tests. Then, with real AWS credentials, make one live draft through Nova 2 Lite and record the request id, model id and Region. Note in the README that Nova 2 Lite's EOL is "no sooner than 2 Dec 2026" with a legacy period of at least 6 months. (R15.1, R15.5, R15.6, R15.7)
+- [ ] 11.7 First deploy of InputRun, same recipe as 10.6 (its own `serverless.yml`, the `input_run` database and its own user on the shared Aurora cluster, its own buckets, queue and CloudFront distribution): set `inputrun.agent.driver=bedrock`, `AGENT_MODEL` and `AGENT_REGION` (no `AGENT_API_KEY`), the IAM permission `bedrock:InvokeModel` on that inference profile and its foundation-model ARNs only, an AWS Budgets alert on Bedrock cost, and the app-wide daily call ceiling; verify on the CloudFront URL: sign-up, a real agent draft through Nova 2 Lite, approve, release, the same parallel-request, SQS, hourly-schedule, sweep-on-read and Aurora-resume checks as 10.6, a farmer account and an owner-created mill account placing and receiving an order, and the no-AI message when Bedrock access is denied (remove the permission) or `AGENT_MODEL` is unset. (R15.5, R15.6, R18.1, R18.5) Include the live MCP check of 10B.7 for InputRun on its CloudFront URL: a real MCP client with a judge's token lists tools, compares offers, drafts, revises and cancels; an unknown field is refused; no CORS header; plain HTTP is refused; token expiry equals `JUDGE_ACCESS_UNTIL`. (R20.15)
 
 ## 11A. InputRun look and screens
 
@@ -183,7 +193,7 @@ Order: 11A.1 and 11A.2 go right after task 11.1 and before 11.2, so tasks 11.3 a
 - [x] 11A.4 Finish the farm gate and blocked-payment screens F4–F6: F4 "count the bags first" with Release and Reject code cards (shown once, "Get new codes" after a reload, countdown); F5 payment blocked: "the mill's account changed after you approved; nothing was paid; a person will check it", driven by the recorded `payment_blocked` event, with the status chip (icon and label, not colour alone); F6 agent off (no AI key, or daily ceiling reached) stating so plainly with no stand-in replies. Save screenshots and add to `REVIEW.md`. (R19.5, R19.8, R15.5, R15.6)
 - [x] 11A.5 Finish the mill, haulage and arbiter screens M1, M2, H1, A1: M1 order received and dispatch proof, M2 rejected load back at the depot (confirm or contest), H1 job card, arrival and code entry with the "The buyer's codes are in the drawer bar" hint, A1 the same resolver panel as R1 with InputRun's labels and naira inputs. Save screenshots and add to `REVIEW.md`. (R19.6a, R19.8)
 - [x] 11A.6 Skin S1 (judge access) in the farm look; 390px and 360px checks; save the screenshot and add to `REVIEW.md`. (R19.2, R16.12)
-- [ ] 11A.7 UI gate for InputRun (after 11.7): axe on every role screen, keyboard-only pass, 360px and 44px target checks, `AssertNoThirdPartyFonts`, and status never by colour alone on F5, F3 and A1; if the USD line is built on role screens, check it on three of them. Then the owner reviews all InputRun screenshots in `REVIEW.md` in one sitting; each rejected screen becomes a `-fix` task. Done when every listed screen is approved. (R19.10, R19.11) Include the MCP label line ("Drafted by your connected AI (…)") on B1 (10A.7) and F2 (11A.7); the screenshots are taken from a draft made by 10B.3/11B.3, and the owner reviews them in the same sitting (R19.1).
+- [ ] 11A.7 UI gate for InputRun (after 11.7): axe on every role screen, keyboard-only pass, 360px and 44px target checks, `AssertNoThirdPartyFonts`, and status never by colour alone on F5, F3 and A1; if the USD line is built on role screens, check it on three of them. Then the owner reviews all InputRun screenshots in `REVIEW.md` in one sitting; each rejected screen becomes a `-fix` task. Done when every listed screen is approved, including the new account screens of 18A.1. (R19.10, R19.11) Include the MCP label line ("Drafted by your connected AI (…)") on B1 (10A.7) and F2 (11A.7); the screenshots are taken from a draft made by 10B.3/11B.3, and the owner reviews them in the same sitting (R19.1).
 
 ## 11B. InputRun MCP (11B.1 right after 11.1; 11B.2-11B.6 after 11.6 and before 11.7)
 
@@ -223,6 +233,60 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
 - [x] 12A.5 Build the "Connect your own AI" drawer (C4, §19.13) as package components in each app's look: endpoint URL, "Name this connection", Generate and Regenerate, the token shown once through an in-memory Alpine store (`wkToken`, never in a Livewire property, `localStorage` or `sessionStorage`; a reload clears it), the expiry, and the copy blocks for Kiro, Claude Code and a generic client with the `WK_MCP_TOKEN` environment variable. Before marking this done, check each snippet's exact syntax against the current Kiro and Claude Code documentation and a real run (add the connection to Kiro and list the tools), and record the verified syntax and date in the README. The InputRun drawer states "Your AI cannot approve, even with the link."; the WaybillSafe drawer states the buyer-link caveat of R20.24 and the sandbox note. Playwright in both apps: generate shows the token, reload hides it, regenerate makes the old token fail over real HTTP, and the snippet text never contains the literal token. Save screenshots at 1366×768 and 390px and add C4 to `REVIEW.md`. (R20.20, R20.13, R19.5, R20.24, R20.25)
 - [x] 12A.6 Build the "AI activity" feed (C5): a Livewire component polling every 2 seconds over `mcp_calls` where `origin = 'mcp'` for the workspace (newest 50), each row showing time, client label, tool, a one-line redacted argument summary, the outcome with an icon and a text label (not colour alone, R19.11), and the plain-words result or refusal; a badge on the drawer bar with the calls in the last minute. Tests: a real call appears within one poll; a refused call (unknown field, bad token with a known id) shows the reason; another workspace's calls and `app_agent` calls are absent; markup in a client label is escaped. Save screenshots and add C5 to `REVIEW.md`. (R20.20, R19.11)
 
+## 0B. Docs for accounts (first of the new work)
+
+- [ ] 0B.1 Update the steering and docs for R21 to R29: `.kiro/steering/roles.md` (grants, parties, self-serve versus invited versus owner-assigned, the live workspace), `product.md` ("Who uses it": members and the live workspace beside judges; honesty: simulated SMS, phone check proves nothing in the sandbox), `structure.md` (accounts, parties, invites, inbox in the package; landing, screens and lang in the app), `boundary.md` (apps act only through `PartyGate`; no role from the client) and the `mcp.md` forbidden list (`Invites`, `Parties`, `Grants`, `CarrierLinks`). Do not edit hooks; list the hook change for the owner in `docs/spec-issues.md` (design 20.13). (R22, R29)
+
+## 16. Accounts, parties, invites, inbox (package, neutral roles; red first on PostgreSQL)
+
+- [ ] 16.1 Migrations and models of design 20.2: `users.phone`, `phone_verified_at`, kind `member`, partial unique index on member phones; `workspaces.kind` with at most one `live` per database; `wk_payout_accounts`, `wk_phone_codes`, `deal_parties`, `wk_party_log` (append-only trigger as 3.2, tested with raw SQL), `wk_grants`, `wk_invites`, `wk_carrier_links`; `sms_messages.to_user_id`, `kind`, `read_at`; `escrow_events.actor_user_id` (the append-only trigger still blocks UPDATE and DELETE). `migration-check` hook passes; no money column added. (R21, R22, R23, R24)
+- [ ] 16.2 Test then implement `PhoneNumber::parse/format`: `0803 123 4567`, `+234 803 123 4567` and `2348031234567` all give `+2348031234567`; letters, under 8 and over 15 digits refused; property P12 (round trip over generated strings, seeded). (R21.2, R21.3)
+- [ ] 16.3 Test then implement `MemberSignup`, `PhoneVerification`, `MemberSignIn` and `PayoutAccountStore` (design 20.3): duplicate phone refused and same name allowed; password at least 8, hashed; code issued to the inbox, hashed, expires after 10 minutes, single use, locks after five wrong entries for 15 minutes, at most 3 sends an hour; unverified member refused by the `verified-member` gate for creating, claiming, accepting and being a party; same message for unknown phone and wrong password; throttles by IP and phone; payout account stores a fingerprint and `last4` only; `MemberPayoutAccountResolver` returns the fingerprint for `user:{id}` and a changed account blocks `execute` and ends in dispute (reuse the 4.6 and 5.5 tests). Livewire components `SignUp`, `SignIn`, `VerifyPhone`, `Profile` in the package, mounted by both apps. (R21.1, R21.4–R21.12)
+- [ ] 16.4 Test then implement `Parties`, `Grants`, `PartyGate` (`roles`, `apply`, `approve`, `cancelDraft`), `PartyActor`, `PartyScope` and `VisibleDeals` (design 20.4). Write P10 first: over generated memberships and every `(event, member)` pair only an allowed role succeeds, a non-party gets "not found", and refused attempts change nothing; conflict rule (seller with buyer, carrier with seller or buyer) refused; a role sent by the client is ignored; `escrow_events.actor_user_id` written; a judge in its own workspace holds every role and none in the live one. Mutation proof: remove the membership check and the scope, see red, restore. (R22.1–R22.4, R22.6–R22.11)
+- [ ] 16.5 Test then implement `Invites` and `CarrierLinks` (design 20.5): buyer-link claim under the lock order draft, invite, party; used, expired, revoked and phone-mismatch refusals; the proposer cannot claim; re-issue before approval rotates the token and removes the claimant, refused after approval; carrier invite bound to a phone, accepted from the inbox, 72-hour expiry on the real clock, pending invite appears when that phone verifies; first accepted driver is the default. P11 in `tests/Concurrency` (separate processes, start gate): one winner, one party row, the loser sees no deal data. Canary test: no invite token, buyer link or code in a log line, audit row or snapshot. (R23)
+- [ ] 16.6 Test then implement `Notifier` and `Inbox` (design 20.6): messages rendered from the app's neutral `inbox.*` keys, written in the caller's transaction; `otp` and `invite` delivered at once, arrival and deadline notices by the existing 60-second rule or on inbox open; own messages only, newest first, 50 per page; unread count; digits scrubbed after a code is used or expires; no message holds a Release or Reject Code; wire notices for invite, arrival, each deadline transition, payment blocked, dispute opened and resolved. (R24)
+- [ ] 16.7 Test then implement `MyDeals::for` and `<x-wk::deal-row>` (design 20.7): rows from parties and grants only, role key, state, `NextStepResolver` next step with deadline, nearest deadline first, pending invites with Accept and Decline, empty state hook. Test that another member's deal never appears. (R25)
+- [ ] 16.8 Test then implement the live workspace and the gates (design 20.9): `Workspace::live()`, `warden:live` (idempotent), the real clock and `advance` refused for it, the `judge-mode` gate on `/console`, `/api/demo/*`, the Time Machine, Break It and the judge token, "Judge mode" label, `MemberLimits` (5 live deals, 20 AI calls an hour, 10 open drafts per member), member sign-up cap and IP throttle. Feature test (R26.9): sign in as judge, member and owner and walk the route list; a judge cannot open a live deal and a member cannot open `/console`. (R26.4–R26.6, R26.9)
+- [ ] 16.9 Test then implement the owner commands `warden:member {phone} {name} {--password=}`, `warden:grant {phone} {role} {--scope=}` and `warden:grants` (design 20.9); no web route creates a grant. Test that a non-owner cannot run them through any route and that a grant scoped to one park or supplier gives that role only there. (R22.5)
+- [ ] 16.10 Arch and security tests (design 20.13): extend 8.5 so an app that defines its own sign-up, party, grant, invite or inbox logic fails; fail on app code that calls `Escrow::apply`, `Warden::approve` or `Warden::cancelDraft` directly or reads a role from the request; the new forbidden classes in the MCP arch and AST tests (`Invites`, `Parties`, `Grants`, `CarrierLinks`); the second-user-on-a-claimed-link test. The package route matrix helper used by the apps in 17.4 and 18.4 is written here. (R22.2, R23.5)
+
+## 16B. Sweep on read and hourly (R27)
+
+- [ ] 16B.1 Test then implement sweep-on-read: `DeadlineSweeper::sweepDeals($workspace, $ids, 50)`, `VisibleDeals::dueIds`, the `SweepOnRead` route middleware plus Livewire persistent middleware, and `Escrow::applyAsPerson` (sweep that deal first, then apply, in two transactions). Tests with the hourly job off: a deal past its pickup deadline shows `completed_auto_released` on first view; a release attempted after the deadline is refused; the arrival SMS is delivered by a read after 60 seconds; more than 50 due deals leaves the rest for the next request; a test lists the read routes and fails if one lacks the middleware. Extend P6 with sweep-on-read callers (once, N times, concurrent). (R27.1, R27.2, R27.4, R27.6, R27.7, R11.7)
+- [ ] 16B.2 Replace the every-minute schedule: `warden:sweep` scheduled hourly locally; the expiry notices of R27.5 written by the transition and delivered on the next sweep; update the P6 description and the README. Test that no schedule entry is more frequent than hourly. (R27.3, R27.5, R9.2)
+
+## 16A. Shared account screens (UI)
+
+- [ ] 16A.1 Add the new screens to both mock files and `docs/ui/screens.md` from the existing tokens, mobile first: landing (what it is, "How a deal works" in three steps, Sign up, Sign in, "Judges: try the sandbox"), sign-up, sign-in, verify phone, profile with payout account, My deals or My orders (with pending invites), inbox, claim-link states (claim, already used, expired), WaybillSafe "My drivers" and InputRun "My drivers" for the mill. Mark them in `screens.md` and add them to `REVIEW.md` as waiting for owner review; the top bar gains My deals, Inbox and the account menu on every role screen (R19.1, owner review at the gates). (R19.1, R26.1)
+- [ ] 16A.2 Build the package components for those screens (`<x-wk::sign-up>`, `<x-wk::sign-in>`, `<x-wk::verify-phone>`, `<x-wk::inbox>`, `<x-wk::deal-row>`, `<x-wk::invite-row>`, `<x-wk::unread-badge>`) with no look values (9A.1 stays green), icon and label status chips, 44px targets, the "Simulated SMS: no real message is sent" label. View tests for accessible names and keyboard order. (R21.12, R24, R19.11)
+
+## 17. WaybillSafe accounts (R21 to R26)
+
+- [ ] 17.1 Wire the accounts into WaybillSafe, red first: `config/roles.php` gets `mode` per role (vendor and buyer self-serve, driver invited, park staff and resolver owner-assigned) and the screen per role; replace every direct `Escrow::apply`, approve and cancel call in the Livewire components (10.2 to 10.7) with `PartyGate`; add the `{ref}` role-screen routes beside the sandbox token routes; `DealDrafting` records `proposer` and `seller` = the vendor and `carrier` = the chosen accepted driver; V1 shows the vendor's accepted drivers and "Add a driver by phone"; the buyer link follows 20.5 in the live workspace and stays open in the sandbox; the existing 10.9 end-to-end path is re-run through members. (R22, R23, R14.1)
+- [ ] 17.2 Driver, park staff and resolver in WaybillSafe: the driver accepts the vendor's invite from the inbox and sees jobs in My deals; park staff screens (O1, D4) are reached through `origin` and `destination` grants scoped to the park; the resolver panel is reached through the `resolver` grant; the live seeder adds the parks; `warden:grant` examples go in the README. Tests per role with the non-party matrix. (R22.5, R25)
+- [ ] 17.3 `PayoutAccountResolver` for WaybillSafe members (vendor and driver payout accounts from the profile), the profile screen, and the swap-after-approval test through a member: change the saved account after approval, release is blocked, deal in dispute, resolver confirmation. (R21.10, R21.11, R5.3, R8.6)
+- [ ] 17.4 Landing page, My deals, inbox and the claim-link pages in WaybillSafe (screens of 16A.1 skinned in the waybill look, copy in `lang/en/landing.php`, `accounts.php`, `inbox.php`); `PartyMatrixTest` over every deal route and Livewire action (design 20.13); Playwright with two browsers, vendor and buyer (and a third for the driver): sign up, verify through the inbox, create the deal, claim the link, pay, dispatch, arrive, release; a second member opening the claimed link is refused; 390px and 360px screenshots added to `REVIEW.md`. (R25, R26, R22, R23)
+
+## 17A. WaybillSafe account screens
+
+- [ ] 17A.1 Skin the 16A.1 screens in the waybill look for WaybillSafe (landing, sign-up, sign-in, verify, profile, My deals, inbox, claim states, My drivers); axe and keyboard pass, 360px, tokens only; screenshots to `docs/ui/shots/waybill-safe/` and `REVIEW.md`; reviewed at the gate 10A.7. (R19.2, R19.10, R19.11)
+
+## 18. InputRun accounts (R21 to R26)
+
+- [ ] 18.1 Wire the accounts into InputRun, red first: `config/roles.php` modes (farmer self-serve; mill owner-created and tied to a supplier by a `seller` grant; haulage driver invited by the mill; arbiter owner-assigned); sign-up creates the farm profile and a `destination` grant for the farm gate; the agent's tools take the farmer from `ToolContext` and the order carries the farmer as proposer, approver and buyer, the supplier's mill member as seller and its default accepted driver as carrier; a supplier without a mill account or driver is not offered in the live workspace; replace direct `Escrow::apply`, approve and cancel calls with `PartyGate`; the approval route keeps R20.25 and also needs the approver role (R22.2). (R22, R22.13, R20.25)
+- [ ] 18.2 Mill, driver and arbiter in InputRun: the mill's order inbox and dispatch (M1, M2), "My drivers" (invite by phone), the driver accepting in the inbox and doing H1, the arbiter through the `resolver` grant, the live seeder (suppliers, catalog, delivery options) and an owner command example for creating the sample mill. Tests per role with the non-party matrix. (R22.5, R23.9, R25)
+- [ ] 18.3 `PayoutAccountResolver` for InputRun members (mill and driver accounts from their profiles replace the seeded supplier fingerprints in the live workspace; the sandbox keeps its seeds), the profile screen, and the swap-after-approval test through a member (the existing 11.6 flow, now with a real mill). (R21.10, R5.3, R15.4)
+- [ ] 18.4 Landing page, My orders, inbox and sign-up in InputRun (copy in lang files); `PartyMatrixTest`; the per-member AI limit; Playwright with two browsers, farmer and mill (the mill account made by the owner command): sign up, verify, chat, approve, mill dispatches, driver delivers, farmer releases; another farmer cannot open the order; screenshots to `REVIEW.md`. (R25, R26.6, R22)
+
+## 18A. InputRun account screens
+
+- [ ] 18A.1 Skin the 16A.1 screens in the clean and quiet look for InputRun (landing, sign-up, sign-in, verify, profile, My orders, inbox, My drivers); axe and keyboard pass, 360px, tokens only; screenshots to `docs/ui/shots/input-run/` and `REVIEW.md`; reviewed at the gate 11A.7. (R19.2, R19.10, R19.11)
+
+## 19. A member's own AI (R29; cut this group first if time is short)
+
+- [ ] 19.1 Test then implement the member token (design 20.12): `ConnectionTokens::issue` for a member (30 days, app ability), `WorkspaceFromToken` selecting the live workspace, `VisibleDeals::asProposer` in the queries the tools use, `DraftLimit` per member, the account-page panel reusing the C4 components and the `wkToken` store; the MCP arch and AST tests keep passing with the new forbidden classes; WaybillSafe's `draft_deal_link` uses the default accepted driver and refuses plainly when none exists. (R29.1–R29.5)
+- [ ] 19.2 Security tests through the real HTTP client for both apps: member A's token cannot see or draft on member B's drafts ("not found"); the R20 acceptance checks still pass; no tool can invite, accept, claim, nominate or revoke; a canary invite token never appears in a result or audit row. (R29.2, R29.3, R20.8)
+
 ## 14. Full verification
 
 - [x] 14.1 Run the entire package suite including P1–P9 with several seeds; record the seeds and counts. (R11)
@@ -232,13 +296,13 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
 
 ## 15. Final deploy, repo and deliverables (§16)
 
-- [ ] 15.1 Redeploy both apps from the final commit and re-run the checks from 10.6 and 11.7 on the live URLs (sign-up, end-to-end deal, parallel requests, scheduler running, Break It). (R18.1) Re-run the UI checks of 10A.7, 11A.7 and 12A.4 against the live URLs (no third-party requests, fonts load from the app). Re-run the live MCP check of 10B.7 and 11.7 on both live URLs from the final commit (HTTPS, token, draft, refused unknown field, no CORS, token expiry date equals `JUDGE_ACCESS_UNTIL`). (R20.15)
-- [ ] 15.2 Confirm production config on both apps: judge access code, `JUDGE_ACCESS_UNTIL=2027-01-30T00:00:00Z`, cap 40; for InputRun, the chosen AI provider, `AGENT_API_KEY` set, a monthly spend cap set with the provider, and the app-wide daily call ceiling sized for up to 40 judges at 20 calls an hour each. (R16.10, R15.5, R18.1)
+- [ ] 15.1 Redeploy both apps from the final commit and re-run the checks from 10.6 and 11.7 on the CloudFront URLs (judge sign-up and member sign-up, end-to-end deal in both modes, parallel requests, SQS worker, hourly schedule firing, sweep-on-read, Aurora resume with the waking-up state, Break It). (R18.1, R18.5) Re-run the UI checks of 10A.7, 11A.7 and 12A.4 against the live URLs (no browser request to any host except the app and its own S3 bucket, R28.4; fonts load from the app). Re-run the live MCP check of 10B.7 and 11.7 on both CloudFront URLs from the final commit (HTTPS only, token, tools, draft, refused unknown field, no CORS header, plain HTTP refused, token expiry date equals `JUDGE_ACCESS_UNTIL`; `MCP_SELF_URL` is the CloudFront URL). (R20.15)
+- [ ] 15.2 Confirm production config on both apps: judge access code (the per-environment SSM secret of 10.6f, never in the repo), `JUDGE_ACCESS_UNTIL=2027-01-30T00:00:00Z`, cap 40, `MCP_SELF_URL` and `APP_URL` equal to the CloudFront URL, `LOG_CHANNEL=stderr`, Aurora automated backups on; for InputRun, `inputrun.agent.driver=bedrock` with `AGENT_MODEL` and `AGENT_REGION` set and no `AGENT_API_KEY`, the Lambda IAM role limited to `bedrock:InvokeModel` on the chosen inference profile and its foundation-model ARNs, an AWS Budgets alert on Bedrock cost (a warning; it does not stop calls), and the app-wide daily call ceiling, which is the hard bound, sized for up to 40 judges at 20 calls an hour each. (R16.10, R15.5, R18.1)
 - [x] 15.3 Write the README: architecture, pinned versions, return-fee rule verbatim, honesty notes, CBN licensing note, four-digit-code caveat. (R1.4, R14.5, R17) Add a "Connect your own AI" section: what it is in one sentence ("Your AI can draft. Only you can approve. Only Warden can pay."), the endpoint of each app, how to get and regenerate the token, copy-ready Kiro, Claude Code and generic snippets (as verified in 12A.5), the list of excluded actions (R20.2), and the honesty notes: WaybillSafe's buyer-link caveat (R20.24) and, for InputRun, "Your AI cannot approve, even with the link." (R20.25). (R20.23, R17.5)
 - [ ] 15.4 Make the repository public on GitHub with the MIT `LICENSE` visible (with the owner's go-ahead to create and push; no secrets or `.env` files committed, lock file ignored); check the public page shows both app folders, the package and `.kiro/`. (R1.1, R1.5)
 - [ ] 15.5 Record the demo video under 3 minutes covering both apps: WaybillSafe (create deal, approve, dispatch, arrive, reveal code, release), InputRun (farmer request, exact-order approval, payout account swap blocked at `Warden::execute`), Break It, and the shared-skeleton moment showing the same package, ledger tape and states under both apps. (R18.2) Add a real Kiro MCP session of about 40 seconds: compare offers, draft, revise (the fingerprint changes), the farmer approves on F2, the supplier account is swapped and Warden blocks the payout. The video must still be under 3 minutes: shorten the other segments, not this one, if needed. (R20.23)
 - [x] 15.6 Write the Kiro write-up covering specs, hooks (with the log of real blocks from 1.9), steering, MCP and property tests. (R13, R18.3) Cover both the product MCP (kit, servers, three-way enforcement, the hostile agent) and the build-time MCP (`.kiro/settings/mcp.json`, the steering doc, the real hook blocks of `mcp-draft-only` from 9B.2). (R20.23)
-- [ ] 15.7 Write the Devpost testing instructions: both URLs, shared access code, separate sign-up per app, same code and name allowed. (R18.4) Add an optional step: 'Connect your own AI': open the drawer, generate the token, paste the snippet into your MCP client, ask it to compare offers or to quote a deal. (R20.23, R18.4)
+- [ ] 15.7 Write the Devpost testing instructions: both URLs, shared access code, that the real app can also be tried with two browsers (vendor and buyer, each signing up with a phone number; the code is in the inbox), which owner-created accounts exist (design 20.14 item 4), separate sign-up per app, same code and name allowed, and that the first request after a quiet spell can take up to about 20 seconds while the database wakes. (R18.4, R26.7) Add an optional step: 'Connect your own AI': open the drawer, generate the token, paste the snippet into your MCP client, ask it to compare offers or to quote a deal. (R20.23, R18.4)
 
 ## Task Dependency Graph
 
@@ -580,13 +644,13 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
         "10.8",
         "11.4",
         "11.5",
-        "11.6"
+        "11.6",
+        "10.6a"
       ]
     },
     {
       "id": 49,
       "tasks": [
-        "10.6",
         "10.9",
         "10A.3",
         "10A.4",
@@ -597,7 +661,8 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
         "11A.5",
         "11A.6",
         "11B.2",
-        "11B.6"
+        "11B.6",
+        "11.6a"
       ]
     },
     {
@@ -611,7 +676,11 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
         "12.5",
         "13.2",
         "13.3",
-        "13.4"
+        "13.4",
+        "0B.1",
+        "16.1",
+        "16.2",
+        "16B.1"
       ]
     },
     {
@@ -621,7 +690,11 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
         "11B.4",
         "11B.5",
         "12.2",
-        "12.3"
+        "12.3",
+        "16.3",
+        "16.4",
+        "16A.1",
+        "16B.2"
       ]
     },
     {
@@ -630,53 +703,94 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
         "10B.4",
         "10B.5",
         "10B.6",
-        "11.7",
         "13.5",
-        "13.6"
+        "13.6",
+        "16.5",
+        "16.6",
+        "16.7",
+        "16.9"
       ]
     },
     {
       "id": 53,
       "tasks": [
-        "10B.7",
-        "11A.7",
-        "13.7"
+        "13.7",
+        "16.8",
+        "16A.2"
       ]
     },
     {
       "id": 54,
       "tasks": [
-        "10A.7",
-        "12A.1"
+        "16.10",
+        "17.1",
+        "18.1"
       ]
     },
     {
       "id": 55,
       "tasks": [
-        "12A.2",
-        "12A.3"
+        "17.2",
+        "17.3",
+        "18.2",
+        "18.3",
+        "19.1"
       ]
     },
     {
       "id": 56,
       "tasks": [
-        "12A.5"
+        "17.4",
+        "17A.1",
+        "18.4",
+        "18A.1",
+        "19.2"
       ]
     },
     {
       "id": 57,
       "tasks": [
-        "12A.6"
+        "10.6b",
+        "10.6c",
+        "10.6d",
+        "10.6e",
+        "10.6f",
+        "10.6g",
+        "12A.1"
       ]
     },
     {
       "id": 58,
       "tasks": [
-        "12A.4"
+        "10.6",
+        "12A.2",
+        "12A.3"
       ]
     },
     {
       "id": 59,
+      "tasks": [
+        "11.7",
+        "12A.5"
+      ]
+    },
+    {
+      "id": 60,
+      "tasks": [
+        "10B.7",
+        "12A.6"
+      ]
+    },
+    {
+      "id": 61,
+      "tasks": [
+        "10A.7",
+        "11A.7",
+        "12A.4"
+      ]
+    },
+    {
+      "id": 62,
       "tasks": [
         "14.1",
         "14.2",
@@ -684,13 +798,13 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
       ]
     },
     {
-      "id": 60,
+      "id": 63,
       "tasks": [
         "14.4"
       ]
     },
     {
-      "id": 61,
+      "id": 64,
       "tasks": [
         "15.1",
         "15.3",
@@ -699,7 +813,7 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
       ]
     },
     {
-      "id": 62,
+      "id": 65,
       "tasks": [
         "15.2",
         "15.4",
@@ -716,7 +830,8 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
 - Amounts in tests are kobo (₦ × 100); the reference deals are WaybillSafe item 15,000,000 + carrier fee 500,000 (fee 225,000) and InputRun item 18,200,000 + 500,000 (fee 0).
 - Tests run on real PostgreSQL. Package tests live in `packages/warden-kobo/tests/`, app tests in each app's `tests/`.
 - Commit after each task group; the build and the full test suite must be green before moving on.
-- Hooks and steering come first (steering in 0A.3, hooks in group 1) so they guard everything written afterwards, and their blocking is evidence for the Kiro write-up. Deployment starts early (task 10.6 for WaybillSafe, 11.7 for InputRun) so hosting, PHP-FPM and Postgres problems surface weeks before the deadline.
+- Hooks and steering come first (steering in 0A.3, hooks in group 1) so they guard everything written afterwards, and their blocking is evidence for the Kiro write-up. Deployment starts early (the spike 10.6a, then 10.6 for WaybillSafe and 11.7 for InputRun) so Lambda, CloudFront, Aurora and Bedrock problems surface weeks before the deadline.
+- Accounts (groups 16 to 18) are the main change of 17 Nov 2026 and are required. Group 19 (a member's own AI) is the first thing cut. The owner is asked to run the deploy script for the judge code (10.6f) when it is ready.
 - Everything here is required for the entry (both apps, Break It, deployment, video). If something has to give, cut from within a group: the photo-upload extras (10.4), extra property-test seeds (14.1), or the separate-process version of P5 (6.7) if the browser double release (13.3) already proves it. The MCP groups (R20) are not on any cut list.
 
 UI rules for every task below:

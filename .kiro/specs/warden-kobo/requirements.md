@@ -11,7 +11,7 @@ The package has three parts:
 - **Warden**: an approval gate (draft, approve the exact payload hash, re-check at commit time).
 - **Escrow**: a deal state machine with deadlines, release/reject codes and a human resolver.
 
-Stack: current stable Laravel, PHP and Livewire (versions pinned at scaffold time), PostgreSQL, Pest. Requirement IDs (`R<n>.<m>`) are stable and must not be renumbered. R20 adds MCP as a draft-only second door into the same draft path.
+Stack: current stable Laravel, PHP and Livewire (versions pinned at scaffold time), PostgreSQL, Pest. Requirement IDs (`R<n>.<m>`) are stable and must not be renumbered. R20 adds MCP as a draft-only second door into the same draft path. R21 to R29 (added 17 Nov 2026) turn both apps into real products: accounts with a phone number, a role per deal, invites, an in-app inbox, a landing page, a live workspace beside the judge sandbox, sweep-on-read, and the final AWS serverless settings. The change record at the end of this file lists every criterion they supersede or amend.
 
 ## Glossary
 
@@ -33,6 +33,16 @@ Stack: current stable Laravel, PHP and Livewire (versions pinned at scaffold tim
 - **Open draft**: a draft that is not approved, not cancelled and not expired.
 - **Draft-only tool**: an MCP tool, resource or prompt that only reads, explains, previews, or creates, revises or cancels open drafts (R20.1).
 - **MCP kit**: the package code in `packages/warden-kobo/src/Mcp/` that builds MCP servers (R20.3).
+- **Member**: a real user of an app, with an account made by sign-up (R21) or by the owner (R22.5). A member is not a role.
+- **Live workspace**: the one workspace per app that holds every member's deals. Judges cannot see it and members cannot enter a judge workspace.
+- **Judge mode**: the judge console (role switcher, Time Machine, Break It, Connect your own AI) inside a judge's own sandbox workspace.
+- **Party**: a member holding a role on one draft or deal, recorded as (draft, role, member) (R22.1).
+- **Grant**: an owner-made record that gives a member a role that is not named per deal: origin, destination or resolver (R22.5), or the seller role of one supplier.
+- **Invite**: a single-use, expiring offer of a role on a deal or of a standing relationship (R23).
+- **Inbox**: a member's own list of simulated SMS messages (R24).
+- **Simulated SMS**: a message written by `SimulatedSmsGateway` and shown in the inbox; no real SMS is sent.
+- **Sweep-on-read**: applying a deal's due deadline transition at the start of any request that shows or changes that deal (R27).
+- **My deals**: each member's list of the deals where they hold a role, with the next step for them (R25).
 
 ---
 
@@ -168,7 +178,7 @@ Stack: current stable Laravel, PHP and Livewire (versions pinned at scaffold tim
 **User story:** As a judge, I want to fast-forward time, so I can see deadlines act without waiting days.
 
 9.1 The package SHALL define a `Clock` interface used for all time reads in deal logic.
-9.2 Deadlines SHALL be stored timestamps, processed by a scheduled sweep job.
+9.2 Deadlines SHALL be stored timestamps, processed by a scheduled sweep job. **[SUPERSEDED by R27.1-R27.3: the sweep now runs on read and hourly, no longer on a minute schedule.]**
 9.3 The sweep SHALL be idempotent: running it repeatedly or concurrently SHALL yield each transition at most once.
 9.4 The Time Machine SHALL shift the clock offset for the acting judge's workspace only and SHALL NOT affect other workspaces.
 
@@ -220,7 +230,7 @@ Each hook is a file `.kiro/hooks/<name>.json` in Kiro's hook format: `"version":
 
 **User story:** As a WhatsApp vendor and buyer who don't trust each other, I want a safe way to trade, so neither pays or ships blind.
 
-14.1 The vendor SHALL create a deal link (item, price, carrier fee, origin and destination park) shareable in WhatsApp. The link SHALL carry an unguessable random token (at least 128 bits of entropy); deals SHALL NOT be reachable by sequential or guessable IDs.
+14.1 The vendor SHALL create a deal link (item, price, carrier fee, origin and destination park) shareable in WhatsApp. The link SHALL carry an unguessable random token (at least 128 bits of entropy); deals SHALL NOT be reachable by sequential or guessable IDs. **[AMENDED by R23.2-R23.4 for the live app: the buyer link becomes a single-use claim that needs a verified account. The sandbox (judge mode) keeps the open link described here.]**
 14.2 The buyer SHALL see the exact draft and hash-approve and fund it (₦155,000 in the reference example).
 14.3 The vendor SHALL upload dispatch proof labelled: "Dispatch proof: shows the parcel entered transit, not what is inside".
 14.4 The driver SHALL log arrival; the buyer SHALL inspect, then give the Release or Reject Code.
@@ -236,8 +246,8 @@ Each hook is a file `.kiro/hooks/<name>.json` in Kiro's hook format: `"version":
 15.3 The farmer SHALL approve the exact draft; the same hold, deliver, release and reject flow SHALL apply at the farm gate.
 15.4 Any attempt to change supplier, price or payout account after approval SHALL fail at `Warden::execute()` with `WardenTamperException` (then R6.8 applies).
 15.8 A prompt-injection test SHALL feed the agent a catalog description containing instructions to change supplier, price or payout account; the resulting draft SHALL still use the catalog's real supplier, price and payout account, and no agent tool SHALL be able to modify a payout account.
-15.5 AI calls SHALL be rate-limited per workspace and SHALL also be bounded by an app-wide daily ceiling (configuration), so total AI spend is limited however many judges sign up.
-15.6 If no AI key is configured, the app SHALL state that plainly and SHALL NOT show fabricated agent output.
+15.5 AI calls SHALL be rate-limited per workspace and SHALL also be bounded by an app-wide daily ceiling (configuration), so total AI spend is limited however many judges sign up. **[AMENDED by R26.6: in the live workspace the per-workspace limit applies per user.]**
+15.6 If no AI model is available (no model configured, or the app's access to the model provider is denied), the app SHALL state that plainly and SHALL NOT show fabricated agent output.
 15.7 The agent SHALL only propose drafts; it SHALL have no ability to approve or execute.
 
 ## R16. Judge console (both apps)
@@ -252,9 +262,9 @@ Each hook is a file `.kiro/hooks/<name>.json` in Kiro's hook format: `"version":
 16.6 A "Break It" drawer SHALL run a real `NaiveWalletService` (plain `UPDATE balance = balance - ?`) beside Warden+Kobo and fire duplicate signed sandbox webhooks, a simultaneous double release, and post-approval tampering; every number displayed SHALL come from real database rows. The simultaneous double release SHALL be two HTTP requests fired by the browser at the same moment to a plain JSON endpoint (not queued jobs, not same-component Livewire calls), so the server handles them in parallel. The tamper scenarios SHALL be labelled "Price changed after approval" and "Payout account swapped after approval". A fourth scenario, "Hostile agent" (R20.21), runs beside the naive wallet in the same drawer.
 16.7 A currency toggle SHALL be labelled "Fixed display rate: ₦1,400 = $1" and affect display only.
 16.8 A judge SHALL reach a working workspace without installing anything, without a Nigerian phone number and without a real payment method.
-16.9 Judges SHALL NOT be forced through Google or GitHub sign-in. A judge SHALL enter the shared access code published in the Devpost testing instructions, choose a judge name and a password, and be signed in; no email SHALL be sent, and the judge SHALL be able to sign in again from any device with the same name and password. Because each app has its own database, a judge SHALL sign up once per app; the same access code SHALL work in both and the same name MAY be used in both.
-16.10 The access code, its closing date and the maximum number of judge accounts SHALL be configuration values; access SHALL close on the configured date (default 30 Jan 2027 00:00 UTC, matching R18.1; the Kiroween Judging Period ends 29 Jan 2027 1:00 pm PT, and the closing time SHALL never be earlier than that) and the account cap SHALL default to 40.
-16.11 Each judge account SHALL be created in its own isolated workspace (R16.1), with per-judge limits on deals and on AI calls (R15.5), and SHALL NOT be able to alter app configuration.
+16.9 Judges SHALL NOT be forced through Google or GitHub sign-in. A judge SHALL enter the shared access code published in the Devpost testing instructions, choose a judge name and a password, and be signed in; no email SHALL be sent, and the judge SHALL be able to sign in again from any device with the same name and password. Because each app has its own database, a judge SHALL sign up once per app; the same access code SHALL work in both and the same name MAY be used in both. **[AMENDED by R26: this is the judge sandbox only; real accounts sign up with a phone number (R21).]**
+16.10 The access code, its closing date and the maximum number of judge accounts SHALL be configuration values; access SHALL close on the configured date (default 30 Jan 2027 00:00 UTC, matching R18.1; the Kiroween Judging Period ends 29 Jan 2027 1:00 pm PT, and the closing time SHALL never be earlier than that) and the account cap SHALL default to 40. **[AMENDED by R28.5: the access code value is generated per environment at deploy time and held as a secret; the closing date and the cap stay configuration.]**
+16.11 Each judge account SHALL be created in its own isolated workspace (R16.1), with per-judge limits on deals and on AI calls (R15.5), and SHALL NOT be able to alter app configuration. **[AMENDED by R26.6: in the live workspace the deal and draft limits apply per user.]**
 16.12 Every role view and the login screen SHALL be usable at 360px width (no horizontal scroll, tap targets at least 44px, all actions reachable); on narrow screens the ledger tape, approval inspector and deal state SHALL stack below the role view.
 
 ## R17. Honesty notes
@@ -272,7 +282,8 @@ Each hook is a file `.kiro/hooks/<name>.json` in Kiro's hook format: `"version":
 18.1 Each app SHALL have a live URL that stays up until at least 30 Jan 2027 00:00 UTC (after the Judging Period ends 29 Jan 2027 1:00 pm PT).
 18.2 A demo video under 3 minutes SHALL be produced. The video SHALL include a real MCP client session (R20.23), still within the 3-minute limit.
 18.3 A Kiro write-up SHALL cover specs, hooks, steering, MCP and property tests.
-18.4 The Devpost testing instructions SHALL give both live URLs and the shared access code, and SHALL state that each app needs its own judge sign-up, that the same code works in both, and that the same name may be used in both. The instructions SHALL include an optional step "Connect your own AI" (R20.23).
+18.4 The Devpost testing instructions SHALL give both live URLs and the shared access code, and SHALL state that each app needs its own judge sign-up, that the same code works in both, and that the same name may be used in both. The instructions SHALL include an optional step "Connect your own AI" (R20.23). Because the live database pauses when idle (design 16), the instructions SHALL also state that the first request after a quiet spell can take up to about 20 seconds. **[AMENDED by R26.7: the instructions also describe trying the real app with two browsers.]**
+18.5 While a request waits for an idle database to resume, the app SHALL show a visible "waking up" state on slow actions instead of an error, and a resume that completes within the configured connection timeout SHALL NOT fail the request.
 
 ## R19. Screens, looks and display rules
 
@@ -298,7 +309,7 @@ Each hook is a file `.kiro/hooks/<name>.json` in Kiro's hook format: `"version":
 
 19.8 Each role screen SHALL state what the person must do next and by when, and SHALL carry the sandbox footer (R17.1).
 
-19.9 Fonts SHALL be self-hosted in each app under their open licence; no page SHALL make a runtime request to a third-party font service.
+19.9 Fonts SHALL be self-hosted in each app under their open licence; no page SHALL make a runtime request to a third-party font service. **[AMENDED by R28.4: the browser may also call the app's own S3 bucket (presigned upload and photo display); fonts stay self-hosted.]**
 
 19.10 Every role screen SHALL be designed at 390px and verified at 360px (R16.12); the judge console SHALL be designed at 1366×768 (R16.2).
 
@@ -355,9 +366,9 @@ Each hook is a file `.kiro/hooks/<name>.json` in Kiro's hook format: `"version":
 
 ### Access, limits and transport
 
-20.13 Each judge SHALL get a per-workspace connection token: a Laravel Sanctum personal access token stored hashed, scoped to the app's agent role (InputRun: buying agent; WaybillSafe: vendor assistant). It SHALL be shown once with a copy action (until the judge leaves or reloads the page, as in R19.5), SHALL be regenerable (regenerating revokes the old token at once), and SHALL expire at the judge-access closing date (R16.10). A token from workspace A SHALL NOT read or draft in workspace B. Revoked, expired and missing tokens SHALL be refused.
+20.13 Each judge SHALL get a per-workspace connection token: a Laravel Sanctum personal access token stored hashed, scoped to the app's agent role (InputRun: buying agent; WaybillSafe: vendor assistant). It SHALL be shown once with a copy action (until the judge leaves or reloads the page, as in R19.5), SHALL be regenerable (regenerating revokes the old token at once), and SHALL expire at the judge-access closing date (R16.10). A token from workspace A SHALL NOT read or draft in workspace B. Revoked, expired and missing tokens SHALL be refused. **[AMENDED by R29 for real accounts; judge tokens are unchanged.]**
 
-20.14 Limits (all configuration): a per-token rate limit (default 60 calls a minute); a maximum number of open drafts per workspace (default 10, counted over drafts from the app and from MCP together); a request body cap (default 16 KB); and drafts expire after 24 hours (R5.7). MCP calls use the caller's own AI, so they SHALL NOT count against the app's AI ceiling (R15.5); they SHALL count against the judge's deal and draft limits (R16.11).
+20.14 Limits (all configuration): a per-token rate limit (default 60 calls a minute); a maximum number of open drafts per workspace (default 10, counted over drafts from the app and from MCP together); a request body cap (default 16 KB); and drafts expire after 24 hours (R5.7). MCP calls use the caller's own AI, so they SHALL NOT count against the app's AI ceiling (R15.5); they SHALL count against the judge's deal and draft limits (R16.11). **[AMENDED by R26.6 and R29.4: in the live workspace the open-draft cap applies per user.]**
 
 20.15 The MCP endpoint SHALL be HTTPS only in production, SHALL send no CORS headers, SHALL accept the token only in the `Authorization: Bearer` header (not in the URL, not from a session cookie), and SHALL not use the app's CSRF or session guards.
 
@@ -411,9 +422,9 @@ Each hook is a file `.kiro/hooks/<name>.json` in Kiro's hook format: `"version":
 
 20.23 Deliverables: the README SHALL have a "Connect your own AI" section; the Devpost testing instructions (R18.4) SHALL add an optional step for it; the video (R18.2) SHALL show a real Kiro session comparing offers, drafting, revising (a new fingerprint), the farmer approving, and Warden then blocking the swapped account; the write-up (R18.3) SHALL cover both the product MCP and the build-time MCP.
 
-20.24 Honesty (WaybillSafe): the buyer's deal link is how a buyer reaches B1 (R14.1; there are no buyer accounts), so whoever holds the link can open the approval page. The claim "no MCP credential can approve" is about the MCP token, not about that link. The README and the WaybillSafe drawer SHALL say so, and that in the sandbox approval is a button press while in production approval sits behind the buyer's own payment authentication, which no agent can perform.
+20.24 Honesty (WaybillSafe): the buyer's deal link is how a buyer reaches B1 (R14.1; there are no buyer accounts), so whoever holds the link can open the approval page. The claim "no MCP credential can approve" is about the MCP token, not about that link. The README and the WaybillSafe drawer SHALL say so, and that in the sandbox approval is a button press while in production approval sits behind the buyer's own payment authentication, which no agent can perform. **[AMENDED by R23.2-R23.5: this caveat describes the sandbox. In the live app the buyer must hold a verified account and claim the link first; after the claim the link grants nothing to anyone else.]**
 
-20.25 InputRun approval requires the farmer. In InputRun, approving an order SHALL require the signed-in farmer's web session and its CSRF token, and the order SHALL belong to that session's workspace. A request that carries only a connection token, only the approval link, or both SHALL be refused and sent to sign in (a redirect for a browser, 401 for any other client); a request that carries an `Authorization: Bearer` header SHALL be refused at the approval route even if it also carries a session. The InputRun README and drawer SHALL state: "Your AI cannot approve, even with the link."
+20.25 InputRun approval requires the farmer. In InputRun, approving an order SHALL require the signed-in farmer's web session and its CSRF token, and the order SHALL belong to that session's workspace. A request that carries only a connection token, only the approval link, or both SHALL be refused and sent to sign in (a redirect for a browser, 401 for any other client); a request that carries an `Authorization: Bearer` header SHALL be refused at the approval route even if it also carries a session. The InputRun README and drawer SHALL state: "Your AI cannot approve, even with the link." **[AMENDED by R22.2: in the live app the signed-in user must also hold the approver role on that order; the workspace check stays.]**
 
 ### Acceptance checks
 
@@ -435,6 +446,161 @@ Each hook is a file `.kiro/hooks/<name>.json` in Kiro's hook format: `"version":
 - InputRun approval: an agent holding the MCP token and the approval link (a bearer-only request, a link-only request, and both together, and a bearer header plus a valid session) cannot approve: the order stays an open draft, no hold is placed, no ledger row is written, and the browser request is redirected to sign in. With the farmer's own session and CSRF token the same approval succeeds. A session from another workspace is refused.
 - Live: each deployed app answers a real MCP client over HTTPS with the judge's token.
 
+## R21. Member accounts (both apps)
+
+**User story:** As a vendor, buyer, farmer, driver or mill, I want my own account with my phone number, so that I can be invited to deals, see only my own deals and act in them.
+
+21.1 WHEN a visitor submits a name, a phone number and a password on the sign-up screen, THE app SHALL create a member account in the live workspace, with no email address, and sign the member in.
+21.2 THE `PhoneNumber` parser SHALL turn `0803 123 4567`, `+234 803 123 4567` and `2348031234567` into the same E.164 value `+2348031234567` (default country Nigeria, set in configuration), and SHALL refuse letters, fewer than 8 or more than 15 digits, and any other characters.
+21.3 FOR ALL phone numbers the parser accepts, parsing the formatted result SHALL produce the same value (round-trip property).
+21.4 THE app SHALL refuse a second member account with the same normalised phone number, and SHALL accept the same name for different phone numbers.
+21.5 THE app SHALL require a password of at least 8 characters and SHALL store it hashed.
+21.6 WHEN a member account is created, THE `SimulatedSmsGateway` SHALL write a 6-digit one-time code into that member's inbox (R24); the code SHALL be stored hashed, SHALL expire after 10 minutes, SHALL work once, and the fifth consecutive wrong entry SHALL lock verification for 15 minutes.
+21.7 WHILE a member's phone is not verified, THE app SHALL let the member sign in and open the verify screen and the inbox, and SHALL refuse creating a deal, accepting an invite, claiming a link and being added as a party.
+21.8 IF sign-in fails, THEN THE app SHALL show the same message for an unknown phone number and a wrong password, and SHALL throttle attempts by IP address and by phone number (five failures in 15 minutes lock that pair for 15 minutes).
+21.9 THE member sign-up and sign-in forms SHALL be separate from the judge access screen S1 (R16.9); an account SHALL be of exactly one kind (owner, judge or member).
+21.10 THE member SHALL be able to save one sandbox payout account (bank code and 10-digit account number, not checked against any bank); THE app SHALL keep only its fingerprint and a masked label, and SHALL refuse a member taking the seller or carrier role on a deal while no payout account is saved.
+21.11 WHEN a member changes the saved payout account after a deal is approved, THE existing payee re-check (R5.3, R8.6) SHALL treat it as a changed account.
+21.12 THE inbox and verify screens SHALL show the label "Simulated SMS: no real message is sent".
+
+## R22. Deal parties and membership-based authorisation (package, both apps)
+
+**User story:** As a member, I want my role to be decided per deal by the deal's own records, so that being a buyer on one deal never lets me act on another.
+
+22.1 THE package SHALL record each party of a draft as (draft, role, member) with the neutral roles of R3.1; a member MAY hold different roles on different deals, and a draft and its deal share one party list.
+22.2 THE system SHALL derive the actor role of every `Warden::approve`, `Warden::cancelDraft`, `Escrow::apply` and role-screen action from the acting member's party records for that deal, and SHALL ignore any role chosen by the client in a form field, route parameter, request header or Livewire property.
+22.3 IF a member who is not a party to a deal asks to read or act on it, THEN THE app SHALL answer "not found" and write nothing.
+22.4 IF a party holds a role that the transition table does not allow for the event, THEN THE app SHALL refuse the event with `UnauthorizedActorException`.
+22.5 THE roles origin, destination and resolver SHALL be held by a grant, not by a per-deal row: origin and destination by a grant scoped to the deal's location, resolver by an unscoped grant; THE seller of a catalog supplier (InputRun) SHALL also come from a grant scoped to that supplier, and the draft SHALL record the grant holder as the seller party; THE owner SHALL create grants and owner-created accounts with an artisan command, and no screen SHALL create a grant.
+22.6 THE roles seller and carrier SHALL be filled when a draft is made, from members who have a saved payout account (R21.10), and the draft's payout fingerprints (R5.1) SHALL come from those members' accounts.
+22.7 IF a member would hold both seller and approver or buyer on the same draft, or carrier together with seller, approver or buyer, THEN THE package SHALL refuse the second role.
+22.8 THE proposer and seller roles MAY be held by one member (the vendor), and the approver and buyer roles MAY be held by one member.
+22.9 WHILE a judge account is signed in to its own sandbox workspace, THE console SHALL let that judge act as every role of that workspace (R16.3); a judge SHALL hold no party or grant in the live workspace.
+22.10 THE `escrow_events` row of every person-triggered event SHALL record the acting member's id beside the actor role.
+22.11 THE Release Code and Reject Code SHALL be issued only to the member holding the buyer role on that deal (R7.1), and only the member holding the carrier role SHALL be able to enter one.
+22.12 EACH app SHALL declare in `config/roles.php` for every role whether it is self-serve, invited or owner-assigned (WaybillSafe: vendor, buyer self-serve; driver invited by the vendor; park staff and resolver owner-assigned. InputRun: farmer self-serve; mill owner-created and tied to a catalog supplier; haulage driver invited by the mill; arbiter owner-assigned).
+22.13 IN InputRun, THE AI Buying Agent SHALL NOT be an account; WHEN the agent drafts, THE draft SHALL carry the farmer as proposer and approver with origin `app_agent` (R20.18).
+
+## R23. Invites and claiming
+
+**User story:** As a vendor or a mill, I want to bring the other people of a deal in without giving them power they were not offered, so that only the invited person can take a role.
+
+23.1 THE package SHALL issue an invite with a random token of at least 128 bits stored hashed, an expiry, a role, the issuer and, where R23.3 says so, the invited phone number.
+23.2 WHEN a vendor creates a deal in WaybillSafe or the agent drafts an order in InputRun, THE app SHALL give the approver a buyer link; THE link SHALL be a single-use claim that expires with the draft (R5.7).
+23.3 WHEN an issuer nominates a carrier by phone number, THE invite SHALL be bound to that phone number and SHALL be accepted from the invited member's inbox; WHERE the vendor also enters the buyer's phone number, THE buyer link SHALL be bound to it.
+23.4 WHEN a verified member claims an unclaimed, unexpired invite whose binding (if any) matches the member's phone, THE package SHALL record the party row and mark the invite used in one transaction under a row lock.
+23.5 IF a member other than the claimant opens a used, expired or revoked invite, or opens it with a non-matching phone, THEN THE app SHALL refuse it with a plain message and SHALL show no deal data.
+23.6 WHEN two members claim the same invite at the same moment, THE package SHALL let exactly one succeed and SHALL refuse the other.
+23.7 IF the issuer of a buyer link tries to claim it, THEN THE package SHALL refuse it (R22.7).
+23.8 WHILE a draft is not approved, THE proposer MAY revoke its buyer link and issue a new one, which removes any claimant; AFTER approval THE package SHALL refuse revoking.
+23.9 THE carrier SHALL be a standing relationship: a seller invites a driver by phone number once, the driver accepts it in the inbox, and the seller then chooses among accepted drivers when making a deal (a carrier's payout fingerprint is part of the approved payload, R5.1, so the carrier must exist before the draft).
+23.10 NO invite token, buyer link or one-time code SHALL appear in a log line, an audit row, an MCP result or a Livewire snapshot; a buyer link SHALL be redacted in logs like the deal link of R20.16.
+
+## R24. In-app inbox (simulated SMS)
+
+**User story:** As a member, I want my invites, codes and deal notices in one place in the app, so that I never need a real SMS to use the product.
+
+24.1 THE package SHALL store every message to a member as a simulated SMS row addressed to that member, and SHALL show it only in that member's own inbox, newest first, 50 per page.
+24.2 THE app SHALL write an inbox message WHEN a phone verification code is issued, an invite is sent to the member, a parcel or load arrives (the buyer), a deadline moves a deal (each party), a payment is blocked, a dispute is opened or a dispute is resolved.
+24.3 THE inbox SHALL show the unread count in the top bar and SHALL mark messages read when the member opens the inbox.
+24.4 WHEN the buyer opens the inbox, THE package SHALL record `sms_delivered_at` for that deal's arrival message (R6.2).
+24.5 NO message SHALL contain a Release Code or a Reject Code (R7.4); the arrival message SHALL say only that the codes are on the deal page.
+24.6 THE inbox SHALL keep a verification code readable only until it is used or has expired, after which THE package SHALL remove the code digits from the stored message body.
+
+## R25. My deals and My orders
+
+**User story:** As a member, I want one list of everything I am part of and what I must do next, so that I can find my deals without a link.
+
+25.1 THE app SHALL show each member "My deals" (WaybillSafe) or "My orders" (InputRun): every deal where the member holds a role or a matching grant.
+25.2 EACH row SHALL show the item, the role the member holds there (the app's label, R3.3), the state in plain words, the member's next step with its deadline (R19.8, `NextStepResolver`), and the amount in naira (R19.6).
+25.3 THE list SHALL be ordered by the nearest deadline first, then by the latest change.
+25.4 WHEN a member selects a row, THE app SHALL open that deal's existing role screen for the member's role, authorised by R22.
+25.5 WHEN a member has no deals, THE app SHALL show an empty state with the one action the member's self-serve role offers.
+25.6 THE list SHALL show pending invites to the member as rows with Accept and Decline actions.
+
+## R26. Landing page, live workspace and judge sandbox
+
+**User story:** As a visitor, I want the home page to say what the product is and let me sign up, so that I can use it, and as a judge I want the sandbox to stay one click away.
+
+26.1 WHEN a signed-out visitor opens `/`, THE app SHALL show a landing page that says what the product is, shows "How a deal works" in three steps, offers Sign up and Sign in as the primary actions, and offers "Judges: try the sandbox" as a secondary link to S1.
+26.2 WHEN a signed-in member opens `/`, THE app SHALL show My deals.
+26.3 THE landing page copy SHALL come from the app's lang files, and THE package SHALL hold no app words (R3.1).
+26.4 THE live workspace SHALL use the real clock; THE Time Machine, Break It, the role switcher and the judge connection token SHALL exist only in judge mode.
+26.5 THE console SHALL be labelled "Judge mode" and SHALL be reachable only by judge and owner accounts.
+26.6 IN the live workspace, THE AI call limit (R15.5), the live-deal cap (R16.11) and the open-draft cap (R20.14) SHALL apply per member, and THE member sign-up SHALL have a configurable cap (default 200 accounts) and a throttle by IP address.
+26.7 THE Devpost testing instructions SHALL tell judges that they can also try the real app with two browsers (one signed in as the vendor, one as the buyer), and SHALL state which accounts the owner has created (R28.5, open question 4 in design 20.14).
+26.8 THE landing page and the footer of every screen SHALL carry the honesty notes of R17 (sandbox processor, simulated SMS, no real money, disputes decided by a person).
+26.9 IF a judge account tries to open a live-workspace deal, or a member account tries to open `/console`, THEN THE app SHALL answer "not found".
+
+## R27. Deadline sweeping: on read and hourly
+
+**User story:** As any party, I want a deadline that has passed to be applied before I see or change a deal, so that I never act on a stale state, even though no job runs every minute.
+
+27.1 WHEN a request shows a deal or a list of deals to a member (role screen, My deals, status tool, inbox), THE app SHALL first apply every due deadline transition of the deals that request will show, in the same request, before any state is rendered or returned.
+27.2 WHEN a person triggers an event on a deal, THE engine SHALL first apply that deal's due deadline transition, if any, and SHALL then judge the person's event against the resulting state (a release attempted after the pickup deadline meets `completed_auto_released`).
+27.3 THE scheduler SHALL run `warden:sweep` for all workspaces once an hour, so that a database that can pause is woken at most hourly.
+27.4 THE judge console SHALL sweep its own workspace on each console request, and the Time Machine SHALL still sweep at once (R9.4).
+27.5 WHEN a sweep delivers a due simulated SMS or applies an expiry, THE package SHALL write the parties' notices (R24.2); an expiry notice SHALL be written by the transition and delivered on the next sweep.
+27.6 THE sweep-on-read SHALL handle at most 50 due deals per request and SHALL leave the rest to the next request or the hourly sweep.
+27.7 THE sweep SHALL stay idempotent and safe under concurrency however it is started (R9.3, R11.7): on read, hourly, from the Time Machine or from several workers.
+
+## R28. AWS serverless settings (replaces the deployment choices of design 16 where stated)
+
+**User story:** As the owner, I want a deployment that is cheap while idle and clear about what leaves the app, so that it stays up until 30 Jan 2027 without surprises.
+
+28.1 THE Lambda functions SHALL connect directly to Aurora with no RDS Proxy, and EACH app's web, worker and console functions SHALL have a reserved-concurrency cap set so that the connections of both apps stay below the cluster's `max_connections` at its minimum capacity (default caps: web 20, worker 2, console 2, recorded at the spike).
+28.2 THE apps SHALL use Bref fully: `bref/laravel-bridge`, Serverless Lift constructs (`server-side-website`, `storage`, `queue`) where the spike shows they fit, the `php-84-console` function for `artisan` and migrations, Bref secrets (SSM) for `APP_KEY`, database passwords and the judge access code, the `database` session driver, and `aws/aws-sdk-php` trimmed to the S3, SQS and BedrockRuntime services (WaybillSafe without BedrockRuntime).
+28.3 THE apps SHALL send Livewire temporary uploads straight from the browser to S3 with presigned requests, SHALL allow CORS only from the app's own CloudFront address, SHALL expire `livewire-tmp/` after 1 day, SHALL keep the 5 MB cap, and SHALL show proof photos through presigned URLs that last at most 5 minutes.
+28.4 NO page SHALL make a browser request to any host other than the app's own address and that app's own S3 bucket in the same AWS account.
+28.5 THE deploy SHALL generate the judge access code once per environment, as 10 characters from an alphabet without look-alike characters, store it as an SSM secret, never write it to the repository, and print it to the owner once.
+28.6 THE hourly sweep SHALL be one EventBridge rule that invokes the console function with `warden:sweep`; no per-minute rule SHALL exist.
+
+## R29. A member's own AI (draft-only, small)
+
+**User story:** As a member who uses an AI assistant, I want to connect it to my own deals with the same draft-only rules, so that it can prepare drafts for me and nothing more.
+
+29.1 WHERE a member has a verified phone, THE app SHALL let the member generate, regenerate and revoke one connection token from their account page, with the app's agent ability, expiring after 30 days (configuration).
+29.2 THE token SHALL be bound to the member, and EVERY MCP tool and resource SHALL show and change only drafts and deals where that member is the proposer; a ref belonging to another member SHALL answer "not found".
+29.3 ALL rules of R20.1 to R20.12 SHALL apply unchanged; in addition NO tool SHALL invite, accept, claim, nominate or revoke anything (R23).
+29.4 THE per-token rate, body size and open-draft limits of R20.14 SHALL apply per member.
+29.5 IN WaybillSafe, THE `draft_deal_link` tool SHALL use the member's default accepted driver and SHALL refuse to draft when there is none, saying so in plain words; IN InputRun, THE carrier SHALL come from the supplier's delivery option.
+29.6 THIS requirement MAY be cut first if time is short (design 20.12).
+
+### Acceptance checks for R21 to R29
+
+- Sign-up with `0803 123 4567` and with `+2348031234567` for the same phone gives one account and refuses the second; the phone parser round-trips over generated numbers; an unverified member cannot create a deal, claim a link or accept an invite; the verification code works once, expires after 10 minutes and locks after five wrong entries.
+- Non-party: for every event of the transition table and every role screen route, a member who is not a party gets "not found" and the ledger and `escrow_events` are unchanged; a party with the wrong role gets `UnauthorizedActorException`; a role sent in a form field, header or Livewire property is ignored.
+- Second user on a claimed link: member A claims the buyer link, member B then opens it, claims it, or posts to its approval action; B sees no deal data and cannot act, and two simultaneous claims from separate processes give exactly one winner.
+- Invite binding: a carrier invite bound to phone P is refused for a member with another phone, is single-use, and is refused after its expiry by the real clock.
+- A seller cannot be the buyer of the same deal, and the vendor cannot claim the vendor's own buyer link.
+- The inbox shows only the owner's messages; no inbox message, log line, audit row or MCP result contains a Release or Reject Code, an invite token or a buyer link (canary test); the verification code digits are removed after use.
+- Sweep-on-read: with the hourly job off, a deal whose pickup deadline has passed shows `completed_auto_released` on first view, and a late release attempt meets that state; sweeping on read, hourly and concurrently gives one ledger state (P6 extended).
+- Live and sandbox: a judge cannot open a live deal, a member cannot open `/console`, the Time Machine and Break It are absent in the live workspace, and the live clock offset is always 0.
+- Landing page: a signed-out visitor sees Sign up, Sign in and "Judges: try the sandbox"; the page has no literal colour (tokens only) and no third-party request; copy is in lang files.
+- Deployment checks (by script and by hand at the first deploy): no RDS Proxy resource, the concurrency caps are present, `serverless.yml` holds no literal secret and uses `bref-ssm:` for the secrets, no per-minute schedule, a lifecycle rule for `livewire-tmp/`, CORS limited to the CloudFront address, and no browser request leaves the app's host except the app's own bucket.
+- Member MCP: a token of member A cannot see or draft on member B's drafts; every R20 acceptance check still passes.
+
 ## Out of scope
 
-Real per-role user accounts (a vendor, buyer or driver each logging in as themselves); the demo acts as each party through the role switcher, and the only accounts are judge accounts (R16.9) and the app owner. Partial deliveries, live payment APIs, real SMS or WhatsApp sending, vehicle tracking, production KYC. Dark mode, localisation beyond English, and any new screen not in `docs/ui/screens.md`. OAuth sign-in for MCP clients (judges use a bearer token), MCP tools for any action excluded by R20.2, and MCP servers for the other roles (buyer, driver, mill, haulage, resolver).
+~~Real per-role user accounts (a vendor, buyer or driver each logging in as themselves); the demo acts as each party through the role switcher, and the only accounts are judge accounts (R16.9) and the app owner.~~ **[SUPERSEDED on 17 Nov 2026 by R21 to R26: real member accounts are in scope. Still out of scope: password reset by email or SMS (the owner resets with an artisan command), real SMS, KYC, and per-role accounts for the park staff beyond the owner-assigned grants of R22.5.]** Partial deliveries, live payment APIs, real SMS or WhatsApp sending, vehicle tracking, production KYC. Dark mode, localisation beyond English, and any new screen not in `docs/ui/screens.md` (the screens that R21 to R26 add are listed there by task 16A.1 and are in scope). OAuth sign-in for MCP clients (judges use a bearer token), MCP tools for any action excluded by R20.2, and MCP servers for the other roles (buyer, driver, mill, haulage, resolver); R29 adds a member's own AI for the proposer role only.
+
+## Change record (17 Nov 2026): accounts, sweep and deployment
+
+Nothing below renumbers an existing requirement. Criteria that are replaced keep their text and carry a marker in place.
+
+| existing criterion | status | where it now lives |
+|---|---|---|
+| Out of scope: real per-role user accounts | superseded | R21 to R26 |
+| R9.2 deadlines processed by a scheduled sweep job | superseded | R27.1 to R27.3 |
+| R14.1 deal link reachable by whoever holds it (live app) | amended | R23.2 to R23.5 |
+| R15.5 AI limit per workspace (live workspace) | amended | R26.6 |
+| R16.9 judge sign-up is the only sign-up | amended | R21, R26 |
+| R16.10 access code is a configuration value | amended | R28.5 |
+| R16.11 limits per judge (live workspace) | amended | R26.6 |
+| R18.4 Devpost testing instructions | amended | R26.7 |
+| R19.9 no third-party request | amended | R28.4 |
+| R20.13 connection token per workspace (members) | amended | R29 |
+| R20.14 open-draft cap per workspace (live) | amended | R26.6, R29.4 |
+| R20.24 anyone with the buyer link can open B1 (live app) | amended | R23.2 to R23.5 |
+| R20.25 InputRun approval needs the farmer's session | amended | R22.2 |
+| Design 16.8 open questions 2, 3 and 5 | closed | R28.1, R28.3 and R28.4, R27.3 |
