@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Livewire;
+
+use App\Agent\AgentRunner;
+use App\Agent\AgentUnavailableException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+use Throwable;
+use WardenKobo\Workspace\Engine;
+
+/** F1 and F6: the farmer's chat with the buying agent. With no key, or past a ceiling, it says so and shows nothing made up (R15.6). */
+#[Layout('layouts.app')]
+#[Title('Buy feed')]
+final class AgentChat extends Component
+{
+    public string $request = '';
+
+    public ?string $notice = null;
+
+    public function send(AgentRunner $runner, Engine $engine): void
+    {
+        $this->notice = null;
+        $text = trim($this->request);
+        if ($text === '') {
+            return;
+        }
+        try {
+            $runner->run($engine->workspaceId(), auth()->id(), mb_substr($text, 0, 500));
+            $this->request = '';
+        } catch (AgentUnavailableException $e) {
+            $this->notice = $e->getMessage();
+        } catch (Throwable) {
+            $this->notice = 'The agent could not answer just now. Nothing was ordered. Please try again.';
+        }
+    }
+
+    public function render(AgentRunner $runner, Engine $engine): View
+    {
+        $ws = $engine->workspaceId();
+        $messages = DB::table('agent_messages')->where('workspace_id', $ws)->orderBy('id')->limit(40)->get()->map(fn ($m): array => [
+            'role' => (string) $m->role, 'body' => (string) $m->body,
+            'steps' => $m->steps === null ? [] : array_column(json_decode((string) $m->steps, true) ?? [], 'tool'),
+            'link' => $m->draft_ref === null ? null : $this->linkFor((string) $m->draft_ref),
+        ])->all();
+
+        return view('livewire.agent-chat', [
+            'messages' => $messages,
+            'off' => ! $runner->available() ? 'No AI key is configured on this server, so the agent is off.' : null,
+        ]);
+    }
+
+    private function linkFor(string $ref): ?string
+    {
+        $draft = app(Engine::class)->warden()->draftByRef($ref);
+
+        return $draft === null ? null : url('/o/'.$draft->token);
+    }
+}

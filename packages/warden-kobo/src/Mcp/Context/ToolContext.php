@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace WardenKobo\Mcp\Context;
 
+use Illuminate\Support\Facades\DB;
+use WardenKobo\Clock\SystemClock;
+use WardenKobo\Clock\WorkspaceClock;
 use WardenKobo\Mcp\DraftGateway;
 
 /** Who is calling and what the tool may use. A read tool's context never carries a DraftGateway. */
@@ -19,6 +22,18 @@ final class ToolContext
         private readonly ?DraftGateway $gateway = null,
         public readonly string $server = '',
     ) {}
+
+    /**
+     * The context of an app's own agent (design 19.9): same strict input, same gateway, same audit row, with origin
+     * `app_agent`. The server name is empty because no MCP server is involved.
+     */
+    public static function forApp(int $workspaceId, ?int $userId, string $label = 'Buying agent'): self
+    {
+        $offset = (int) (DB::table('workspaces')->where('id', $workspaceId)->value('clock_offset_seconds') ?? 0);
+        $gateway = \WardenKobo\Mcp\Gateway\DraftGateway::forWorkspace($workspaceId, new WorkspaceClock(new SystemClock(), $offset), $label, null, "agent:ws{$workspaceId}");
+
+        return new self($workspaceId, $userId, null, 'app', DraftOrigin::AppAgent, $label, $gateway, 'app');
+    }
 
     public function gateway(): ?DraftGateway
     {

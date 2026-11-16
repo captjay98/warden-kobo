@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Livewire\AgentChat;
 use App\Livewire\ArbiterPanel;
 use App\Livewire\DepotReturn;
 use App\Livewire\FarmGate;
@@ -20,6 +21,7 @@ Route::view('/', 'home')->name('home');
 // Every order screen belongs to the signed-in judge's workspace (R16.1). The approval link needs the farmer's session
 // too (R20.25): a visitor who is not signed in is sent to sign in and comes back here.
 Route::middleware(WorkspaceFromSession::class)->group(function () {
+    Route::get('/chat', AgentChat::class)->name('chat');
     Route::get('/o/{token}', OrderApproval::class)->name('orders.show');
     Route::get('/orders/{ref}/dispatch', MillDispatch::class)->name('orders.dispatch');
     Route::get('/orders/{ref}/job', HaulageJob::class)->name('orders.job');

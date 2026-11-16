@@ -76,7 +76,8 @@ final class JudgeAuthController
         Auth::loginUsingId($account->userId);
         $request->session()->regenerate();
 
-        return redirect((string) config('warden-kobo.judge.home', '/'));
+        // A judge sent here from an approval link goes back to it (R20.25); otherwise to the console.
+        return redirect()->intended((string) config('warden-kobo.judge.home', '/'));
     }
 
     private function back(Request $request, string $field, RuntimeException|InvalidArgumentException $e): RedirectResponse

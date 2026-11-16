@@ -182,3 +182,12 @@ it('refuses bad types, sizes and refs', function () {
             ->toThrow(WardenKobo\Mcp\Input\InvalidToolInputException::class);
     }
 });
+
+it('forApp builds the in-app agent context: origin app_agent, a gateway, no token', function () {
+    $ws = \WardenKobo\Tests\Support\LedgerSeed::workspace();
+
+    $ctx = \WardenKobo\Mcp\Context\ToolContext::forApp($ws, 7, 'Buying agent');
+
+    expect($ctx->origin)->toBe(DraftOrigin::AppAgent)->and($ctx->workspaceId)->toBe($ws)->and($ctx->userId)->toBe(7)->and($ctx->tokenId)->toBeNull()
+        ->and($ctx->gateway())->not->toBeNull()->and($ctx->clientLabel)->toBe('Buying agent');
+});
