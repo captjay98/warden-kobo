@@ -35,6 +35,9 @@ final class Escrow
 
     private readonly Warden $warden;
 
+    /** Set by transition(): an arrival notice went to a member, so the sandbox SMS row is not also queued. */
+    private bool $memberNoticed = false;
+
     public function __construct(private readonly int $workspaceId, private readonly Clock $clock, private readonly ?PayoutAccountResolver $resolver = null)
     {
         $this->warden = new Warden($workspaceId, $clock, null, $resolver);
@@ -50,10 +53,10 @@ final class Escrow
      * @throws UnconfirmedPayoutAccountException
      * @throws WardenTamperException after the deal has been moved to dispute
      */
-    public function apply(int $dealId, EscrowEvent $event, string $actorRole, string $key, array $input = []): array
+    public function apply(int $dealId, EscrowEvent $event, string $actorRole, string $key, array $input = [], ?int $actorUserId = null): array
     {
         try {
-            return DB::transaction(fn (): array => $this->attempt($dealId, $event, $actorRole, $key, $input));
+            return DB::transaction(fn (): array => $this->attempt($dealId, $event, $actorRole, $key, $input, $actorUserId));
         } catch (WardenTamperException $e) {
             $this->recordBlocked($dealId, $key, $e);
 
@@ -62,10 +65,22 @@ final class Escrow
     }
 
     /**
+     * A person's event (R22.2, R22.10): the role was decided by PartyGate from the member's party records, and the member's
+     * id is written beside it on the event row.
+     *
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
-    private function attempt(int $dealId, EscrowEvent $event, string $actorRole, string $key, array $input): array
+    public function applyAsPerson(int $dealId, EscrowEvent $event, string $actorRole, int $actorUserId, string $key, array $input = []): array
+    {
+        return $this->apply($dealId, $event, $actorRole, $key, $input, $actorUserId);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    private function attempt(int $dealId, EscrowEvent $event, string $actorRole, string $key, array $input, ?int $actorUserId = null): array
     {
         $row = $this->lockDeal($dealId);
         TransitionTable::authorize($event, $actorRole);
@@ -105,8 +120,8 @@ final class Escrow
             $this->warden->execute($deal, $plan, $key, $profile, $confirmed);
         }
 
-        $result = $this->transition($deal, $state, $target, $event, $actorRole, $key, $meta);
-        if ($event === EscrowEvent::Arrive) {
+        $result = $this->transition($deal, $state, $target, $event, $actorRole, $key, $meta, $actorUserId);
+        if ($event === EscrowEvent::Arrive && ! $this->memberNoticed) {
             (new SimulatedSmsGateway($this->workspaceId, $this->clock))->queue($deal->id, 'buyer', self::ARRIVAL_SMS);
         }
 
@@ -117,8 +132,9 @@ final class Escrow
      * @param  array<string, mixed>|null  $meta
      * @return array<string, mixed>
      */
-    private function transition(Deal $deal, DealState $from, DealState $to, EscrowEvent $event, string $actorRole, string $key, ?array $meta): array
+    private function transition(Deal $deal, DealState $from, DealState $to, EscrowEvent $event, string $actorRole, string $key, ?array $meta, ?int $actorUserId = null): array
     {
+        $this->memberNoticed = false;
         $now = $this->clock->now();
         [$kind, $at] = DeadlineRules::on($to, $now);
         DB::table('escrow_deals')->where('id', $deal->id)->update([
@@ -137,11 +153,13 @@ final class Escrow
             'to_state' => $to->value,
             'event' => $event->value,
             'actor_role' => $actorRole,
+            'actor_user_id' => $actorUserId,
             'idempotency_key' => $key,
             'result' => json_encode($result, JSON_THROW_ON_ERROR),
             'meta' => $meta === null ? null : json_encode($meta, JSON_THROW_ON_ERROR),
             'created_at' => $now->toIso8601String(),
         ]);
+        $this->memberNoticed = \WardenKobo\Inbox\DealNotices::write($deal, $event, $this->clock);
 
         return $result;
     }

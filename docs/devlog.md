@@ -179,6 +179,11 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - feat(console): dollar line on the console deal total and ledger tape when the toggle is on; C3 screenshots and checks; tick 12A.1, 12A.3. Ran: package pest 597 passed, waybill-safe 132, input-run 128, playwright codes-note+console 4 passed
 - docs: task-level traceability table and the Devpost testing instructions draft (URLs and code pending deploy)
 
+**[auto] 16 Nov 11:48 UTC.** 3 commits, tasks ticked 133 of 181.
+- feat(judge): seeded sample deal, Start here panel, naira in Break It, /judge redirect
+- docs(spec): real member accounts and deal parties (R21-R29), AWS serverless on Bref, sweep on read
+- feat(kiro): warden-kobo power; Stop hook runs without asking
+
 ## Next
 
 - Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).

@@ -36,6 +36,8 @@ use WardenKobo\Workspace\WorkspaceContext;
  */
 final class Console extends Component implements NextStep
 {
+    use \WardenKobo\Workspace\RequiresJudgeMode;
+
     public ?string $ref = null;
 
     public string $role = '';

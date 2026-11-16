@@ -32,6 +32,25 @@ return [
         'naive_mcp' => (bool) env('WK_DEMO_NAIVE_MCP', false),
     ],
 
+    'invites' => [
+        // A carrier invite is valid this long, on the real clock (R23.9).
+        'carrier_ttl_hours' => (int) env('WK_CARRIER_INVITE_HOURS', 72),
+    ],
+
+    // Per-member limits in the live workspace (R26.6). Judges keep their own (the judge section above).
+    'members' => [
+        'max_live_deals' => (int) env('MEMBER_MAX_LIVE_DEALS', 5),
+        'max_open_drafts' => (int) env('MEMBER_MAX_OPEN_DRAFTS', 10),
+        'max_ai_calls_per_hour' => (int) env('MEMBER_MAX_AI_CALLS', 20),
+        'max_accounts' => (int) env('MEMBER_MAX_ACCOUNTS', 200),
+        'signups_per_hour_per_ip' => (int) env('MEMBER_SIGNUPS_PER_HOUR_PER_IP', 10),
+    ],
+
+    'accounts' => [
+        // Default country for numbers typed without a prefix (R21.2).
+        'country' => (string) env('WK_DEFAULT_COUNTRY', 'NG'),
+    ],
+
     'mcp' => [
         // The app's own address, a loopback URL in production, used by the hostile-agent scenario's real HTTP client (design 19.12).
         'self_url' => (string) env('MCP_SELF_URL', ''),

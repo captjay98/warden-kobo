@@ -12,6 +12,8 @@ use WardenKobo\Demo\BreakIt;
 /** The Break It drawer (design 9, R16.6): each scenario beside a deliberately wrong wallet, every figure read back from rows. */
 final class BreakItDrawer extends Component
 {
+    use \WardenKobo\Workspace\RequiresJudgeMode;
+
     /** @var array<string, array<string, mixed>> */
     public array $results = [];
 

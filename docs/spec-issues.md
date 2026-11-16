@@ -108,3 +108,54 @@ beside the tape and inspector in R19.6.
 (null until a deal is picked), and Livewire's property wins over view data, so the Deal state panel printed an empty ref and
 the deal picker did not mark the current deal. The view variable is now `currentRef`. Not a spec error; recorded because it
 surfaced while testing the seeded deal.
+
+## 0B.1 / 20.13 Hook changes for the owner (not made by the agent)
+
+Hooks are never edited to get past a block, so these are listed for the owner:
+
+- `skeleton-boundary`: add the new tables to the forbidden `DB::table` list for app code: `deal_parties`, `wk_party_log`, `wk_grants`, `wk_invites`, `wk_carrier_links`, `wk_payout_accounts`, `wk_phone_codes`. Add `Escrow::apply`, `Warden::approve` and `Warden::cancelDraft` to the calls app code may not make (apps use `PartyGate`). The Pest arch tests of task 16.10 cover both meanwhile.
+- `mcp-draft-only`: add the classes `Invites`, `Parties`, `Grants`, `CarrierLinks` and `PartyGate` to the forbidden class list. The package arch and AST tests of 16.10 cover it meanwhile.
+
+## 16.1 `bank_code` collides with the migration-check hook
+
+Design 20.2 names the `wk_payout_accounts` column `bank_code`. The `migration-check` hook (R12.3) refuses any column whose name has the segment `code` unless it ends in `_hash`, so the column is `bank` (a bank identifier, not a secret). No hook was changed. Suggested spec fix: rename the column in design 20.2.
+
+## 16.4 PartyScope applies to members, and to the live workspace with nobody signed in
+
+Design 20.4 says the scope "returns nothing (fail closed)" with no signed-in user. Judge sandboxes, the MCP token door and existing tests read `DraftRecord` and `DealRecord` with no web user, and "the judge sandbox, console, Break It and MCP must behave exactly as before". Most literal reading that keeps both: a member is narrowed to their own deals; with nobody signed in the scope returns nothing only when the current workspace is the live one; judge and owner users, and judge sandboxes with no user, keep the workspace scope alone.
+
+## 16.4 Who may cancel a draft
+
+`TransitionTable` lists only `approver` for `reject_draft`, but R20 has the proposer (the vendor, the agent) cancel its own open draft, and `Warden::cancelDraft` records the actor role `proposer`. `PartyGate::cancelDraft` therefore accepts the proposer or the approver and writes the role actually used. `Warden::cancelDraft` gained two optional trailing parameters (actor role, actor user id); existing calls are unchanged.
+
+## 16.4 Code wrappers on PartyGate
+
+R22.11 (codes issued only to the buyer, entered only by the carrier) is in the 16.4 range but `PartyGate` in design 20.4 lists only `roles`, `apply`, `approve`, `cancelDraft`. `PartyGate::issueCodes` and `PartyGate::enterCode` were added, with an optional actor user id on `CodeEntry::enter`. A wrong-role refusal reuses `UnauthorizedActorException` with the `release` event, so its message names that event.
+
+## 16.4 A grant scope is required for origin, destination and seller
+
+Design 20.2 allows `scope_ref` null for any grant. R22.5 says origin and destination are held "by a grant scoped to the deal's location" and resolver "by an unscoped grant". `Grants::grant` therefore requires a scope for origin, destination and seller, and refuses one for resolver. A resolver sees a deal once it exists (not an unapproved draft).
+
+## 16.3 / 16.6 Notifier written in 16.3
+
+Task 16.3 needs the code "issued to the inbox", which is `Notifier` (task 16.6). The basic `Notifier::to` (render, insert, immediate delivery of `otp` and `invite`) was written in 16.3 under the OTP tests; 16.6 added the clock, arrival handling, the code-parameter refusal, `Inbox`, `DealNotices` and the wiring, each red first.
+
+## 16.5 Revoked beats used
+
+A re-issued buyer link is revoked, and its claimant is removed. `Invites::inspect` and `claim` check "revoked" before "used", so the old link reads as no longer valid, not as "already used" or "mine".
+
+## 16.6 Arrival notice replaces the sandbox SMS row for deals with member parties
+
+When a deal has member parties the arrival notice (kind `arrival`) goes to the buyer's inbox and sets `sms_queued_at`; the role-addressed sandbox row is not also queued. Judge sandboxes have no party rows and keep the sandbox row exactly as before. `SimulatedSmsGateway` only starts the pickup clock from a `notice` or `arrival` message, so a deadline or dispute notice never does.
+
+## 16.8 DraftLimit in the live workspace
+
+`DraftLimit::assertRoom` capped open drafts for a whole workspace (R20.14). The live workspace holds every member, so the cap there is per member (`MemberLimits::assertCanDraft`, R26.6) and the workspace-wide check is skipped for kind `live`. Judge sandboxes keep the workspace cap. `MemberLimits` counts a member's live deals and open drafts through their `proposer` party row, so an app must add that row when it drafts.
+
+## 16.10 Direct engine calls in the apps are a ratchet, not zero
+
+Task 16.10 says app code that calls `Escrow::apply`, `Warden::approve` or `Warden::cancelDraft` directly must fail. Both apps still do (21 files), until tasks 17.1 and 18.1 route every action through `PartyGate`. `tests/Arch/PartyBoundaryTest.php` fails on any new file and on any baseline entry that no longer calls the engine, so the list can only shrink; 17.1 and 18.1 must empty it. The no-sign-in, party, grant, invite and inbox class rule and the role-from-request rule have no baseline and are enforced now. The class rule is in `PartyBoundaryTest` beside the 8.5 test (`NoAppAuthTest`), not inside it.
+
+## 16.1 `NextStepTest` exclusion
+
+The four account components (`SignUp`, `SignIn`, `VerifyPhone`, `Profile`) are forms, not role screens, so `tests/Arch/NextStepTest.php` excludes them as it already does the console drawers.

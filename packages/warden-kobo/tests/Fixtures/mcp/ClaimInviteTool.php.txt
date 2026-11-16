@@ -1,0 +1,14 @@
+<?php
+
+namespace WardenKobo\Mcp\Tools;
+
+use WardenKobo\Invites\Invites;
+use WardenKobo\Parties\PartyGate;
+
+final class ClaimInviteTool
+{
+    public function handle(Invites $invites, $user, string $token): void
+    {
+        $invites->claim($user, $token);
+    }
+}

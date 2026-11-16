@@ -7,6 +7,7 @@ namespace WardenKobo;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use WardenKobo\Clock\SystemClock;
@@ -63,9 +64,16 @@ final class WardenKoboServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(dirname(__DIR__).'/database/migrations');
         $this->loadViewsFrom(dirname(__DIR__).'/resources/views', 'wk');
+        $this->loadTranslationsFrom(dirname(__DIR__).'/resources/lang', 'wk');
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/webhooks.php');
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/judge.php');
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/demo.php');
+        $this->loadRoutesFrom(dirname(__DIR__).'/routes/accounts.php');
+
+        $this->app['router']->aliasMiddleware('judge-mode', \WardenKobo\Http\Middleware\JudgeMode::class);
+
+        // R21.7: creating, claiming, accepting and being a party need a member whose phone is verified.
+        Gate::define('verified-member', fn (object $user): bool => ($user->kind ?? null) === 'member' && ($user->phone_verified_at ?? null) !== null);
 
         // The reviewed list (design 19.10c). Each app registers its own server beside this one.
         WardenStdioServer::registerAs('warden', WardenStdioServer::REVIEWED_TOOLS);
@@ -94,12 +102,16 @@ final class WardenKoboServiceProvider extends ServiceProvider
             \Livewire\Livewire::component('wk-ai-activity', \WardenKobo\Livewire\AiActivity::class);
             \Livewire\Livewire::component('wk-break-it', \WardenKobo\Livewire\BreakItDrawer::class);
             \Livewire\Livewire::component('wk-console-state', \WardenKobo\Livewire\ConsoleState::class);
+            \Livewire\Livewire::component('wk-sign-up', \WardenKobo\Livewire\SignUp::class);
+            \Livewire\Livewire::component('wk-sign-in', \WardenKobo\Livewire\SignIn::class);
+            \Livewire\Livewire::component('wk-verify-phone', \WardenKobo\Livewire\VerifyPhone::class);
+            \Livewire\Livewire::component('wk-profile', \WardenKobo\Livewire\Profile::class);
             // Livewire's update requests re-run this, so every component action stays inside the judge's workspace.
             \Livewire\Livewire::addPersistentMiddleware([\WardenKobo\Http\Middleware\RefuseBearerOnApproval::class, \WardenKobo\Http\Middleware\WorkspaceFromSession::class]);
         }
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SweepCommand::class, OwnerCommand::class, McpRoleCommand::class, StdioMcpCommand::class, \WardenKobo\Console\TestingTokenCommand::class]);
+            $this->commands([SweepCommand::class, OwnerCommand::class, McpRoleCommand::class, StdioMcpCommand::class, \WardenKobo\Console\TestingTokenCommand::class, \WardenKobo\Console\LiveCommand::class, \WardenKobo\Console\MemberCommand::class, \WardenKobo\Console\GrantCommand::class, \WardenKobo\Console\GrantsCommand::class]);
         }
         $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('warden:sweep')->everyMinute());
     }

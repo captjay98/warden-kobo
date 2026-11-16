@@ -19,6 +19,8 @@ use WardenKobo\Workspace\WorkspaceContext;
  */
 final class AiActivity extends Component
 {
+    use \WardenKobo\Workspace\RequiresJudgeMode;
+
     public function mount(): void
     {
         $this->refresh();

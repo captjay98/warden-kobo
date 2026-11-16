@@ -1,5 +1,6 @@
 {{-- The judge console (design 12). Structure only: every look comes from the app's CSS. Region ids are the same in both apps. --}}
 <div class="wk-console" wire:poll.2s x-data="{ drawer: null, aiCalls: 0 }" x-on:wk-ai-activity.window="aiCalls = $event.detail.recent">
+    <p class="wk-console__mode" role="note">Judge mode</p>
     @php($newRoute = config('warden-kobo.console.new_deal_route'))
     @php($newUrl = $newRoute !== null && \Illuminate\Support\Facades\Route::has($newRoute) ? route($newRoute) : null)
     @if ($newUrl !== null && is_array($steps = trans('console.start.steps')))

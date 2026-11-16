@@ -24,6 +24,8 @@ arch('MCP tools use no gate, escrow, ledger or code classes')
     ->not->toUse([
         'WardenKobo\Warden\Warden', 'WardenKobo\Escrow\Escrow', 'WardenKobo\Kobo',
         'WardenKobo\Escrow\CodeIssuer', 'WardenKobo\Escrow\CodeEntry', 'WardenKobo\Workspace\Workspace',
+        // R22, R23 (design 20.13): an AI never claims an invite, adds a party, creates a grant or accepts a carrier.
+        'WardenKobo\Invites', 'WardenKobo\Parties',
     ])
     ->ignoring('WardenKobo\Mcp\Gateway\DraftGateway');
 
@@ -42,6 +44,12 @@ it('the scan reports a tool that calls Warden::approve, so it cannot pass by sca
     $code = (string) file_get_contents(dirname(__DIR__).'/Fixtures/mcp/ApproveOrderTool.php.txt');
 
     expect(DraftOnlyScan::violations($code))->toContain('line 11: call to approve()');
+});
+
+it('the scan reports a tool that uses Invites or PartyGate, so the new forbidden classes are enforced', function () {
+    $code = (string) file_get_contents(dirname(__DIR__).'/Fixtures/mcp/ClaimInviteTool.php.txt');
+
+    expect(implode("\n", DraftOnlyScan::violations($code)))->toContain('forbidden class Invites')->toContain('forbidden class PartyGate');
 });
 
 it('the scan reports dynamic calls and ledger table access', function () {

@@ -17,4 +17,9 @@ final class DraftRecord extends Model
     protected $table = 'warden_drafts';
 
     protected $guarded = [];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new \WardenKobo\Parties\PartyScope());
+    }
 }

@@ -44,6 +44,7 @@ $app = Application::create(options: ['extra' => ['providers' => [WardenKoboServi
 })($app);
 
 $clock = new FakeClock(CarbonImmutable::parse($spec['now']));
+$app->instance(WardenKobo\Workspace\Engine::BASE_CLOCK, $clock);
 $resolver = new ArrayPayoutAccountResolver($spec['fingerprints'] ?? []);
 
 // Connect before the gate so the race is on the work, not on process start.
@@ -72,6 +73,7 @@ try {
 
             return ['cancelled' => true];
         })(),
+        'claim' => ['draft_ref' => app(WardenKobo\Invites\Invites::class)->claim(WardenKobo\Auth\WkUser::query()->findOrFail($spec['user']), $spec['token'])],
         default => throw new InvalidArgumentException('unknown action'),
     };
     fwrite(STDOUT, json_encode(['ok' => true, 'result' => $result])."\n");

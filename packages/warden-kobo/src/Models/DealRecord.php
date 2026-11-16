@@ -15,4 +15,9 @@ final class DealRecord extends Model
     protected $table = 'escrow_deals';
 
     protected $guarded = [];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new \WardenKobo\Parties\PartyScope());
+    }
 }

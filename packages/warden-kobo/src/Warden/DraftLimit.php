@@ -33,6 +33,10 @@ final class DraftLimit
     /** @throws DraftLimitException when the workspace is at the cap */
     public static function assertRoom(int $workspaceId, Clock $clock, ?int $max = null): void
     {
+        // The live workspace holds many members; the cap there is per member (MemberLimits, R26.6).
+        if (DB::table('workspaces')->where('id', $workspaceId)->value('kind') === 'live') {
+            return;
+        }
         $max ??= self::max();
         if (self::openCount($workspaceId, $clock) >= $max) {
             throw new DraftLimitException("this workspace already has {$max} open drafts");

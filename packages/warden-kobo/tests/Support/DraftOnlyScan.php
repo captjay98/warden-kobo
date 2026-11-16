@@ -23,11 +23,19 @@ final class DraftOnlyScan
 {
     public const FORBIDDEN = ['approve', 'execute', 'apply', 'placeHold', 'capture', 'refund', 'freeze', 'releaseFrozen', 'advance', 'issue', 'enter'];
 
+    /** Classes an AI door must never name (R22, R23, design 20.13): claiming, party and grant changes are a person's actions. */
+    public const FORBIDDEN_CLASSES = ['Invites', 'CarrierLinks', 'Parties', 'Grants', 'PartyGate'];
+
     /** @return list<string> "line N: reason" for each offence */
     public static function violations(string $code): array
     {
         $ast = (new ParserFactory())->createForNewestSupportedVersion()->parse($code) ?? [];
         $out = [];
+        foreach ((new NodeFinder())->findInstanceOf($ast, Name::class) as $name) {
+            if (in_array($name->getLast(), self::FORBIDDEN_CLASSES, true)) {
+                $out[] = "line {$name->getStartLine()}: forbidden class {$name->getLast()}";
+            }
+        }
         foreach ((new NodeFinder())->findInstanceOf($ast, Node\Expr::class) as $node) {
             if ($node instanceof MethodCall || $node instanceof NullsafeMethodCall || $node instanceof StaticCall) {
                 if (! $node->name instanceof Identifier) {

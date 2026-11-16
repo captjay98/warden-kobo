@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WardenKobo\Parties;
+
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Query\Builder;
+use WardenKobo\Auth\WkUser;
+
+/**
+ * The one definition of "a draft or deal this member may see" (R22.3, design 20.4): the member holds a party row on it, or a
+ * grant that matches its locations, or (resolver) it has become a deal. The Eloquent PartyScope and raw queries both use it.
+ */
+final class VisibleDeals
+{
+    /**
+     * @param  string  $draftIdExpr  SQL for the draft id of the row, e.g. `d.id` or `escrow_deals.draft_id`
+     * @return array{0: string, 1: list<int>} SQL condition and its bindings
+     */
+    public static function fragment(WkUser $user, string $draftIdExpr): array
+    {
+        $sql = "(EXISTS (SELECT 1 FROM deal_parties vp WHERE vp.draft_id = {$draftIdExpr} AND vp.user_id = ?)"
+            ." OR EXISTS (SELECT 1 FROM wk_grants vg JOIN warden_drafts vd ON vd.id = {$draftIdExpr} AND vd.workspace_id = vg.workspace_id"
+            .' WHERE vg.user_id = ? AND ('
+            ."(vg.role = 'origin' AND vg.scope_ref = vd.payload->'locations'->>'origin')"
+            ." OR (vg.role = 'destination' AND vg.scope_ref = vd.payload->'locations'->>'destination')"
+            ." OR (vg.role = 'resolver' AND vg.scope_ref IS NULL AND EXISTS (SELECT 1 FROM escrow_deals vde WHERE vde.draft_id = vd.id))"
+            .')))';
+
+        return [$sql, [$user->id, $user->id]];
+    }
+
+    /**
+     * Restrict a query to what this member may see. A member only; judge and owner users see their whole workspace.
+     *
+     * @template T of Builder|EloquentBuilder
+     *
+     * @param  T  $query
+     * @return T
+     */
+    public static function constrain(Builder|EloquentBuilder $query, ?WkUser $user, string $draftIdExpr): Builder|EloquentBuilder
+    {
+        if ($user === null) {
+            return $query->whereRaw('1 = 0');
+        }
+        if ($user->kind !== 'member') {
+            return $query;
+        }
+        [$sql, $bindings] = self::fragment($user, $draftIdExpr);
+
+        return $query->whereRaw($sql, $bindings);
+    }
+}

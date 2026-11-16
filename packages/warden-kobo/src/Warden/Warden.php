@@ -191,9 +191,9 @@ final class Warden
      *
      * @throws DraftNotOpenException
      */
-    public function cancelDraft(Draft $draft, string $actorRef, string $key, ?string $replacedByRef = null): void
+    public function cancelDraft(Draft $draft, string $actorRef, string $key, ?string $replacedByRef = null, string $actorRole = 'proposer', ?int $actorUserId = null): void
     {
-        DB::transaction(function () use ($draft, $actorRef, $key, $replacedByRef): void {
+        DB::transaction(function () use ($draft, $actorRef, $key, $replacedByRef, $actorRole, $actorUserId): void {
             $row = DB::table('warden_drafts')->where('id', $draft->id)->where('workspace_id', $this->workspaceId)->lockForUpdate()->first();
             if ($row === null) {
                 throw new RuntimeException("draft {$draft->id} not found in this workspace");
@@ -217,7 +217,7 @@ final class Warden
             DB::table('escrow_events')->insert([
                 'workspace_id' => $this->workspaceId, 'deal_id' => null, 'draft_id' => $draft->id,
                 'from_state' => DealState::Drafted->value, 'to_state' => $to->value, 'event' => EscrowEvent::RejectDraft->value,
-                'actor_role' => 'proposer', 'idempotency_key' => $key,
+                'actor_role' => $actorRole, 'actor_user_id' => $actorUserId, 'idempotency_key' => $key,
                 'result' => json_encode(['draft_id' => $draft->id, 'event' => 'reject_draft', 'to' => $to->value], JSON_THROW_ON_ERROR),
                 'meta' => $replacedByRef === null ? null : json_encode(['replaced_by' => $replacedByRef], JSON_THROW_ON_ERROR),
                 'created_at' => $now->toIso8601String(),

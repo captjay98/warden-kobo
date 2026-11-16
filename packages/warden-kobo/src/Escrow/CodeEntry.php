@@ -30,7 +30,7 @@ final class CodeEntry
      * @throws CodeLockedException
      * @throws InvalidCodeException
      */
-    public function enter(int $dealId, string $code, string $key): array
+    public function enter(int $dealId, string $code, string $key, ?int $actorUserId = null): array
     {
         $stored = DB::table('escrow_events')->where('workspace_id', $this->workspaceId)->where('idempotency_key', $key)->first();
         if ($stored !== null) {
@@ -43,7 +43,7 @@ final class CodeEntry
         }
 
         $event = $verdict['kind'] === 'release' ? EscrowEvent::Release : EscrowEvent::RejectParcel;
-        $result = $this->escrow->apply($dealId, $event, 'carrier', $key);
+        $result = $this->escrow->apply($dealId, $event, 'carrier', $key, [], $actorUserId);
 
         DB::table('escrow_codes')->where('id', $verdict['code_id'])->update(['consumed_at' => $this->clock->now()->toIso8601String()]);
         DB::table('escrow_code_attempts')->where('deal_id', $dealId)->update(['failed_count' => 0, 'locked_until' => null]);

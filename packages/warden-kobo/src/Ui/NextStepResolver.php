@@ -31,4 +31,10 @@ final class NextStepResolver
 
         return new NextStepData("next.{$state->value}.{$role}", $role, $state === DealState::DisputedPendingResolution ? null : $deadlineAt);
     }
+
+    /** An unapproved draft: only the approver has something to do, and the draft's expiry is the deadline (R25.2). */
+    public static function forDraft(string $role, CarbonImmutable $expiresAt): ?NextStepData
+    {
+        return $role === 'approver' ? new NextStepData('next.drafted.approver', 'approver', $expiresAt) : null;
+    }
 }

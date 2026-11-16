@@ -27,3 +27,7 @@ No MCP tool, resource or prompt approves a draft, executes a payment, writes a l
 - `warden` (`php waybill-safe/artisan warden:mcp`, stdio): the read-only deal and ledger server, `get_deal_state` and `get_ledger_tape`. It reads one workspace, `WK_MCP_WORKSPACE`, through the `wk_mcp` role (`WK_MCP_DB_USERNAME`, `WK_MCP_DB_PASSWORD`; create it with `php waybill-safe/artisan warden:mcp-role --password=...`).
 
 `mcp.json` holds commands, flags and `${ENV}` references only; `tests/Unit/Mcp/McpSettingsTest.php` fails on anything else and on anything that looks like a credential. Never put a URL, a password, a token or a key in it.
+
+## Also forbidden to MCP (R22, R23, design 20.13)
+
+No MCP tool, resource or prompt references `Invites`, `Parties`, `Grants`, `CarrierLinks` or `PartyGate`: an AI never claims an invite, adds a party, creates a grant or accepts a driver. Those are a person's actions, in the app.

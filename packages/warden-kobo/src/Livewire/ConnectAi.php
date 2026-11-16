@@ -16,6 +16,8 @@ use WardenKobo\Auth\WkUser;
  */
 final class ConnectAi extends Component
 {
+    use \WardenKobo\Workspace\RequiresJudgeMode;
+
     public string $name = 'My AI';
 
     public ?string $expires = null;

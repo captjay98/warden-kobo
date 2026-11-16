@@ -43,6 +43,17 @@ final class SimulatedSmsGateway
         });
     }
 
+    /** A member opened their inbox: deliver the messages addressed to them (R24.4). */
+    public function deliverForUser(int $userId): void
+    {
+        DB::transaction(function () use ($userId): void {
+            $rows = DB::table('sms_messages')->where('workspace_id', $this->workspaceId)->where('to_user_id', $userId)->whereNull('delivered_at')->lockForUpdate()->get();
+            foreach ($rows as $row) {
+                $this->deliver($row);
+            }
+        });
+    }
+
     /** The sweeper: deliver every message queued at least 60s ago, at queued_at + 60s. Returns how many. */
     public function deliverDue(): int
     {
@@ -67,7 +78,8 @@ final class SimulatedSmsGateway
         }
         DB::table('sms_messages')->where('id', $row->id)->update(['delivered_at' => $at->toIso8601String()]);
 
-        if ($row->deal_id === null) {
+        // Only the arrival message starts the pickup clock; a deadline or dispute notice to a member must not.
+        if ($row->deal_id === null || ! in_array((string) ($row->kind ?? 'notice'), ['notice', 'arrival'], true)) {
             return;
         }
         $deal = DB::table('escrow_deals')->where('id', $row->deal_id)->lockForUpdate()->first();
