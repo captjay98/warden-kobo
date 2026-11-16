@@ -1,0 +1,30 @@
+<div class="wb-stack">
+    <h1>Hand it to the driver</h1>
+    @if ($sent)
+        <section class="wb-card" aria-live="polite">
+            <x-wk::status-chip kind="done" label="Sent" />
+            <p>The parcel is on its way. The buyer has been told.</p>
+        </section>
+    @else
+        <form class="wb-form" wire:submit="submit">
+            <p class="wb-banner">{{ $label }}</p>
+            <div class="wb-field">
+                <label for="photo">Photo of the waybill ticket (JPEG or PNG, up to 5 MB)</label>
+                <input id="photo" type="file" accept="image/jpeg,image/png" wire:model="photo">
+                @error('photo') <p class="wb-error" role="alert">{{ $message }}</p> @enderror
+            </div>
+            <label class="wb-check">
+                <input type="checkbox" wire:model="sealed">
+                <span>The parcel is sealed</span>
+            </label>
+            @error('sealed') <p class="wb-error" role="alert">{{ $message }}</p> @enderror
+            <div class="wb-field">
+                <label for="phone">{{ \App\Support\RoleLabel::for('carrier') }}'s phone</label>
+                <input id="phone" class="wk-mono" type="tel" inputmode="tel" autocomplete="off" wire:model="carrier_phone">
+                @error('carrier_phone') <p class="wb-error" role="alert">{{ $message }}</p> @enderror
+            </div>
+            @if ($error !== null) <p class="wb-error" role="alert">{{ $error }}</p> @endif
+            <button type="submit" class="wb-button">Record dispatch</button>
+        </form>
+    @endif
+</div>

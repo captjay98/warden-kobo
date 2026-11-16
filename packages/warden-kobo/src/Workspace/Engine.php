@@ -55,6 +55,11 @@ final class Engine
         return new CodeEntry($this->workspaceId(), $this->clock(), $this->escrow());
     }
 
+    public function proofs(): \WardenKobo\Escrow\Proofs
+    {
+        return new \WardenKobo\Escrow\Proofs($this->workspaceId(), $this->clock());
+    }
+
     public function sms(): SimulatedSmsGateway
     {
         return new SimulatedSmsGateway($this->workspaceId(), $this->clock());
