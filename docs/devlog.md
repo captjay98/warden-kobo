@@ -203,6 +203,9 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 16 Nov 17:36 UTC.** 1 commit, tasks ticked 159 of 179 (+6).
 - feat(input-run): member accounts, party-gated orders, mill and driver contacts, landing, My orders; deploy spike findings; tick 18.1-18.4, 18A.1, 10.6a
 
+**[auto] 16 Nov 19:49 UTC.** 1 commit, tasks ticked 166 of 179 (+7).
+- feat(deploy): serverless.yml per app (Bref Cloud or osls), hand-written CloudFront, S3 proofs, Aurora resume, secrets and judge code, bin/deploy; Bedrock Converse client; InputRun dark theme; tick 10.6b-10.6g, 11.6a
+
 ## Next
 
 - Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).

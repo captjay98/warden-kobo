@@ -76,6 +76,9 @@ final class WardenKoboServiceProvider extends ServiceProvider
         // Behind CloudFront an https APP_URL is the public address (design 16.1).
         \WardenKobo\Http\ForceAppUrl::apply($this->app['url'], (string) config('app.url'));
 
+        // On Lambda the views compiled at build time live in a read-only directory; copy them into the writable compiled path.
+        \WardenKobo\View\WarmViewCache::apply($this->app['files'], (string) config('warden-kobo.views.warm_from', ''), (string) config('view.compiled'));
+
         $this->app['router']->aliasMiddleware('judge-mode', \WardenKobo\Http\Middleware\JudgeMode::class);
 
         // R21.7: creating, claiming, accepting and being a party need a member whose phone is verified.

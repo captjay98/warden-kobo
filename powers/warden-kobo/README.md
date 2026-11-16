@@ -12,6 +12,7 @@ It follows the Agent Plugins 1.0.0 format: `plugin.json`, `skills/`, `mcp.json`.
 |---|---|
 | `skills/build-an-app-on-warden-kobo` | Install the package, label the neutral roles, set the fee, implement `PayoutAccountResolver` and `LiveCondition`, draft with `Warden::draft`, approve with `Warden::approve`, apply `Escrow::apply` events, use the Clock classes, write the `lang/en` outcomes |
 | `skills/money-rules` | Integer kobo, `*_minor` bigInteger columns, `Money`, `Fee::bps`, `NairaFormatter`, `NairaInput`, idempotency keys, the append-only balanced ledger |
+| `skills/deploy-to-aws` | The proven AWS recipe for a Bref Laravel app: Lambda behind a Function URL behind CloudFront, one Aurora Serverless v2 cluster that pauses, SQS, S3, SSM secrets; both routes (Bref Cloud and `osls`), the two-pass first deploy, the build recipe, the Aurora setup and the problems the first live deploy found |
 | `skills/warden-mcp-tool` | Add a read or draft MCP tool without breaking "Your AI can draft. Only you can approve. Only Warden can pay." |
 | `mcp.json` | The `warden` read-only MCP server (`php artisan warden:mcp`, stdio) |
 
@@ -33,7 +34,7 @@ The install is recorded in `~/.kiro/powers/installed.json`. Remove it with `kiro
 
 ## What activates it
 
-The keywords in `plugin.json`: warden, kobo, escrow, approval gate, ledger, double-entry, payout, idempotency, draft-only MCP, naira. Ask Kiro something like "add an escrow approval gate to my Laravel app" or "split a payout atomically in kobo" and the power and its skills are offered.
+The keywords in `plugin.json`: warden, kobo, escrow, approval gate, ledger, double-entry, payout, idempotency, draft-only MCP, naira. Ask Kiro something like "add an escrow approval gate to my Laravel app" or "split a payout atomically in kobo" and the power and its skills are offered. For deployment, ask "deploy this to AWS" or "why does the deployed app return a 500" and `deploy-to-aws` is offered.
 
 ## The MCP server
 

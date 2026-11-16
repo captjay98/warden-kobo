@@ -10,7 +10,9 @@
 #      authoritative classmap;
 #   3. deletes bootstrap/cache/*.php and runs package:discover (the cache written by a --no-scripts install lists dev-only
 #      providers and every request returns 500; found by spike 10.6a);
-#   4. caches routes, events and views (config is NOT cached here: its values, secrets included, exist only at runtime);
+#   4. caches events and views (NOT config: its values, secrets included, exist only at runtime; NOT routes: Livewire's endpoint
+#      prefix is a hash of APP_KEY, so routes cached here carry the build's key and every Livewire URL 404s on Lambda, found by the
+#      first live deploy);
 #   5. refreshes public/css from resources/css.
 set -euo pipefail
 
@@ -33,6 +35,17 @@ mkdir -p "$OUT/storage/framework/views" "$OUT/storage/framework/cache" "$OUT/sto
 if [ -d "$ROOT/$APP/node_modules" ]; then ln -sfn "$ROOT/$APP/node_modules" "$OUT/node_modules"; fi
 
 cd "$OUT"
+# The app's composer.json asks for a symlinked path repository (right for development), and an explicit option beats
+# COMPOSER_MIRROR_PATH_REPOS. In the build it must be a real copy: with a symlink, Blade hashes the package views by their real
+# path (outside base_path) at build time but by /var/task/vendor/... at runtime, so no compiled view matches and the first page
+# 500s on the read-only file system (found by the first live deploy, 10.6).
+php -r '$f = "composer.json"; $c = json_decode(file_get_contents($f), true);
+foreach ($c["repositories"] ?? [] as $i => $r) { if (($r["type"] ?? "") === "path") { $c["repositories"][$i]["options"]["symlink"] = false; } }
+file_put_contents($f, json_encode($c, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+$l = json_decode(file_get_contents("composer.lock"), true);   // the lock records the same option per package
+foreach (["packages", "packages-dev"] as $k) { foreach ($l[$k] ?? [] as $i => $p) { if (($p["dist"]["type"] ?? "") === "path") { $l[$k][$i]["transport-options"] = ["symlink" => false]; } } }
+file_put_contents("composer.lock", json_encode($l, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));'
+rm -rf "$OUT/vendor/warden-kobo"
 export COMPOSER_MIRROR_PATH_REPOS=1
 echo "==> composer install --no-dev"
 composer install --no-dev --no-scripts --no-autoloader --no-interaction --prefer-dist --quiet
@@ -44,10 +57,9 @@ BUILD_ENV=(APP_ENV=production APP_DEBUG=false "APP_KEY=base64:$(php -r 'echo bas
 find bootstrap/cache -maxdepth 1 -name '*.php' -delete
 env "${BUILD_ENV[@]}" php artisan package:discover --no-ansi
 
-echo "==> routes, events, views"
+echo "==> events, views (routes are not cached: Livewire's URLs depend on the runtime APP_KEY)"
 rm -rf "$OUT/bootstrap/cache/views" 2>/dev/null || true
 mkdir -p "$OUT/bootstrap/cache/views"
-env "${BUILD_ENV[@]}" VIEW_COMPILED_PATH="$OUT/bootstrap/cache/views" VIEW_RELATIVE_HASH=true php artisan route:cache --no-ansi
 env "${BUILD_ENV[@]}" php artisan event:cache --no-ansi
 env "${BUILD_ENV[@]}" VIEW_COMPILED_PATH="$OUT/bootstrap/cache/views" VIEW_RELATIVE_HASH=true php artisan view:cache --no-ansi
 

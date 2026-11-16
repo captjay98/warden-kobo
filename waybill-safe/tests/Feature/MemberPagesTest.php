@@ -122,3 +122,21 @@ it('loads the signed-in user as the package\'s user model, so a real session is 
     expect(config('auth.providers.users.model'))->toBe(\WardenKobo\Auth\WkUser::class)
         ->and(auth()->user())->toBeInstanceOf(\WardenKobo\Auth\WkUser::class);
 });
+
+it('shows the next step on My deals in words, never as a translation key (found by the first live deploy)', function () {
+    ['vendor' => $vendor, 'driver' => $driver, 'buyer' => $buyer] = Members::trio();
+    $draft = Members::draft($vendor, $driver);
+    Members::claim($buyer, $draft);
+    Livewire::actingAs($buyer)->test(App\Livewire\DealApproval::class, ['ref' => $draft->ref])->call('approve');
+
+    $this->actingAs($vendor)->get('/deals')->assertOk()
+        ->assertSee('Send the parcel at the origin park before')
+        ->assertDontSee('next::')->assertDontSee('next.funded');
+});
+
+it('shows a drafted deal on My deals without a raw translation key', function () {
+    ['vendor' => $vendor, 'driver' => $driver] = Members::trio();
+    Members::draft($vendor, $driver);
+
+    $this->actingAs($vendor)->get('/deals')->assertOk()->assertDontSee('next::')->assertDontSee('next.drafted');
+});

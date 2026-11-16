@@ -5,6 +5,9 @@ declare(strict_types=1);
 // WaybillSafe next steps (design 18.7). Keys: next.{state}.{neutral role}; :when is the deadline.
 return [
     'nothing' => 'Nothing is needed from you right now.',
+    'drafted' => [
+        'approver' => 'Check the exact terms and pay into the hold before :when, or the link expires',
+    ],
     'funded' => [
         'seller' => 'Send the parcel at the origin park before :when',
         'buyer' => 'The money is held. The vendor must send the parcel before :when, or you get it all back',

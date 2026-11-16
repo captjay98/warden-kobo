@@ -10,6 +10,9 @@ return [
 
     'files' => ['proofs_disk' => (string) env('PROOFS_DISK', 'local')],
 
+    // Lambda: where bin/build-lambda compiled the views (read-only), copied at boot into view.compiled (writable, under /tmp).
+    'views' => ['warm_from' => (string) env('VIEW_WARM_FROM', '')],
+
     'webhook_secret' => (string) env('WK_SANDBOX_WEBHOOK_SECRET', ''),
 
     // Hours a deal may sit in a state before the sweeper acts (design 6.1). The pickup clock starts at sms_delivered_at (6.4).

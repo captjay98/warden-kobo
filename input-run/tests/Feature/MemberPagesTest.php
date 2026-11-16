@@ -67,3 +67,11 @@ it('shows the member only their own inbox', function () {
     Livewire::actingAs($a)->test(MessagesPage::class)->assertSee('Kano Mill')->assertSee('Simulated SMS');
     Livewire::actingAs($b)->test(MessagesPage::class)->assertDontSee('Kano Mill');
 });
+
+it('shows the next step on My orders in words, never as a translation key (found by the first live deploy)', function () {
+    Members::mill();
+    $farmer = Members::farmer();
+    Members::order($farmer);
+
+    $this->actingAs($farmer)->get('/orders')->assertOk()->assertDontSee('next::')->assertDontSee('next.drafted')->assertDontSee('next.funded');
+});

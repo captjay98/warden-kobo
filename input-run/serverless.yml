@@ -60,8 +60,10 @@ provider:
         PROOFS_DISK: s3
         LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK: s3
         AWS_BUCKET: ${construct:storage.bucketName}
-        # Blade views are compiled at build time into the package and read as they are (the file system is read-only).
-        VIEW_COMPILED_PATH: /var/task/bootstrap/cache/views
+        # Blade views are compiled at build time into bootstrap/cache/views (read-only). Livewire's page layout writes a view file
+        # on the first request, so the compiled path is /tmp and the build's views are copied there at boot (WarmViewCache).
+        VIEW_COMPILED_PATH: /tmp/storage/framework/views
+        VIEW_WARM_FROM: /var/task/bootstrap/cache/views
         VIEW_RELATIVE_HASH: 'true'
         VIEW_CHECK_TIMESTAMPS: 'false'
     iam:

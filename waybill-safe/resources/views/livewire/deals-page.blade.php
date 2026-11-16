@@ -14,7 +14,7 @@
         </x-slot:empty>
         @foreach ($rows as $row)
             <x-wk::deal-row :row="$row" :now="$now" :role-label="\App\Support\RoleLabel::for($row->roleKey)"
-                :state-label="__('accounts.deals.state.'.$row->state)" :href="$row->ref !== null ? route('deals.track', ['ref' => $row->ref]) : null" namespace="next" wire:key="row-{{ $row->kind }}-{{ $row->ref ?? $row->inviteId }}" />
+                :state-label="__('accounts.deals.state.'.$row->state)" :href="$row->ref !== null ? route('deals.track', ['ref' => $row->ref]) : null" wire:key="row-{{ $row->kind }}-{{ $row->ref ?? $row->inviteId }}" />
         @endforeach
     </x-wk::deal-list>
     <a class="wb-button" href="{{ route('deals.create') }}">{{ __('accounts.deals.create') }}</a>

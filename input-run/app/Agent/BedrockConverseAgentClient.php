@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agent;
 
+use Illuminate\Support\Facades\Log;
 use stdClass;
 
 /**
@@ -48,6 +49,9 @@ final class BedrockConverseAgentClient implements AgentClient
             }
             throw $e;
         }
+
+        // The model, Region and AWS request id only: the evidence a live call happened. Never a message or a tool argument.
+        Log::info('bedrock.converse', ['model' => $model, 'region' => (string) config('inputrun.agent.region'), 'request_id' => $result['@metadata']['headers']['x-amzn-requestid'] ?? null]);
 
         $text = [];
         $calls = [];

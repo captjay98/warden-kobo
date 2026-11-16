@@ -24,3 +24,6 @@ blob-report/
 # Lambda build output (bin/build-lambda) and serverless packages
 /.build/
 .serverless/
+
+# owner secrets (judge access codes, staff logins); never committed
+/.secrets/

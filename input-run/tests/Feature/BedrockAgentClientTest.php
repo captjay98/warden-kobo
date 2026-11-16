@@ -194,3 +194,12 @@ final class FakeAgentClientStub implements AgentClient
         return ['content' => 'x', 'tool_calls' => []];
     }
 }
+
+it('logs the model, Region and AWS request id of each call, and nothing from the conversation (11.7 evidence)', function () {
+    Illuminate\Support\Facades\Log::spy();
+    $reply = brText('Secret farm plan: 10 bags.') + ['@metadata' => ['headers' => ['x-amzn-requestid' => 'req-1234']]];
+    (new BedrockConverseAgentClient(new FakeBedrock([$reply])))->complete([['role' => 'user', 'content' => 'private words']], []);
+
+    Illuminate\Support\Facades\Log::shouldHaveReceived('info')->withArgs(fn (string $message, array $context): bool => $message === 'bedrock.converse'
+        && $context === ['model' => 'us.amazon.nova-2-lite-v1:0', 'region' => 'us-east-1', 'request_id' => 'req-1234'])->once();
+});

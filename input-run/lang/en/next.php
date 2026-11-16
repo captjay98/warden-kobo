@@ -5,6 +5,9 @@ declare(strict_types=1);
 // InputRun next steps (design 18.7). Keys: next.{state}.{neutral role}; :when is the deadline.
 return [
     'nothing' => 'Nothing is needed from you right now.',
+    'drafted' => [
+        'approver' => 'Check the exact order and approve it before :when, or the draft expires',
+    ],
     'funded' => [
         'seller' => 'Send the load at the depot before :when',
         'buyer' => 'The money is held. The feed mill must send the load before :when, or you get it all back',

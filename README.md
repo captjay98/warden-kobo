@@ -125,7 +125,7 @@ The console's **Break It** drawer runs each failure on a deliberately naive wall
 
 Judges sign in with the shared access code and get their own workspace with a seeded sample deal, the judge console, the Time Machine, Break It and, optionally, their own AI over MCP. Access closes on `JUDGE_ACCESS_UNTIL` (2027-01-30T00:00:00Z), accounts are capped, and each workspace is isolated: another judge's data is simply not found.
 
-Live URLs: recorded in the deploy notes once tasks 10.6 and 11.7 are done.
+Live URLs: WaybillSafe https://dxbgjfmwujnbl.cloudfront.net and InputRun https://d3862plf5z5uoi.cloudfront.net (AWS us-east-1, deployed 16 Nov 2026; MCP at `/mcp/waybill-safe` and `/mcp/input-run`). Judges need the access code from the private Devpost testing field.
 
 ## Deploying to AWS (owner)
 
@@ -147,6 +147,13 @@ address is known only after the first pass), syncs `public/` to the assets bucke
 `warden:staff` on the console function. Each step is safe to repeat. Read a secret later with
 `aws ssm get-parameter --with-decryption --name /warden-kobo/<app>/<stage>/<NAME>`. To remove an environment with the
 open-source CLI, empty its buckets first; Bref Cloud (`bref remove`) does that for you.
+
+### Live deployment notes (16 Nov 2026)
+
+- Region `us-east-1`. One Aurora PostgreSQL Serverless v2 cluster `warden-kobo` (engine 17.5, 0 to 2 ACU, auto-pause after 300 s, TLS required through `rds.force_ssl`, 7 days of automated backups, encrypted, deletion protection on), two databases (`waybill_safe`, `input_run`) with a login each. Deployed with Bref Cloud (`bin/deploy --with bref`), both apps, stage `prod`.
+- The first request after a pause took 16.7 s and answered 200; later ones about 1 s. A `warden-kobo` stack per app (`warden-kobo-<app>-prod`) holds the functions, queue, buckets and CloudFront distribution; the cluster is outside those stacks (no CloudFormation) and is removed by hand.
+- InputRun's agent is Amazon Nova 2 Lite on Bedrock (`us.amazon.nova-2-lite-v1:0`, `us-east-1`) through the function's IAM role. Nova 2 Lite's end of life is no sooner than 2 Dec 2026, with a legacy period of at least 6 months.
+- Problems the first deploy found and their fixes are in `docs/spec-issues.md` (section "10.6, 10B.7, 11.7: the first live deploy") and in the power's `deploy-to-aws` skill.
 
 ## Built with Kiro
 
