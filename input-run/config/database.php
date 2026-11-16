@@ -97,6 +97,9 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // A paused Aurora cluster wakes on the first connection (design 16.2): wait for it, then retry once with a shorter wait.
+            'connect_timeout' => (int) env('DB_CONNECT_TIMEOUT', 30),
+            'resume_retry_timeout' => (int) env('DB_RESUME_RETRY_TIMEOUT', 20),
         ],
 
         'sqlsrv' => [

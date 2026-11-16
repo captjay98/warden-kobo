@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Console · InputRun</title>
+    <script src="/js/ir-theme.js"></script>
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/app.css">
     <script src="/wk/wk-codes.js"></script>
@@ -18,7 +19,10 @@
             <span class="ir-bar__logo"><x-wk::icon name="truck" /></span>
             <span>InputRun</span>
         </a>
-        <a class="ir-bar__link" href="{{ config('app.other_app_url', '#') }}">WaybillSafe</a>
+        <div class="ir-bar__tools">
+            <a class="ir-bar__link" href="{{ config('app.other_app_url', '#') }}">WaybillSafe</a>
+            @include('partials.theme-toggle')
+        </div>
     </header>
     <main id="main" class="ir-console-main">
         {{ $slot ?? '' }}

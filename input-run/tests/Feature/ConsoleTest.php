@@ -40,7 +40,7 @@ it('the agent tab hosts the chat, with the agent off message when there is no ke
     $judge = Judge::make();
 
     // The agent tab is the first tab, so a plain page load shows the chat.
-    $this->actingAs($judge)->get('/console')->assertOk()->assertSee('Buy feed')->assertSee('No AI key is configured on this server, so the agent is off.');
+    $this->actingAs($judge)->get('/console')->assertOk()->assertSee('Buy feed')->assertSee('No AI model is available on this server, so the agent is off.');
 });
 
 it('has the same landmark regions as the other app, in the same order', function () {

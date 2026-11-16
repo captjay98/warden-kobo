@@ -80,7 +80,7 @@ it('says plainly that the agent is off when no key is configured, and calls noth
 
     expect($runner->available())->toBeFalse();
     expect(fn () => $runner->run((int) $judge->workspace_id, (int) $judge->id, 'hi'))
-        ->toThrow(AgentUnavailableException::class, 'No AI key is configured on this server, so the agent is off.');
+        ->toThrow(AgentUnavailableException::class, 'No AI model is available on this server, so the agent is off.');
     expect($client->calls)->toBe([])->and(DB::table('agent_messages')->count())->toBe(0);
 });
 

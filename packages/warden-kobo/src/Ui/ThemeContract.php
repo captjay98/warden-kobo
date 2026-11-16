@@ -35,11 +35,44 @@ final class ThemeContract
         return array_values(array_filter(self::MUST_DIFFER, fn (string $t): bool => ($a[$t] ?? '') !== '' && ($a[$t] ?? null) === ($b[$t] ?? null)));
     }
 
-    /** @return array<string, string> */
+    /**
+     * The light (default) values only: dark overrides, in the explicit dark block or the system-default media block, are left out.
+     *
+     * @return array<string, string>
+     */
     public static function values(string $css): array
     {
         $css = (string) preg_replace('~/\*.*?\*/~s', '', $css);
-        preg_match_all('/(--wk-[a-z-]+)\s*:\s*([^;}]*)/', $css, $m, PREG_SET_ORDER);
+        $css = (string) preg_replace(self::SYSTEM_DARK, '', $css);
+        $css = (string) preg_replace(self::EXPLICIT_DARK, '', $css);
+
+        return self::parse($css);
+    }
+
+    /** @return array<string, string> the tokens `:root[data-theme="dark"]` overrides (empty when the theme has no dark block) */
+    public static function darkValues(string $css): array
+    {
+        $css = (string) preg_replace('~/\*.*?\*/~s', '', $css);
+
+        return preg_match(self::EXPLICIT_DARK, $css, $m) === 1 ? self::parse($m[1]) : [];
+    }
+
+    /** @return array<string, string> the tokens the `prefers-color-scheme: dark` block overrides when no theme was chosen */
+    public static function systemDarkValues(string $css): array
+    {
+        $css = (string) preg_replace('~/\*.*?\*/~s', '', $css);
+
+        return preg_match(self::SYSTEM_DARK, $css, $m) === 1 ? self::parse($m[1]) : [];
+    }
+
+    private const EXPLICIT_DARK = '~:root\[data-theme=["\']dark["\']\]\s*\{([^{}]*)\}~';
+
+    private const SYSTEM_DARK = '~@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root:not\(\[data-theme\]\)\s*\{([^{}]*)\}\s*\}~';
+
+    /** @return array<string, string> */
+    private static function parse(string $css): array
+    {
+        preg_match_all('/(--[a-z0-9-]+)\s*:\s*([^;}]*)/', $css, $m, PREG_SET_ORDER);
         $out = [];
         foreach ($m as $row) {
             $out[$row[1]] = trim(preg_replace('/\s+/', ' ', $row[2]) ?? '');

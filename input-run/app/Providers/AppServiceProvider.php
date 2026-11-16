@@ -21,11 +21,26 @@ class AppServiceProvider extends ServiceProvider
         // Warden re-checks the live payout accounts of a deal through this at execute time (design 5.3).
         // A member's payee ref is `user:{id}` (read from their saved account); the sandbox's seeded refs keep the app's own table (design 20.3).
         $this->app->singleton(\WardenKobo\Warden\PayoutAccountResolver::class, fn () => new \WardenKobo\Accounts\MemberPayoutAccountResolver(new \App\Escrow\PayoutAccounts()));
-        $this->app->bind(\App\Agent\AgentClient::class, \App\Agent\HttpAgentClient::class);
+        $this->bindAgentClient();
         // Live conditions: every Warden built in this app re-reads the limit and the allowlist at commit time (R5.4).
         $this->app->bind(\App\Escrow\BudgetCapCondition::class);
         $this->app->bind(\App\Escrow\SupplierAllowlistCondition::class);
         $this->app->tag([\App\Escrow\BudgetCapCondition::class, \App\Escrow\SupplierAllowlistCondition::class], \WardenKobo\Warden\Warden::LIVE_CONDITIONS_TAG);
+    }
+
+    /** The model behind the agent is chosen by configuration, never by code (design 11): `http` (default) or `bedrock`. */
+    public function bindAgentClient(): void
+    {
+        if ((string) config('inputrun.agent.driver', 'http') === 'bedrock') {
+            // The AWS SDK is touched only inside AwsBedrockRuntime, and only when the driver is bedrock.
+            if (! $this->app->bound(\App\Agent\BedrockRuntime::class)) {
+                $this->app->singleton(\App\Agent\BedrockRuntime::class, fn () => new \App\Agent\AwsBedrockRuntime((string) config('inputrun.agent.region')));
+            }
+            $this->app->bind(\App\Agent\AgentClient::class, \App\Agent\BedrockConverseAgentClient::class);
+
+            return;
+        }
+        $this->app->bind(\App\Agent\AgentClient::class, \App\Agent\HttpAgentClient::class);
     }
 
     /**

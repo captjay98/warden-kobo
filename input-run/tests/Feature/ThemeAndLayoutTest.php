@@ -76,3 +76,60 @@ it('links to the other app from the top bar, and only there (R1.3)', function ()
 
     $this->get('/')->assertSee('href="https://waybillsafe.example/"', false);
 });
+
+// Dark theme (18A.1 fix; docs/ui/screens.md "Dark mode", the :root[data-theme="dark"] block of the InputRun mock).
+
+it('gives every colour token a dark value, and keeps the system default identical to the manual dark block', function () use ($css) {
+    $light = ThemeContract::values($css());
+    $dark = ThemeContract::darkValues($css());
+    // Not colours, so the dark theme leaves them alone: type, shape, size, space.
+    $same = fn (string $t): bool => (bool) preg_match('/^--(wk-(font-|radius)|ir-(t-|s\d|tap|radius))/', $t);
+    $colours = array_values(array_filter(array_keys($light), fn (string $t): bool => ! $same($t)));
+
+    expect($colours)->not->toBe([])->and(array_values(array_diff($colours, array_keys($dark))))->toBe([]);
+    expect(array_values(array_diff(array_keys($dark), array_keys($light))))->toBe([], 'dark overrides a token the light theme never defines');
+    expect(ThemeContract::systemDarkValues($css()))->toBe($dark);
+});
+
+it('uses the dark tokens of the mock, with the elevation steps and neutral greys', function () use ($css) {
+    $dark = ThemeContract::darkValues($css());
+
+    expect($dark['--wk-bg'])->toBe('#121413')->and($dark['--wk-surface'])->toBe('#1a1c1b')
+        ->and($dark['--ir-raised'])->toBe('#232625')->and($dark['--ir-overlay'])->toBe('#2b2f2d')->and($dark['--ir-backdrop'])->toBe('#0a0b0b')
+        ->and($dark['--wk-brand'])->toBe('#7fd0a8')->and($dark['--wk-danger'])->toBe('#f4a29b')
+        ->and($dark['--ir-on-brand'])->toBe('#06130c')->and($dark['--wk-ok-soft'])->toBe('#17281f')->and($dark['--wk-danger-soft'])->toBe('#2e1c1b');
+    foreach (['--wk-bg', '--wk-surface', '--ir-raised', '--ir-overlay'] as $t) {
+        [$r, $g, $b] = sscanf($dark[$t], '#%02x%02x%02x');
+        expect(max($r, $g, $b) - min($r, $g, $b))->toBeLessThan(8, "{$t} is not a near-true grey");
+    }
+});
+
+it('meets WCAG AA for every pair the components use in the dark theme too', function () use ($css) {
+    expect(ThemeContrast::failures($css(), brandIsFill: false, dark: true))->toBe([]);
+});
+
+it('declares both colour schemes and uses no literal colour outside the theme file', function () use ($css) {
+    expect($css())->toContain('color-scheme: light')->toContain('color-scheme: dark');
+    $app = (string) file_get_contents(resource_path('css/app.css'));
+    expect(preg_match('/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/', $app))->toBe(0);
+});
+
+it('puts the theme script and a remembered System / Light / Dark toggle on the app, account and judge layouts', function (string $path, bool $judge) {
+    $html = (string) $this->get($path)->assertOk()->getContent();
+
+    expect($html)->toContain('<script src="/js/ir-theme.js"></script>')
+        ->and($html)->toContain('data-ir-theme-toggle')->toContain('Theme: System')
+        ->and(strpos($html, '/js/ir-theme.js'))->toBeLessThan(strpos($html, '</head>'));
+})->with([
+    'landing (app layout)' => ['/', false],
+    'sign-in (account layout)' => ['/sign-in', false],
+    'sign-up (account layout)' => ['/sign-up', false],
+    'judge access (judge layout)' => ['/judge/login', false],
+]);
+
+it('serves a self-hosted theme script that stores the choice, with no third-party host', function () {
+    $js = (string) file_get_contents(public_path('js/ir-theme.js'));
+
+    expect($js)->toContain("'ir-theme'")->toContain('localStorage')->toContain('data-theme')->toContain('data-ir-theme-toggle')
+        ->and($js)->not->toMatch('~https?://~');
+});

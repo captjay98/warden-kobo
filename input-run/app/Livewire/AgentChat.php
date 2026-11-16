@@ -52,7 +52,7 @@ final class AgentChat extends Component
 
         return view('livewire.agent-chat', [
             'messages' => $messages,
-            'off' => ! $runner->available() ? 'No AI key is configured on this server, so the agent is off.' : null,
+            'off' => ! $runner->available() ? 'No AI model is available on this server, so the agent is off.' : null,
         ]);
     }
 

@@ -53,5 +53,6 @@
         @endif
         <p class="ir-muted">Your AI cannot approve, even with the link.</p>
         <button type="button" class="ir-button" wire:click="approve">Approve this exact order</button>
+        <x-wk::waking-up target="approve" class="ir-muted" />
     @endif
 </div>

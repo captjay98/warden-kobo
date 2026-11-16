@@ -1,0 +1,247 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Deploys WaybillSafe and/or InputRun to AWS serverless (design 16, R28). Either tool, same serverless.yml:
+ *
+ *   bin/deploy --app waybill-safe --with osls --db-host <aurora-endpoint> [--stage prod] [--profile name] [--region us-east-1]
+ *   bin/deploy --app all --with bref --db-host <aurora-endpoint>
+ *   bin/deploy --app all --render        renders CloudFormation locally and lints it; makes no AWS call
+ *   bin/deploy --app all --secrets-only  creates and prints the secrets, then stops (create the database users first)
+ *
+ * Options: --skip-assets  --skip-migrate  --other-url <url>  --help
+ *
+ * What a real deploy does, per app:
+ *   1. creates every secret serverless.yml reads with `bref-ssm:` that is missing (APP_KEY, JUDGE_ACCESS_CODE, DB_PASSWORD and
+ *      the sample staff passwords) as an SSM SecureString, never overwriting one, and prints each new value ONCE to this
+ *      terminal (never to a file or a log);
+ *   2. builds the package (bin/build-lambda);
+ *   3. deploys, twice on the first run: the public address is the CloudFront one, known only after the first deploy
+ *      (APP_URL, MCP_SELF_URL and the bucket's CORS origin take it on the second pass);
+ *   4. syncs public/ to the assets bucket (served by CloudFront; never by PHP);
+ *   5. runs migrations, `warden:live` and `warden:staff` on the console function.
+ * It calls AWS with your credentials (AWS_PROFILE / environment). Read the README first.
+ */
+
+$root = dirname(__DIR__);
+$apps = [
+    'waybill-safe' => ['commands' => ['migrate --force', 'warden:live', 'warden:staff']],
+    'input-run' => ['commands' => ['migrate --force', 'warden:live', 'inputrun:live', 'warden:staff']],
+];
+
+$o = getopt('', ['app:', 'stage:', 'with:', 'region:', 'profile:', 'db-host:', 'other-url:', 'render', 'secrets-only', 'skip-assets', 'skip-migrate', 'help']);
+if ($o === false || isset($o['help']) || ! isset($o['app'])) {
+    fwrite(STDERR, <<<'USAGE'
+Usage:
+  bin/deploy --app waybill-safe|input-run|all --db-host <aurora-endpoint> [--with osls|bref] [--stage prod] [--profile name] [--region us-east-1]
+  bin/deploy --app all --render         render CloudFormation locally and lint it (no AWS call)
+  bin/deploy --app all --secrets-only   create and print the secrets, then stop
+Options: --skip-assets  --skip-migrate  --other-url <url>  --help
+USAGE
+    ."\n");
+    exit(isset($o['help']) ? 0 : 64);
+}
+$selected = $o['app'] === 'all' ? array_keys($apps) : [(string) $o['app']];
+foreach ($selected as $a) {
+    if (! isset($apps[$a])) {
+        fail("Unknown app '{$a}'. Use waybill-safe, input-run or all.");
+    }
+}
+$stage = (string) ($o['stage'] ?? 'prod');
+$region = (string) ($o['region'] ?? 'us-east-1');
+$profile = isset($o['profile']) ? (string) $o['profile'] : null;
+$with = (string) ($o['with'] ?? 'osls');
+
+$autoload = $root.'/waybill-safe/vendor/autoload.php';
+if (! is_file($autoload)) {
+    fail('Run `composer install` in waybill-safe first: bin/deploy uses its vendor directory (YAML parser and the deploy classes).');
+}
+require $autoload;
+
+use WardenKobo\Deploy\AwsSsmStore;
+use WardenKobo\Deploy\DeployTool;
+use WardenKobo\Deploy\SecretsProvisioner;
+use WardenKobo\Deploy\ServerlessLint;
+
+try {
+    $tool = DeployTool::for($with);
+} catch (InvalidArgumentException $e) {
+    fail($e->getMessage());
+}
+
+function fail(string $message): never
+{
+    fwrite(STDERR, "bin/deploy: {$message}\n");
+    exit(1);
+}
+
+function say(string $line = ''): void
+{
+    fwrite(STDOUT, $line."\n");
+}
+
+/** @param list<string> $cmd @param array<string, string> $env @return array{0: int, 1: string} */
+function run(array $cmd, string $cwd, array $env = [], bool $capture = false): array
+{
+    $spec = $capture ? [1 => ['pipe', 'w'], 2 => ['pipe', 'w']] : [];
+    $proc = proc_open($cmd, $spec, $pipes, $cwd, $env + getenv());
+    if (! is_resource($proc)) {
+        fail('Could not run '.$cmd[0]);
+    }
+    $out = '';
+    if ($capture) {
+        $out = (string) stream_get_contents($pipes[1]).(string) stream_get_contents($pipes[2]);
+    }
+
+    return [proc_close($proc), $out];
+}
+
+$awsEnv = array_filter(['AWS_PROFILE' => $profile, 'AWS_DEFAULT_REGION' => $region, 'AWS_REGION' => $region, 'SLS_TELEMETRY_DISABLED' => '1']);
+
+/** @return array<string, string>|null the stack's outputs, or null when it does not exist */
+function stackOutputs(string $stack, string $region, array $env, string $root): ?array
+{
+    [$code, $out] = run(['aws', 'cloudformation', 'describe-stacks', '--stack-name', $stack, '--region', $region, '--query', 'Stacks[0].Outputs', '--output', 'json'], $root, $env, true);
+    if ($code !== 0) {
+        return str_contains($out, 'does not exist') ? null : fail("Could not read the stack {$stack}: ".trim($out));
+    }
+    $map = [];
+    foreach ((array) json_decode($out, true) as $item) {
+        $map[(string) $item['OutputKey']] = (string) $item['OutputValue'];
+    }
+
+    return $map;
+}
+
+// --- render: local CloudFormation, no AWS ------------------------------------------------------------------------------
+if (isset($o['render'])) {
+    $fake = ['AWS_ACCESS_KEY_ID' => 'fake', 'AWS_SECRET_ACCESS_KEY' => 'fake', 'AWS_SHARED_CREDENTIALS_FILE' => '/dev/null', 'AWS_CONFIG_FILE' => '/dev/null', 'AWS_SESSION_TOKEN' => '', 'AWS_PROFILE' => '', 'SLS_TELEMETRY_DISABLED' => '1'];
+    $status = 0;
+    foreach ($selected as $app) {
+        say("== {$app}: build and render (no AWS call)");
+        [$code] = run(['bin/build-lambda', $app], $root);
+        $code === 0 || fail("The build of {$app} failed.");
+        $out = sys_get_temp_dir().'/wk-render-'.$app.'-'.bin2hex(random_bytes(3));
+        [$code] = run(DeployTool::for('osls')->package($stage, $out), $root.'/.build/'.$app, $fake);
+        $code === 0 || fail("Rendering {$app} failed.");
+        $template = json_decode((string) file_get_contents($out.'/cloudformation-template-update-stack.json'), true);
+        $problems = ServerlessLint::checkTemplate((array) $template);
+        $types = array_count_values(array_map(fn ($r) => (string) $r['Type'], (array) $template['Resources']));
+        ksort($types);
+        say('Rendered resources:');
+        foreach ($types as $type => $n) {
+            say("  {$n} x {$type}");
+        }
+        $zips = glob($out.'/*.zip') ?: [];
+        say('Package zip: '.($zips ? round(filesize($zips[0]) / 1048576, 1).' MB (limit 50 MB zipped, 250 MB unzipped)' : 'none'));
+        say("CloudFormation: {$out}/cloudformation-template-update-stack.json");
+        say($problems === [] ? 'Lint of the rendered template: clean.' : "Lint problems:\n  - ".implode("\n  - ", $problems));
+        $status = $problems === [] ? $status : 1;
+    }
+    exit($status);
+}
+
+// --- real deploy -------------------------------------------------------------------------------------------------------
+[$code, $who] = run(['aws', 'sts', 'get-caller-identity', '--query', 'Arn', '--output', 'text', '--region', $region], $root, $awsEnv, true);
+$code === 0 || fail('No usable AWS credentials: '.trim($who));
+say('Deploying as '.trim($who).", region {$region}, stage {$stage}, with {$with}.");
+
+$store = new AwsSsmStore($region, $profile);
+$dbHost = (string) ($o['db-host'] ?? '');
+if ($dbHost === '' && ! isset($o['secrets-only'])) {
+    fail('Pass --db-host <Aurora endpoint> (the cluster of design 16.2).');
+}
+$used = [];
+foreach ($selected as $app) {
+    $config = Symfony\Component\Yaml\Yaml::parseFile("{$root}/{$app}/serverless.yml");
+    $stack = "warden-kobo-{$app}-{$stage}";
+
+    // 1. secrets, once each
+    $refs = SecretsProvisioner::refsIn($config, $stage);
+    $created = (new SecretsProvisioner($store))->ensure($refs);
+    $staff = [];
+    foreach ((array) (require "{$root}/{$app}/config/warden-kobo.php")['staff'] as $s) {
+        $staff[$s['password_env']] = "{$s['name']} ({$s['phone']})";
+    }
+    say();
+    say("== {$app}: secrets (".count($refs).' in SSM under /warden-kobo/'.$app.'/'.$stage.'/, '.count($created).' created now)');
+    foreach ($created as $name => $value) {
+        if ($name === 'APP_KEY') {
+            say('  APP_KEY created (not shown).');
+
+            continue;
+        }
+        say('  '.str_pad($staff[$name] ?? $name, 44).' '.$value.'   <- shown once; copy it now');
+    }
+    if (isset($created['DB_PASSWORD'])) {
+        $db = str_replace('-', '_', $app);
+        say("  Create the database user before the first migration (psql as the cluster admin):");
+        say("    CREATE ROLE {$db} LOGIN PASSWORD '{$created['DB_PASSWORD']}'; CREATE DATABASE {$db} OWNER {$db};");
+    }
+    if ($created === []) {
+        say('  Nothing to create: every secret already exists and is left as it is.');
+    }
+    if (isset($o['secrets-only'])) {
+        continue;
+    }
+
+    // 2. build
+    [$code] = run(['bin/build-lambda', $app], $root);
+    $code === 0 || fail("The build of {$app} failed.");
+    $dir = "{$root}/.build/{$app}";
+
+    // 3. deploy: one pass when the address is known, two on the first run
+    $other = $app === 'waybill-safe' ? 'input-run' : 'waybill-safe';
+    $otherOut = stackOutputs("warden-kobo-{$other}-{$stage}", $region, $awsEnv, $root);
+    $otherUrl = (string) ($o['other-url'] ?? ($otherOut['CdnDomain'] ?? false ? 'https://'.$otherOut['CdnDomain'] : '#'));
+    $used[$app] = $otherUrl;
+    $params = ['dbHost' => $dbHost, 'otherAppUrl' => $otherUrl];
+    $outputs = stackOutputs($stack, $region, $awsEnv, $root);
+    if ($outputs === null || ! isset($outputs['CdnDomain'])) {
+        say("== {$app}: first deploy, pass 1 (creates the distribution)");
+        [$code] = run($tool->deploy($stage, $params), $dir, $awsEnv);
+        $code === 0 || fail("The first pass of {$app} failed.");
+        $outputs = stackOutputs($stack, $region, $awsEnv, $root) ?? fail('The stack has no outputs after the first pass.');
+    }
+    $appUrl = 'https://'.$outputs['CdnDomain'];
+    say("== {$app}: deploy with APP_URL {$appUrl}");
+    [$code] = run($tool->deploy($stage, $params + ['appUrl' => $appUrl]), $dir, $awsEnv);
+    $code === 0 || fail("The deploy of {$app} failed.");
+    $outputs = stackOutputs($stack, $region, $awsEnv, $root) ?? $outputs;
+
+    // 4. assets
+    if (! isset($o['skip-assets']) && isset($outputs['AssetsBucketName'])) {
+        $bucket = 's3://'.$outputs['AssetsBucketName'];
+        say("== {$app}: assets to {$bucket}");
+        run(['aws', 's3', 'sync', "{$dir}/public", $bucket, '--exclude', '*', '--include', 'fonts/*', '--cache-control', 'public,max-age=31536000,immutable'], $root, $awsEnv);
+        run(['aws', 's3', 'sync', "{$dir}/public", $bucket, '--delete', '--exclude', '*.php', '--exclude', 'fonts/*', '--cache-control', 'public,max-age=300'], $root, $awsEnv);
+    }
+
+    // 5. migrations, the live workspace, the sample staff
+    if (! isset($o['skip-migrate'])) {
+        foreach ($apps[$app]['commands'] as $artisan) {
+            say("== {$app}: artisan {$artisan}");
+            [$code] = run($tool->command($stage, $artisan), $dir, $awsEnv);
+            $code === 0 || fail("`artisan {$artisan}` failed on {$app}. Fix it and run bin/deploy again: every step is safe to repeat.");
+        }
+    }
+    say("== {$app} is up: {$appUrl}");
+}
+
+// 6. when both apps are deployed, each top bar links to the other
+if (count($selected) === 2 && ! isset($o['secrets-only'])) {
+    foreach ($selected as $app) {
+        $other = $app === 'waybill-safe' ? 'input-run' : 'waybill-safe';
+        $otherOut = stackOutputs("warden-kobo-{$other}-{$stage}", $region, $awsEnv, $root);
+        if (($used[$app] ?? '#') === '#' && isset($otherOut['CdnDomain'])) {
+            $mine = stackOutputs("warden-kobo-{$app}-{$stage}", $region, $awsEnv, $root) ?? [];
+            say("== {$app}: one more pass so the top bar links to {$other}");
+            run($tool->deploy($stage, ['dbHost' => $dbHost, 'otherAppUrl' => 'https://'.$otherOut['CdnDomain'], 'appUrl' => 'https://'.($mine['CdnDomain'] ?? '')]), "{$root}/.build/{$app}", $awsEnv);
+        }
+    }
+}
+say();
+say('Done. The judge access code and the staff logins were printed above only when they were created; read them later with');
+say("  aws ssm get-parameter --with-decryption --name /warden-kobo/<app>/{$stage}/<NAME> --query Parameter.Value --output text");

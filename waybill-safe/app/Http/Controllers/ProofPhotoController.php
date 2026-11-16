@@ -4,19 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
+use WardenKobo\Files\ProofDisk;
 use WardenKobo\Workspace\Engine;
 
 /** A dispatch photo, only through a signed URL and only inside the signed-in judge's workspace (design 10). */
 final class ProofPhotoController
 {
-    public function __invoke(int $proof, Engine $engine): StreamedResponse
+    public function __invoke(int $proof, Engine $engine): Response
     {
         $row = $engine->proofs()->find($proof);
         $path = $row['meta']['photo_path'] ?? null;
-        abort_if(! is_string($path) || ! Storage::disk('local')->exists($path), 404);
+        abort_if(! is_string($path), 404);
 
-        return Storage::disk('local')->response($path, null, ['Cache-Control' => 'private, no-store']);
+        // Local: streamed. S3: a presigned URL of at most 5 minutes (R28.3).
+        return ProofDisk::response($path);
     }
 }

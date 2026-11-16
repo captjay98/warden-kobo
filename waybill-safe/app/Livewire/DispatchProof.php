@@ -6,7 +6,6 @@ namespace App\Livewire;
 
 use App\Livewire\Concerns\FindsDeal;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -14,6 +13,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use WardenKobo\Escrow\EscrowEvent;
 use WardenKobo\Escrow\IllegalTransitionException;
+use WardenKobo\Files\ProofDisk;
 use WardenKobo\Queries\DealStatusQuery;
 use WardenKobo\Workspace\Engine;
 
@@ -64,7 +64,7 @@ final class DispatchProof extends Component
         $this->authorizeEvent($deal, EscrowEvent::Dispatch);
         $dealId = $deal->id;
         $ws = $engine->workspaceId();
-        $path = $this->photo->storeAs("proofs/ws{$ws}", Str::random(40).'.'.$this->photo->extension(), 'local');
+        $path = ProofDisk::store($this->photo, "proofs/ws{$ws}");
         try {
             $engine->proofs()->record($dealId, 'dispatch', ['photo_path' => $path, 'sealed' => true, 'carrier_phone' => $this->carrier_phone]);
             $this->gate()->apply($this->actor(), $deal, EscrowEvent::Dispatch, "dispatch:{$dealId}");

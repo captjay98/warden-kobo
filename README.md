@@ -23,6 +23,13 @@ Kiroween 2026, Skeleton Crew entry. MIT licence.
 | MCP server framework (`laravel/mcp`) | 1.2.0 |
 | MCP bearer tokens (`laravel/sanctum`) | 4.4.0 (`sanctum.stateful` is empty: tokens only, no cookie auth) |
 | AST scan for the draft-only rule (`nikic/php-parser`, dev) | 5.9.0 |
+| AWS runtime (`bref/bref`) | 3.0.16 (PHP 8.4.27 on the Bref layer; local and CI stay on 8.4.22) |
+| Laravel on Lambda (`bref/laravel-bridge`) | 3.1.8 |
+| Secrets at cold start (`bref/secrets-loader`, SSM) | 1.3.0 |
+| AWS SDK (`aws/aws-sdk-php`, trimmed to S3, SQS and, in InputRun, BedrockRuntime) | 3.403.6 |
+| S3 filesystem (`league/flysystem-aws-s3-v3`) | 3.35.3 |
+| Open-source Serverless CLI (`osls`, npm, per app) | 3.81.0 |
+| Serverless Lift (npm, per app: `storage` and `queue` constructs) | 1.38.0 |
 
 Every dependency in each `composer.json` is an exact version, never a range. Each app installs
 `warden-kobo/warden-kobo` 0.1.0 through a Composer path repository (`../packages/warden-kobo`).
@@ -119,6 +126,27 @@ The console's **Break It** drawer runs each failure on a deliberately naive wall
 Judges sign in with the shared access code and get their own workspace with a seeded sample deal, the judge console, the Time Machine, Break It and, optionally, their own AI over MCP. Access closes on `JUDGE_ACCESS_UNTIL` (2027-01-30T00:00:00Z), accounts are capped, and each workspace is isolated: another judge's data is simply not found.
 
 Live URLs: recorded in the deploy notes once tasks 10.6 and 11.7 are done.
+
+## Deploying to AWS (owner)
+
+Both apps deploy from their own `serverless.yml` to AWS Lambda behind one CloudFront distribution each, with the same file
+for Bref Cloud and for the open-source Serverless CLI. Only the `bref:` block (your Bref Cloud team) is Bref Cloud's; the
+open-source CLI ignores it. Minimum cost by design: no VPC, no NAT, no RDS Proxy, no reserved or provisioned concurrency
+(this account's Lambda quota is 10, so none can be reserved), CloudFront `PriceClass_100`, logs kept 14 days, `livewire-tmp/`
+expires after a day, Aurora Serverless v2 from 0 ACU. This is a judging sandbox, not a production deployment.
+
+```
+bin/deploy --app all --render                                  # builds, renders CloudFormation locally, lints it; no AWS call
+bin/deploy --app all --secrets-only --profile <p>              # creates the SSM secrets and prints each ONCE
+bin/deploy --app all --with osls --db-host <aurora-endpoint>   # or --with bref (needs the Bref Cloud CLI and `bref login`)
+```
+
+`bin/deploy` creates the missing secrets (app key, judge access code, database password, sample staff passwords) as SSM
+SecureStrings, never overwrites one, builds the package (`bin/build-lambda`), deploys twice on the first run (the CloudFront
+address is known only after the first pass), syncs `public/` to the assets bucket and runs `migrate`, `warden:live` and
+`warden:staff` on the console function. Each step is safe to repeat. Read a secret later with
+`aws ssm get-parameter --with-decryption --name /warden-kobo/<app>/<stage>/<NAME>`. To remove an environment with the
+open-source CLI, empty its buckets first; Bref Cloud (`bref remove`) does that for you.
 
 ## Built with Kiro
 

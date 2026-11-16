@@ -18,6 +18,7 @@
             <p>{{ $outcome === 'Released' ? 'The feed mill is being paid. Hand over the load.' : 'Take the load back to the depot.' }}</p>
         </section>
     @else
+        <x-wk::waking-up target="submit" class="ir-muted" />
         <form class="ir-form" wire:submit="submit" x-data="{ digits: @entangle('code') }">
             <div class="ir-field">
                 <label for="code">Farmer's code</label>

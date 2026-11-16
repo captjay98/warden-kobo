@@ -50,5 +50,6 @@
             <p class="wb-error" role="alert"><x-wk::status-chip kind="blocked" /> {{ $error }}</p>
         @endif
         <button type="button" class="wb-button" wire:click="approve">Pay {{ $naira($payload['total_minor']) }} into hold</button>
+        <x-wk::waking-up target="approve" class="wb-muted" />
     @endif
 </div>

@@ -25,6 +25,7 @@
         @endif
         {{ $buttons ?? '' }}
     </div>
+    <x-wk::waking-up target="duplicateWebhook,priceChanged,accountSwapped,hostileAgent" class="wk-console__notice" />
     @if ($error !== null)<p class="wk-console__notice" role="alert">{{ $error }}</p>@endif
 
     @if (isset($results['duplicate_webhook']))

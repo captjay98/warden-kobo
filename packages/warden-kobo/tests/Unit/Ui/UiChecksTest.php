@@ -53,3 +53,14 @@ it('ships the Playwright axe and keyboard helper', function () {
     expect(is_file($file))->toBeTrue()
         ->and(shell_exec('node --check '.escapeshellarg($file).' 2>&1'))->toBe(null);
 });
+
+it('checks the dark token set for WCAG AA when asked, and reports a failing dark pair', function () {
+    $light = ':root{--wk-ink:#111111;--wk-bg:#ffffff;--wk-surface:#ffffff;--wk-muted:#444444;--wk-ok:#14573a;--wk-ok-soft:#e6f1ea;--wk-warn:#3d4a43;--wk-warn-soft:#e9eeeb;--wk-danger:#b3261e;--wk-danger-soft:#fbeceb;--wk-accent:#0d3d28;--wk-accent-soft:#e9eeeb;--wk-brand:#14573a;--wk-brand-soft:#e6f1ea;}';
+    $dark = ':root[data-theme="dark"]{--wk-ink:#ececec;--wk-bg:#121413;--wk-surface:#1a1c1b;--wk-muted:#b3b3b3;--wk-ok:#7fd0a8;--wk-ok-soft:#17281f;--wk-warn:#b3b3b3;--wk-warn-soft:#232625;--wk-danger:#f4a29b;--wk-danger-soft:#2e1c1b;--wk-accent:#97dcb8;--wk-accent-soft:#232625;--wk-brand:#7fd0a8;--wk-brand-soft:#17281f;}';
+
+    expect(\WardenKobo\Testing\ThemeContrast::failures($light.$dark, brandIsFill: false, dark: true))->toBe([]);
+
+    $bad = str_replace('--wk-muted:#b3b3b3', '--wk-muted:#222222', $dark);
+    expect(\WardenKobo\Testing\ThemeContrast::failures($light.$bad, brandIsFill: false, dark: true))->not->toBe([])
+        ->and(\WardenKobo\Testing\ThemeContrast::failures($light.$bad, brandIsFill: false))->toBe([]);
+});

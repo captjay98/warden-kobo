@@ -43,6 +43,11 @@ final class AgentRunner
 
     public function available(): bool
     {
+        // On Bedrock there is no key (the Lambda role signs the call): a model id is what makes the agent available.
+        if ((string) config('inputrun.agent.driver', 'http') === 'bedrock') {
+            return (string) config('inputrun.agent.model') !== '';
+        }
+
         return (string) config('inputrun.agent.api_key') !== '';
     }
 
@@ -64,7 +69,7 @@ final class AgentRunner
     private function guard(int $workspaceId, ?int $userId = null): void
     {
         if (! $this->available()) {
-            throw new AgentUnavailableException('No AI key is configured on this server, so the agent is off.');
+            throw new AgentUnavailableException('No AI model is available on this server, so the agent is off.');
         }
         // A member has an hourly allowance of their own (R26.6); a judge's sandbox keeps the workspace limit below.
         $member = $userId === null ? null : \WardenKobo\Auth\WkUser::query()->where('kind', 'member')->find($userId);

@@ -18,6 +18,7 @@
             <p>{{ $outcome === 'Released' ? 'The vendor is being paid. Hand over the parcel.' : 'Take the parcel back to the origin park.' }}</p>
         </section>
     @else
+        <x-wk::waking-up target="submit" class="wb-muted" />
         <form class="wb-form" wire:submit="submit" x-data="{ digits: @entangle('code') }">
             <div class="wb-field">
                 <label for="code">Buyer's code</label>

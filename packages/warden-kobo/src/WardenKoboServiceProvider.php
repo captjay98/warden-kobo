@@ -29,6 +29,9 @@ final class WardenKoboServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/warden-kobo.php', 'warden-kobo');
 
+        // A database that can pause: connect timeout and one retry on a resume-shaped error (design 16.2).
+        $this->app->bind('db.connector.pgsql', fn () => new \WardenKobo\Database\ResumeAwarePostgresConnector());
+
         // Break It needs the app's adapter (a funded demo deal of its own kind and a payout-account swap).
         $this->app->bind(\WardenKobo\Demo\BreakIt::class, fn ($app) => new \WardenKobo\Demo\BreakIt($app->make(\WardenKobo\Workspace\Engine::class), $app->make(\WardenKobo\Demo\BreakItAdapter::class), new \WardenKobo\Demo\NaiveWalletService()));
 
@@ -69,6 +72,9 @@ final class WardenKoboServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/judge.php');
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/demo.php');
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/accounts.php');
+
+        // Behind CloudFront an https APP_URL is the public address (design 16.1).
+        \WardenKobo\Http\ForceAppUrl::apply($this->app['url'], (string) config('app.url'));
 
         $this->app['router']->aliasMiddleware('judge-mode', \WardenKobo\Http\Middleware\JudgeMode::class);
 
@@ -111,7 +117,7 @@ final class WardenKoboServiceProvider extends ServiceProvider
         }
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SweepCommand::class, OwnerCommand::class, McpRoleCommand::class, StdioMcpCommand::class, \WardenKobo\Console\TestingTokenCommand::class, \WardenKobo\Console\LiveCommand::class, \WardenKobo\Console\MemberCommand::class, \WardenKobo\Console\GrantCommand::class, \WardenKobo\Console\GrantsCommand::class]);
+            $this->commands([SweepCommand::class, OwnerCommand::class, McpRoleCommand::class, StdioMcpCommand::class, \WardenKobo\Console\TestingTokenCommand::class, \WardenKobo\Console\LiveCommand::class, \WardenKobo\Console\MemberCommand::class, \WardenKobo\Console\GrantCommand::class, \WardenKobo\Console\GrantsCommand::class, \WardenKobo\Console\StaffCommand::class]);
         }
         $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('warden:sweep')->hourly());
     }

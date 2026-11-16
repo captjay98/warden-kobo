@@ -3,7 +3,10 @@
         <span class="ir-bar__logo"><x-wk::icon name="truck" /></span>
         <span>InputRun</span>
     </a>
-    <a class="ir-bar__link" href="{{ config('app.other_app_url', '#') }}">WaybillSafe</a>
+    <div class="ir-bar__tools">
+        <a class="ir-bar__link" href="{{ config('app.other_app_url', '#') }}">WaybillSafe</a>
+        @include('partials.theme-toggle')
+    </div>
 </header>
 @php($member = auth()->user() instanceof \WardenKobo\Auth\WkUser && auth()->user()->kind === 'member' ? auth()->user() : null)
 @if ($member !== null)

@@ -62,7 +62,7 @@ No maize or yellow accent. Never use a literal colour in a component; every colo
 - *Blocked payment (F5)* is a red container with a pale red heading; the old and new accounts sit on the raised step, and the new account is tinted red.
 - *Unselected code card* keeps full opacity; only its digits drop to the faint ink level.
 - The logo tile is a green container with a green line, not a solid fill.
-The mock has a Light / Dark toggle in its top-right corner; it is a review control, not product UI. Build scope: the spec builds the light theme only for the submission (no requirement or task covers dark), so the dark tokens stay in the mock. Owner to confirm. If dark is added later, put the theme choice in settings with System, Light and Dark.
+The mock has a Light / Dark toggle in its top-right corner; it is a review control, not product UI. Build scope: built for InputRun (task 18A.1 fix). The dark tokens are in `theme.css`; the system setting is the default and a System / Light / Dark button in the top bar remembers the choice in the browser (`ir-theme`). The three text greys are opaque hex values so contrast can be tested.
 
 **Type.** Hanken Grotesk for everything; JetBrains Mono only for codes, naira amounts, bank accounts, ids and timestamps. No display or stencil faces. Scale: 12 / 14 / 16 / 20 / 28 / 44 px. Headings are 700, body 400, labels 600. 44px is only for the four-digit codes. Nothing below 12px, including the console.
 
@@ -79,7 +79,7 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 
 **Console.** Same structure as WaybillSafe (top bar, role tabs, role view on the left at 36%, panels on the right, drawer bar at the bottom), skinned with the same tokens. The right side is a tab set, Warden inspector, Agent log and Ledger, with pill tabs (green fill when selected). Panels are plain cards with a `hair` border, not ruled paper. The Warden inspector is check rows with a tick or cross icon plus text, and a mono fingerprint line. The Agent log is a timeline of time and call, with the ignored-instruction row in red. The ledger is a small table in mono. The "Break it" button in the drawer bar is the one red fill in the console.
 
-**Per-screen notes.** F3 order tracking, F6 agent off, M1, M2, H1, A1, C4 and C5 are in `input-run.html` and use the components above. F6 is a plain card that says there is no AI key, or the daily limit was reached, and shows no stand-in replies.
+**Per-screen notes.** F3 order tracking, F6 agent off, M1, M2, H1, A1, C4 and C5 are in `input-run.html` and use the components above. F6 is a plain card that says there is no AI model available, or the daily limit was reached, and shows no stand-in replies.
 
 **Do not.** Use stencil or display faces, maize or yellow, double rules, dashed stitch lines, a solid green app bar, chat bubbles with tails or avatars, an icon beside every heading, gradients, emoji, a literal colour value in a component, or hide the limit meter behind a tap.
 
@@ -88,7 +88,7 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 - 390px phone first (R16.12); 1366×768 console (R16.2). Tap targets at least 44px (the mocks use 52–64px for primary actions).
 - Body text contrast at least 4.5:1; large text and icons at least 3:1. State is never colour alone: a label or icon always goes with it.
 - Colours, type sizes, spacing and radii are tokens. One icon family per app, 2px stroke.
-- Themes: both final mocks include a dark theme and a review toggle. For the submission the build is light only (owner to confirm); any new colour is added as a token in every theme the mock defines.
+- Themes: both final mocks include a dark theme and a review toggle. InputRun builds both (light default, dark by system setting or the remembered toggle); WaybillSafe is light only so far. Any new colour is added as a token in every theme the mock defines.
 - Each screen has one primary action.
 - Respect `prefers-reduced-motion`; the only motion in the product is 150–250ms state change (keypad press, drawer slide).
 - Screen copy, amounts and ids in the mocks are the product copy. Do not reword them without a product decision.
@@ -150,7 +150,7 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 - ● F3 Order tracking.
 - ● F4 Feed at the farm gate: "count the bags first", Release and Reject codes.
 - ● F5 Payment blocked: "the mill's account changed after you approved; nothing was paid; a person will check it".
-- ● F6 Agent off: no AI key, or the daily limit reached. Says so; no stand-in replies.
+- ● F6 Agent off: no AI model available, or the daily limit reached. Says so; no stand-in replies.
 
 **Feed mill** (seller)
 - ● M1 Order received, then dispatch proof.

@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 return [
     // Per-environment HMAC secret for POST /webhooks/sandbox (design 8). Empty means every webhook is refused.
+    // Proof photos (R28.3): `local` here, `s3` on the deploy.
+    // The sample staff accounts `warden:staff` creates (R28.7). The app lists them in its own config/warden-kobo.php.
+    'staff' => [],
+
+    'files' => ['proofs_disk' => (string) env('PROOFS_DISK', 'local')],
+
     'webhook_secret' => (string) env('WK_SANDBOX_WEBHOOK_SECRET', ''),
 
     // Hours a deal may sit in a state before the sweeper acts (design 6.1). The pickup clock starts at sms_delivered_at (6.4).

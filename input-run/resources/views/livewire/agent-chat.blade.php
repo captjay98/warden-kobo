@@ -47,5 +47,6 @@
             <textarea id="request" wire:model="request" maxlength="500" placeholder="10 bags of layer feed under ₦190,000" @disabled($off !== null)></textarea>
         </div>
         <button type="submit" class="ir-button" @disabled($off !== null)>Ask the agent</button>
+        <x-wk::waking-up target="send" class="ir-muted" />
     </form>
 </div>

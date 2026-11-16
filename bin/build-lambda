@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Builds one app into .build/<app>/, ready for `serverless package` / `bref deploy` / `osls deploy` (design 16.1, R28.2).
+#
+#   bin/build-lambda waybill-safe|input-run
+#
+# It never calls AWS. What it does, in order:
+#   1. copies the app and the shared package, without their vendor, node_modules, tests or .env files (the package is a
+#      Composer path repository; its own vendor would be packaged and its symlinks loop, so the copy is a mirror);
+#   2. installs production dependencies only, trims aws/aws-sdk-php to the services in composer.json "extra", dumps an
+#      authoritative classmap;
+#   3. deletes bootstrap/cache/*.php and runs package:discover (the cache written by a --no-scripts install lists dev-only
+#      providers and every request returns 500; found by spike 10.6a);
+#   4. caches routes, events and views (config is NOT cached here: its values, secrets included, exist only at runtime);
+#   5. refreshes public/css from resources/css.
+set -euo pipefail
+
+APP="${1:-}"
+case "$APP" in waybill-safe | input-run) ;; *) echo "usage: bin/build-lambda waybill-safe|input-run" >&2; exit 64 ;; esac
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="$ROOT/.build/$APP"
+PKG_OUT="$ROOT/.build/packages/warden-kobo"
+mkdir -p "$OUT" "$PKG_OUT"
+
+echo "==> copying $APP and the shared package into .build/"
+rsync -a --delete \
+  --exclude='/vendor' --exclude='/node_modules' --exclude='/tests' --exclude='/.env*' --exclude='/.serverless' --exclude='/storage/logs/*' \
+  --exclude='/storage/framework/views/*' --exclude='/bootstrap/cache/*.php' "$ROOT/$APP/" "$OUT/"
+rsync -a --delete --exclude='/vendor' --exclude='/node_modules' --exclude='/tests' --exclude='/.env*' "$ROOT/packages/warden-kobo/" "$PKG_OUT/"
+mkdir -p "$OUT/storage/framework/views" "$OUT/storage/framework/cache" "$OUT/storage/framework/sessions" "$OUT/storage/logs" "$OUT/bootstrap/cache"
+
+# serverless (osls) and its plugins are installed once, in the app; the build dir only links to them.
+if [ -d "$ROOT/$APP/node_modules" ]; then ln -sfn "$ROOT/$APP/node_modules" "$OUT/node_modules"; fi
+
+cd "$OUT"
+export COMPOSER_MIRROR_PATH_REPOS=1
+echo "==> composer install --no-dev"
+composer install --no-dev --no-scripts --no-autoloader --no-interaction --prefer-dist --quiet
+composer run-script pre-autoload-dump --no-interaction --quiet   # trims aws/aws-sdk-php (extra.aws/aws-sdk-php)
+composer dump-autoload --no-dev --classmap-authoritative --no-scripts --no-interaction --quiet
+
+echo "==> package discovery without the dev providers"
+BUILD_ENV=(APP_ENV=production APP_DEBUG=false "APP_KEY=base64:$(php -r 'echo base64_encode(random_bytes(32));')" LOG_CHANNEL=stderr DB_CONNECTION=pgsql CACHE_STORE=array SESSION_DRIVER=array)
+find bootstrap/cache -maxdepth 1 -name '*.php' -delete
+env "${BUILD_ENV[@]}" php artisan package:discover --no-ansi
+
+echo "==> routes, events, views"
+rm -rf "$OUT/bootstrap/cache/views" 2>/dev/null || true
+mkdir -p "$OUT/bootstrap/cache/views"
+env "${BUILD_ENV[@]}" VIEW_COMPILED_PATH="$OUT/bootstrap/cache/views" VIEW_RELATIVE_HASH=true php artisan route:cache --no-ansi
+env "${BUILD_ENV[@]}" php artisan event:cache --no-ansi
+env "${BUILD_ENV[@]}" VIEW_COMPILED_PATH="$OUT/bootstrap/cache/views" VIEW_RELATIVE_HASH=true php artisan view:cache --no-ansi
+
+echo "==> public/css from resources/css"
+composer run-script css --quiet --no-interaction
+
+echo "==> built $OUT ($(du -sh "$OUT" | cut -f1) with vendor)"

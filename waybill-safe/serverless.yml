@@ -1,0 +1,326 @@
+# WaybillSafe on AWS serverless (design 16, R28). Judges only, fake data, minimum cost.
+#
+# Deploys with either tool, unchanged except the `bref:` block (Bref Cloud only):
+#   Bref Cloud:  bref deploy --env=prod                      (set your own team below)
+#   Open source: npx osls deploy --stage prod                (osls is pinned in package.json)
+# `bin/deploy` at the repo root does both passes of the first deploy for you; see the README.
+#
+# Cost rules: no VPC, no NAT, no RDS Proxy, no reserved or provisioned concurrency (the account quota is 10, so nothing can be
+# reserved), CloudFront PriceClass_100, caching only for static assets, logs kept 14 days, livewire-tmp/ expires after 1 day.
+
+service: warden-kobo-waybill-safe
+
+# Bref Cloud only; the open-source Serverless CLI ignores the value. Change `team` to your own.
+bref:
+    team: jay
+
+provider:
+    name: aws
+    region: us-east-1
+    stage: ${opt:stage, 'prod'}
+    logRetentionInDays: 14
+    environment:
+        APP_NAME: WaybillSafe
+        APP_ENV: production
+        APP_DEBUG: 'false'
+        # Secrets are read from SSM at cold start (bref/secrets-loader); nothing secret is in this file or the repository.
+        APP_KEY: bref-ssm:/warden-kobo/waybill-safe/${sls:stage}/APP_KEY
+        JUDGE_ACCESS_CODE: bref-ssm:/warden-kobo/waybill-safe/${sls:stage}/JUDGE_ACCESS_CODE
+        DB_PASSWORD: bref-ssm:/warden-kobo/waybill-safe/${sls:stage}/DB_PASSWORD
+        # The public address is the CloudFront one, known only after the first deploy (bin/deploy does the second pass).
+        APP_URL: ${param:appUrl}
+        MCP_SELF_URL: ${param:appUrl}
+        OTHER_APP_URL: ${param:otherAppUrl}
+        JUDGE_ACCESS_UNTIL: ${param:judgeUntil}
+        JUDGE_MAX_ACCOUNTS: '40'
+        # Logs go to CloudWatch through stderr.
+        LOG_CHANNEL: stderr
+        LOG_LEVEL: info
+        LOG_STDERR_FORMATTER: Bref\Monolog\CloudWatchFormatter
+        # Aurora PostgreSQL Serverless v2, direct connection, TLS required; it can be paused, so wait for it and retry once.
+        DB_CONNECTION: pgsql
+        DB_HOST: ${param:dbHost}
+        DB_PORT: '5432'
+        DB_DATABASE: waybill_safe
+        DB_USERNAME: waybill_safe
+        DB_SSLMODE: require
+        DB_CONNECT_TIMEOUT: '30'
+        DB_RESUME_RETRY_TIMEOUT: '20'
+        # Shared state lives in the database, not on a Lambda instance (rate limiters and locks included).
+        SESSION_DRIVER: database
+        SESSION_SECURE_COOKIE: 'true'
+        CACHE_STORE: database
+        QUEUE_CONNECTION: sqs
+        SQS_QUEUE: ${construct:jobs.queueUrl}
+        # Proof photos and Livewire temporary uploads go to the private bucket (presigned, direct from the browser).
+        PROOFS_DISK: s3
+        LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK: s3
+        AWS_BUCKET: ${construct:storage.bucketName}
+        # Blade views are compiled at build time into the package and read as they are (the file system is read-only).
+        VIEW_COMPILED_PATH: /var/task/bootstrap/cache/views
+        VIEW_RELATIVE_HASH: 'true'
+        VIEW_CHECK_TIMESTAMPS: 'false'
+    iam:
+        role:
+            statements:
+                # Secrets: this app's own SSM path only. The queue and the bucket are granted by the Lift constructs below.
+                -   Effect: Allow
+                    Action: ssm:GetParameters
+                    Resource:
+                        Fn::Join:
+                            - ''
+                            - - 'arn:aws:ssm:'
+                              - Ref: AWS::Region
+                              - ':'
+                              - Ref: AWS::AccountId
+                              - ':parameter/warden-kobo/waybill-safe/${sls:stage}/*'
+
+functions:
+    # The web app behind a Function URL (no auth at the URL; CloudFront is the only public door that sets the host headers).
+    web:
+        handler: public/index.php
+        runtime: php-84-fpm
+        timeout: 60
+        memorySize: 1024
+        url: true
+
+    # artisan: migrations, `warden:live`, `warden:staff`, the owner commands, and the hourly sweep (R28.6).
+    artisan:
+        handler: artisan
+        runtime: php-84-console
+        timeout: 300
+        memorySize: 1024
+        environment:
+            # Only this function holds the sample staff passwords (R28.7); the web function never reads them.
+            STAFF_PASSWORD_ORIGIN: bref-ssm:/warden-kobo/waybill-safe/${sls:stage}/STAFF_PASSWORD_ORIGIN
+            STAFF_PASSWORD_DESTINATION: bref-ssm:/warden-kobo/waybill-safe/${sls:stage}/STAFF_PASSWORD_DESTINATION
+            STAFF_PASSWORD_RESOLVER: bref-ssm:/warden-kobo/waybill-safe/${sls:stage}/STAFF_PASSWORD_RESOLVER
+        events:
+            # The one schedule: deadlines of deals nobody opens, draft expiry, due SMS. Everything else is swept on read.
+            -   schedule:
+                    rate: rate(1 hour)
+                    input: '"warden:sweep"'
+
+constructs:
+    # The queue carries SMS and housekeeping only; no money path depends on it.
+    jobs:
+        type: queue
+        worker:
+            handler: Bref\LaravelBridge\Queue\QueueHandler
+            runtime: php-84
+            timeout: 60
+            memorySize: 512
+
+    # The private files bucket: Block Public Access, TLS only, livewire-tmp/ expires after one day (R28.3).
+    storage:
+        type: storage
+        allowAcl: true
+        lifecycleRules:
+            -   prefix: livewire-tmp/
+                expirationInDays: 1
+        # Browser uploads and photo reads from the app's own address only.
+        cors:
+            -   allowedOrigins:
+                    - ${param:appUrl}
+                allowedMethods:
+                    - GET
+                    - HEAD
+                    - PUT
+                    - POST
+                allowedHeaders:
+                    - '*'
+                exposedHeaders:
+                    - ETag
+                maxAge: 3000
+
+params:
+    default:
+        # First pass: a placeholder, replaced on the second pass with https://<distribution>.cloudfront.net
+        appUrl: https://pending.invalid
+        otherAppUrl: '#'
+        judgeUntil: '2027-01-30T00:00:00Z'
+        # The Aurora cluster endpoint; bin/deploy passes it with --param="dbHost=...".
+        dbHost: ''
+
+package:
+    patterns:
+        - '!.env'
+        - '!.env.*'
+        - '!node_modules/**'
+        - '!package.json'
+        - '!package-lock.json'
+        - '!tests/**'
+        - '!storage/**'
+        - '!public/storage'
+        - '!resources/css/**'
+        - '!resources/assets/**'
+        # Static files are served from the assets bucket, not from the function.
+        - '!public/css/**'
+        - '!public/fonts/**'
+        - '!public/js/**'
+        - '!public/favicon.ico'
+        - '!public/robots.txt'
+        - '!database/*.sqlite'
+        - '!.build/**'
+        - '!.serverless/**'
+
+plugins:
+    - ./vendor/bref/bref
+    - serverless-lift
+
+resources:
+    Description: WaybillSafe, a Warden + Kobo sample app (sandbox, fake data)
+    Resources:
+        # Static files (CSS, fonts, built assets) are served from this bucket by CloudFront, never by PHP.
+        AssetsBucket:
+            Type: AWS::S3::Bucket
+            Properties:
+                PublicAccessBlockConfiguration:
+                    BlockPublicAcls: true
+                    BlockPublicPolicy: true
+                    IgnorePublicAcls: true
+                    RestrictPublicBuckets: true
+                BucketEncryption:
+                    ServerSideEncryptionConfiguration:
+                        -   ServerSideEncryptionByDefault:
+                                SSEAlgorithm: AES256
+        AssetsBucketPolicy:
+            Type: AWS::S3::BucketPolicy
+            Properties:
+                Bucket:
+                    Ref: AssetsBucket
+                PolicyDocument:
+                    Statement:
+                        -   Effect: Allow
+                            Principal:
+                                Service: cloudfront.amazonaws.com
+                            Action: s3:GetObject
+                            Resource:
+                                Fn::Join: ['', [{'Fn::GetAtt': [AssetsBucket, Arn]}, '/*']]
+                            Condition:
+                                StringEquals:
+                                    AWS:SourceArn:
+                                        Fn::Join: ['', ['arn:aws:cloudfront::', {Ref: 'AWS::AccountId'}, ':distribution/', {Ref: Cdn}]]
+                        -   Effect: Deny
+                            Principal: '*'
+                            Action: s3:*
+                            Resource:
+                                - Fn::GetAtt: [AssetsBucket, Arn]
+                                - Fn::Join: ['', [{'Fn::GetAtt': [AssetsBucket, Arn]}, '/*']]
+                            Condition:
+                                Bool:
+                                    aws:SecureTransport: 'false'
+        AssetsOriginAccess:
+            Type: AWS::CloudFront::OriginAccessControl
+            Properties:
+                OriginAccessControlConfig:
+                    Name:
+                        Fn::Join: ['-', [{Ref: 'AWS::StackName'}, assets]]
+                    OriginAccessControlOriginType: s3
+                    SigningBehavior: always
+                    SigningProtocol: sigv4
+        # A Function URL refuses a foreign Host header, so the viewer's Host travels in X-Forwarded-Host instead.
+        ForwardHostFunction:
+            Type: AWS::CloudFront::Function
+            Properties:
+                Name:
+                    Fn::Join: ['-', [{Ref: 'AWS::StackName'}, forward-host]]
+                AutoPublish: true
+                FunctionConfig:
+                    Comment: Sets X-Forwarded-Host from the viewer Host
+                    Runtime: cloudfront-js-2.0
+                FunctionCode: |
+                    function handler(event) {
+                        var r = event.request;
+                        r.headers['x-forwarded-host'] = { value: r.headers.host.value };
+                        return r;
+                    }
+        Cdn:
+            Type: AWS::CloudFront::Distribution
+            Properties:
+                DistributionConfig:
+                    Enabled: true
+                    Comment: WaybillSafe
+                    HttpVersion: http2and3
+                    IPV6Enabled: true
+                    PriceClass: PriceClass_100
+                    Origins:
+                        -   Id: web
+                            DomainName:
+                                Fn::Select:
+                                    - 2
+                                    -   Fn::Split:
+                                            - /
+                                            -   Fn::GetAtt: [WebLambdaFunctionUrl, FunctionUrl]
+                            CustomOriginConfig:
+                                OriginProtocolPolicy: https-only
+                                OriginSSLProtocols: [TLSv1.2]
+                                OriginReadTimeout: 60
+                                OriginKeepaliveTimeout: 5
+                        -   Id: assets
+                            DomainName:
+                                Fn::GetAtt: [AssetsBucket, RegionalDomainName]
+                            OriginAccessControlId:
+                                Fn::GetAtt: [AssetsOriginAccess, Id]
+                            S3OriginConfig:
+                                OriginAccessIdentity: ''
+                    # PHP: never cached, every viewer header except Host forwarded (managed policies: CachingDisabled and
+                    # AllViewerExceptHostHeader), HTTPS only (plain HTTP gets a 403, never a redirect).
+                    DefaultCacheBehavior:
+                        TargetOriginId: web
+                        ViewerProtocolPolicy: https-only
+                        AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+                        CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+                        OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+                        Compress: true
+                        FunctionAssociations:
+                            -   EventType: viewer-request
+                                FunctionARN:
+                                    Fn::GetAtt: [ForwardHostFunction, FunctionMetadata.FunctionARN]
+                    # Static files: the assets bucket, cached (managed policy CachingOptimized).
+                    CacheBehaviors:
+                        -   PathPattern: /build/*
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
+                        -   PathPattern: /fonts/*
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
+                        -   PathPattern: /css/*
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
+                        -   PathPattern: /js/*
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
+                        -   PathPattern: /favicon.ico
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
+                        -   PathPattern: /robots.txt
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
+    Outputs:
+        CdnDomain:
+            Description: The public address, without https:// (APP_URL is https:// plus this)
+            Value:
+                Fn::GetAtt: [Cdn, DomainName]
+        AssetsBucketName:
+            Description: Where bin/deploy syncs public/ (css, fonts, js, favicon, robots.txt)
+            Value:
+                Ref: AssetsBucket

@@ -3,5 +3,8 @@
     "private": true,
     "type": "module",
     "scripts": {},
-    "devDependencies": {}
+    "devDependencies": {
+        "osls": "3.81.0",
+        "serverless-lift": "1.38.0"
+    }
 }

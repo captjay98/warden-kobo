@@ -15,6 +15,10 @@ return [
 
     // The in-app agent (design 11): provider chosen by configuration, never by code (R15.5, R15.6).
     'agent' => [
+        // `http`: a chat-completions endpoint (local, tests, the Playwright mock agent). `bedrock`: Amazon Nova 2 Lite on Bedrock
+        // through the Converse API with the Lambda role (design 11, task 11.6a).
+        'driver' => (string) env('AGENT_DRIVER', 'http'),
+        'region' => (string) (env('AGENT_REGION') ?: env('AWS_REGION', 'us-east-1')),
         'api_key' => (string) env('AGENT_API_KEY', ''),
         'api_url' => (string) env('AGENT_API_URL', ''),
         'model' => (string) env('AGENT_MODEL', ''),

@@ -1,6 +1,6 @@
 /*
  * InputRun look ("clean and quiet"): the --wk-* token contract of design 18.1, with values from the :root of
- * docs/ui/mocks/input-run.html (light theme only). App-only tokens are --ir-*. Package components read only --wk-*.
+ * docs/ui/mocks/input-run.html (light), and its :root[data-theme="dark"] block (dark). App-only tokens are --ir-*. Package components read only --wk-*.
  * Red is for blocked and rejected only; Hanken Grotesk throughout, JetBrains Mono for amounts, codes and accounts.
  */
 
@@ -45,9 +45,94 @@
   --ir-on-brand: #ffffff;
   --ir-bubble: #e9eeeb;
   --ir-brand-ink: #0d3d28;
+  --ir-backdrop: #e6eae8;
+  --ir-raised: #ffffff;
+  --ir-overlay: #ffffff;
+  --ir-faint: #55615b;
+  --ir-brand-line: #14573a;
+  --ir-danger-line: #b3261e;
+  --ir-card-line: #dde3df;
+  --ir-ghost-bg: #ffffff;
   --ir-radius-sm: 8px;
   --ir-tap: 52px;
   --ir-t-xs: 12px; --ir-t-sm: 14px; --ir-t-md: 16px; --ir-t-lg: 20px; --ir-t-xl: 28px; --ir-t-code: 44px;
   --ir-s1: 4px; --ir-s2: 8px; --ir-s3: 12px; --ir-s4: 16px; --ir-s5: 20px; --ir-s6: 24px; --ir-s8: 32px;
   color-scheme: light;
+}
+
+/*
+ * Dark theme: designed, not inverted (docs/ui/screens.md "Dark mode"). It follows the system setting by default (the media
+ * block, used when no theme was chosen) and a manual choice is remembered by /js/ir-theme.js, which sets data-theme.
+ * The two blocks below must stay identical; a test compares them.
+ */
+:root[data-theme="dark"] {
+  /* Elevation by lightness: backdrop < ground (--wk-bg) < card (--wk-surface) < raised < overlay. Near-true greys, no green cast. */
+  --ir-backdrop: #0a0b0b;
+  --wk-bg: #121413;
+  --wk-surface: #1a1c1b;
+  --ir-raised: #232625;
+  --ir-overlay: #2b2f2d;
+  /* Text is one white at 92 / 68 / 48 percent, written as the opaque grey it makes on the ground so contrast can be checked. */
+  --wk-ink: #ececec;
+  --wk-muted: #b3b3b3;
+  --ir-faint: #818181;
+  --wk-line: rgba(255, 255, 255, 0.08);
+  --ir-card-line: transparent;
+  --ir-ghost-bg: transparent;
+
+  /* Green and red become tonal containers with a soft foreground; only the primary action stays a solid fill, with dark text. */
+  --wk-brand: #7fd0a8;
+  --wk-brand-soft: #17281f;
+  --wk-accent: #97dcb8;
+  --wk-accent-soft: #232625;
+  --wk-ok: #7fd0a8;
+  --wk-ok-soft: #17281f;
+  --wk-warn: #b3b3b3;
+  --wk-warn-soft: #232625;
+  --wk-danger: #f4a29b;
+  --wk-danger-soft: #2e1c1b;
+  --ir-brand-line: rgba(127, 208, 168, 0.38);
+  --ir-danger-line: rgba(244, 162, 155, 0.38);
+  --wk-focus-ring: 3px solid #7fd0a8;
+  --ir-on-brand: #06130c;
+  --ir-bubble: #242826;
+  --ir-brand-ink: #97dcb8;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    /* Elevation by lightness: backdrop < ground (--wk-bg) < card (--wk-surface) < raised < overlay. Near-true greys, no green cast. */
+    --ir-backdrop: #0a0b0b;
+    --wk-bg: #121413;
+    --wk-surface: #1a1c1b;
+    --ir-raised: #232625;
+    --ir-overlay: #2b2f2d;
+    /* Text is one white at 92 / 68 / 48 percent, written as the opaque grey it makes on the ground so contrast can be checked. */
+    --wk-ink: #ececec;
+    --wk-muted: #b3b3b3;
+    --ir-faint: #818181;
+    --wk-line: rgba(255, 255, 255, 0.08);
+    --ir-card-line: transparent;
+    --ir-ghost-bg: transparent;
+
+    /* Green and red become tonal containers with a soft foreground; only the primary action stays a solid fill, with dark text. */
+    --wk-brand: #7fd0a8;
+    --wk-brand-soft: #17281f;
+    --wk-accent: #97dcb8;
+    --wk-accent-soft: #232625;
+    --wk-ok: #7fd0a8;
+    --wk-ok-soft: #17281f;
+    --wk-warn: #b3b3b3;
+    --wk-warn-soft: #232625;
+    --wk-danger: #f4a29b;
+    --wk-danger-soft: #2e1c1b;
+    --ir-brand-line: rgba(127, 208, 168, 0.38);
+    --ir-danger-line: rgba(244, 162, 155, 0.38);
+    --wk-focus-ring: 3px solid #7fd0a8;
+    --ir-on-brand: #06130c;
+    --ir-bubble: #242826;
+    --ir-brand-ink: #97dcb8;
+    color-scheme: dark;
+  }
 }

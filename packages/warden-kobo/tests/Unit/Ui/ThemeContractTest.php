@@ -57,3 +57,26 @@ it('checks both real apps theme.css when they exist', function () {
     }
     expect(ThemeContract::sharedLook($css[0], $css[1]))->toBe([]);
 });
+
+// Dark theme (InputRun 18A.1 fix): dark overrides live in the same theme.css, and must not change what the light helpers read.
+function wkWithDark(): string
+{
+    return wkFullTheme(['--wk-bg' => '#ffffff'])
+        .':root[data-theme="dark"]{--wk-bg:#121413;--ir-extra:#000000;}'
+        .'@media (prefers-color-scheme: dark){:root:not([data-theme]){--wk-bg:#121413;--ir-extra:#000000;}}';
+}
+
+it('reads the light values only, whatever dark blocks follow', function () {
+    expect(ThemeContract::values(wkWithDark())['--wk-bg'])->toBe('#ffffff')
+        ->and(ThemeContract::missing(wkWithDark()))->toBe([]);
+});
+
+it('reads the dark overrides from the explicit dark block', function () {
+    expect(ThemeContract::darkValues(wkWithDark()))->toBe(['--wk-bg' => '#121413', '--ir-extra' => '#000000'])
+        ->and(ThemeContract::darkValues(wkFullTheme()))->toBe([]);
+});
+
+it('reads the system-default dark block separately', function () {
+    expect(ThemeContract::systemDarkValues(wkWithDark()))->toBe(['--wk-bg' => '#121413', '--ir-extra' => '#000000'])
+        ->and(ThemeContract::systemDarkValues(wkFullTheme()))->toBe([]);
+});

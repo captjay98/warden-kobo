@@ -46,7 +46,7 @@ it('with no key it says so plainly, disables the form and shows nothing made up'
 
     $c = Livewire::actingAs($judge)->test(AgentChat::class);
 
-    $c->assertSee('No AI key is configured on this server, so the agent is off.')->assertSeeHtml('disabled');
+    $c->assertSee('No AI model is available on this server, so the agent is off.')->assertSeeHtml('disabled');
     $c->set('request', 'hello')->call('send');
     expect(DB::table('agent_messages')->count())->toBe(0);
 });

@@ -44,6 +44,7 @@
             </p>
             @if ($error !== null) <p class="ir-error" role="alert">{{ $error }}</p> @endif
             <button type="submit" class="ir-button" @disabled(! $balanced)>Pay out this split</button>
+            <x-wk::waking-up target="resolve" class="ir-muted" />
         </form>
     @endif
 </div>

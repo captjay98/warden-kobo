@@ -25,6 +25,7 @@
             </div>
             @if ($error !== null) <p class="ir-error" role="alert">{{ $error }}</p> @endif
             <button type="submit" class="ir-button">Record dispatch</button>
+            <x-wk::waking-up target="submit" class="ir-muted" />
         </form>
     @endif
 </div>

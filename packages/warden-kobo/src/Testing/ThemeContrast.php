@@ -16,9 +16,10 @@ final class ThemeContrast
     public const MIN_TEXT = 4.5;
 
     /** @return list<string> one message per failing or unresolvable pair; empty when the theme passes */
-    public static function failures(string $css, bool $brandIsFill): array
+    public static function failures(string $css, bool $brandIsFill, bool $dark = false): array
     {
-        $tokens = ThemeContract::values($css);
+        // `dark: true` checks the pairs as the dark theme overrides them (the light values fill any token it leaves alone).
+        $tokens = $dark ? ThemeContract::darkValues($css) + ThemeContract::values($css) : ThemeContract::values($css);
         $pairs = [
             ['--wk-ink', '--wk-bg'], ['--wk-ink', '--wk-surface'], ['--wk-muted', '--wk-surface'],
             ['--wk-ok', '--wk-ok-soft'], ['--wk-warn', '--wk-warn-soft'], ['--wk-danger', '--wk-danger-soft'],
