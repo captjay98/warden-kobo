@@ -16,6 +16,10 @@ final class WorkspaceFromSession
     {
         $workspaceId = $request->user()?->workspace_id;
         if ($workspaceId === null) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Sign in first.'], 401);
+            }
+
             return redirect()->guest(route('warden-kobo.judge.login'));
         }
         $previous = CurrentWorkspace::id();

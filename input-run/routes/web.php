@@ -14,13 +14,14 @@ use App\Livewire\OrderApproval;
 use App\Livewire\OrderTracking;
 use App\Http\Controllers\ProofPhotoController;
 use Illuminate\Support\Facades\Route;
+use WardenKobo\Http\Middleware\RefuseBearerOnApproval;
 use WardenKobo\Http\Middleware\WorkspaceFromSession;
 
 Route::view('/', 'home')->name('home');
 
 // Every order screen belongs to the signed-in judge's workspace (R16.1). The approval link needs the farmer's session
 // too (R20.25): a visitor who is not signed in is sent to sign in and comes back here.
-Route::middleware(WorkspaceFromSession::class)->group(function () {
+Route::middleware([RefuseBearerOnApproval::class, WorkspaceFromSession::class])->group(function () {
     Route::get('/chat', AgentChat::class)->name('chat');
     Route::get('/o/{token}', OrderApproval::class)->name('orders.show');
     Route::get('/orders/{ref}/dispatch', MillDispatch::class)->name('orders.dispatch');
