@@ -12,6 +12,7 @@ use App\Livewire\ResolverPanel;
 use App\Livewire\SellerCollection;
 use App\Livewire\DispatchProof;
 use App\Livewire\DealApproval;
+use App\Livewire\DealTracking;
 use Illuminate\Support\Facades\Route;
 use WardenKobo\Http\Middleware\WorkspaceFromSession;
 
@@ -28,5 +29,6 @@ Route::middleware(WorkspaceFromSession::class)->group(function () {
     Route::get('/deals/{ref}/return', OriginReturn::class)->name('deals.return');
     Route::get('/deals/{ref}/collect', SellerCollection::class)->name('deals.collect');
     Route::get('/deals/{ref}/resolve', ResolverPanel::class)->name('deals.resolve');
+    Route::get('/deals/{ref}', DealTracking::class)->name('deals.track');
     Route::get('/proofs/{proof}/photo', ProofPhotoController::class)->middleware('signed')->whereNumber('proof')->name('proofs.photo');
 });

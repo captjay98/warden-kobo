@@ -78,6 +78,8 @@ final class WardenKoboServiceProvider extends ServiceProvider
         if (class_exists(\Livewire\Livewire::class)) {
             \Livewire\Livewire::component('wk-code-reveal', \WardenKobo\Livewire\CodeReveal::class);
             \Livewire\Livewire::component('wk-console-state', \WardenKobo\Livewire\ConsoleState::class);
+            // Livewire's update requests re-run this, so every component action stays inside the judge's workspace.
+            \Livewire\Livewire::addPersistentMiddleware([\WardenKobo\Http\Middleware\WorkspaceFromSession::class]);
         }
 
         if ($this->app->runningInConsole()) {

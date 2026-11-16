@@ -25,7 +25,10 @@ final class Engine
 
     public function workspaceId(): int
     {
-        return CurrentWorkspace::id() ?? throw new RuntimeException('No current workspace: sign in first.');
+        // The middleware sets it per request; a Livewire update or a console call falls back to the signed-in user's own.
+        $id = CurrentWorkspace::id() ?? auth()->user()?->workspace_id;
+
+        return $id !== null ? (int) $id : throw new RuntimeException('No current workspace: sign in first.');
     }
 
     public function clock(): Clock

@@ -18,12 +18,13 @@ final class WorkspaceFromSession
         if ($workspaceId === null) {
             return redirect()->guest(route('warden-kobo.judge.login'));
         }
+        $previous = CurrentWorkspace::id();
         CurrentWorkspace::set((int) $workspaceId);
 
         try {
             return $next($request);
         } finally {
-            CurrentWorkspace::clear();
+            $previous === null ? CurrentWorkspace::clear() : CurrentWorkspace::set($previous);
         }
     }
 }
