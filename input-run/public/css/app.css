@@ -147,3 +147,5 @@ a { color: var(--wk-brand); }
   .wk-console__side { grid-template-rows: none; }
   .ir-console-main { padding: var(--ir-s2); }
 }
+
+.wk-console__codes { margin: 0; padding: var(--ir-s2) var(--ir-s3); border: 1px solid var(--wk-brand); border-radius: var(--wk-radius); display: flex; flex-wrap: wrap; gap: var(--ir-s3); align-items: center; }

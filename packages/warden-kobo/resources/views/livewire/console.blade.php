@@ -57,6 +57,15 @@
         <p class="wk-console__notice" role="alert">{{ $notice }}</p>
     @endif
 
+    @if ($dealId !== null)
+        {{-- R19.5, R7.4: the codes the buyer revealed in this tab, kept in memory only. A reload, or any state other than "arrived", clears them. --}}
+        <p id="wk-codes-note" class="wk-console__codes" x-data x-show="$store.wkCodes && $store.wkCodes.get({{ $dealId }})" x-cloak>
+            Buyer's codes, shown in this browser tab only:
+            <span>Release <b class="wk-mono" x-text="$store.wkCodes.get({{ $dealId }})?.release"></b></span>
+            <span>Reject <b class="wk-mono" x-text="$store.wkCodes.get({{ $dealId }})?.reject"></b></span>
+        </p>
+    @endif
+
     <nav id="wk-drawer-bar" class="wk-console__bar" aria-label="Drawers">
         <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'sms'" x-on:click="drawer = drawer === 'sms' ? null : 'sms'; $wire.openSms()">SMS inbox</button>
         <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'time'" x-on:click="drawer = drawer === 'time' ? null : 'time'">Time Machine</button>

@@ -7,6 +7,7 @@
     <title>{{ $title ?? 'InputRun' }}</title>
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/app.css">
+    <script src="/wk/wk-codes.js"></script>
     @livewireStyles
 </head>
 <body>
