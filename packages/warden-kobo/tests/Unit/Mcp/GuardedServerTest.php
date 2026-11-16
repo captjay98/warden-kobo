@@ -5,7 +5,7 @@ declare(strict_types=1);
 use WardenKobo\Mcp\Context\ToolContext;
 use WardenKobo\Mcp\Input\Field;
 use WardenKobo\Mcp\McpRegistry;
-use WardenKobo\Mcp\RegisteredToolsCheck;
+use WardenKobo\Testing\RegisteredToolsCheck;
 use WardenKobo\Mcp\Servers\GuardedServer;
 use WardenKobo\Mcp\Tools\DraftTool;
 use WardenKobo\Mcp\Tools\ReadTool;

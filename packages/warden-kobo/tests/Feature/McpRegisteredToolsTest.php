@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use WardenKobo\Mcp\McpRegistry;
-use WardenKobo\Mcp\RegisteredToolsCheck;
+use WardenKobo\Testing\RegisteredToolsCheck;
 use WardenKobo\Tests\Support\LedgerSeed;
 
 // 9B.2 (c), (d): the registered-tools check, its deliberately bad fake, and the append-only audit table.

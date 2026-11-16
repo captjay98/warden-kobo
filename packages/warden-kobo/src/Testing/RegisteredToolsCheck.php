@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace WardenKobo\Mcp;
+namespace WardenKobo\Testing;
 
 /**
  * Pure checks over a server's registered tools (design 19.10c). A tool descriptor is
