@@ -41,6 +41,9 @@
         }
     },
     "scripts": {
+        "css": [
+            "@php -r \"@mkdir('public/css'); copy('resources/css/theme.css', 'public/css/theme.css'); copy('resources/css/app.css', 'public/css/app.css');\""
+        ],
         "setup": [
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",

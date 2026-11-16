@@ -1,0 +1,58 @@
+/*
+ * WaybillSafe look ("waybill"): the --wk-* token contract of design 18.1, with values from the :root of
+ * docs/ui/mocks/waybill-safe.html (light theme only). App-only tokens are --wb-*. Package components read only --wk-*.
+ */
+
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/barlow-latin-400.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/barlow-latin-600.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/barlow-latin-700.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/barlow-condensed-latin-600.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/barlow-condensed-latin-700.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/ibm-plex-mono-latin-400.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/ibm-plex-mono-latin-600.woff2) format("woff2"); }
+
+:root {
+  /* surface */
+  --wk-bg: #f5f6f7;
+  --wk-surface: #ffffff;
+  --wk-line: #e2e5e8;
+  --wk-ink: #15171a;
+  --wk-muted: #5a6068;
+
+  /* brand and accent: chrome yellow is only ever a fill under black text */
+  --wk-brand: #ffc20e;
+  --wk-brand-soft: #fff6d6;
+  --wk-accent: #1a1c1f;
+  --wk-accent-soft: #e6e8ea;
+
+  /* status */
+  --wk-ok: #0a6b3a;
+  --wk-ok-soft: #e3f4ea;
+  --wk-warn: #7a5a00;
+  --wk-warn-soft: #fff6d6;
+  --wk-danger: #c4122f;
+  --wk-danger-soft: #fdebee;
+
+  /* type */
+  --wk-font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --wk-font-body: "Barlow", system-ui, sans-serif;
+  --wk-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* shape */
+  --wk-radius: 12px;
+  --wk-focus-ring: 3px solid #15171a;
+
+  /* app-only (WaybillSafe) */
+  --wb-radius-sm: 8px;
+  --wb-board: #1a1c1f;
+  --wb-board-2: #212326;
+  --wb-board-line: #34373b;
+  --wb-board-text: #eceef0;
+  --wb-board-muted: #a6adb5;
+  --wb-edge: #d3d7db;
+  --wb-tap: 56px;
+  --wb-t-xs: 13px; --wb-t-sm: 14px; --wb-t-md: 16px; --wb-t-lg: 20px; --wb-t-xl: 28px; --wb-t-2xl: 40px; --wb-t-code: 52px;
+  --wb-s1: 4px; --wb-s2: 8px; --wb-s3: 12px; --wb-s4: 16px; --wb-s5: 20px; --wb-s6: 24px; --wb-s8: 32px;
+  --wb-shadow: 0 1px 2px rgba(21, 23, 26, .06), 0 6px 18px rgba(21, 23, 26, .08);
+  color-scheme: light;
+}
