@@ -1,0 +1,53 @@
+/*
+ * InputRun look ("clean and quiet"): the --wk-* token contract of design 18.1, with values from the :root of
+ * docs/ui/mocks/input-run.html (light theme only). App-only tokens are --ir-*. Package components read only --wk-*.
+ * Red is for blocked and rejected only; Hanken Grotesk throughout, JetBrains Mono for amounts, codes and accounts.
+ */
+
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/hanken-grotesk-latin-400.woff2) format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/hanken-grotesk-latin-600.woff2) format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/hanken-grotesk-latin-700.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/jetbrains-mono-latin-400.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/jetbrains-mono-latin-600.woff2) format("woff2"); }
+
+:root {
+  /* surface */
+  --wk-bg: #f5f7f6;
+  --wk-surface: #ffffff;
+  --wk-line: #dde3df;
+  --wk-ink: #111a16;
+  --wk-muted: #55615b;
+
+  /* brand and accent: deep green is the go colour, used as text on light and as a fill under white text */
+  --wk-brand: #14573a;
+  --wk-brand-soft: #e6f1ea;
+  --wk-accent: #0d3d28;
+  --wk-accent-soft: #e9eeeb;
+
+  /* status: green for go, neutral for waiting, red only for blocked and rejected */
+  --wk-ok: #14573a;
+  --wk-ok-soft: #e6f1ea;
+  --wk-warn: #3d4a43;
+  --wk-warn-soft: #e9eeeb;
+  --wk-danger: #b3261e;
+  --wk-danger-soft: #fbeceb;
+
+  /* type */
+  --wk-font-display: "Hanken Grotesk", system-ui, sans-serif;
+  --wk-font-body: "Hanken Grotesk", system-ui, sans-serif;
+  --wk-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* shape */
+  --wk-radius: 12px;
+  --wk-focus-ring: 3px solid #14573a;
+
+  /* app-only (InputRun) */
+  --ir-on-brand: #ffffff;
+  --ir-bubble: #e9eeeb;
+  --ir-brand-ink: #0d3d28;
+  --ir-radius-sm: 8px;
+  --ir-tap: 52px;
+  --ir-t-xs: 12px; --ir-t-sm: 14px; --ir-t-md: 16px; --ir-t-lg: 20px; --ir-t-xl: 28px; --ir-t-code: 44px;
+  --ir-s1: 4px; --ir-s2: 8px; --ir-s3: 12px; --ir-s4: 16px; --ir-s5: 20px; --ir-s6: 24px; --ir-s8: 32px;
+  color-scheme: light;
+}

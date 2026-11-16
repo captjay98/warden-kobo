@@ -1,0 +1,70 @@
+/* InputRun layout and components. Colours come only from theme.css tokens; no literal colour appears here. */
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--wk-bg); color: var(--wk-ink); font-family: var(--wk-font-body); font-size: var(--ir-t-md); line-height: 1.5; }
+h1, h2, h3 { font-family: var(--wk-font-display); font-weight: 700; line-height: 1.2; margin: 0; }
+h1 { font-size: var(--ir-t-xl); }
+h2 { font-size: var(--ir-t-lg); }
+p { margin: 0; }
+a { color: var(--wk-brand); }
+:focus-visible { outline: var(--wk-focus-ring); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wk-mono { font-family: var(--wk-font-mono); }
+
+.ir-app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: var(--wk-bg); }
+.ir-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--ir-s3); padding: var(--ir-s3) var(--ir-s4); background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); }
+.ir-bar__brand { min-height: 44px; display: flex; align-items: center; gap: var(--ir-s2); font-weight: 700; font-size: var(--ir-t-lg); color: var(--wk-ink); text-decoration: none; }
+.ir-bar__logo { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--ir-radius-sm); background: var(--wk-brand-soft); color: var(--wk-brand); border: 1px solid var(--wk-brand); }
+.ir-bar__link { color: var(--wk-ink); font-size: var(--ir-t-sm); min-height: 44px; display: inline-flex; align-items: center; }
+.ir-main { flex: 1; padding: var(--ir-s4); display: grid; gap: var(--ir-s4); align-content: start; }
+.ir-stack { display: grid; gap: var(--ir-s3); }
+.ir-muted { color: var(--wk-muted); font-size: var(--ir-t-sm); }
+.ir-card { background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); padding: var(--ir-s4); display: grid; gap: var(--ir-s3); }
+.ir-card--stop { border-color: var(--wk-danger); }
+.ir-footer { font-size: var(--ir-t-xs); color: var(--wk-muted); text-align: center; padding: var(--ir-s3) var(--ir-s4); border-top: 1px solid var(--wk-line); background: var(--wk-surface); display: grid; gap: 2px; }
+.ir-label { font-size: var(--ir-t-xs); font-weight: 600; color: var(--wk-muted); text-transform: uppercase; letter-spacing: .04em; }
+.ir-money { display: flex; justify-content: space-between; gap: var(--ir-s3); }
+.ir-money--total { font-weight: 700; font-size: var(--ir-t-lg); border-top: 1px solid var(--wk-line); padding-top: var(--ir-s2); }
+.ir-banner { background: var(--wk-brand-soft); border: 1px solid var(--wk-brand); border-radius: var(--wk-radius); padding: var(--ir-s3) var(--ir-s4); color: var(--wk-ink); }
+.ir-list { margin: 0; padding-left: var(--ir-s5); display: grid; gap: var(--ir-s2); }
+
+/* forms */
+.ir-form, .wk-form { display: grid; gap: var(--ir-s3); }
+.ir-field { display: grid; gap: var(--ir-s1); }
+.ir-field label, .wk-form label { font-weight: 600; font-size: var(--ir-t-sm); }
+.ir-field input, .ir-field select, .ir-field textarea, .wk-form input { min-height: var(--ir-tap); padding: 0 var(--ir-s3); font: inherit; color: var(--wk-ink); background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); width: 100%; }
+.ir-field textarea { padding: var(--ir-s3); min-height: 96px; resize: vertical; }
+.ir-field input[type=file] { padding: var(--ir-s3); }
+.ir-check { display: flex; align-items: center; gap: var(--ir-s3); min-height: 44px; }
+.ir-check input { width: 24px; height: 24px; }
+.ir-error, .wk-error { color: var(--wk-danger); font-size: var(--ir-t-sm); }
+
+/* buttons: one primary per screen; green fill under white text */
+.ir-button, .wk-button { min-height: var(--ir-tap); padding: 0 var(--ir-s5); border-radius: var(--wk-radius); border: 1px solid var(--wk-brand); background: var(--wk-brand); color: var(--ir-on-brand); font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: var(--ir-s2); text-decoration: none; width: 100%; }
+.ir-button:hover { background: var(--ir-brand-ink); }
+.ir-button--secondary { background: var(--wk-surface); color: var(--wk-brand); }
+.ir-button--secondary:hover { background: var(--wk-brand-soft); }
+.ir-button[disabled] { opacity: .5; cursor: not-allowed; }
+.wk-judge h1 { margin: 0; }
+.wk-judge a { color: var(--wk-brand); display: inline-flex; align-items: center; min-height: 44px; }
+
+/* chat (F1) */
+.ir-chat { display: grid; gap: var(--ir-s3); }
+.ir-bubble { justify-self: end; max-width: 85%; background: var(--ir-bubble); border-radius: var(--wk-radius); padding: var(--ir-s3) var(--ir-s4); }
+.ir-agent { display: grid; gap: var(--ir-s1); }
+.ir-step { color: var(--wk-muted); font-size: var(--ir-t-sm); display: flex; align-items: center; gap: var(--ir-s2); }
+.ir-meter { height: 8px; border-radius: 999px; background: var(--wk-line); overflow: hidden; }
+.ir-meter > span { display: block; height: 100%; background: var(--wk-brand); }
+.ir-payee { background: var(--wk-brand-soft); border-radius: var(--ir-radius-sm); padding: var(--ir-s3); }
+
+/* code cards: label and icon say which code it is; colour is only a second signal */
+.ir-codes { display: grid; gap: var(--ir-s3); }
+.ir-code-input { font-size: var(--ir-t-code); letter-spacing: .3em; text-align: center; font-family: var(--wk-font-mono); }
+.ir-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--ir-s2); }
+.ir-keypad button { min-height: 56px; font: inherit; font-size: var(--ir-t-lg); font-weight: 600; background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); cursor: pointer; }
+.ir-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ir-s3); }
+.ir-account { border: 1px solid var(--wk-line); border-radius: var(--ir-radius-sm); padding: var(--ir-s3); display: grid; gap: var(--ir-s1); }
+.ir-account--new { border-color: var(--wk-danger); background: var(--wk-danger-soft); }
+.ir-account--old { background: var(--wk-brand-soft); }
+
+@media (max-width: 380px) { .ir-main { padding: var(--ir-s3); } .ir-two { grid-template-columns: 1fr; } }
