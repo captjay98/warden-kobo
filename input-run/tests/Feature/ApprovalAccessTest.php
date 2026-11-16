@@ -45,3 +45,12 @@ it('the approve action is a Livewire POST that needs the CSRF token (the page ca
 
     $this->actingAs($judge)->get('/o/'.$draft->token)->assertOk()->assertSee('csrf-token', false);
 });
+
+it('a cancelled or replaced order shows no approve button, only why', function () {
+    $judge = Judge::make();
+    Judge::enter($judge);
+    $draft = Orders::draft();
+    app(WardenKobo\Workspace\Engine::class)->warden()->cancelDraft($draft, 'agent', 'c1');
+
+    $this->actingAs($judge)->get('/o/'.$draft->token)->assertOk()->assertSee('cancelled or replaced')->assertDontSee('Approve this exact order');
+});

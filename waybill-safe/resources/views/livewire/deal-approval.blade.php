@@ -28,7 +28,9 @@
         </div>
     </section>
 
-    @if ($funded)
+    @if ($cancelled)
+        <p class="wb-card wb-card--stop" role="status"><x-wk::status-chip kind="blocked" label="Cancelled" /> This deal link was cancelled, so nothing can be paid on it. Ask the vendor for a new link.</p>
+    @elseif ($funded)
         <section class="wb-card" aria-live="polite">
             <x-wk::status-chip kind="paid" label="Held" />
             <h1>Your {{ $naira($payload['total_minor']) }} is held</h1>

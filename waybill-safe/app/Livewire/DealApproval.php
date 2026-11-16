@@ -78,6 +78,7 @@ final class DealApproval extends Component implements NextStep
         return view('livewire.deal-approval', [
             'draft' => $draft,
             'payload' => $payload,
+            'cancelled' => $status !== null && $status['state'] === 'cancelled',
             'funded' => $status !== null && ! in_array($status['state'], ['drafted', 'cancelled'], true),
             'parks' => config('parks'),
             'rejectRefund' => PlainWords::legsFor(PayoutPlanner::projectDraft($payload, 'reject_returned'), 'buyer')[0] ?? 0,

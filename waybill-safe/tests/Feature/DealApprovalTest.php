@@ -11,6 +11,7 @@ use Tests\Support\Judge;
 use WardenKobo\Mcp\Context\DraftOrigin;
 use WardenKobo\Warden\Canonical;
 use WardenKobo\Workspace\CurrentWorkspace;
+use WardenKobo\Workspace\Engine;
 
 // 10.3 (R14.2, R5.2): the buyer sees the exact terms and fingerprint, and approving funds ₦155,000.
 
@@ -83,4 +84,12 @@ it('shows a client name with markup as text on B1 (R20.18)', function () {
     Livewire::actingAs($judge)->test(DealApproval::class, ['token' => $draft->token])
         ->assertSee('Drafted by your connected AI (&lt;img src=x onerror=alert(1)&gt;)', escape: false)
         ->assertDontSee('<img src=x', escape: false);
+});
+
+it('a cancelled deal link shows no pay button, only why', function () {
+    $judge = Judge::make();
+    $draft = wkDraftFor($judge);
+    app(Engine::class)->warden()->cancelDraft($draft, 'seller', 'c1');
+
+    $this->actingAs($judge)->get('/d/'.$draft->token)->assertOk()->assertSee('was cancelled')->assertDontSee('into hold');
 });

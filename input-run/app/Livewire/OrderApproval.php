@@ -82,6 +82,7 @@ final class OrderApproval extends Component implements NextStep
         return view('livewire.order-approval', [
             'draft' => $draft,
             'payload' => $payload,
+            'cancelled' => $status !== null && $status['state'] === 'cancelled',
             'funded' => $status !== null && ! in_array($status['state'], ['drafted', 'cancelled'], true),
             'parks' => $this->parks(),
             'rejectRefund' => PlainWords::legsFor(PayoutPlanner::projectDraft($payload, 'reject_returned'), 'buyer')[0] ?? 0,

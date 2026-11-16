@@ -27,7 +27,9 @@
         <p class="ir-muted">Delivered to the {{ $to['short'] ?? 'farm gate' }}.</p>
     </section>
 
-    @if ($funded)
+    @if ($cancelled)
+        <p class="ir-card ir-card--stop" role="status"><x-wk::status-chip kind="blocked" label="Cancelled" /> This order was cancelled or replaced, so nothing can be paid on this link. Ask your agent for the new link.</p>
+    @elseif ($funded)
         <section class="ir-card" aria-live="polite">
             <x-wk::status-chip kind="paid" label="Held" />
             <h2>Your {{ $naira($payload['total_minor']) }} is held</h2>

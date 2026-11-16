@@ -59,6 +59,7 @@ final class FarmGate extends Component
             'draft' => $draft,
             'deal' => $deal,
             'parks' => $this->parks(),
+            'ordered' => (int) collect($draft->payload['extras']['lines'] ?? [])->sum('qty'),
             'releaseSeller' => array_sum(PlainWords::legsFor($release, 'seller')),
             'releaseCarrier' => array_sum(PlainWords::legsFor($release, 'carrier')),
             'rejectBuyer' => PlainWords::for($reject, 'buyer', 'reject_returned'),
