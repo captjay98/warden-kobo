@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools\Concerns;
 
-use WardenKobo\Escrow\PlainWords;
 use WardenKobo\Mcp\Input\Field;
 use WardenKobo\Money\NairaFormatter;
 

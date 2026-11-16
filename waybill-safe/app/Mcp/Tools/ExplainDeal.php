@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use WardenKobo\Escrow\OutcomeExplainer;
+use WardenKobo\Queries\DealOutcomes;
 use WardenKobo\Mcp\Context\ToolContext;
 use WardenKobo\Mcp\Input\Field;
 use WardenKobo\Mcp\Tools\ReadTool;
@@ -30,6 +30,6 @@ final class ExplainDeal extends ReadTool
             return ToolResult::error('Not found.');
         }
 
-        return ToolResult::ok(['deal_ref' => $draft->ref, 'viewer' => 'seller', 'outcomes' => OutcomeExplainer::forPayload($draft->payload, 'seller')]);
+        return ToolResult::ok(['deal_ref' => $draft->ref, 'viewer' => 'seller', 'outcomes' => DealOutcomes::forPayload($draft->payload, 'seller')]);
     }
 }

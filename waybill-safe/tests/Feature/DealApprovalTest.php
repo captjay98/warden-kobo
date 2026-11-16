@@ -75,3 +75,12 @@ it('another workspace\'s link is not found', function () {
     $this->actingAs($b)->get('/d/'.$draft->token)->assertNotFound();
     $this->actingAs($a)->get('/d/'.$draft->token)->assertOk();
 });
+
+it('shows a client name with markup as text on B1 (R20.18)', function () {
+    $judge = Judge::make();
+    $draft = wkDraftFor($judge, DraftOrigin::Mcp, '<img src=x onerror=alert(1)>');
+
+    Livewire::actingAs($judge)->test(DealApproval::class, ['token' => $draft->token])
+        ->assertSee('Drafted by your connected AI (&lt;img src=x onerror=alert(1)&gt;)', escape: false)
+        ->assertDontSee('<img src=x', escape: false);
+});

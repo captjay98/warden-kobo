@@ -30,6 +30,9 @@ final class TokenToolContextFactory implements ToolContextFactory
         $clock = new WorkspaceClock(new SystemClock(), $offset);
         $gateway = DraftGateway::forWorkspace($workspaceId, $clock, $label, $tokenId, 'mcp:'.($tokenId ?? 0));
 
-        return new ToolContext($workspaceId, (int) $user->getAuthIdentifier(), $tokenId, (string) ($abilities[0] ?? ''), DraftOrigin::Mcp, $label, $gateway);
+        $ability = (string) ($abilities[0] ?? '');
+
+        // The server name is the ability without its prefix, so the audit row says which door was used.
+        return new ToolContext($workspaceId, (int) $user->getAuthIdentifier(), $tokenId, $ability, DraftOrigin::Mcp, $label, $gateway, (string) preg_replace('/^mcp:/', '', $ability));
     }
 }

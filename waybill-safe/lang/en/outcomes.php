@@ -34,6 +34,8 @@ return [
         'buyer_none' => 'You get nothing back; the parcel was not returned in time',
     ],
 
+    'origin' => ['mcp' => 'Drafted by your connected AI (:client)'],
+
     'nothing' => 'Nothing is paid to you in this outcome',
 
     'breakdown' => [

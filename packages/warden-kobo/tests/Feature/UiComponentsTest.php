@@ -123,3 +123,13 @@ it('no step is given in a terminal state', function () {
         }
     }
 });
+
+it('inspector shows the origin and the label line escaped (R20.18)', function () {
+    $hash = str_repeat('ab', 32);
+    $html = Blade::render('<x-wk::warden-inspector :inspection="$i" origin="mcp" :origin-line="$line" />', [
+        'line' => 'Drafted by your connected AI (<img src=x onerror=alert(1)>)',
+        'i' => ['payload_hash' => $hash, 'approved_hash' => $hash, 'checks' => []],
+    ]);
+
+    expect($html)->toContain('Origin:')->toContain('mcp')->toContain('&lt;img src=x onerror=alert(1)&gt;')->not->toContain('<img src=x');
+});

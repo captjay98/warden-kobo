@@ -5,7 +5,7 @@
 @endphp
 <div class="wb-stack">
     @if ($aiLabel !== null)
-        <p class="wb-banner">Drafted by your connected AI ({{ $aiLabel }})</p>
+        <p class="wb-banner">{{ __('outcomes.origin.mcp', ['client' => $aiLabel]) }}</p>
     @endif
 
     <section class="wb-ticket" aria-label="Waybill">

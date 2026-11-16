@@ -124,6 +124,8 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 
 **[live] 17 Nov.** 10B.2: `share_message`, `cancel_deal_link`, `explain_deal`, `get_deal_status`, `list_my_deals` and the shared `verify_ledger`. Two read-only package queries (`DraftLookup`, `DraftListQuery`) because the app boundary hook forbids touching the draft tables or models. V2 now builds its WhatsApp link through `ShareMessage`, the same builder as the tool, and a test compares them. Red first (class not found for all seven), then green on the first implementation. Not redone here: the cancel-versus-approve race, which 9B.3 already proves in separate processes; the tool adds no second path to it.
 
+**[live] 17 Nov.** 10B.3 (code done, screenshot still owed, so not ticked): `WaybillSafeServer` on `/mcp/waybill-safe` behind the 19.6 pipeline, golden list of nine tools, vendor-profile and deal-rules resources, `GuardedResource` so every resource read is audited, the `origin.mcp` lang line on B1 and an origin line on the inspector, both tested with `<img src=x onerror=alert(1)>`. The `mcp-draft-only` hook, run by hand over the files I wrote through the shell, flagged `ExplainDeal` for importing `WardenKobo\Escrow\OutcomeExplainer`; the tool now goes through a `DealOutcomes` query in the package. Same lesson as before: heredoc writes skip the hook, so run it by hand. The audit row showed an empty `server` until the token factory derived it from the ability.
+
 ## Next
 
 - Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).

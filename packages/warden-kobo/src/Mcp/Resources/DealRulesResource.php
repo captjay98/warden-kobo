@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace WardenKobo\Mcp\Resources;
 
-use Laravel\Mcp\Request;
-use Laravel\Mcp\Response;
-use Laravel\Mcp\Server\Resource;
+use WardenKobo\Mcp\Context\ToolContext;
 
 /** The deal rules as an MCP resource. Each app's server lists it with its own language namespace, sample and uri. */
-class DealRulesResource extends Resource
+class DealRulesResource extends GuardedResource
 {
     protected string $mimeType = 'text/markdown';
 
@@ -26,8 +24,8 @@ class DealRulesResource extends Resource
         return \WardenKobo\Queries\DealRules::build($this->sample, $this->namespace);
     }
 
-    public function handle(Request $request): Response
+    protected function read(ToolContext $context): string
     {
-        return Response::text($this->text());
+        return $this->text();
     }
 }
