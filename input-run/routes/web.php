@@ -2,12 +2,32 @@
 
 declare(strict_types=1);
 
+use App\Livewire\ArbiterPanel;
+use App\Livewire\DepotReturn;
+use App\Livewire\FarmGate;
+use App\Livewire\HaulageCode;
+use App\Livewire\HaulageJob;
+use App\Livewire\MillCollection;
+use App\Livewire\MillDispatch;
+use App\Livewire\OrderApproval;
+use App\Livewire\OrderTracking;
+use App\Http\Controllers\ProofPhotoController;
 use Illuminate\Support\Facades\Route;
 use WardenKobo\Http\Middleware\WorkspaceFromSession;
 
 Route::view('/', 'home')->name('home');
 
-// Every order screen belongs to the signed-in judge's workspace (R16.1).
+// Every order screen belongs to the signed-in judge's workspace (R16.1). The approval link needs the farmer's session
+// too (R20.25): a visitor who is not signed in is sent to sign in and comes back here.
 Route::middleware(WorkspaceFromSession::class)->group(function () {
-    //
+    Route::get('/o/{token}', OrderApproval::class)->name('orders.show');
+    Route::get('/orders/{ref}/dispatch', MillDispatch::class)->name('orders.dispatch');
+    Route::get('/orders/{ref}/job', HaulageJob::class)->name('orders.job');
+    Route::get('/orders/{ref}/gate', FarmGate::class)->name('orders.gate');
+    Route::get('/orders/{ref}/code', HaulageCode::class)->name('orders.code');
+    Route::get('/orders/{ref}/return', DepotReturn::class)->name('orders.return');
+    Route::get('/orders/{ref}/collect', MillCollection::class)->name('orders.collect');
+    Route::get('/orders/{ref}/resolve', ArbiterPanel::class)->name('orders.resolve');
+    Route::get('/orders/{ref}', OrderTracking::class)->name('orders.track');
+    Route::get('/proofs/{proof}/photo', ProofPhotoController::class)->middleware('signed')->whereNumber('proof')->name('proofs.photo');
 });

@@ -1,0 +1,52 @@
+@php
+    $to = $parks[$payload['locations']['destination']] ?? null;
+    $naira = fn (int $kobo): string => \WardenKobo\Money\NairaFormatter::forRole($kobo);
+    $percent = $limit > 0 ? min(100, intdiv($payload['total_minor'] * 100, $limit)) : 100;
+@endphp
+<div class="ir-stack">
+    @if ($aiLabel !== null)
+        <p class="ir-banner">{{ __('outcomes.origin.mcp', ['client' => $aiLabel]) }}</p>
+    @endif
+
+    <section class="ir-card" aria-label="Order">
+        <p class="ir-label">{{ $payload['extras']['catalog'] ?? config('inputrun.catalog_label') }}</p>
+        <h1>{{ $payload['extras']['mill'] ?? '' }}</h1>
+        <ul class="ir-list">
+            @foreach ($payload['extras']['lines'] ?? [] as $line)
+                <li>{{ $line['qty'] }} &times; {{ $line['name'] }} <span class="wk-mono">{{ $naira($line['unit_price_minor']) }}</span> each</li>
+            @endforeach
+        </ul>
+        <p class="ir-money"><span>Feed</span><span class="wk-mono">{{ $naira($payload['item']['amount_minor']) }}</span></p>
+        <p class="ir-money"><span>Delivery</span><span class="wk-mono">{{ $naira($payload['carrier_fee_minor']) }}</span></p>
+        <p class="ir-money ir-money--total"><span>You pay</span><span class="wk-mono">{{ $naira($payload['total_minor']) }}</span></p>
+        <div class="ir-meter" role="img" aria-label="{{ $naira($payload['total_minor']) }} of your {{ $naira($limit) }} limit"><span style="width: {{ $percent }}%"></span></div>
+        <p class="ir-muted">{{ $naira($payload['total_minor']) }} of your {{ $naira($limit) }} limit</p>
+        @if ($payee !== null)
+            <p class="ir-payee">Pays {{ $payload['extras']['mill'] ?? '' }} &middot; <span class="wk-mono">{{ $payee->bank }} {{ $payee->account_number_masked }}</span></p>
+        @endif
+        <p class="ir-muted">Delivered to the {{ $to['short'] ?? 'farm gate' }}.</p>
+    </section>
+
+    @if ($funded)
+        <section class="ir-card" aria-live="polite">
+            <x-wk::status-chip kind="paid" label="Held" />
+            <h2>Your {{ $naira($payload['total_minor']) }} is held</h2>
+            <p>The feed mill cannot touch it yet.</p>
+        </section>
+        <x-wk::next-step :step="$step" :now="$now" />
+    @else
+        <ol class="ir-list">
+            <li>Your money is <b>held</b>. The feed mill can't touch it yet.</li>
+            <li>At the farm gate, <b>count the bags</b> in front of the driver.</li>
+            <li>Right count? Give the driver the <b>release code</b>. Wrong or short? Give the <b>reject code</b> and get <span class="wk-mono">{{ $naira($rejectRefund) }}</span> back.</li>
+        </ol>
+        <p class="ir-muted">No dispatch within 24 hours? You get all {{ $naira($payload['total_minor']) }} back.</p>
+        @include('partials.return-fee-rule')
+        <p><x-wk::fingerprint :hash="$draft->payloadHash" /> <span class="ir-muted">You're agreeing to exactly this order.</span></p>
+        @if ($error !== null)
+            <p class="ir-error" role="alert"><x-wk::status-chip kind="blocked" /> {{ $error }}</p>
+        @endif
+        <p class="ir-muted">Your AI cannot approve, even with the link.</p>
+        <button type="button" class="ir-button" wire:click="approve">Approve this exact order</button>
+    @endif
+</div>
