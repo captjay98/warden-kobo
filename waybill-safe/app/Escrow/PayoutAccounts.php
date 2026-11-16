@@ -6,6 +6,7 @@ namespace App\Escrow;
 
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
+use WardenKobo\Queries\DealPayload;
 use WardenKobo\Warden\PayoutAccountResolver;
 
 /**
@@ -40,13 +41,12 @@ final class PayoutAccounts implements PayoutAccountResolver
 
     public function fingerprint(string $dealRef, string $role): string
     {
-        $deal = DB::table('escrow_deals')->where('id', (int) $dealRef)->first() ?? throw new RuntimeException("deal {$dealRef} not found");
-        $payload = json_decode((string) DB::table('warden_drafts')->where('id', $deal->draft_id)->value('payload'), true) ?: [];
-        $party = $payload['parties'][$role] ?? null;
+        $deal = DealPayload::forDeal((int) $dealRef) ?? throw new RuntimeException("deal {$dealRef} not found");
+        $party = $deal['payload']['parties'][$role] ?? null;
         if (! is_string($party)) {
             throw new RuntimeException("deal {$dealRef} names no {$role}");
         }
-        $account = self::forParty((int) $deal->workspace_id, $party);
+        $account = self::forParty($deal['workspace_id'], $party);
 
         return $account === null ? 'none' : (string) $account->fingerprint;
     }
