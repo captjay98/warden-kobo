@@ -253,7 +253,7 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
 ## 16B. Sweep on read and hourly (R27)
 
 - [ ] 16B.1 Test then implement sweep-on-read: `DeadlineSweeper::sweepDeals($workspace, $ids, 50)`, `VisibleDeals::dueIds`, the `SweepOnRead` route middleware plus Livewire persistent middleware, and `Escrow::applyAsPerson` (sweep that deal first, then apply, in two transactions). Tests with the hourly job off: a deal past its pickup deadline shows `completed_auto_released` on first view; a release attempted after the deadline is refused; the arrival SMS is delivered by a read after 60 seconds; more than 50 due deals leaves the rest for the next request; a test lists the read routes and fails if one lacks the middleware. Extend P6 with sweep-on-read callers (once, N times, concurrent). (R27.1, R27.2, R27.4, R27.6, R27.7, R11.7)
-- [ ] 16B.2 Replace the every-minute schedule: `warden:sweep` scheduled hourly locally; the expiry notices of R27.5 written by the transition and delivered on the next sweep; update the P6 description and the README. Test that no schedule entry is more frequent than hourly. (R27.3, R27.5, R9.2)
+- [x] 16B.2 Replace the every-minute schedule: `warden:sweep` scheduled hourly locally; the expiry notices of R27.5 written by the transition and delivered on the next sweep; update the P6 description and the README. Test that no schedule entry is more frequent than hourly. (R27.3, R27.5, R9.2)
 
 ## 16A. Shared account screens (UI)
 

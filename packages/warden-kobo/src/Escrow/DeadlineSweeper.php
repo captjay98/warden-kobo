@@ -42,19 +42,45 @@ final class DeadlineSweeper
             }
             $clock = $workspace->clock($this->base);
             $done['sms'] += (new SimulatedSmsGateway($workspace->id, $clock))->deliverDue();
-            $done['deals'] += $this->sweepDeals($workspace->id, $clock);
+            $done['deals'] += $this->sweepDealsAt($workspace->id, $clock);
             $done['drafts'] += $this->expireDrafts($workspace->id, $clock);
         }
 
         return $done;
     }
 
-    private function sweepDeals(int $workspaceId, Clock $clock): int
+    /**
+     * Sweep-on-read (R27.1, R27.6): apply the due deadline of just these deals, on the workspace's own clock, at most `$limit`
+     * of them. The rest wait for the next request or the hourly sweep.
+     *
+     * @param  list<int>  $dealIds
+     */
+    public function sweepDeals(Workspace $workspace, array $dealIds, int $limit = 50): int
     {
+        return $this->sweepDealsAt($workspace->id, $workspace->clock($this->base), $dealIds, $limit);
+    }
+
+    /**
+     * The same on a clock the caller already holds (the clock of the Escrow that is about to apply a person's event).
+     *
+     * @param  list<int>|null  $dealIds  null means every due deal of the workspace
+     */
+    public function sweepDealsAt(int $workspaceId, Clock $clock, ?array $dealIds = null, ?int $limit = null): int
+    {
+        if ($dealIds === [] || $limit === 0) {
+            return 0;
+        }
         $escrow = new Escrow($workspaceId, $clock, $this->resolver);
         $count = 0;
-        $due = DB::table('escrow_deals')->where('workspace_id', $workspaceId)->whereNotNull('deadline_at')
-            ->where('deadline_at', '<=', $clock->now()->toIso8601String())->orderBy('id')->get(['id', 'state', 'deadline_at', 'deadline_kind']);
+        $query = DB::table('escrow_deals')->where('workspace_id', $workspaceId)->whereNotNull('deadline_at')
+            ->where('deadline_at', '<=', $clock->now()->toIso8601String())->orderBy('id');
+        if ($dealIds !== null) {
+            $query->whereIn('id', $dealIds);
+        }
+        if ($limit !== null) {
+            $query->limit($limit);
+        }
+        $due = $query->get(['id', 'state', 'deadline_at', 'deadline_kind']);
 
         foreach ($due as $deal) {
             $event = self::EVENT_BY_KIND[(string) $deal->deadline_kind] ?? null;

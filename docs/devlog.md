@@ -184,8 +184,14 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - docs(spec): real member accounts and deal parties (R21-R29), AWS serverless on Bref, sweep on read
 - feat(kiro): warden-kobo power; Stop hook runs without asking
 
+**[auto] 16 Nov 14:25 UTC.** 2 commits, tasks ticked 144 of 179 (+11).
+- docs(spec): standing driver contacts, seeded staff logins, defer member AI, new screens from the mocks
+- feat(accounts): member accounts, phone numbers, parties and grants, invites, inbox, My deals, live workspace; tick 0B.1, 16.1-16.10
+
 ## Next
 
 - Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).
 - A cut list against 4 December, then the two apps, Break It, the judge console, deployment and the video.
 - A public blog post for the bonus prize, built from this file.
+
+**[live] 16 Nov.** 16B.2 and most of 16B.1: `warden:sweep` is hourly now; `DeadlineSweeper::sweepDeals` (ids, limit 50), `VisibleDeals::dueIds`, the `SweepOnRead` middleware (also a Livewire persistent middleware), and `applyAsPerson` sweeps that deal first so a late release meets `completed_auto_released`. A route lint helper (`PartyRouteMatrix::routesWithoutSweep`) is ready for the apps. Surprise: my docblock example named an app and the boundary arch test caught it. Still open on 16B.1: the P6 concurrent sweep-on-read property and the apps adding the middleware to their routes (17.x/18.x).

@@ -73,6 +73,9 @@ final class Escrow
      */
     public function applyAsPerson(int $dealId, EscrowEvent $event, string $actorRole, int $actorUserId, string $key, array $input = []): array
     {
+        // R27.2: a deadline that has passed is applied first, then the person's event meets the resulting state.
+        (new DeadlineSweeper($this->clock, $this->resolver))->sweepDealsAt($this->workspaceId, $this->clock, [$dealId], 1);
+
         return $this->apply($dealId, $event, $actorRole, $key, $input, $actorUserId);
     }
 

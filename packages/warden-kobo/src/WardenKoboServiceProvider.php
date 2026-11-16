@@ -107,12 +107,12 @@ final class WardenKoboServiceProvider extends ServiceProvider
             \Livewire\Livewire::component('wk-verify-phone', \WardenKobo\Livewire\VerifyPhone::class);
             \Livewire\Livewire::component('wk-profile', \WardenKobo\Livewire\Profile::class);
             // Livewire's update requests re-run this, so every component action stays inside the judge's workspace.
-            \Livewire\Livewire::addPersistentMiddleware([\WardenKobo\Http\Middleware\RefuseBearerOnApproval::class, \WardenKobo\Http\Middleware\WorkspaceFromSession::class]);
+            \Livewire\Livewire::addPersistentMiddleware([\WardenKobo\Http\Middleware\RefuseBearerOnApproval::class, \WardenKobo\Http\Middleware\WorkspaceFromSession::class, \WardenKobo\Http\Middleware\SweepOnRead::class]);
         }
 
         if ($this->app->runningInConsole()) {
             $this->commands([SweepCommand::class, OwnerCommand::class, McpRoleCommand::class, StdioMcpCommand::class, \WardenKobo\Console\TestingTokenCommand::class, \WardenKobo\Console\LiveCommand::class, \WardenKobo\Console\MemberCommand::class, \WardenKobo\Console\GrantCommand::class, \WardenKobo\Console\GrantsCommand::class]);
         }
-        $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('warden:sweep')->everyMinute());
+        $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('warden:sweep')->hourly());
     }
 }

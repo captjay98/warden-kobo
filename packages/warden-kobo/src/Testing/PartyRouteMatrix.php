@@ -85,4 +85,27 @@ final class PartyRouteMatrix
 
         return $out;
     }
+
+    /**
+     * Sweep-on-read lint (R27.1, task 16B.1): the GET routes of an app that show a deal and do not run the SweepOnRead
+     * middleware. An app passes a route-name prefix list (or a test passes a custom filter) and fails on a non-empty answer.
+     *
+     * @param  list<string>  $namePrefixes  e.g. ['deal.', 'my-deals']
+     * @return list<string> names of the routes that lack the middleware
+     */
+    public static function routesWithoutSweep(array $namePrefixes): array
+    {
+        $missing = [];
+        foreach (app('router')->getRoutes()->getRoutes() as $route) {
+            $name = (string) $route->getName();
+            if (! in_array('GET', $route->methods(), true) || ! array_filter($namePrefixes, fn (string $p): bool => str_starts_with($name, $p))) {
+                continue;
+            }
+            if (! in_array(\WardenKobo\Http\Middleware\SweepOnRead::class, app('router')->gatherRouteMiddleware($route), true)) {
+                $missing[] = $name;
+            }
+        }
+
+        return $missing;
+    }
 }

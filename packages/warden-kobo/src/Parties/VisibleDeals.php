@@ -6,7 +6,9 @@ namespace WardenKobo\Parties;
 
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 use WardenKobo\Auth\WkUser;
+use WardenKobo\Clock\Clock;
 
 /**
  * The one definition of "a draft or deal this member may see" (R22.3, design 20.4): the member holds a party row on it, or a
@@ -50,5 +52,19 @@ final class VisibleDeals
         [$sql, $bindings] = self::fragment($user, $draftIdExpr);
 
         return $query->whereRaw($sql, $bindings);
+    }
+
+    /**
+     * Ids of the deals this user may see whose deadline has passed on `$clock`, oldest first (R27.1, R27.6).
+     *
+     * @return list<int>
+     */
+    public static function dueIds(WkUser $user, Clock $clock, int $limit = 50): array
+    {
+        $query = DB::table('escrow_deals')->where('workspace_id', (int) $user->workspace_id)->whereNotNull('deadline_at')
+            ->where('deadline_at', '<=', $clock->now()->toIso8601String());
+        self::constrain($query, $user, 'escrow_deals.draft_id');
+
+        return $query->orderBy('escrow_deals.id')->limit($limit)->pluck('escrow_deals.id')->map(fn ($id): int => (int) $id)->all();
     }
 }
