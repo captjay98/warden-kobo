@@ -147,10 +147,39 @@ it('schedules warden:sweep hourly and nothing more often (R27.3)', function () {
     $sweep = $events->first(fn (Event $e) => str_contains((string) $e->command, 'warden:sweep'));
 
     expect($sweep)->not->toBeNull()
-        ->and($sweep->expression)->toBe('0 * * * *');
+        ->and($sweep->expression)->toBe('0 * * * *')
+        ->and(wkMoreOftenThanHourly($events->all()))->toBe([]);
+});
+
+/**
+ * Schedule entries that can fire more than once an hour: the minute field is not one plain number (`*`, a step, a list or
+ * a range), or a sub-minute repeat is set.
+ *
+ * @param  list<Event>  $events
+ * @return list<string>
+ */
+function wkMoreOftenThanHourly(array $events): array
+{
+    $bad = [];
     foreach ($events as $event) {
-        expect($event->expression)->not->toBe('* * * * *');
+        $minute = explode(' ', trim($event->expression))[0];
+        if (! ctype_digit($minute) || ($event->repeatSeconds ?? null) !== null) {
+            $bad[] = $event->expression.' '.$event->command;
+        }
     }
+
+    return $bad;
+}
+
+it('flags a schedule entry that runs more often than hourly (self-check)', function () {
+    $schedule = new Schedule();
+    $schedule->command('a')->everyFiveMinutes();
+    $schedule->command('b')->everyMinute();
+    $schedule->command('c')->hourlyAt([0, 30]);
+    $schedule->command('d')->hourly();
+    $schedule->command('e')->daily();
+
+    expect(wkMoreOftenThanHourly($schedule->events()))->toHaveCount(3);
 });
 
 it('lints GET routes that show a deal and lack the middleware', function () {
@@ -160,4 +189,23 @@ it('lints GET routes that show a deal and lack the middleware', function () {
     app('router')->getRoutes()->refreshNameLookups();
 
     expect(\WardenKobo\Testing\PartyRouteMatrix::routesWithoutSweep(['lintdeal.']))->toBe(['lintdeal.bad']);
+});
+
+it('writes the expiry notices with the transition and delivers them on the next sweep (R27.5)', function () {
+    $w = wkSweepMembers();
+    $this->clock->advanceSeconds(24 * 3600);
+    $sweeper = new DeadlineSweeper($this->clock, new MemberPayoutAccountResolver());
+
+    $sweeper->sweep();
+
+    $notices = DB::table('sms_messages')->where('kind', 'deadline')->get(['to_user_id', 'delivered_at']);
+    expect(wkDealState($w['deal']->id))->toBe('expired_refunded')
+        ->and($notices->pluck('to_user_id')->map(fn ($id) => (int) $id)->sort()->values()->all())
+        ->toBe(collect([$w['seller']->id, $w['carrier']->id, $w['buyer']->id])->map(fn ($id) => (int) $id)->sort()->values()->all())
+        ->and($notices->whereNotNull('delivered_at')->count())->toBe(0);
+
+    $this->clock->advanceSeconds(3600);
+    $sweeper->sweep();
+
+    expect(DB::table('sms_messages')->where('kind', 'deadline')->whereNull('delivered_at')->count())->toBe(0);
 });

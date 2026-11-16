@@ -1,6 +1,6 @@
 # Warden + Kobo: screen list
 
-Draft for review. Design direction below. **Final designs:** one mock per app, each holding every mocked screen in the final look: `docs/ui/mocks/waybill-safe.html` (S1, V1-V5, B1-B5, D1-D4, O1, R1, C1-C5) and `docs/ui/mocks/input-run.html` (F1+F2, F3-F6, M1, M2, H1, A1, C1, C4, C5). Their `:root` blocks hold the token values. The earlier feed-sack InputRun look and the separate "remaining screens" files were retired on 15 Nov 2026.
+Draft for review. Design direction below. **Final designs:** one mock per app, each holding every mocked screen in the final look: `docs/ui/mocks/waybill-safe.html` (S1, S2-S5, V1-V7, B1-B6, D1-D5, O1, R1, L1, I1, C1-C5) and `docs/ui/mocks/input-run.html` (F1+F2, F3-F8, M1-M3, H1, H2, A1, L1, S2-S5, I1, C1, C4, C5). Their `:root` blocks hold the token values. The earlier feed-sack InputRun look and the separate "remaining screens" files were retired on 15 Nov 2026.
 Every role screen is designed at 390px first (R16.12); the judge console at 1366×768 (R16.2).
 Mocked screens are marked ●.
 
@@ -131,6 +131,17 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 - ● C4 Connect your own AI drawer: endpoint URL, name this connection, generate or regenerate the token (shown once), copy-ready Kiro, Claude Code and generic snippets. WaybillSafe states the buyer-link caveat; InputRun states "Your AI cannot approve, even with the link."
 - ● C5 AI activity feed: each call from the judge's connected AI as it happens, with outcome icon and label.
 
+**Accounts, inbox and landing** (R21 to R26; drawn in the `Accounts, inbox and landing (new)` group of the mock, each from the screen named)
+- ● L1 Landing (**new layout, owner review at 10A.7**): ticket-style hero from V2/S1, "How a deal works" in three steps, Sign up, Sign in, "Judges: try the sandbox".
+- ● S2 Sign up, S3 Sign in, S4 Verify phone (from S1): name, phone number, password, no email; the code is read in the inbox; label "Simulated SMS: no real message is sent."
+- ● S5 Profile and payout account (from S1 and the B1 card): saved account, phone verified tick.
+- ● V6 My deals (**new layout, owner review at 10A.7**; from V3): Open / Finished, one row per deal with the member's role on it, an icon-and-text status chip, the next step with its deadline, and "Open deal".
+- ● I1 Inbox page (from C3): own messages only, newest first, unread marked with a "New" label and an edge; the unread count shows in the top bar.
+- ● V7 My drivers and invite a driver (from D1): phone-bound invites with status chips (Invited, Accepted), cancel an invite.
+- ● D5 Driver accepts a job (from D1): the invite from the inbox, the locked fee, Accept or Decline.
+- ● B6 Buyer link: claim, already claimed, expired (from B1).
+- Top bar: every role screen gains My deals, Inbox (unread badge) and Account under the app bar.
+
 ## InputRun
 
 **Farmer** (approver + buyer)
@@ -154,6 +165,12 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 **Judge console**
 - ● C1 Same layout as WaybillSafe, plus an agent panel listing the tool calls.
 
+**Accounts, inbox and landing** (InputRun has no S1 or C3 in its mock: structure from `waybill-safe.html`, re-skinned with InputRun tokens)
+- ● L1 Landing (**new layout, owner review at 11A.7**), S2 Sign up, S3 Sign in, S4 Verify phone, S5 Profile and payout account.
+- ● F7 My orders (**new layout, owner review at 11A.7**; from F3): order rows with an icon-and-text status chip and the next step.
+- ● I1 Inbox page (re-skinned C3 of WaybillSafe), M3 Haulage drivers and invite (from H1), H2 Driver accepts a job (from H1), F8 Order link: claim, already claimed, expired (from F2).
+- Top bar: My orders, Inbox (unread badge), Account.
+
 ## Decided (owner, 15 Nov 2026)
 1. Two separate looks, as mocked.
 2. The short deal fingerprint is shown to the buyer (B1) and the farmer (F2); the full hash only in the console.
@@ -162,3 +179,7 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 ## Changed after R20 (MCP)
 - B1 and F2 show the line "Drafted by your connected AI (<client name>)" when the draft came over MCP. These two and C2 are the mocked screens whose content changes, so R19.1 applies and the owner reviews them at the UI gates.
 - InputRun approval (F2) needs the farmer's signed-in session; a link or an AI token alone is sent to sign in.
+
+## Changed after 16A.1
+- The two mocks no longer link Google Fonts: they load the apps' own WOFF2 files by relative path, so a mock makes no third-party request.
+- New layouts waiting for owner review: the landing page (L1) and My deals (V6) / My orders (F7). Everything else in the accounts group is built from a mocked screen.

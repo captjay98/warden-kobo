@@ -188,6 +188,9 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - docs(spec): standing driver contacts, seeded staff logins, defer member AI, new screens from the mocks
 - feat(accounts): member accounts, phone numbers, parties and grants, invites, inbox, My deals, live workspace; tick 0B.1, 16.1-16.10
 
+**[auto] 16 Nov 14:59 UTC.** 1 commit, tasks ticked 145 of 179 (+1).
+- feat(sweep): sweep-on-read middleware, sweepDeals(ids, 50), dueIds, applyAsPerson sweeps first, hourly schedule; tick 16B.2. Ran: package pest 756 passed (1 arch fix rerun green), waybill-safe 138, input-run 134, hooks pass
+
 ## Next
 
 - Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).
@@ -195,3 +198,5 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - A public blog post for the bonus prize, built from this file.
 
 **[live] 16 Nov.** 16B.2 and most of 16B.1: `warden:sweep` is hourly now; `DeadlineSweeper::sweepDeals` (ids, limit 50), `VisibleDeals::dueIds`, the `SweepOnRead` middleware (also a Livewire persistent middleware), and `applyAsPerson` sweeps that deal first so a late release meets `completed_auto_released`. A route lint helper (`PartyRouteMatrix::routesWithoutSweep`) is ready for the apps. Surprise: my docblock example named an app and the boundary arch test caught it. Still open on 16B.1: the P6 concurrent sweep-on-read property and the apps adding the middleware to their routes (17.x/18.x).
+
+**[live] 16 Nov.** 16A.1, 16A.2, 16B.1 closed: the new account screens are in both mocks and `screens.md`; the package components (sign-up, sign-in, verify-phone, inbox, deal-row, invite-row, unread-badge) carry no look values and both apps skin them in their own CSS; the P6 property now includes sweep-on-read callers and passes. Surprise: the disk filled to 100% mid-run and Postgres crashed into recovery, so 114 InputRun tests failed with connection errors that looked like code failures; clearing a browser cache and restarting Postgres.app's server turned them green. Also the built `public/css/app.css` must be regenerated (`composer css`) or the "built CSS equals source" test fails.

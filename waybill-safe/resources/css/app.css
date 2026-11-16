@@ -189,3 +189,21 @@ p { margin: 0; }
 .wk-console__start-step { counter-increment: start; }
 .wk-console__start-step::before { content: counter(start) ". "; font-weight: 700; }
 @media (max-width: 767px) { .wk-console__start-list { grid-template-columns: 1fr; gap: var(--wb-s1, 4px); } }
+
+/* Accounts, inbox and deal lists (16A.2): the package's structure, drawn with this app's tokens. */
+.wk-tap { min-height: var(--wb-tap); display: inline-flex; align-items: center; }
+.wk-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--wb-s1); border-radius: 99px; background: var(--wk-ink); color: var(--wk-surface); font-size: var(--wb-t-sm); }
+.wk-deal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wb-s3); }
+.wk-deal-row { display: grid; gap: var(--wb-s2); padding: var(--wb-s3) var(--wb-s4); background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); }
+.wk-deal-row__title { margin: 0; font-weight: 600; color: var(--wk-ink); }
+.wk-deal-row__role, .wk-invite-row__summary { margin: 0; font-size: var(--wb-t-sm); color: var(--wk-muted); }
+.wk-deal-row__actions { display: flex; gap: var(--wb-s2); margin: 0; }
+.wk-button--quiet { background: var(--wk-surface); }
+.wk-inbox, .wk-inbox__list { display: grid; gap: var(--wb-s3); }
+.wk-inbox__list { list-style: none; margin: 0; padding: 0; }
+.wk-inbox__message { padding: var(--wb-s3) var(--wb-s4); background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); }
+.wk-inbox__message--unread { border-color: var(--wk-ink); border-left-width: 4px; }
+.wk-inbox__meta { display: flex; justify-content: space-between; align-items: center; margin: 0 0 var(--wb-s1); font-size: var(--wb-t-sm); color: var(--wk-muted); }
+.wk-inbox__new { display: inline-flex; align-items: center; gap: var(--wb-s1); font-weight: 600; color: var(--wk-ink); }
+.wk-inbox__body { margin: 0; }
+.wk-note { font-size: var(--wb-t-sm); color: var(--wk-muted); }

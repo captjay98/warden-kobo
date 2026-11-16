@@ -10,9 +10,6 @@
     if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
     document.documentElement.setAttribute('data-theme',t)})();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <!--
   WaybillSafe, final look: the motor-park waybill as quiet product UI.
   Cool white ground, chrome yellow (always with black text) for the primary action, release green, stop red.
@@ -22,6 +19,14 @@
   Light theme only is built; the dark theme and the theme toggle here are review aids.
 -->
 <style>
+  /* Self-hosted fonts (the same files the app serves); the mock makes no third-party request. */
+  @font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(../../../waybill-safe/public/fonts/barlow-latin-400.woff2) format("woff2")}
+  @font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(../../../waybill-safe/public/fonts/barlow-latin-600.woff2) format("woff2")}
+  @font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(../../../waybill-safe/public/fonts/barlow-latin-700.woff2) format("woff2")}
+  @font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(../../../waybill-safe/public/fonts/barlow-condensed-latin-600.woff2) format("woff2")}
+  @font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(../../../waybill-safe/public/fonts/barlow-condensed-latin-700.woff2) format("woff2")}
+  @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(../../../waybill-safe/public/fonts/ibm-plex-mono-latin-400.woff2) format("woff2")}
+  @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(../../../waybill-safe/public/fonts/ibm-plex-mono-latin-600.woff2) format("woff2")}
   :root{
     /* colour */
     --ground:#f5f6f7; --paper:#ffffff; --ink:#15171a; --muted:#5a6068; --hair:#e2e5e8;
@@ -461,6 +466,32 @@
   :root[data-theme="dark"] .tabs2 button[aria-selected=true]{background:var(--yellow-soft);color:var(--yellow);border-color:var(--yellow-line)}
   :root[data-theme="dark"] .feed{background:var(--paper);border-color:var(--hair)}
   :root[data-theme="dark"] .tick i{background:var(--ok-soft);color:var(--ok)}
+
+  /* ---------- accounts, inbox, landing (16A.1): tokens above only, no new look values ---------- */
+  .nav{display:flex;gap:var(--s1);padding:0 var(--s3);background:var(--bar);border-bottom:1px solid var(--hair)}
+  .nav a{min-height:44px;display:flex;align-items:center;gap:var(--s2);padding:0 var(--s3);font-size:var(--t-sm);font-weight:600;color:var(--ink);text-decoration:none}
+  .nav a[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--yellow)}
+  .nav .ic{width:18px;height:18px}
+  .badge{min-width:20px;height:20px;border-radius:10px;background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-size:var(--t-xs);line-height:20px;text-align:center;padding:0 var(--s1)}
+  .schip{display:inline-flex;gap:var(--s1);align-items:center;font-size:var(--t-xs);font-weight:600;border:1px solid var(--edge);border-radius:99px;padding:2px var(--s2);background:var(--paper)}
+  .schip .ic{width:14px;height:14px}
+  .schip.ok{color:var(--ok);background:var(--ok-soft)} .schip.stop{color:var(--stop);background:var(--stop-soft)} .schip.wait{color:var(--yellow-deep);background:var(--yellow-soft)}
+  .dealrow{display:flex;flex-direction:column;gap:var(--s2);background:var(--paper);border:1px solid var(--edge);border-radius:var(--r);padding:var(--s3) var(--s4);min-height:44px}
+  .dealrow .top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2)}
+  .dealrow b{font-weight:600;font-size:var(--t-md)} .dealrow small{display:block;color:var(--muted);font-size:var(--t-xs)}
+  .dealrow .go{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:var(--t-sm);font-weight:600;color:var(--ink);border-top:1px solid var(--hair);padding-top:var(--s2)}
+  .msg{background:var(--paper);border:1px solid var(--edge);border-radius:var(--r);padding:var(--s3) var(--s4);font-size:var(--t-sm);line-height:1.4;display:flex;flex-direction:column;gap:var(--s1)}
+  .msg .m{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted)}
+  .msg.unread{border-left:4px solid var(--yellow)}
+  .tabs3{display:flex;gap:var(--s2)} .tabs3 span{flex:1;min-height:44px;display:grid;place-items:center;border:1px solid var(--edge);border-radius:var(--r-sm);background:var(--paper);font-size:var(--t-sm);font-weight:600}
+  .tabs3 span[aria-current="true"]{background:var(--yellow-soft);border-color:var(--yellow)}
+  .acct{background:var(--paper);border:1px solid var(--edge);border-radius:var(--r);overflow:hidden}
+  .acct a{display:flex;align-items:center;gap:var(--s3);min-height:44px;padding:0 var(--s4);font-size:var(--t-md);color:var(--ink);text-decoration:none;border-bottom:1px solid var(--hair)} .acct a:last-child{border-bottom:0}
+  .new{display:inline-block;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--yellow-deep);background:var(--yellow-soft);border-radius:var(--r-sm);padding:0 var(--s2)}
+  .simlabel{display:flex;gap:var(--s2);align-items:center;font-size:var(--t-xs);color:var(--muted)} .simlabel .ic{width:16px;height:16px}
+
+  .newtag{color:var(--muted)}
+  .note a,.small a{color:var(--ink);font-weight:600;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -477,6 +508,10 @@
   <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v5M12 17.500v.5"/></symbol>
   <symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v4M20 12v3"/></symbol>
+  <symbol id="inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
 </defs></svg>
 
 <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch light or dark theme">
@@ -1022,6 +1057,168 @@
             </tbody></table>
         </div></div>
         <div class="drawers"><span class="d">AI activity</span></div>
+      </div></div>
+  </div>
+
+  <h2 class="group" id="accounts">Accounts, inbox and landing (new)</h2>
+  <p class="note" style="margin:0 0 var(--s4)">Built from the mocked screens named in each label. L1 and the My deals / My orders list are new layouts, waiting for owner review. The top bar of every role screen gains My deals, Inbox (with an unread badge) and Account, as drawn under the app bar here.</p>
+  <div class="row">
+    <div id="L1"><p class="label">L1 · Landing · <span class="newtag">NEW LAYOUT, owner review</span></p>
+      <div class="phone">
+        <div class="status"><span>9:30</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>WaybillSafe</b><span class=no>Sign in</span></div>
+        
+        <div class="scroll">
+          <div class="waybill" style="margin:0"><div class="wb-head"><span>Waybill</span><span class="num">No. 0000</span></div>
+            <div class="wb-body"><div class="kicker">Money that waits for the parcel</div><p class="item">Pay only when the parcel is in your hands</p>
+              <p class="note" style="margin-top:var(--s2)">The buyer's money sits in hold. It moves only when the exact approved thing happens.</p></div>
+            <div class="tear"><svg class="ic"><use href="#scissors"/></svg></div>
+            <div class="wb-stub"><div class="stubside"><span>Sandbox</span><span>No real money moves</span></div></div></div>
+          <p class="kicker" style="margin-top:var(--s2)">How a deal works</p>
+          <div class="steps">
+            <div class="step"><i>1</i><span><b>The vendor shares a deal link</b> with the price and the driver's fee.</span></div>
+            <div class="step"><i>2</i><span><b>The buyer pays into hold.</b> Nobody can touch it yet.</span></div>
+            <div class="step"><i>3</i><span><b>The buyer opens the carton, then gives a code.</b> Release pays the vendor and driver. Reject sends it back.</span></div>
+          </div>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:var(--s2)"><button class="btn primary">Sign up</button><button class="btn ghost">Sign in</button>
+            <p class="note" style="text-align:center">Judges: <a href="#">try the sandbox</a></p></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+    <div id="S2"><p class="label">S2 · Sign up (from S1)</p>
+      <div class="phone">
+        <div class="status"><span>9:30</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Sign up</b></div>
+        
+        <div class="scroll">
+          <div class="waybill" style="margin-bottom:var(--s2)"><div class="wb-head"><span>New member</span><span class="num">No. 0000</span></div><div class="wb-body"><p class="item">Join the park</p><p class="note" style="margin-top:var(--s2)">A name, a phone number and a password. No email.</p></div></div>
+          <div class="field"><label>Your name</label><div class="in">Ada Okoro</div></div>
+          <div class="field"><label>Phone number</label><div class="in num">0803 123 4567</div></div>
+          <div class="field"><label>Password</label><div class="in num">••••••••••</div></div>
+          <p class="note">At least 8 characters.</p>
+          <p class="simlabel"><svg class="ic"><use href="#lock"/></svg>Simulated SMS: no real message is sent.</p>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:var(--s2)"><button class="btn primary">Sign up</button><button class="btn ghost">I already have an account</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+    <div id="S3"><p class="label">S3 · Sign in (from S1)</p>
+      <div class="phone">
+        <div class="status"><span>9:30</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Sign in</b></div>
+        
+        <div class="scroll">
+          <div class="waybill" style="margin-bottom:var(--s2)"><div class="wb-head"><span>Member</span><span class="num">No. 0000</span></div><div class="wb-body"><p class="item">Back to your deals</p></div></div>
+          <div class="field"><label>Phone number</label><div class="in num">0803 123 4567</div></div>
+          <div class="field"><label>Password</label><div class="in num">••••••••••</div></div>
+          <p class="note">Five wrong tries lock sign-in for 15 minutes.</p>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:var(--s2)"><button class="btn primary">Sign in</button><button class="btn ghost">Create an account</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+    <div id="S4"><p class="label">S4 · Verify your phone (from S1)</p>
+      <div class="phone">
+        <div class="status"><span>9:30</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Verify phone</b></div>
+        <nav class="nav" aria-label="Account"><a href="#"><svg class="ic"><use href="#list"/></svg>My deals</a><a href="#" aria-current="page"><svg class="ic"><use href="#inbox"/></svg>Inbox<span class="badge" aria-label="2 unread">2</span></a><a href="#"><svg class="ic"><use href="#user"/></svg>Account</a></nav>
+        <div class="scroll">
+          <div class="banner"><svg class="ic"><use href="#key"/></svg><div><b>Code sent to your inbox</b><p>Open Inbox to read the 6-digit code for +234 803 123 4567.</p></div></div>
+          <div class="field"><label>Code from your inbox</label><div class="in num">4 8 1 3 0 7</div></div>
+          <p class="note">The code lasts 10 minutes. Five wrong tries lock this for 15 minutes.</p>
+          <p class="simlabel"><svg class="ic"><use href="#lock"/></svg>Simulated SMS: no real message is sent.</p>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:var(--s2)"><button class="btn primary">Verify phone</button><button class="btn ghost">Send a new code</button><p class="note" style="text-align:center">Up to 3 codes an hour.</p></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+    <div id="S5"><p class="label">S5 · Profile and payout account (from S1 and the B1 card)</p>
+      <div class="phone">
+        <div class="status"><span>9:30</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Account</b><span class=no>Ada Okoro</span></div>
+        <nav class="nav" aria-label="Account"><a href="#"><svg class="ic"><use href="#list"/></svg>My deals</a><a href="#"><svg class="ic"><use href="#inbox"/></svg>Inbox<span class="badge" aria-label="2 unread">2</span></a><a href="#" aria-current="page"><svg class="ic"><use href="#user"/></svg>Account</a></nav>
+        <div class="scroll">
+          <div class="waybill" style="margin:0"><div class="wb-head"><span>Payout account</span><span class="num">Saved</span></div><div class="wb-body"><div class="kicker">Where your money goes</div><p class="item num" style="font-size:var(--t-lg)">GTBank ••••4417</p><p class="note" style="margin-top:var(--s2)">Ada Okoro</p></div></div>
+          <div class="tick"><i><svg class="ic"><use href="#check"/></svg></i>Phone verified · +234 803 123 4567</div>
+          <div class="field"><label>Bank</label><div class="in">GTBank</div></div>
+          <div class="field"><label>Account number</label><div class="in num">0123454417</div></div>
+          <p class="note">A vendor or a driver needs a saved payout account before taking part in a deal.</p>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:var(--s2)"><button class="btn primary">Save payout account</button><button class="btn ghost">Sign out</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+    <div id="V6"><p class="label">V6 · My deals (from V3) · <span class="newtag">NEW LAYOUT, owner review</span></p>
+      <div class="phone">
+        <div class="status"><span>9:30</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>My deals</b><span class=no>Ada Okoro</span></div>
+        <nav class="nav" aria-label="Account"><a href="#" aria-current="page"><svg class="ic"><use href="#list"/></svg>My deals</a><a href="#"><svg class="ic"><use href="#inbox"/></svg>Inbox<span class="badge" aria-label="2 unread">2</span></a><a href="#"><svg class="ic"><use href="#user"/></svg>Account</a></nav>
+        <div class="scroll">
+          <div class="tabs3" role="tablist" aria-label="Show"><span aria-current="true">Open · 2</span><span>Finished · 5</span></div>
+          <div class="dealrow"><div class="top"><span><b>HP EliteBook 840 G8</b><small class="num">WS-4821 · You sell</small></span><span class="schip wait"><svg class="ic"><use href="#clock"/></svg>Your move</span></div>
+            <div class="note">Hand the parcel to a driver at Jibowu by 6:00 pm today.</div><a class="go" href="#">Open deal →</a></div>
+          <div class="dealrow"><div class="top"><span><b>Samsung 43" TV</b><small class="num">WS-4790 · You buy</small></span><span class="schip ok"><svg class="ic"><use href="#check"/></svg>In transit</span></div>
+            <div class="note">Nothing needed from you. Auto-release 48 hours after arrival.</div><a class="go" href="#">Open deal →</a></div>
+          <div class="dealrow"><div class="top"><span><b>Router, boxed</b><small class="num">WS-4702 · You carry</small></span><span class="schip stop"><svg class="ic"><use href="#alert"/></svg>Blocked</span></div>
+            <div class="note">A person is checking this payment. Nothing was paid.</div><a class="go" href="#">Open deal →</a></div>
+          <div style="margin-top:auto"><button class="btn primary">New deal</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+    <div id="I1"><p class="label">I1 · Inbox page (from C3)</p>
+      <div class="phone">
+        <div class="status"><span>9:30</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Inbox</b><span class=no>2 new</span></div>
+        <nav class="nav" aria-label="Account"><a href="#"><svg class="ic"><use href="#list"/></svg>My deals</a><a href="#" aria-current="page"><svg class="ic"><use href="#inbox"/></svg>Inbox<span class="badge" aria-label="2 unread">2</span></a><a href="#"><svg class="ic"><use href="#user"/></svg>Account</a></nav>
+        <div class="scroll">
+          <p class="simlabel"><svg class="ic"><use href="#lock"/></svg>Simulated SMS: no real message is sent.</p>
+          <div class="msg unread"><div class="m"><span>Invite · from Ada Okoro</span><span>Mon 9:51 <span class="new">New</span></span></div>Ada Okoro invites you to carry WS-4821, Jibowu to Kawo. Your fee: ₦5,000, paid whichever code the buyer gives.<a class="go" href="#" style="min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink)">Accept this job</a></div>
+          <div class="msg unread"><div class="m"><span>Verification</span><span>Mon 9:30 <span class="new">New</span></span></div>WaybillSafe code: 4 8 1 3 0 7. It lasts 10 minutes.</div>
+          <div class="msg"><div class="m"><span>Deal WS-4790</span><span>Sun 3:48</span></div>Your parcel is at Kawo. Open the carton, then give the driver ONE code: Release or Reject.</div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+    <div id="V7"><p class="label">V7 · My drivers and invite a driver (from D1)</p>
+      <div class="phone">
+        <div class="status"><span>9:30</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>My drivers</b><span class=no>Ada Okoro</span></div>
+        <nav class="nav" aria-label="Account"><a href="#"><svg class="ic"><use href="#list"/></svg>My deals</a><a href="#"><svg class="ic"><use href="#inbox"/></svg>Inbox<span class="badge" aria-label="2 unread">2</span></a><a href="#" aria-current="page"><svg class="ic"><use href="#user"/></svg>Account</a></nav>
+        <div class="scroll">
+          <p class="note">Drivers you have worked with on a route. They must accept your invite in their own inbox.</p>
+          <div class="dealrow"><div class="top"><span><b>Musa Sani</b><small class="num">+234 803 555 0142 · Jibowu → Kawo</small></span><span class="schip ok"><svg class="ic"><use href="#check"/></svg>Accepted</span></div></div>
+          <div class="dealrow"><div class="top"><span><b>Emeka Obi</b><small class="num">+234 802 555 0177 · Jibowu → Kawo</small></span><span class="schip wait"><svg class="ic"><use href="#clock"/></svg>Invited · 71 h left</span></div><a class="go" href="#">Cancel invite</a></div>
+          <div class="field"><label>Driver phone number</label><div class="in num">0803 555 0199</div></div>
+          <div class="two"><div class="field"><label>From</label><div class="in">Jibowu</div></div><div class="field"><label>To</label><div class="in">Kawo</div></div></div>
+          <div style="margin-top:auto"><button class="btn primary">Send invite</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+    <div id="D5"><p class="label">D5 · Driver accepts a job (from D1)</p>
+      <div class="phone">
+        <div class="status"><span>9:30</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Job offer</b><span class=no>WS-4821</span></div>
+        <nav class="nav" aria-label="Account"><a href="#"><svg class="ic"><use href="#list"/></svg>My deals</a><a href="#" aria-current="page"><svg class="ic"><use href="#inbox"/></svg>Inbox<span class="badge" aria-label="2 unread">2</span></a><a href="#"><svg class="ic"><use href="#user"/></svg>Account</a></nav>
+        <div class="scroll">
+          <div class="waybill" style="margin:0"><div class="wb-head"><span>Driver copy</span><span class="num">No. WS-4821</span></div>
+            <div class="wb-body"><div class="kicker">Invite from Ada Okoro · expires in 71 h</div>
+              <div class="route"><div><b>Jibowu</b><small>Pick up</small></div><div class="arrow"></div><div class="to"><b>Kawo</b><small>Drop</small></div></div></div>
+            <div class="tear"><svg class="ic"><use href="#scissors"/></svg></div>
+            <div class="wb-stub"><div class="stubside"><span>Your fee, locked</span><span>Paid either way</span></div>
+              <div class="money total" style="border:0;margin:0;padding:0"><span>Fee</span><span class="num">₦5,000</span></div></div></div>
+          <p class="note" style="margin-top:var(--s3)">Accepting saves Ada Okoro as one of your regular clients. You can still decline each job.</p>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:var(--s2)"><button class="btn primary">Accept this job</button><button class="btn ghost">Decline</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
+      </div></div>
+    <div id="B6"><p class="label">B6 · Buyer link: claim, used, expired (from B1)</p>
+      <div class="phone">
+        <div class="status"><span>9:30</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Deal link</b><span class=no>WS-4821</span></div>
+        
+        <div class="scroll">
+          <div class="waybill" style="margin:0"><div class="wb-head"><span>Claim this deal</span><span class="num">No. WS-4821</span></div><div class="wb-body"><div class="kicker">From Ada Okoro</div><p class="item">HP EliteBook 840 G8</p><div class="money total" style="border:0;margin:var(--s2) 0 0;padding:0"><span>You pay</span><span class="num">₦155,000</span></div></div></div>
+          <p class="note">Sign in with the phone number this link was sent to. A link works for one buyer.</p>
+          <div style="margin-top:auto"><button class="btn primary">Claim this deal</button></div>
+          <div class="banner" style="margin-top:var(--s3)"><svg class="ic"><use href="#lock"/></svg><div><b>Already claimed</b><p>Another account holds this link. Ask the vendor for a new one.</p></div></div>
+          <div class="banner"><svg class="ic"><use href="#clock"/></svg><div><b>This link has expired</b><p>Links last 24 hours. Ask the vendor to send a new one.</p></div></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
       </div></div>
   </div>
 </div>

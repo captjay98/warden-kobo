@@ -136,3 +136,39 @@ it('9B.3: approve versus cancel on the same draft gives exactly one winner and o
         $outcomes[] = $approved ? 'approved' : 'cancelled';
     }
 })->group('concurrency');
+
+it('P6 with sweep-on-read callers: hourly sweep, sweep-on-read and a late person event together act once per transition (R27.7)', function () {
+    $deals = [wkRaceDeal(), wkRaceDeal(), wkRaceDeal()];
+    wkArrive($deals[1]);
+    $later = CarbonImmutable::parse(WK_NOW)->addHours(30)->toIso8601String();
+    $fps = array_merge(...array_column($deals, 'fp'));
+    $specs = [
+        ['action' => 'sweep', 'now' => $later, 'fingerprints' => $fps],
+        ['action' => 'sweep_read', 'now' => $later, 'fingerprints' => $fps, 'workspace' => $deals[0]['ws'], 'ids' => [$deals[0]['id']]],
+        ['action' => 'sweep_read', 'now' => $later, 'fingerprints' => $fps, 'workspace' => $deals[2]['ws'], 'ids' => [$deals[2]['id']]],
+        ['action' => 'person', 'now' => $later, 'fingerprints' => $fps, 'workspace' => $deals[0]['ws'], 'deal' => $deals[0]['id'], 'event' => 'dispatch', 'role' => 'seller', 'key' => 'late-dispatch'],
+    ];
+
+    $out = Workers::race($specs);
+
+    foreach (array_slice($out, 0, 3) as $o) {
+        expect($o['ok'])->toBeTrue(json_encode($o));
+    }
+    // The late dispatch met the swept state, whichever worker swept first.
+    expect($out[3]['ok'])->toBeFalse(json_encode($out[3]))->and($out[3]['error'])->toBe(IllegalTransitionException::class)
+        ->and(DB::table('escrow_events')->where('idempotency_key', 'late-dispatch')->count())->toBe(0);
+    expect(DB::table('escrow_deals')->orderBy('id')->pluck('state')->all())->toBe(['expired_refunded', 'arrived', 'expired_refunded'])
+        ->and(DB::table('escrow_events')->where('idempotency_key', 'like', 'sweep:%')->count())->toBe(2);
+    $world = [DB::table('kobo_entries')->count(), DB::table('kobo_postings')->count()];
+
+    $again = Workers::race([
+        ['action' => 'sweep_read', 'now' => $later, 'fingerprints' => $fps, 'workspace' => $deals[0]['ws'], 'ids' => [$deals[0]['id']]],
+        ['action' => 'sweep_read', 'now' => $later, 'fingerprints' => $fps, 'workspace' => $deals[2]['ws'], 'ids' => [$deals[2]['id']]],
+    ]);
+    expect(array_column($again, 'ok'))->toBe([true, true])
+        ->and([DB::table('kobo_entries')->count(), DB::table('kobo_postings')->count()])->toBe($world)
+        ->and(DB::table('escrow_events')->where('idempotency_key', 'like', 'sweep:%')->count())->toBe(2);
+    foreach (DB::table('workspaces')->pluck('id') as $ws) {
+        expect(LedgerInvariants::violation($ws))->toBeNull();
+    }
+})->group('concurrency');

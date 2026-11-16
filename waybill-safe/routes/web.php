@@ -15,12 +15,13 @@ use App\Livewire\DealApproval;
 use App\Livewire\DealTracking;
 use Illuminate\Support\Facades\Route;
 use WardenKobo\Livewire\Console;
+use WardenKobo\Http\Middleware\SweepOnRead;
 use WardenKobo\Http\Middleware\WorkspaceFromSession;
 
 Route::view('/', 'home')->name('home');
 
-// Every deal screen belongs to the signed-in judge's workspace (R16.1).
-Route::middleware(WorkspaceFromSession::class)->group(function () {
+// Deadlines that passed are applied before any of these renders (sweep-on-read, R27.1). Every deal screen belongs to the signed-in judge's workspace (R16.1).
+Route::middleware([WorkspaceFromSession::class, SweepOnRead::class])->group(function () {
     Route::get('/console', Console::class)->name('console');
     Route::get('/deals/new', CreateDeal::class)->name('deals.create');
     Route::get('/d/{token}', DealApproval::class)->name('deals.show');

@@ -159,3 +159,19 @@ Task 16.10 says app code that calls `Escrow::apply`, `Warden::approve` or `Warde
 ## 16.1 `NextStepTest` exclusion
 
 The four account components (`SignUp`, `SignIn`, `VerifyPhone`, `Profile`) are forms, not role screens, so `tests/Arch/NextStepTest.php` excludes them as it already does the console drawers.
+
+## 16A.1 Mocks loaded Google Fonts
+
+Both mocks linked `fonts.googleapis.com` and `fonts.gstatic.com`, which breaks "no third-party fonts or requests" (font-src 'self'). They now load the apps' own WOFF2 files by relative path (`../../../<app>/public/fonts/...`) through `@font-face` in the mock's style block, so opening a mock makes no request outside the repo (checked with a Playwright request log: none). The mocks only render the fonts when opened from inside the repo checkout.
+
+## 16A.1 "The top bar gains My deals, Inbox and the account menu on every role screen"
+
+Read literally this redraws every existing mocked role screen. The mocks draw the bar (My deals / My orders, Inbox with an unread badge, Account) on the new account screens and say in the group note that every role screen gains it; the existing screens are not redrawn, because their content does not change and R19.1 asks for owner review only of changed screens. The build puts it on every role screen in 17A/18A.
+
+## 16A.1 Screen ids
+
+New mock ids: WaybillSafe L1, S2-S5, V6 (My deals), V7 (My drivers), D5 (accept a job), B6 (claim link states), I1 (inbox). InputRun L1, S2-S5, F7 (My orders), F8 (claim link states), M3 (haulage drivers), H2 (accept a job), I1. InputRun's S-screens and I1 take their structure from WaybillSafe's S1 and C3, re-skinned. "My drivers" in InputRun belongs to the seller (mill), so it is drawn from H1 as M3.
+
+## 16B.1 Read routes for the sweep lint
+
+`PartyRouteMatrix::routesWithoutSweep` takes route-name prefixes. Each app lists its own deal-showing GET routes (`deals.`, `console`, `proofs.` in WaybillSafe; `orders.`, `console`, `chat`, `proofs.` in InputRun) and fails if any lacks `SweepOnRead`. The package's signed-in account routes (verify, profile; the inbox and My deals routes arrive with 17.x) carry it too.

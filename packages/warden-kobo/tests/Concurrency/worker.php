@@ -61,6 +61,10 @@ while (! file_exists($spec['gate'])) {
 try {
     $result = match ($spec['action']) {
         'sweep' => (new DeadlineSweeper($clock, $resolver))->sweep(),
+        // Sweep-on-read (R27.1, R27.7): the same call the SweepOnRead middleware makes for the deals a request shows.
+        'sweep_read' => ['deals' => (new DeadlineSweeper($clock, $resolver))->sweepDeals(WardenKobo\Workspace\Workspace::findOrFail($spec['workspace']), $spec['ids'], 50)],
+        // A person's event, which sweeps that deal first (R27.2).
+        'person' => (new Escrow($spec['workspace'], $clock, $resolver))->applyAsPerson($spec['deal'], EscrowEvent::from($spec['event']), $spec['role'], (int) ($spec['user'] ?? 1), $spec['key']),
         'apply' => (new Escrow($spec['workspace'], $clock, $resolver))->apply($spec['deal'], EscrowEvent::from($spec['event']), $spec['role'], $spec['key'], $spec['input'] ?? []),
         'approve', 'cancel_draft' => (function () use ($spec, $clock): array {
             $row = Illuminate\Support\Facades\DB::table('warden_drafts')->where('id', $spec['draft'])->first();
