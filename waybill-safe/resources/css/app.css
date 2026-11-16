@@ -11,7 +11,7 @@ body { margin: 0; background: var(--wk-bg); color: var(--wk-ink); font-family: v
 
 .wb-app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: var(--wk-bg); }
 .wb-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--wb-s3); padding: var(--wb-s3) var(--wb-s4); background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); }
-.wb-bar__brand { display: flex; align-items: center; gap: var(--wb-s2); font-family: var(--wk-font-display); font-weight: 700; font-size: var(--wb-t-lg); text-transform: uppercase; letter-spacing: .02em; color: var(--wk-ink); text-decoration: none; }
+.wb-bar__brand { min-height: 44px; display: flex; align-items: center; gap: var(--wb-s2); font-family: var(--wk-font-display); font-weight: 700; font-size: var(--wb-t-lg); text-transform: uppercase; letter-spacing: .02em; color: var(--wk-ink); text-decoration: none; }
 .wb-bar__logo { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--wb-radius-sm); background: var(--wk-brand); color: var(--wk-ink); }
 .wb-bar__link { color: var(--wk-ink); font-size: var(--wb-t-sm); min-height: 44px; display: inline-flex; align-items: center; }
 .wb-main { flex: 1; padding: var(--wb-s4); display: grid; gap: var(--wb-s4); align-content: start; }
@@ -56,6 +56,12 @@ p { margin: 0; }
 .wb-field input[type=file] { padding: var(--wb-s3); }
 .wb-field input[type=checkbox] { min-height: auto; width: 24px; height: 24px; }
 .wb-check { display: flex; align-items: center; gap: var(--wb-s3); min-height: 44px; }
+/* S1: the package's judge form, drawn with the same field and button looks as the role screens. */
+.wk-form { display: grid; gap: var(--wb-s3); }
+.wk-form label { font-weight: 600; font-size: var(--wb-t-sm); }
+.wk-form input { min-height: 52px; padding: 0 var(--wb-s3); font: inherit; color: var(--wk-ink); background: var(--wk-surface); border: 1px solid var(--wb-edge); border-radius: var(--wb-radius-sm); width: 100%; }
+.wk-judge h1 { margin: 0; }
+.wk-judge a { color: var(--wk-ink); display: inline-flex; align-items: center; min-height: 44px; }
 .wb-error, .wk-error { color: var(--wk-danger); font-size: var(--wb-t-sm); }
 
 /* buttons: one primary per screen, yellow with black text */

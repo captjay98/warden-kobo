@@ -20,6 +20,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // S1 (judge sign-up and sign-in) is drawn in the waybill look; the package only supplies the form.
+        config(['warden-kobo.judge.layout' => 'layouts.judge']);
         \App\Mcp\WaybillSafeServer::registerAs('waybill-safe', \App\Mcp\WaybillSafeServer::REVIEWED_TOOLS);
     }
 }
