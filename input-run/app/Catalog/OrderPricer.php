@@ -16,7 +16,7 @@ final class OrderPricer
 {
     /**
      * @param  list<array{item_id: int, qty: int}>  $lines
-     * @return array{supplier_id: int, supplier: string, party_ref: string, lines: list<array{item_id: int, name: string, qty: int, unit_price_minor: int, line_minor: int}>, items_minor: int, delivery_code: string, delivery_label: string, delivery_minor: int, total_minor: int, catalog: string}
+     * @return array{supplier_id: int, mill: string, party_ref: string, lines: list<array{item_id: int, name: string, qty: int, unit_price_minor: int, line_minor: int}>, items_minor: int, delivery_code: string, delivery_label: string, delivery_minor: int, total_minor: int, catalog: string}
      *
      * @throws OrderRefusedException
      */
@@ -61,7 +61,7 @@ final class OrderPricer
         }
 
         return [
-            'supplier_id' => (int) $supplierId, 'supplier' => $supplier, 'party_ref' => $partyRef, 'lines' => $priced,
+            'supplier_id' => (int) $supplierId, 'mill' => $supplier, 'party_ref' => $partyRef, 'lines' => $priced,
             'items_minor' => $itemsMinor, 'delivery_code' => (string) $delivery->code, 'delivery_label' => (string) $delivery->label,
             'delivery_minor' => (int) $delivery->fee_minor, 'total_minor' => $itemsMinor + (int) $delivery->fee_minor, 'catalog' => $label,
         ];

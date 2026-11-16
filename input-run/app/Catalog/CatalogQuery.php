@@ -16,7 +16,7 @@ final class CatalogQuery
     public const DESCRIPTION_MAX = 300;
 
     /**
-     * @return list<array{item_id: int, name: string, description: string, unit: string, unit_price_minor: int, supplier_id: int, supplier: string, city: string, catalog: string}>
+     * @return list<array{item_id: int, name: string, description: string, unit: string, unit_price_minor: int, supplier_id: int, mill: string, city: string, catalog: string}>
      */
     public static function search(string $query, ?int $maxUnitPriceMinor = null): array
     {
@@ -36,7 +36,7 @@ final class CatalogQuery
         return $q->get()->map(fn ($r): array => [
             'item_id' => (int) $r->item_id, 'name' => (string) $r->name, 'description' => self::clean((string) $r->description),
             'unit' => (string) $r->unit, 'unit_price_minor' => (int) $r->unit_price_minor, 'supplier_id' => (int) $r->supplier_id,
-            'supplier' => (string) $r->supplier, 'city' => (string) $r->city, 'catalog' => (string) config('inputrun.catalog_label'),
+            'mill' => (string) $r->supplier, 'city' => (string) $r->city, 'catalog' => (string) config('inputrun.catalog_label'),
         ])->all();
     }
 

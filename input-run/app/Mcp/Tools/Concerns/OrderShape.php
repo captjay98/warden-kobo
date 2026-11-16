@@ -45,7 +45,7 @@ trait OrderShape
             'order_total' => NairaFormatter::forRole((int) $r['order']['total_minor']),
             'items' => NairaFormatter::forRole((int) $r['order']['items_minor']),
             'delivery' => NairaFormatter::forRole((int) $r['order']['delivery_minor']),
-            'mill' => (string) $r['order']['supplier'],
+            'mill' => (string) $r['order']['mill'],
             'within_limit' => $r['within_limit'],
             'limit' => NairaFormatter::forRole($r['limit_minor']),
             'catalog' => (string) $r['order']['catalog'],

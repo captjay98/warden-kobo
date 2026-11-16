@@ -132,7 +132,7 @@ final class OrderDrafting
         $ws = $this->engine->workspaceId();
         $farm = (string) DB::table('farm_profiles')->where('workspace_id', $ws)->value('farm_gate_ref');
         $carrier = "carrier:ws{$ws}";
-        $description = collect($order['lines'])->map(fn (array $l): string => "{$l['qty']} × {$l['name']}")->implode(', ')." ({$order['supplier']})";
+        $description = collect($order['lines'])->map(fn (array $l): string => "{$l['qty']} × {$l['name']}")->implode(', ')." ({$order['mill']})";
 
         return [
             'parties' => ['approver' => "farmer:ws{$ws}", 'proposer' => "agent:ws{$ws}", 'seller' => $order['party_ref'], 'carrier' => $carrier],
@@ -145,7 +145,7 @@ final class OrderDrafting
                 'carrier' => (string) (PayoutAccounts::forParty($ws, $carrier)->fingerprint ?? 'none'),
             ],
             'extras' => [
-                'request_id' => $requestId, 'supplier_id' => $order['supplier_id'], 'supplier' => $order['supplier'], 'catalog' => $order['catalog'],
+                'request_id' => $requestId, 'supplier_id' => $order['supplier_id'], 'mill' => $order['mill'], 'catalog' => $order['catalog'],
                 'delivery' => $order['delivery_code'],
                 'lines' => array_map(fn (array $l): array => ['item_id' => $l['item_id'], 'name' => $l['name'], 'qty' => $l['qty'], 'unit_price_minor' => $l['unit_price_minor']], $order['lines']),
             ],

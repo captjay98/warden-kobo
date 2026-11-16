@@ -51,10 +51,10 @@ it('the reference supplier sells layer feed at ₦18,200 a bag and delivers for 
     $judge = Judge::make();
     Judge::enter($judge);
 
-    $item = collect(CatalogQuery::search('layer feed'))->firstWhere('supplier', 'Kano Feed Mill');
+    $item = collect(CatalogQuery::search('layer feed'))->firstWhere('mill', 'Kano Feed Mill');
     $delivery = DB::table('delivery_options')->where('supplier_id', $item['supplier_id'])->where('code', 'standard')->first();
 
-    expect($item['unit_price_minor'])->toBe(1_820_000)->and($item['supplier'])->toBe('Kano Feed Mill')
+    expect($item['unit_price_minor'])->toBe(1_820_000)->and($item['mill'])->toBe('Kano Feed Mill')
         ->and($item['catalog'])->toBe('Sample Feed Mill Catalog')
         ->and((int) $delivery->fee_minor)->toBe(500_000);
 });

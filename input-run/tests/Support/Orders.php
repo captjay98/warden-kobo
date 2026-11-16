@@ -18,7 +18,7 @@ final class Orders
 {
     public static function itemId(string $supplier = 'Kano Feed Mill', string $like = 'layer feed'): int
     {
-        return (int) collect(CatalogQuery::search($like))->firstWhere('supplier', $supplier)['item_id'];
+        return (int) collect(CatalogQuery::search($like))->firstWhere('mill', $supplier)['item_id'];
     }
 
     public static function draft(int $qty = 10, DraftOrigin $origin = DraftOrigin::App): Draft

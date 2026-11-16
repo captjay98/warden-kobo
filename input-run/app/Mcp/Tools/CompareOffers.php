@@ -39,7 +39,7 @@ final class CompareOffers extends ReadTool
                 continue;
             }
             $offers[] = [
-                'catalog_item_id' => $item['item_id'], 'mill' => $o['supplier'], 'item' => $item['name'], 'qty' => (int) $input['qty'],
+                'catalog_item_id' => $item['item_id'], 'mill' => $o['mill'], 'item' => $item['name'], 'qty' => (int) $input['qty'],
                 'unit_price' => NairaFormatter::forRole($item['unit_price_minor']), 'delivery' => NairaFormatter::forRole($o['delivery_minor']),
                 'order_total' => NairaFormatter::forRole($o['total_minor']), 'order_total_minor' => $o['total_minor'], 'catalog' => $o['catalog'],
             ];

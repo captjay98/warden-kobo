@@ -20,7 +20,7 @@ afterEach(fn () => CurrentWorkspace::clear());
 
 function irItem(string $supplier, string $like = 'layer feed'): int
 {
-    return (int) collect(CatalogQuery::search($like))->firstWhere('supplier', $supplier)['item_id'];
+    return (int) collect(CatalogQuery::search($like))->firstWhere('mill', $supplier)['item_id'];
 }
 
 it('prices 10 bags of the reference layer feed at 18,200,000 kobo plus 500,000 delivery = 18,700,000', function () {
@@ -29,7 +29,7 @@ it('prices 10 bags of the reference layer feed at 18,200,000 kobo plus 500,000 d
     $order = app(OrderPricer::class)->price([['item_id' => irItem('Kano Feed Mill'), 'qty' => 10]], 'standard');
 
     expect($order['items_minor'])->toBe(18_200_000)->and($order['delivery_minor'])->toBe(500_000)->and($order['total_minor'])->toBe(18_700_000)
-        ->and($order['supplier'])->toBe('Kano Feed Mill')->and($order['lines'][0])->toMatchArray(['qty' => 10, 'unit_price_minor' => 1_820_000, 'line_minor' => 18_200_000])
+        ->and($order['mill'])->toBe('Kano Feed Mill')->and($order['lines'][0])->toMatchArray(['qty' => 10, 'unit_price_minor' => 1_820_000, 'line_minor' => 18_200_000])
         ->and($order['catalog'])->toBe('Sample Feed Mill Catalog');
 });
 
