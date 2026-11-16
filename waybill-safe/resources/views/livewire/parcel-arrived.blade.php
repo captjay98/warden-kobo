@@ -30,4 +30,9 @@
     @endif
     <livewire:wk-code-reveal :deal-id="$deal->id" />
     <p class="wb-muted">Codes are shown once. Lost them? Get new codes; the old ones stop working.</p>
+    @if ($disputed !== null)
+        <p class="wb-card" aria-live="polite"><x-wk::status-chip kind="waiting" label="Dispute open" /> {{ $disputed }}</p>
+    @else
+        <button type="button" class="wb-button wb-button--secondary" wire:click="dispute">Something's wrong: open a dispute</button>
+    @endif
 </div>

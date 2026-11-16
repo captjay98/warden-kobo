@@ -158,3 +158,19 @@ it('blocked payment: a tamper rolls back, freezes the hold, moves to dispute, an
     'payload change in return_at_origin' => [[[EscrowEvent::Dispatch, 'seller'], [EscrowEvent::Arrive, 'carrier'], [EscrowEvent::RejectParcel, 'carrier'], [EscrowEvent::ReturnLogged, 'origin']], EscrowEvent::CollectionExpired, 'system', 'payload', 'payload'],
     'payload change before cancel' => [[], EscrowEvent::Cancel, 'buyer', 'payload', 'payload'],
 ]);
+
+it('DealEvents lists the history and the blocked evidence', function () {
+    $t = wkApplyDeal();
+    $t['escrow']->apply($t['deal']->id, EscrowEvent::Dispatch, 'seller', 'd1');
+    $t['escrow']->apply($t['deal']->id, EscrowEvent::Arrive, 'carrier', 'a1');
+    $t['resolver']->set((string) $t['deal']->id, 'seller', 'fp-x');
+    try {
+        $t['escrow']->apply($t['deal']->id, EscrowEvent::Release, 'carrier', 'r1');
+    } catch (WardenTamperException) {
+    }
+
+    $events = \WardenKobo\Queries\DealEvents::forDeal($t['ws'], $t['deal']->id);
+    expect(array_column($events, 'event'))->toBe(['dispatch', 'arrive', 'payment_blocked'])
+        ->and(\WardenKobo\Queries\DealEvents::blocked($t['ws'], $t['deal']->id)['check'])->toBe('payout_account')
+        ->and(\WardenKobo\Queries\DealEvents::forDeal(LedgerSeed::workspace(), $t['deal']->id))->toBe([]);
+});

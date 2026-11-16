@@ -32,6 +32,22 @@ final class ParcelArrived extends Component
         $this->dealOrFail($engine);
     }
 
+    public ?string $disputed = null;
+
+    /** "Something's wrong": the carrier keeps the trip fee, the item is frozen and a person decides (R6.1 row 11). */
+    public function dispute(Engine $engine): void
+    {
+        $deal = $this->dealOrFail($engine);
+        try {
+            $engine->escrow()->apply($deal->id, \WardenKobo\Escrow\EscrowEvent::Dispute, 'buyer', "dispute:{$deal->id}");
+            $this->disputed = 'A person will decide. The clocks are stopped and the money stays held.';
+        } catch (\WardenKobo\Escrow\IllegalTransitionException) {
+            $this->disputed = 'A dispute can only be opened while the parcel waits at the park.';
+        } catch (\WardenKobo\Warden\WardenTamperException) {
+            $this->disputed = 'A person will decide. The payment was stopped and nothing was paid out.';
+        }
+    }
+
     public function render(Engine $engine): View
     {
         $draft = $this->draftOrFail($engine);
