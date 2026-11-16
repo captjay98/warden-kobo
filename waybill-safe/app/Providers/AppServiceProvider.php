@@ -11,6 +11,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(\WardenKobo\Demo\BreakItAdapter::class, \App\Deals\BreakItDemo::class);
+        // The sandbox webhook secret: the owner can set it; otherwise one is derived from the app key (sandbox only, R10.2).
+        if ((string) config('warden-kobo.webhook_secret') === '') {
+            config(['warden-kobo.webhook_secret' => hash_hmac('sha256', 'sandbox-webhook', (string) config('app.key'))]);
+        }
         // Warden re-checks the live payout accounts of a deal through this at execute time (design 5.3).
         $this->app->bind(\WardenKobo\Workspace\SampleDealSeeder::class, \App\Escrow\SandboxAccountsSeeder::class);
         $this->app->singleton(\WardenKobo\Warden\PayoutAccountResolver::class, \App\Escrow\PayoutAccounts::class);

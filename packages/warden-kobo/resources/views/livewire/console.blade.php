@@ -61,7 +61,9 @@
         <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'sms'" x-on:click="drawer = drawer === 'sms' ? null : 'sms'; $wire.openSms()">SMS inbox</button>
         <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'time'" x-on:click="drawer = drawer === 'time' ? null : 'time'">Time Machine</button>
         <button type="button" class="wk-console__drawer-button" aria-pressed="{{ $showUsd ? 'true' : 'false' }}" wire:click="toggleUsd">{{ $showUsd ? '₦ and $' : '₦ only' }}</button>
-        {{ $bar ?? '' }}
+        @if (app()->bound(\WardenKobo\Demo\BreakItAdapter::class))
+            <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'breakit'" x-on:click="drawer = drawer === 'breakit' ? null : 'breakit'">Break It</button>
+        @endif
     </nav>
 
     <section id="wk-drawer-sms" class="wk-console__drawer" x-show="drawer === 'sms'" x-cloak aria-label="SMS inbox">
@@ -79,6 +81,11 @@
             <button type="button" class="wk-console__drawer-button" wire:click="advance({{ $h }})">+{{ $h }}h</button>
         @endforeach
     </section>
+    @if (app()->bound(\WardenKobo\Demo\BreakItAdapter::class))
+        <section id="wk-drawer-breakit" class="wk-console__drawer" x-show="drawer === 'breakit'" x-cloak aria-label="Break It">
+            <livewire:wk-break-it key="breakit" />
+        </section>
+    @endif
     <p class="wk-console__fx">{{ \WardenKobo\Money\Fx::LABEL }}</p>
     @if ($dealId !== null)
         <livewire:wk-console-state :deal-id="$dealId" :key="'state-'.$dealId" />

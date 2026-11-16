@@ -28,6 +28,9 @@ final class WardenKoboServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/warden-kobo.php', 'warden-kobo');
 
+        // Break It needs the app's adapter (a funded demo deal of its own kind and a payout-account swap).
+        $this->app->bind(\WardenKobo\Demo\BreakIt::class, fn ($app) => new \WardenKobo\Demo\BreakIt($app->make(\WardenKobo\Workspace\Engine::class), $app->make(\WardenKobo\Demo\BreakItAdapter::class), new \WardenKobo\Demo\NaiveWalletService()));
+
         // The read-only connection (design 14): the default connection's settings under the wk_mcp role.
         $this->app->booted(function (): void {
             $config = $this->app['config'];
@@ -62,6 +65,7 @@ final class WardenKoboServiceProvider extends ServiceProvider
         $this->loadViewsFrom(dirname(__DIR__).'/resources/views', 'wk');
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/webhooks.php');
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/judge.php');
+        $this->loadRoutesFrom(dirname(__DIR__).'/routes/demo.php');
 
         // The reviewed list (design 19.10c). Each app registers its own server beside this one.
         WardenStdioServer::registerAs('warden', WardenStdioServer::REVIEWED_TOOLS);
@@ -78,6 +82,7 @@ final class WardenKoboServiceProvider extends ServiceProvider
         if (class_exists(\Livewire\Livewire::class)) {
             \Livewire\Livewire::component('wk-code-reveal', \WardenKobo\Livewire\CodeReveal::class);
             \Livewire\Livewire::component('wk-console', \WardenKobo\Livewire\Console::class);
+            \Livewire\Livewire::component('wk-break-it', \WardenKobo\Livewire\BreakItDrawer::class);
             \Livewire\Livewire::component('wk-console-state', \WardenKobo\Livewire\ConsoleState::class);
             // Livewire's update requests re-run this, so every component action stays inside the judge's workspace.
             \Livewire\Livewire::addPersistentMiddleware([\WardenKobo\Http\Middleware\RefuseBearerOnApproval::class, \WardenKobo\Http\Middleware\WorkspaceFromSession::class]);
