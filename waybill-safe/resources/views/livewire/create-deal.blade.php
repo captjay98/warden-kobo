@@ -58,7 +58,7 @@
         <section class="wb-card">
             <p>Send this link to the buyer on WhatsApp. They see the exact terms and pay into the hold.</p>
             <p class="wk-mono wb-link">{{ $link }}</p>
-            <a class="wb-button" href="https://wa.me/?text={{ rawurlencode('Pay safely for your order on WaybillSafe: '.$link) }}" rel="noopener">
+            <a class="wb-button" href="{{ \App\Deals\ShareMessage::whatsappUrl($link) }}" rel="noopener">
                 <x-wk::icon name="message-square" /> Share on WhatsApp
             </a>
             <p class="wb-muted">Deal <span class="wk-mono">WS-{{ $ref }}</span>. The link works once the buyer signs in to this sandbox.</p>

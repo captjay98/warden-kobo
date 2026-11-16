@@ -122,6 +122,8 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 
 **[live] 17 Nov.** 10B.1: `list_parks`, `quote_deal` and `draft_deal_link` for WaybillSafe on the kit. Red first (8 tests, all `Class not found`), then green. The form and the AI door share `DealDrafting`; a new `draftVia` sends the same terms through the `DraftGateway`, and a test shows the stored hash equals the form's. Naira arrives as kobo from `JsonNaira`, so the tools turn it back into a two-decimal string with integer maths for the shared parser. Surprise: a `ReadTool` context carries no gateway, so `quote_deal` calls `DealDrafting::quote` instead of `DraftGateway::preview` as the design table says.
 
+**[live] 17 Nov.** 10B.2: `share_message`, `cancel_deal_link`, `explain_deal`, `get_deal_status`, `list_my_deals` and the shared `verify_ledger`. Two read-only package queries (`DraftLookup`, `DraftListQuery`) because the app boundary hook forbids touching the draft tables or models. V2 now builds its WhatsApp link through `ShareMessage`, the same builder as the tool, and a test compares them. Red first (class not found for all seven), then green on the first implementation. Not redone here: the cancel-versus-approve race, which 9B.3 already proves in separate processes; the tool adds no second path to it.
+
 ## Next
 
 - Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).
