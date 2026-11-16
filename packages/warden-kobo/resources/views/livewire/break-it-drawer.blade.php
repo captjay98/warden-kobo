@@ -1,5 +1,5 @@
 {{-- Break It (design 9). Structure only. Every value below was read back from a database row after the scenario ran. --}}
-@php($n = fn ($kobo) => \WardenKobo\Money\NairaFormatter::forLedger((int) $kobo))
+@php($n = fn ($kobo) => \WardenKobo\Money\NairaFormatter::forConsole((int) $kobo))
 <div class="wk-breakit" x-data="{
     async race() {
         await $wire.prepareRace();

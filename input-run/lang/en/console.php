@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+// The judge console's "Start here" panel (first run). The package renders it; the words are this app's.
+return [
+    'start' => [
+        'title' => 'Start here',
+        'new_deal' => 'New order',
+        'steps' => [
+            'Play each role from the tabs: AI Buying Agent, Farmer, Feed Mill, Haulage Truck Driver and the Platform Arbiter.',
+            'Move the order along: the Farmer approves the exact order, the Mill dispatches, the Driver marks arrival, then the Farmer\'s code decides the money.',
+            'Then try the Time Machine and Break It in the bar below to see Warden and Kobo hold when things go wrong.',
+        ],
+    ],
+];

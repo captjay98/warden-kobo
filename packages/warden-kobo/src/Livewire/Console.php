@@ -109,7 +109,7 @@ final class Console extends Component implements NextStep
         return view('wk::livewire.console', [
             'roles' => (array) config('warden-kobo.console.roles'),
             'deals' => DraftListQuery::forWorkspace($ws, 20),
-            'ref' => $draft?->ref,
+            'currentRef' => $draft?->ref,
             'total' => $draft === null ? null : (isset(($payload = json_decode((string) $draft->payload, true))['total_minor']) ? (int) $payload['total_minor'] : null),
             'state' => $state,
             'status' => $draft === null ? null : DealStatusQuery::forRef($ws, (string) $draft->ref, $this->role === '' ? 'buyer' : $this->neutralRole()),

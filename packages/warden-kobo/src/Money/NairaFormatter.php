@@ -50,6 +50,12 @@ final class NairaFormatter
         return $sign.self::group(abs($kobo)).' kobo';
     }
 
+    /** Console drawers other than the tape (Break It): the naira form with the exact ledger unit beside it, ₦155,000 (15,500,000 kobo). */
+    public static function forConsole(int $kobo): string
+    {
+        return self::forRole($kobo).' ('.self::forLedger($kobo).')';
+    }
+
     /** Fixed-rate USD line, half-up in cents: $105.54. */
     public static function usd(Money $money): string
     {

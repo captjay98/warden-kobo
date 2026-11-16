@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\FakeClock;
@@ -129,4 +130,23 @@ it('puts the dollar line beside each ledger tape amount when the toggle is on', 
     $c->call('toggleUsd');
 
     expect(substr_count($off, 'wk-money__usd'))->toBe(0)->and(substr_count($c->html(), 'wk-money__usd'))->toBeGreaterThan(1);
+});
+
+// Judge first run: the Start here panel is neutral; its wording and route come from the app (lang and config).
+it('renders the Start here panel and New deal link only when the app supplies a route and wording', function () {
+    $world = wkConsoleWorld();
+    Route::get('/wk-test-new', fn () => 'new')->name('wk-test.new');
+
+    $without = Livewire::actingAs($world['user'])->test(Console::class)->html();
+    expect($without)->not->toContain('wk-console__start');
+
+    config()->set('warden-kobo.console.new_deal_route', 'wk-test.new');
+    app('translator')->addLines([
+        'console.start.title' => 'Begin', 'console.start.new_deal' => 'Open one',
+        'console.start.steps' => ['One', 'Two', 'Three'],
+    ], 'en');
+    $with = Livewire::actingAs($world['user'])->test(Console::class)->html();
+
+    expect($with)->toContain('Begin')->and($with)->toContain('href="'.route('wk-test.new').'"')->and($with)->toContain('Open one')
+        ->and(substr_count($with, 'wk-console__start-step'))->toBe(3);
 });

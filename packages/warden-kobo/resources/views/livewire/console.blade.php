@@ -1,5 +1,24 @@
 {{-- The judge console (design 12). Structure only: every look comes from the app's CSS. Region ids are the same in both apps. --}}
 <div class="wk-console" wire:poll.2s x-data="{ drawer: null, aiCalls: 0 }" x-on:wk-ai-activity.window="aiCalls = $event.detail.recent">
+    @php($newRoute = config('warden-kobo.console.new_deal_route'))
+    @php($newUrl = $newRoute !== null && \Illuminate\Support\Facades\Route::has($newRoute) ? route($newRoute) : null)
+    @if ($newUrl !== null && is_array($steps = trans('console.start.steps')))
+        {{-- Judge first run: three plain steps and a link to the app's create screen. Wording and route come from the app. --}}
+        <section class="wk-console__start" aria-label="{{ trans('console.start.title') }}" x-data="{ open: true }">
+            <div class="wk-console__start-bar">
+                <h2>{{ trans('console.start.title') }}</h2>
+                <a class="wk-console__new" href="{{ $newUrl }}">{{ trans('console.start.new_deal') }}</a>
+                <button type="button" class="wk-console__drawer-button" x-on:click="open = ! open" x-bind:aria-expanded="open">
+                    <span x-text="open ? 'Hide steps' : 'Show steps'">Hide steps</span>
+                </button>
+            </div>
+            <ol class="wk-console__start-list" x-show="open">
+                @foreach ($steps as $step)
+                    <li class="wk-console__start-step">{{ $step }}</li>
+                @endforeach
+            </ol>
+        </section>
+    @endif
     <div class="wk-console__grid">
         <section id="wk-role-view" class="wk-console__role" aria-label="Role view">
             <div class="wk-console__tabs" role="tablist" aria-label="Role">
@@ -11,17 +30,17 @@
                 <label class="wk-console__deal-pick"><span class="sr-only">Deal</span>
                     <select wire:change="chooseDeal($event.target.value)">
                         @foreach ($deals as $d)
-                            <option value="{{ $d['ref'] }}" @selected($d['ref'] === $ref)>{{ $d['ref'] }} · {{ $d['state'] }}</option>
+                            <option value="{{ $d['ref'] }}" @selected($d['ref'] === $currentRef)>{{ $d['ref'] }} · {{ $d['state'] }}</option>
                         @endforeach
                     </select>
                 </label>
             @endif
             @if ($pane !== null)
-                <div class="wk-console__pane" wire:key="pane-{{ $role }}-{{ $ref }}-{{ $state }}">
-                    @livewire($pane['component'], $pane['args'], key('pane-'.$role.'-'.$ref.'-'.$state))
+                <div class="wk-console__pane" wire:key="pane-{{ $role }}-{{ $currentRef }}-{{ $state }}">
+                    @livewire($pane['component'], $pane['args'], key('pane-'.$role.'-'.$currentRef.'-'.$state))
                 </div>
             @else
-                <p class="wk-console__empty">No deal yet. Create one from a role screen.</p>
+                <p class="wk-console__empty">No deal yet.@if ($newUrl !== null) <a href="{{ $newUrl }}">{{ trans('console.start.new_deal') }}</a>@else Create one from a role screen.@endif</p>
             @endif
         </section>
 
@@ -31,7 +50,7 @@
                 @if ($state === null)
                     <p>No deal yet.</p>
                 @else
-                    <p><x-wk::status-chip :kind="in_array($state, ['disputed_pending_resolution'], true) ? 'blocked' : (str_starts_with($state, 'completed') || $state === 'resolved' ? 'done' : 'waiting')" :label="$state" /> <span class="wk-mono">{{ $ref }}</span></p>
+                    <p><x-wk::status-chip :kind="in_array($state, ['disputed_pending_resolution'], true) ? 'blocked' : (str_starts_with($state, 'completed') || $state === 'resolved' ? 'done' : 'waiting')" :label="$state" /> <span class="wk-mono">{{ $currentRef }}</span></p>
                     @if ($total !== null)
                         <p>Deal total: <x-wk::money :kobo="$total" /></p>
                     @endif

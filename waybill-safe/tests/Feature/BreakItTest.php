@@ -49,3 +49,10 @@ it('the double-release endpoint is a CSRF-protected JSON POST scoped to the judg
 it('the console offers the Break It drawer', function () {
     $this->actingAs(Judge::make())->get('/console')->assertOk()->assertSee('Break It')->assertSee('Payout account swapped after approval');
 });
+
+it('Break It result lines read in naira with the exact kobo beside them', function () {
+    $judge = Judge::make();
+
+    Livewire\Livewire::actingAs($judge)->test(WardenKobo\Livewire\BreakItDrawer::class)->call('duplicateWebhook')
+        ->assertSee('₦310,000 (31,000,000 kobo)')->assertSee('should be ₦155,000 (15,500,000 kobo)');
+});

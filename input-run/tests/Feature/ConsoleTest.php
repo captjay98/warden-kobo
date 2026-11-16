@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Judge;
 use Tests\Support\Orders;
 use WardenKobo\Escrow\EscrowEvent;
@@ -52,4 +53,22 @@ it('has the same landmark regions as the other app, in the same order', function
     $sorted = $positions;
     sort($sorted);
     expect($positions)->toBe($sorted);
+});
+
+// Judge first run: a "Start here" panel with three plain steps and a New order link to the chat screen (wording from lang).
+it('shows a Start here panel with three steps and a New order link', function () {
+    $judge = Judge::make();
+
+    $html = $this->actingAs($judge)->get('/console')->assertOk()->assertSee('Start here')
+        ->assertSee('Play each role')->assertSee('Move the order along')->assertSee('Time Machine and Break It')->getContent();
+
+    expect($html)->toContain('href="'.route('chat').'"')->and($html)->toContain('New order');
+    expect(substr_count($html, 'wk-console__start-step'))->toBe(3);
+});
+
+it('keeps a New order link on the empty console too', function () {
+    config()->set('warden-kobo.judge.max_live_deals', 0);
+    $judge = Judge::make('Zed');
+
+    $this->actingAs($judge)->get('/console')->assertOk()->assertSee('No deal yet')->assertSee('href="'.route('chat').'"', false);
 });

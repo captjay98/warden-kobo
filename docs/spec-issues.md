@@ -81,3 +81,30 @@ every query runs on `wk_mcp`, and only `McpAudit` writes through the application
 (`warden-kobo.mcp.audit_connection`). `DraftOrigin` gained a `stdio` case for those rows; no draft ever has it.
 Local Postgres here uses trust authentication, so the test that proves reads go through the role starts the server under a
 role name that does not exist (a wrong password would not be noticed).
+
+## 8.3 / R16.1 Sample deal state (funded, not drafted)
+
+R16.1, task 8.3 and `product.md` say each judge workspace gets "a seeded sample deal" but nowhere say what state it is in,
+and the apps' seeders (`SandboxAccountsSeeder`, `SampleSeeder`) stored only payout accounts, so a new judge saw "No deal
+yet". Most literal reading that also satisfies R16.2/R16.3 (the console shows deal state, a ledger tape and the next role
+step): the sample deal is left **funded**, one reference deal per workspace, made only through the public API
+(`DealDrafting` / `OrderDrafting` then `Warden::approve`). WaybillSafe: item ₦150,000 + driver fee ₦5,000, Jibowu to
+Kawo (hold ₦155,000). InputRun: 10 bags of layer feed from Kano Feed Mill in the Sample Feed Mill Catalog plus standard
+delivery (hold ₦187,000). It counts toward `max_live_deals` (R16.11): the seeder skips the deal when
+`JudgeLimits::canCreateDeal` is false, so seeding can never put a judge over the cap, and with the default cap of 3 a new
+judge has two more deals to create. Suggested spec fix: name the state in R16.1 and say the sample deal counts toward the cap.
+
+## 16.3 / 19.6 Break It amounts and the "kobo" rule
+
+R19.6 allows raw kobo only in the console's ledger tape, the Warden inspector and `verify_ledger`; Break It result lines
+printed kobo only ("Paid 15,500,000 kobo"). The tape and inspector are unchanged (kobo, as the spec requires). Break It
+now prints `NairaFormatter::forConsole`: the naira form with the exact kobo beside it (`₦155,000 (15,500,000 kobo)`),
+because the drawer is part of the console but is neither the tape nor the inspector. Suggested spec fix: list Break It
+beside the tape and inspector in R19.6.
+
+## 12.1 Console "Deal state" ref was blank
+
+`Console::render` passed the deal ref to the view as `ref`, but the component also has a public `$ref` property
+(null until a deal is picked), and Livewire's property wins over view data, so the Deal state panel printed an empty ref and
+the deal picker did not mark the current deal. The view variable is now `currentRef`. Not a spec error; recorded because it
+surfaced while testing the seeded deal.

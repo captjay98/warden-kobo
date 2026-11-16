@@ -4,14 +4,40 @@ declare(strict_types=1);
 
 namespace App\Escrow;
 
+use App\Deals\DealDrafting;
+use WardenKobo\Mcp\Context\DraftOrigin;
+use WardenKobo\Workspace\CurrentWorkspace;
+use WardenKobo\Workspace\Engine;
+use WardenKobo\Workspace\JudgeLimits;
 use WardenKobo\Workspace\SampleDealSeeder;
 
-/** A new judge workspace starts with the vendor's and the driver's sandbox payout accounts (no real bank is involved). */
+/**
+ * A new judge workspace starts with the vendor's and the driver's sandbox payout accounts (no real bank is involved) and
+ * one funded reference deal: item ₦150,000 + driver fee ₦5,000, Jibowu to Kawo. The deal is drafted and approved through
+ * the package's public API only (docs/spec-issues.md, "Sample deal state"), and only when it fits the judge's live-deal cap.
+ */
 final class SandboxAccountsSeeder implements SampleDealSeeder
 {
     public function seed(int $workspaceId): void
     {
         PayoutAccounts::store($workspaceId, "seller:ws{$workspaceId}", 'GTBank', '0123454417');
         PayoutAccounts::store($workspaceId, "carrier:ws{$workspaceId}", 'Opay', '8012345678');
+
+        if (! JudgeLimits::canCreateDeal($workspaceId)) {
+            return;
+        }
+
+        // Sign-up runs before anyone is signed in, so the engine needs the new workspace named for the length of the seed.
+        $previous = CurrentWorkspace::id();
+        CurrentWorkspace::set($workspaceId);
+        try {
+            $draft = app(DealDrafting::class)->draft([
+                'item' => 'Sample parcel', 'price_naira' => '150000', 'carrier_fee_naira' => '5000',
+                'origin' => 'jibowu', 'destination' => 'kawo',
+            ], DraftOrigin::App);
+            app(Engine::class)->warden()->approve($draft, $draft->payloadHash, (string) $draft->payload['parties']['approver']);
+        } finally {
+            $previous === null ? CurrentWorkspace::clear() : CurrentWorkspace::set($previous);
+        }
     }
 }

@@ -51,3 +51,7 @@ it('stays signed out on a wrong code', function () {
     $this->assertGuest();
     expect(DB::table('users')->count())->toBe(0);
 });
+
+it('sends GET /judge to the sign-up form instead of a 404', function () {
+    $this->get('/judge')->assertRedirect(route('warden-kobo.judge.signup'));
+});

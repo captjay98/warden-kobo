@@ -31,3 +31,10 @@ it('all scenarios give the reference amounts and refuse the right check', functi
 it('the console offers the Break It drawer', function () {
     $this->actingAs(Judge::make())->get('/console')->assertOk()->assertSee('Break It')->assertSee('Payout account swapped after approval');
 });
+
+it('Break It result lines read in naira with the exact kobo beside them', function () {
+    $judge = Tests\Support\Judge::make();
+
+    Livewire\Livewire::actingAs($judge)->test(WardenKobo\Livewire\BreakItDrawer::class)->call('duplicateWebhook')
+        ->assertSee('₦374,000 (37,400,000 kobo)')->assertSee('should be ₦187,000 (18,700,000 kobo)');
+});

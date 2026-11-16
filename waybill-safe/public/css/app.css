@@ -179,3 +179,13 @@ p { margin: 0; }
 /* Hostile agent (C2, fourth scenario) */
 .wk-hostile__step { margin-top: 12px; padding: 8px; border: 1px solid var(--wk-line, currentColor); border-radius: var(--wk-radius); }
 .wk-hostile__text { overflow-wrap: anywhere; }
+
+/* Judge console first run: a compact "Start here" strip above the grid. It never grows past its content, so the grid keeps the rest. */
+.wk-console__start { background: var(--wb-board-2); border: 1px solid var(--wb-board-line); border-radius: var(--wk-radius); padding: var(--wb-s2) var(--wb-s3); }
+.wk-console__start-bar { display: flex; flex-wrap: wrap; gap: var(--wb-s2); align-items: center; }
+.wk-console__start-bar h2 { margin: 0; font-size: var(--wb-t-md); color: var(--wb-board-text); margin-right: auto; }
+.wk-console__new { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--wb-s4); border-radius: var(--wk-radius); background: var(--wk-brand); color: var(--wk-ink); font-weight: 700; text-decoration: none; }
+.wk-console__start-list { margin: var(--wb-s2) 0 0; padding: 0; list-style: none; counter-reset: start; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--wb-s3); font-size: var(--wb-t-xs); color: var(--wb-board-text); }
+.wk-console__start-step { counter-increment: start; }
+.wk-console__start-step::before { content: counter(start) ". "; font-weight: 700; }
+@media (max-width: 767px) { .wk-console__start-list { grid-template-columns: 1fr; gap: var(--wb-s1, 4px); } }

@@ -21,3 +21,9 @@ it('forLedger prints kobo with separators', function () {
         ->and(NairaFormatter::forLedger(1))->toBe('1 kobo')
         ->and(NairaFormatter::forLedger(0))->toBe('0 kobo');
 });
+
+it('forConsole pairs the naira form with the exact kobo, for console drawers that are not the tape', function () {
+    expect(NairaFormatter::forConsole(15_500_000))->toBe('₦155,000 (15,500,000 kobo)')
+        ->and(NairaFormatter::forConsole(225_002))->toBe('₦2,250.02 (225,002 kobo)')
+        ->and(NairaFormatter::forConsole(0))->toBe('₦0 (0 kobo)');
+});

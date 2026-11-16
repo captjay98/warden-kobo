@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace App\Catalog;
 
+use App\Deals\OrderDrafting;
 use App\Escrow\PayoutAccounts;
 use Illuminate\Support\Facades\DB;
+use WardenKobo\Mcp\Context\DraftOrigin;
+use WardenKobo\Workspace\CurrentWorkspace;
+use WardenKobo\Workspace\Engine;
+use WardenKobo\Workspace\JudgeLimits;
 use WardenKobo\Workspace\SampleDealSeeder;
 
 /**
@@ -57,5 +62,30 @@ final class SampleSeeder implements SampleDealSeeder
         ]);
         PayoutAccounts::store($workspaceId, "farmer:ws{$workspaceId}", 'Moniepoint', '5012345678');
         PayoutAccounts::store($workspaceId, "carrier:ws{$workspaceId}", 'Opay', '8012345678');
+
+        $this->seedReferenceOrder($workspaceId);
+    }
+
+    /**
+     * One funded reference order: 10 bags of layer feed from Kano Feed Mill plus standard delivery (₦187,000), drafted and
+     * approved through the package's public API only (docs/spec-issues.md, "Sample deal state"), and only when it fits the
+     * judge's live-deal cap.
+     */
+    private function seedReferenceOrder(int $workspaceId): void
+    {
+        if (! JudgeLimits::canCreateDeal($workspaceId)) {
+            return;
+        }
+
+        // Sign-up runs before anyone is signed in, so the engine needs the new workspace named for the length of the seed.
+        $previous = CurrentWorkspace::id();
+        CurrentWorkspace::set($workspaceId);
+        try {
+            $item = collect(CatalogQuery::search('layer feed'))->firstWhere('mill', 'Kano Feed Mill');
+            $draft = app(OrderDrafting::class)->draft([['item_id' => $item['item_id'], 'qty' => 10]], 'standard', DraftOrigin::App, 'Sample order')['draft'];
+            app(Engine::class)->warden()->approve($draft, $draft->payloadHash, (string) $draft->payload['parties']['approver']);
+        } finally {
+            $previous === null ? CurrentWorkspace::clear() : CurrentWorkspace::set($previous);
+        }
     }
 }

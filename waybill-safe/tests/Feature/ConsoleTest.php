@@ -60,3 +60,21 @@ it('the console has the same landmark regions as the other app, in the same orde
     sort($sorted);
     expect($positions)->toBe($sorted);
 });
+
+// Judge first run: a "Start here" panel with three plain steps and a New deal link to the create screen (wording from lang).
+it('shows a Start here panel with three steps and a New deal link', function () {
+    $judge = Judge::make();
+
+    $html = $this->actingAs($judge)->get('/console')->assertOk()->assertSee('Start here')
+        ->assertSee('Play each role')->assertSee('Move the deal along')->assertSee('Time Machine and Break It')->getContent();
+
+    expect($html)->toContain('href="'.route('deals.create').'"')->and($html)->toContain('New deal');
+    expect(substr_count($html, 'wk-console__start-step'))->toBe(3);
+});
+
+it('keeps a New deal link on the empty console too', function () {
+    config()->set('warden-kobo.judge.max_live_deals', 0);
+    $judge = Judge::make('Zed');
+
+    $this->actingAs($judge)->get('/console')->assertOk()->assertSee('No deal yet')->assertSee('href="'.route('deals.create').'"', false);
+});
