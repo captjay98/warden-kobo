@@ -27,7 +27,37 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // S1 (judge sign-up and sign-in) is drawn in the farm look; the package only supplies the form.
-        config(['warden-kobo.judge.layout' => 'layouts.judge', 'warden-kobo.judge.home' => '/chat']);
+        config(['warden-kobo.judge.layout' => 'layouts.judge', 'warden-kobo.judge.home' => '/console', 'warden-kobo.console.layout' => 'layouts.console']);
+        config(['warden-kobo.console.roles' => $this->consoleRoles()]);
         \App\Mcp\InputRunServer::registerAs('input-run', \App\Mcp\InputRunServer::REVIEWED_TOOLS);
+    }
+
+    /**
+     * The judge console's roles (design 12): labels from config/roles.php; the screen depends on the order's state. The
+     * agent has its own tab (the chat), which is InputRun's extra panel.
+     *
+     * @return list<array{key: string, label: string, screens: array<string, array{0: string, 1: ?string}>, default: array{0: string, 1: ?string}}>
+     */
+    private function consoleRoles(): array
+    {
+        $label = fn (string $role): string => \App\Support\RoleLabel::for($role);
+        $tracking = [\App\Livewire\OrderTracking::class, 'ref'];
+
+        return [
+            ['key' => 'proposer', 'label' => $label('proposer'), 'default' => [\App\Livewire\AgentChat::class, null], 'screens' => []],
+            ['key' => 'buyer', 'label' => $label('buyer'), 'default' => $tracking, 'screens' => [
+                'drafted' => [\App\Livewire\OrderApproval::class, 'token'],
+                'arrived' => [\App\Livewire\FarmGate::class, 'ref'],
+            ]],
+            ['key' => 'seller', 'label' => $label('seller'), 'default' => $tracking, 'screens' => [
+                'funded' => [\App\Livewire\MillDispatch::class, 'ref'],
+                'return_at_origin' => [\App\Livewire\MillCollection::class, 'ref'],
+            ]],
+            ['key' => 'carrier', 'label' => $label('carrier'), 'default' => [\App\Livewire\HaulageJob::class, 'ref'], 'screens' => [
+                'arrived' => [\App\Livewire\HaulageCode::class, 'ref'],
+            ]],
+            ['key' => 'origin', 'label' => $label('origin'), 'default' => [\App\Livewire\DepotReturn::class, 'ref'], 'screens' => []],
+            ['key' => 'resolver', 'label' => $label('resolver'), 'default' => [\App\Livewire\ArbiterPanel::class, 'ref'], 'screens' => []],
+        ];
     }
 }

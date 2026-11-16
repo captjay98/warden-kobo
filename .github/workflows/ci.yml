@@ -1,57 +1,81 @@
 name: ci
+
 on:
   push:
   pull_request:
 
 jobs:
-  test:
+  php:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        project: [packages/warden-kobo, waybill-safe, input-run]
     services:
       postgres:
-        image: postgres:17.5
+        image: postgres:17
         env:
-          POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
+        ports: ['5432:5432']
         options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 10
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
-      DB_PORT: 5432
       DB_USERNAME: postgres
       DB_PASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.4"
-          extensions: pdo_pgsql, pgsql, mbstring, intl, bcmath
-          tools: composer:2.10.1
-      - name: Create test databases
+          php-version: '8.4'
+          extensions: pdo_pgsql, mbstring, intl
+          coverage: none
+      - name: Create the test databases
         run: |
-          for db in wk_waybill_safe_test wk_input_run_test wk_package_test; do
+          for db in wk_package_test wk_waybill_safe_test wk_input_run_test; do
             PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE $db"
           done
-      - name: Install
-        working-directory: ${{ matrix.project }}
-        run: composer install --no-interaction --prefer-dist
-      - name: Test
-        working-directory: ${{ matrix.project }}
-        run: composer test
-  hooks:
+      - name: Package
+        working-directory: packages/warden-kobo
+        run: composer install --no-interaction --prefer-dist && vendor/bin/pest
+      - name: WaybillSafe
+        working-directory: waybill-safe
+        run: composer install --no-interaction --prefer-dist && vendor/bin/pest
+      - name: InputRun
+        working-directory: input-run
+        run: composer install --no-interaction --prefer-dist && vendor/bin/pest
+      - name: Hooks
+        run: php .kiro/hooks/tests/run.php
+
+  e2e:
     runs-on: ubuntu-latest
+    needs: php
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.4"
-      - run: php .kiro/hooks/tests/run.php
+          php-version: '8.4'
+          extensions: pdo_pgsql, mbstring, intl
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: composer install --no-interaction --prefer-dist
+        working-directory: waybill-safe
+      - run: composer install --no-interaction --prefer-dist
+        working-directory: input-run
+      - run: npm install
+        working-directory: e2e
+      - run: npx playwright install --with-deps chromium
+        working-directory: e2e
+      - name: Playwright (MCP end-to-end, UI walks, consoles at 1366x768 and 360px)
+        run: npx playwright test
+        working-directory: e2e

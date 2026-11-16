@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // The other app's address, for the link in the top bar (R1.3). Each app links to the other only here.
+    'other_app_url' => env('OTHER_APP_URL', '#'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

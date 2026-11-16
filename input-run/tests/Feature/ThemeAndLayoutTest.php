@@ -70,3 +70,9 @@ it('carries no Vite or bunny font pipeline', function () {
     expect(is_file(base_path('vite.config.js')))->toBeFalse()
         ->and(file_get_contents(resource_path('css/app.css')))->not->toContain('tailwind');
 });
+
+it('links to the other app from the top bar, and only there (R1.3)', function () {
+    config()->set('app.other_app_url', 'https://waybillsafe.example/');
+
+    $this->get('/')->assertSee('href="https://waybillsafe.example/"', false);
+});

@@ -151,12 +151,15 @@ final class Console extends Component implements NextStep
     private function pane(?string $state, ?object $draft): ?array
     {
         $role = collect((array) config('warden-kobo.console.roles'))->first(fn (array $r): bool => $r['key'] === $this->role);
-        if ($role === null || $draft === null) {
+        if ($role === null) {
             return null;
         }
         [$component, $param] = $role['screens'][$state] ?? $role['default'] ?? [null, null];
+        if ($component === null || ($param !== null && $draft === null)) {
+            return null;
+        }
 
-        return $component === null ? null : ['component' => $component, 'args' => $param === null ? [] : [$param => $param === 'token' ? (string) $draft->token : (string) $draft->ref]];
+        return ['component' => $component, 'args' => $param === null ? [] : [$param => $param === 'token' ? (string) $draft->token : (string) $draft->ref]];
     }
 
     /** @return array{payload_hash: string, approved_hash: string, origin: string, checks: list<array{label: string, ok: bool}>} */

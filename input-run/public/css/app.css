@@ -111,3 +111,39 @@ a { color: var(--wk-brand); }
 
 .ir-route { font-weight: 700; font-size: var(--ir-t-lg); }
 .ir-amount { font-size: var(--ir-t-xl); font-weight: 600; }
+
+/* Judge console (design 12): the same structure as the other app, drawn quiet: white panels on the ground, hairline borders. */
+.ir-console-page { margin: 0; background: var(--wk-bg); color: var(--wk-ink); font-family: var(--wk-font-body); min-height: 100vh; display: flex; flex-direction: column; }
+.ir-console-main { flex: 1; min-height: 0; padding: var(--ir-s3) var(--ir-s4); display: flex; }
+.ir-console-page .ir-bar { border-bottom: 1px solid var(--wk-line); }
+.wk-console { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--ir-s3); width: 100%; }
+.wk-console__grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 40fr 60fr; gap: var(--ir-s3); }
+.wk-console__role { background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); padding: var(--ir-s3); overflow: auto; display: grid; gap: var(--ir-s3); align-content: start; }
+.wk-console__tabs { display: flex; flex-wrap: wrap; gap: var(--ir-s2); }
+.wk-console__tab { min-height: 44px; padding: 0 var(--ir-s4); border-radius: 999px; border: 1px solid var(--wk-line); background: var(--wk-surface); color: var(--wk-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.wk-console__tab[aria-selected="true"] { background: var(--wk-brand); color: var(--ir-on-brand); border-color: var(--wk-brand); }
+.wk-console__deal-pick select { min-height: 44px; width: 100%; font: inherit; border-radius: var(--ir-radius-sm); border: 1px solid var(--wk-line); padding: 0 var(--ir-s2); }
+.wk-console__side { min-height: 0; display: grid; grid-template-rows: auto auto 1fr; gap: var(--ir-s3); }
+.wk-console__panel { background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); padding: var(--ir-s3); overflow: auto; min-height: 0; }
+.wk-console__panel h2 { margin: 0 0 var(--ir-s2); font-size: var(--ir-t-md); }
+.wk-console__panel .wk-deal-timeline { margin: 0; padding-left: var(--ir-s5); font-size: var(--ir-t-xs); display: grid; gap: 2px; max-height: 8rem; overflow: auto; }
+.wk-console__panel .wk-inspector__hashes { font-size: var(--ir-t-xs); }
+.wk-console__panel .wk-ledger-tape { width: 100%; border-collapse: collapse; font-size: var(--ir-t-xs); }
+.wk-console__panel .wk-ledger-tape th { text-align: left; color: var(--wk-muted); font-weight: 600; }
+.wk-console__panel .wk-ledger-tape td, .wk-console__panel .wk-ledger-tape th { padding: 2px var(--ir-s2) 2px 0; border-bottom: 1px solid var(--wk-line); }
+.wk-console__bar { display: flex; flex-wrap: wrap; gap: var(--ir-s2); padding: var(--ir-s2) 0; }
+.wk-console__drawer-button { min-height: 44px; padding: 0 var(--ir-s4); border-radius: var(--wk-radius); border: 1px solid var(--wk-brand); background: var(--wk-surface); color: var(--wk-brand); font: inherit; font-weight: 600; cursor: pointer; }
+.wk-console__drawer-button[aria-expanded="true"], .wk-console__drawer-button[aria-pressed="true"] { background: var(--wk-brand-soft); }
+.wk-console__drawer { background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: 16px 16px 0 0; padding: var(--ir-s4); max-height: 40vh; overflow: auto; }
+.wk-console__notice { color: var(--wk-danger); }
+.wk-console__fx, .wk-console__empty { font-size: var(--ir-t-xs); color: var(--wk-muted); margin: 0; }
+@media (min-width: 768px) {
+  .ir-console-page { height: 100vh; overflow: hidden; }
+  .ir-console-page .ir-footer { padding: var(--ir-s1) var(--ir-s4); }
+  .ir-console-page .ir-footer p { margin: 0; }
+}
+@media (max-width: 767px) {
+  .wk-console__grid { grid-template-columns: 1fr; }
+  .wk-console__side { grid-template-rows: none; }
+  .ir-console-main { padding: var(--ir-s2); }
+}
