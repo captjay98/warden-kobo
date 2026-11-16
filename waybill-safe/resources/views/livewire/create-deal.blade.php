@@ -1,0 +1,67 @@
+<div class="wb-stack">
+    @if ($link === null)
+        <h1>New deal</h1>
+        <form class="wb-form" wire:submit="create">
+            <div class="wb-field">
+                <label for="item">What are you selling?</label>
+                <input id="item" type="text" wire:model.live.debounce.300ms="item" maxlength="120" required autocomplete="off">
+            </div>
+            <div class="wb-two">
+                <div class="wb-field">
+                    <label for="price">Price (₦)</label>
+                    <input id="price" class="wk-mono" type="text" inputmode="decimal" wire:model.live.debounce.300ms="price_naira" required>
+                </div>
+                <div class="wb-field">
+                    <label for="fee">{{ \App\Support\RoleLabel::for('carrier') }} fee (₦)</label>
+                    <input id="fee" class="wk-mono" type="text" inputmode="decimal" wire:model.live.debounce.300ms="carrier_fee_naira" required>
+                </div>
+            </div>
+            <div class="wb-field">
+                <label for="origin">Hand it to a driver at</label>
+                <select id="origin" wire:model.live="origin">
+                    @foreach ($parks as $key => $park)
+                        <option value="{{ $key }}">{{ $park['name'] }}, {{ $park['city'] }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="wb-field">
+                <label for="destination">Buyer collects at</label>
+                <select id="destination" wire:model.live="destination">
+                    @foreach ($parks as $key => $park)
+                        <option value="{{ $key }}">{{ $park['name'] }}, {{ $park['city'] }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            @if ($plan !== null)
+                <section class="wb-ticket" aria-label="Where the money goes">
+                    <div class="wb-ticket__head"><span class="wb-ticket__title">Where the money goes</span></div>
+                    <div class="wb-ticket__body">
+                        <x-wk::breakdown :plan="$plan" viewer="seller" />
+                        @foreach (\WardenKobo\Escrow\PlainWords::legsFor($plan, 'carrier') as $leg)
+                            <p class="wb-muted">{{ \App\Support\RoleLabel::for('carrier') }} gets <span class="wk-mono">{{ \WardenKobo\Money\NairaFormatter::forRole($leg) }}</span></p>
+                        @endforeach
+                    </div>
+                </section>
+                <p class="wb-muted">You get paid when the buyer gives the driver the release code, or 48 hours after the parcel arrives if they do nothing.</p>
+            @elseif ($problem !== null)
+                <p class="wb-error" role="alert">{{ $problem }}</p>
+            @endif
+
+            @if ($error !== null)
+                <p class="wb-error" role="alert">{{ $error }}</p>
+            @endif
+            <button type="submit" class="wb-button">Create deal link</button>
+        </form>
+    @else
+        <h1>Share the deal link</h1>
+        <section class="wb-card">
+            <p>Send this link to the buyer on WhatsApp. They see the exact terms and pay into the hold.</p>
+            <p class="wk-mono wb-link">{{ $link }}</p>
+            <a class="wb-button" href="https://wa.me/?text={{ rawurlencode('Pay safely for your order on WaybillSafe: '.$link) }}" rel="noopener">
+                <x-wk::icon name="message-square" /> Share on WhatsApp
+            </a>
+            <p class="wb-muted">Deal <span class="wk-mono">WS-{{ $ref }}</span>. The link works once the buyer signs in to this sandbox.</p>
+        </section>
+    @endif
+</div>

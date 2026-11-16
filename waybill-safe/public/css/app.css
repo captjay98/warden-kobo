@@ -99,3 +99,7 @@ p { margin: 0; }
   .wb-main { padding: var(--wb-s3); }
   .wk-code-card__cell { font-size: var(--wb-t-2xl); }
 }
+
+.wb-stack { display: grid; gap: var(--wb-s4); }
+.wb-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--wb-s3); }
+.wb-link { word-break: break-all; background: var(--wk-bg); border: 1px solid var(--wk-line); border-radius: var(--wb-radius-sm); padding: var(--wb-s2) var(--wb-s3); font-size: var(--wb-t-sm); }
