@@ -15,8 +15,9 @@ Generated evidence (written by hooks, not by hand):
 | Kiro feature | Where | What it does here | Status | Evidence |
 |---|---|---|---|---|
 | Spec-driven development | `.kiro/specs/warden-kobo/` | Requirements (R1-R20), design, 146 tasks with a 63-wave dependency graph; every task cites a requirement | In use: 33 of 146 ticked | `tasks.md`, `docs/spec-issues.md` |
-| Steering, always | `.kiro/steering/` (product, tech, structure, roles, money, boundary, mcp) | The rules the agent must not bend | Seen live: agents answer from it | `.kiro/steering/*.md` |
-| Steering, fileMatch | `.kiro/steering/ui.md` | UI rules load only for views and CSS | In use | `ui.md` front matter |
+| Steering, always | `.kiro/steering/{product,tech,structure,boundary}.md` | The rules every session needs | Seen live: listed as always-included | front matter |
+| Steering, fileMatch | `money.md`, `roles.md`, `ui.md` | Money and role rules load for package, app, migration, lang and view files; UI rules for views, CSS and e2e | Seen live: not loaded until a matching file is touched | front matter |
+| Steering, auto | `mcp.md` | Loads on demand when the work is about MCP tools or servers | Seen live: offered as auto with its description | front matter |
 | Hooks: guards (PreToolUse) | `.kiro/hooks/{no-float-money,skeleton-boundary,migration-check,mcp-draft-only,package-vocabulary}.json` | Refuse a write that breaks money, boundary, migration, MCP draft-only or neutral-vocabulary rules; fail closed | Seen live: 5 of 5 blocked | `blocks.jsonl`, live-session transcript, 91 cases in `tests/run.php` |
 | Hooks: Stop | `stop-gate.json`, `session-log.json` | Offer the hook suite and tests at the end of a turn; log every turn | Seen live (both) | `sessions.jsonl`, transcript |
 | Hooks: Stop, devlog | `devlog-auto.json` | New commits since the last turn become an `[auto]` entry in `docs/devlog.md`: time, subjects, tasks ticked | Script tested in a scratch repo; Stop seen firing live | `docs/devlog.md` |
@@ -24,8 +25,8 @@ Generated evidence (written by hooks, not by hand):
 | Hooks: PostFileCreate (agent) | `red-first-reminder.json` | Makes the agent show a new test failing first | Seen live | usage log, second live pass |
 | Hooks: PostFileSave | `pint-on-save.json` | Format saved PHP in the apps | Fires live (payload has `file_path`); Pint run not yet observed | usage log |
 | Hooks: PreTaskExec, PostTaskExec | `pre-task-reminder.json`, `post-task-verify.json` | Task-boundary rules and checks | NOT seen firing under headless `/spec run` (the agent ran tasks inline); kept for the IDE; Stop and SessionStart carry the same checks | usage log |
-| Custom agents | `.kiro/agents/{builder,reviewer}.json` | Red-first builder with scoped permissions; read-only reviewer | Seen live: builder wrote, reviewer refused the same write | usage log |
-| Skill | `.kiro/skills/warden-mcp-tool/SKILL.md` | How to add an MCP tool without breaking draft-only | Seen live: listed by the agent | usage log |
+| Custom agents | `.kiro/agents/{builder,reviewer,auditor}.json` | Red-first builder that never commits and never audits itself (uses the workspace MCP servers); read-only reviewer for diffs; read-only auditor that checks ticks and claims against test runs | Seen live: builder wrote, reviewer refused the same write; all three validate as v3 agents | `kiro-cli agent list` |
+| Skills | `.kiro/skills/{warden-mcp-tool,kiro-writeup,submission-checklist}/SKILL.md` | Add an MCP tool without breaking draft-only; write the Kiro write-up from evidence only; check the Devpost requirements against the repo and live sites | Seen live: all three listed by the agent | usage log |
 | MCP: build time | `.kiro/settings/mcp.json` | `laravel-boost` (answers `initialize`), `postgres-readonly`, `playwright`, `warden` | Boost seen live; `warden:mcp` arrives with task 9.2 | `McpSettingsTest`, usage log |
 | MCP: the product | `packages/warden-kobo/src/Mcp/` | "Your AI can draft. Only you can approve. Only Warden can pay." Read and draft tools only | Kit built; transport and registry still open (9B) | package tests |
 | Kiro Crew | worktree branches `kirocrew/task/*` | Groups 0A to 13.1 were committed on a Kiro Crew task branch, then fast-forwarded into `build` | Used: the build ran on a Kiro Crew task branch (29 step commits) | `git log` |

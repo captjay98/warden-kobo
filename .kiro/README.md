@@ -6,8 +6,9 @@ Check everything with `php .kiro/hooks/tests/run.php` (hooks) and `php .kiro/hoo
 | Kiro feature | File | What it enforces | Evidence |
 |---|---|---|---|
 | Spec | `specs/warden-kobo/` | Requirements, design and a task list the build follows red first | `tasks.md` ticks; `docs/spec-issues.md` |
-| Steering (always) | `steering/{product,tech,structure,roles,money,boundary,mcp}.md` | Kobo/Warden/Escrow, pinned stack, neutral roles, integer kobo, skeleton boundary, draft-only MCP | read on every session |
-| Steering (fileMatch) | `steering/ui.md` | Tokens, 390px first, self-hosted fonts; loads only for views and CSS | |
+| Steering (always) | `steering/{product,tech,structure,boundary}.md` | Kobo/Warden/Escrow, pinned stack, layout, skeleton boundary | read on every session |
+| Steering (fileMatch) | `steering/{money,roles,ui}.md` | Integer kobo and neutral roles for code, migration, lang and view files; UI tokens for views, CSS and e2e | loads when a matching file is touched |
+| Steering (auto) | `steering/mcp.md` | Draft-only MCP rules, loaded when the work is about MCP | loaded on demand |
 | Hook: no float money | `hooks/no-float-money.json` | No float, double or decimal money (R12.1) | `hooks/logs/blocks.jsonl` |
 | Hook: skeleton boundary | `hooks/skeleton-boundary.json` | Apps never touch ledger tables or deal state, never import each other (R12.2) | `hooks/logs/blocks.jsonl` |
 | Hook: migration check | `hooks/migration-check.json` | Money columns are `bigInteger` ending `_minor` (R12.3) | `hooks/logs/blocks.jsonl` |
@@ -21,7 +22,10 @@ Check everything with `php .kiro/hooks/tests/run.php` (hooks) and `php .kiro/hoo
 | Hook: end of turn | `hooks/stop-gate.json` | Offers the hook suite and the tests of every changed project (asks first); the verified carrier of post-task-verify | `hooks/logs/live-session-2026-11-15.txt` |
 | Custom agent: builder | `agents/builder.json` | Red-first implementer with scoped shell and write permissions | |
 | Custom agent: reviewer | `agents/reviewer.json` | Read-only review of a diff against the boundary, money and MCP rules | |
+| Custom agent: auditor | `agents/auditor.json` | Read-only check that a ticked task or a devlog claim is backed by a test run | |
 | Skill | `skills/warden-mcp-tool/SKILL.md` | How to add an MCP tool without breaking draft-only | |
+| Skill | `skills/kiro-writeup/SKILL.md` | The Kiro write-up from evidence only (task 15.6) | |
+| Skill | `skills/submission-checklist/SKILL.md` | Devpost requirements checked against the repo and the live sites | |
 | MCP (build time) | `settings/mcp.json` | `laravel-boost`, `postgres-readonly`, `playwright`, `warden`; commands and `${ENV}` only | `packages/warden-kobo/tests/Unit/Mcp/McpSettingsTest.php` |
 | MCP (the product) | `packages/warden-kobo/src/Mcp/` | "Your AI can draft. Only you can approve. Only Warden can pay." | tests in the package |
 

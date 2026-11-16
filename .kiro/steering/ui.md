@@ -1,6 +1,6 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: "{**/resources/views/**,**/*.css}"
+fileMatchPattern: ["**/resources/views/**", "**/*.css", "e2e/**", "docs/ui/**"]
 ---
 
 # UI

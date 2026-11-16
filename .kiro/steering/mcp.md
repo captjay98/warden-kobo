@@ -1,5 +1,7 @@
 ---
-inclusion: always
+inclusion: auto
+name: mcp
+description: Use when creating or changing MCP tools, resources, prompts or servers (src/Mcp, app/Mcp, app/Agent/Tools, routes/ai.php, .kiro/settings/mcp.json), or when explaining what an AI may and may not do with Warden.
 ---
 
 # MCP

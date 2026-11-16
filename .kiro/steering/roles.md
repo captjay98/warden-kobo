@@ -1,5 +1,6 @@
 ---
-inclusion: always
+inclusion: fileMatch
+fileMatchPattern: ["packages/**", "**/config/roles.php", "**/lang/**", "**/resources/views/**", "waybill-safe/app/**", "input-run/app/**"]
 ---
 
 # Roles

@@ -1,5 +1,6 @@
 ---
-inclusion: always
+inclusion: fileMatch
+fileMatchPattern: ["packages/**/*.php", "waybill-safe/app/**", "input-run/app/**", "**/database/migrations/**", "**/lang/**", "**/resources/views/**"]
 ---
 
 # Money
