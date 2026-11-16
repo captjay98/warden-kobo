@@ -32,6 +32,9 @@ final class Warden
 {
     public const DRAFT_TTL_HOURS = 24;
 
+    /** An app tags its LiveCondition services with this, and every Warden built in the app runs them (R5.4). */
+    public const LIVE_CONDITIONS_TAG = 'wk.live_conditions';
+
     private readonly ProcessorDriver $processor;
 
     /** @var list<LiveCondition> */
@@ -44,6 +47,9 @@ final class Warden
         private readonly ?PayoutAccountResolver $resolver = null,
     ) {
         $this->processor = $processor ?? new SandboxProcessor();
+        foreach (app()->tagged(self::LIVE_CONDITIONS_TAG) as $condition) {
+            $this->conditions[] = $condition;
+        }
     }
 
     /** The processor reference of a draft's charge: the account that paid, and so where a buyer refund goes (design 5.3). */

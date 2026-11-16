@@ -14,6 +14,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(\WardenKobo\Workspace\SampleDealSeeder::class, \App\Catalog\SampleSeeder::class);
         // Warden re-checks the live payout accounts of a deal through this at execute time (design 5.3).
         $this->app->singleton(\WardenKobo\Warden\PayoutAccountResolver::class, \App\Escrow\PayoutAccounts::class);
+        // Live conditions: every Warden built in this app re-reads the limit and the allowlist at commit time (R5.4).
+        $this->app->bind(\App\Escrow\BudgetCapCondition::class);
+        $this->app->bind(\App\Escrow\SupplierAllowlistCondition::class);
+        $this->app->tag([\App\Escrow\BudgetCapCondition::class, \App\Escrow\SupplierAllowlistCondition::class], \WardenKobo\Warden\Warden::LIVE_CONDITIONS_TAG);
     }
 
     /**

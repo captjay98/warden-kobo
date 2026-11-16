@@ -153,3 +153,28 @@ it('runs registered live conditions on Standard and a failing one blocks with ze
     }
     expect(wkExecCounts())->toBe($before);
 });
+
+it('picks up conditions an app tagged in the container, so every Warden of the app runs them (R5.4)', function () {
+    app()->bind('test.always-fails', fn () => new class implements LiveCondition {
+        public function name(): string
+        {
+            return 'tagged_condition';
+        }
+
+        public function check(Deal $deal, array $payload, MoneyPlan $plan): bool
+        {
+            return false;
+        }
+    });
+    app()->tag(['test.always-fails'], Warden::LIVE_CONDITIONS_TAG);
+    [$warden, $deal] = wkExecFunded();
+    $before = wkExecCounts();
+
+    try {
+        $warden->execute($deal, wkExecReleasePlan(), 'k-tagged');
+        $this->fail('expected tamper');
+    } catch (WardenTamperException $e) {
+        expect($e->check)->toBe('tagged_condition');
+    }
+    expect(wkExecCounts())->toBe($before);
+});
