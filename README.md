@@ -52,6 +52,7 @@ e2e/                    Playwright: consoles, Break It, MCP end to end, UI walks
 - Money moves only through `Warden::execute()` and `Kobo::run()`. Apps never write ledger tables; hooks and arch tests enforce it.
 - Time comes from the `Clock` classes only. The Time Machine moves one judge's workspace clock and nobody else's.
 - Persistence is PostgreSQL. Concurrency tests use real `SELECT ... FOR UPDATE` on Postgres, never SQLite.
+- Deadlines are swept on read and hourly (R27). Every route that shows a deal runs the `SweepOnRead` middleware (also a Livewire persistent middleware), which applies the due deadlines of up to 50 deals that request can show before anything renders; a person's event sweeps its own deal first, so a release after the pickup deadline meets the auto-release. `warden:sweep` runs hourly (`->hourly()` locally, one EventBridge rule live), not every minute, so a pausing database is woken at most once an hour. The judge console sweeps its workspace on each request and the Time Machine sweeps at once. Every sweep transition carries the key `sweep:{deal}:{state}:{deadline}`, so all of these together still act once (P6).
 - The ledger tape and the Warden inspector (full payload hash) live on the judge console only; role screens show whole naira and an 8-plus-8 character fingerprint.
 
 ## Honesty notes
