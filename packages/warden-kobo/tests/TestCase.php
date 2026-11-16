@@ -11,12 +11,14 @@ abstract class TestCase extends Orchestra
 {
     protected function getPackageProviders($app): array
     {
-        return [\Livewire\LivewireServiceProvider::class, WardenKoboServiceProvider::class];
+        return [\Livewire\LivewireServiceProvider::class, \Laravel\Sanctum\SanctumServiceProvider::class, \Laravel\Mcp\Server\McpServiceProvider::class, WardenKoboServiceProvider::class];
     }
 
     protected function defineEnvironment($app): void
     {
         $app['config']->set('database.default', 'pgsql');
+        $app['config']->set('auth.providers.users.model', \WardenKobo\Auth\WkUser::class);
+        $app['config']->set('cache.default', 'array'); // rate limiters in tests; there is no cache table
         $app['config']->set('database.connections.pgsql', [
             'driver' => 'pgsql',
             'host' => getenv('DB_HOST') ?: '127.0.0.1',

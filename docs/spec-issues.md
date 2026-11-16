@@ -65,3 +65,10 @@ Docker was not started in this task (as instructed); tests were verified against
 - Design 6.2 step 6 says `PayoutPlanner::plan(state, event, payload, hold)`, but task 9A.6 and its tests use `PayoutPlanner::plan(DealState, string $event, PlanInput)` with `PlanInput(payload, remainingMinor)`. Followed the tests (the more literal reading of 9A.6). `MoneyPlan` carries `captures`, `refundMinor`, `refundRef`, `freezeMinor`, `releaseFrozen` and `total()`.
 - The design 6.3 `resolve` row takes its legs from the resolver's input, so `plan()` refuses it. It belongs to task 5.6.
 - Events with no money leg (`dispatch`, `arrive`, `return_logged`) have no 6.3 row, so `plan()` refuses them; the engine (5.3) must not ask the planner for those.
+
+## 9B.6 ConnectionTokens lives in `src/Auth`, not `src/Mcp/Auth`
+
+Design 19.2 places `ConnectionTokens` under `src/Mcp/Auth/`. The `mcp-draft-only` hook (and the AST scan) refuse any call
+named `issue` inside `src/Mcp/**`, because that name issues Release and Reject codes. Issuing a connection token is a
+person's console action and must never be reachable from a tool either, so the class moved to
+`WardenKobo\Auth\ConnectionTokens` (with `WkUser`) and keeps the design's method names. The hook was not changed.

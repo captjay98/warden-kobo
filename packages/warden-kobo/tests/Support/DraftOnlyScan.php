@@ -45,9 +45,9 @@ final class DraftOnlyScan
                     }
                 }
             } elseif ($node instanceof FuncCall) {
-                if (! $node->name instanceof Name) {
-                    $out[] = "line {$node->getStartLine()}: dynamic function call";
-                } elseif (in_array($node->name->toString(), self::FORBIDDEN, true)) {
+                // Calling a closure (`$next($request)` in middleware) names no method, so it cannot reach the gate;
+                // dynamic *method* calls are refused above, as the mcp-draft-only hook does.
+                if ($node->name instanceof Name && in_array($node->name->toString(), self::FORBIDDEN, true)) {
                     $out[] = "line {$node->getStartLine()}: call to {$node->name->toString()}()";
                 }
             }

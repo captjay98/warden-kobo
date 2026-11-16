@@ -30,5 +30,8 @@ return [
     'mcp' => [
         // Open drafts per workspace across the app and MCP together (R20.14).
         'max_open_drafts' => (int) env('WK_MCP_MAX_OPEN_DRAFTS', 10),
+        'rate_per_minute' => (int) env('WK_MCP_RATE_PER_MINUTE', 60),
+        'max_body_bytes' => (int) env('WK_MCP_MAX_BODY_BYTES', 16384),
+        'owner_token_days' => (int) env('WK_MCP_OWNER_TOKEN_DAYS', 30),
     ],
 ];

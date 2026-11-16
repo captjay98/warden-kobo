@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace WardenKobo;
 
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use WardenKobo\Clock\SystemClock;
 use WardenKobo\Console\OwnerCommand;
 use WardenKobo\Console\SweepCommand;
 use WardenKobo\Escrow\DeadlineSweeper;
+use WardenKobo\Mcp\Context\TokenToolContextFactory;
+use WardenKobo\Mcp\Context\ToolContextFactory;
+use WardenKobo\Mcp\Http\Pipeline;
 use WardenKobo\Warden\PayoutAccountResolver;
 use WardenKobo\Workspace\JudgeSignup;
 
@@ -21,6 +27,8 @@ final class WardenKoboServiceProvider extends ServiceProvider
 
         // Tokens only: no cookie or session ever authenticates an MCP call (R20.13).
         $this->app['config']->set('sanctum.stateful', []);
+
+        $this->app->bindIf(ToolContextFactory::class, TokenToolContextFactory::class);
 
         $this->app->bind(JudgeSignup::class, fn ($app) => new JudgeSignup(
             $app->bound(JudgeSignup::REAL_CLOCK) ? $app->make(JudgeSignup::REAL_CLOCK) : new SystemClock(),
@@ -38,6 +46,14 @@ final class WardenKoboServiceProvider extends ServiceProvider
         $this->loadViewsFrom(dirname(__DIR__).'/resources/views', 'wk');
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/webhooks.php');
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/judge.php');
+
+        // Stage 5 of the MCP pipeline (design 19.6): per token, per minute.
+        RateLimiter::for(Pipeline::RATE_LIMITER, function (Request $request): Limit {
+            $token = $request->user()?->currentAccessToken();
+            $key = is_object($token) && method_exists($token, 'getKey') ? 'token:'.$token->getKey() : 'ip:'.$request->ip();
+
+            return Limit::perMinute((int) config('warden-kobo.mcp.rate_per_minute', 60))->by($key);
+        });
 
         if ($this->app->runningInConsole()) {
             $this->commands([SweepCommand::class, OwnerCommand::class]);

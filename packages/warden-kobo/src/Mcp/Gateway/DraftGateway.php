@@ -25,6 +25,12 @@ final class DraftGateway implements DraftGatewayContract
     ) {
     }
 
+    /** The gateway for one workspace and one connection: the only place an MCP request gets a Warden. */
+    public static function forWorkspace(int $workspaceId, Clock $clock, ?string $originLabel, ?int $tokenId, string $proposerRef): self
+    {
+        return new self(new Warden($workspaceId, $clock), $clock, $originLabel, $tokenId, $proposerRef);
+    }
+
     public function draft(array $input, DraftOrigin $origin): Draft
     {
         return $this->warden->draft(Warden::previewPayload($input), $this->proposerRef, $origin, $this->originLabel, $this->tokenId);

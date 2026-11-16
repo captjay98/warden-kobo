@@ -1,0 +1,13 @@
+# Testbench workbench for real-HTTP tests (9B.6): `vendor/bin/testbench serve` boots the package with these providers.
+providers:
+  - Livewire\LivewireServiceProvider
+  - Laravel\Sanctum\SanctumServiceProvider
+  - Laravel\Mcp\Server\McpServiceProvider
+  - WardenKobo\WardenKoboServiceProvider
+  - WardenKobo\Tests\Support\Mcp\WorkbenchServiceProvider
+
+env:
+  - APP_KEY=base64:a2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2s=
+  - APP_ENV=testing
+  - DB_CONNECTION=pgsql
+  - AUTH_MODEL=WardenKobo\Auth\WkUser
