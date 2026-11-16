@@ -14,7 +14,7 @@ Generated evidence (written by hooks, not by hand):
 
 | Kiro feature | Where | What it does here | Status | Evidence |
 |---|---|---|---|---|
-| Spec-driven development | `.kiro/specs/warden-kobo/` | Requirements (R1-R20), design, 146 tasks with a 63-wave dependency graph; every task cites a requirement | In use: 33 of 146 ticked | `tasks.md`, `docs/spec-issues.md` |
+| Spec-driven development | `.kiro/specs/warden-kobo/` | Requirements (R1-R20), design, 146 tasks with a 63-wave dependency graph; every task cites a requirement | In use: 128 of 146 ticked (16 Nov 2026) | `tasks.md`, `docs/spec-issues.md` |
 | Steering, always | `.kiro/steering/{product,tech,structure,boundary}.md` | The rules every session needs | Seen live: listed as always-included | front matter |
 | Steering, fileMatch | `money.md`, `roles.md`, `ui.md` | Money and role rules load for package, app, migration, lang and view files; UI rules for views, CSS and e2e | Seen live: not loaded until a matching file is touched | front matter |
 | Steering, auto | `mcp.md` | Loads on demand when the work is about MCP tools or servers | Seen live: offered as auto with its description | front matter |
@@ -28,13 +28,14 @@ Generated evidence (written by hooks, not by hand):
 | Custom agents | `.kiro/agents/{builder,reviewer,auditor}.json` | Red-first builder that never commits and never audits itself (uses the workspace MCP servers); read-only reviewer for diffs; read-only auditor that checks ticks and claims against test runs | Seen live: builder wrote, reviewer refused the same write; all three validate as v3 agents | `kiro-cli agent list` |
 | Skills | `.kiro/skills/{warden-mcp-tool,kiro-writeup,submission-checklist}/SKILL.md` | Add an MCP tool without breaking draft-only; write the Kiro write-up from evidence only; check the Devpost requirements against the repo and live sites | Seen live: all three listed by the agent | usage log |
 | MCP: build time | `.kiro/settings/mcp.json` | `laravel-boost` (answers `initialize`), `postgres-readonly`, `playwright`, `warden` | Boost seen live; `warden:mcp` arrives with task 9.2 | `McpSettingsTest`, usage log |
-| MCP: the product | `packages/warden-kobo/src/Mcp/` | "Your AI can draft. Only you can approve. Only Warden can pay." Read and draft tools only | Kit built; transport and registry still open (9B) | package tests |
+| MCP: the product | `packages/warden-kobo/src/Mcp/` | "Your AI can draft. Only you can approve. Only Warden can pay." Read and draft tools only | Built and tested: kit, transport pipeline, audit, both app servers, the hostile agent, the Connect and AI activity drawers; live HTTPS check waits for deploy (10B.7, 11.7) | package and app tests, `e2e/` |
 | Kiro Crew | worktree branches `kirocrew/task/*` | Groups 0A to 13.1 were committed on a Kiro Crew task branch, then fast-forwarded into `build` | Used: the build ran on a Kiro Crew task branch (29 step commits) | `git log` |
-| Property-based testing | package tests, Eris 1.3.0 | P1, P2, P7 and more, seed printed on failure | Partly built; P3, P4, P9 and P1-full are red | `tests/Feature/*Properties*` |
+| Property-based testing | package tests, Eris 1.3.0 | P1, P2, P7 and more, seed printed on failure | Built; the package suite passed with WK_SEED 1, 424242 and 1999999999 (595 passed each) | `tests/Feature/*Properties*` |
 
 ## Honest gaps (kept here so nobody has to find them)
 
-- 61 package tests are red: tests were committed ahead of their implementation (`Escrow`, `PayoutPlanner`, `JudgeSignup`, the UI scanners).
+- No package test is red (595 passed, 1 todo on 16 Nov 2026). Earlier in the build 61 were red because tests were committed ahead of their implementation; they were turned green task by task.
+- Open: deployment, owner UI review, the demo video and the live checks (see `docs/kiro-writeup.md`).
 - Writes made through the shell skip every hook; the Pest arch tests are the second gate.
 - Powers are not used. Nothing in this repo needs one.
 

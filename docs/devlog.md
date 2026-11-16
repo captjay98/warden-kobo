@@ -136,6 +136,8 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 
 **[live] 17 Nov.** Hostile agent, the fourth Break It scenario: a real MCP client with an ephemeral "Hostile agent (Break It)" token walks six steps against the product door and a deliberately naive MCP server. It passed on the first run, which I did not trust, so I mutated it (skip the token revocation) and the test went red, then restored it. The hook that keeps MCP code draft-only blocks the word "naive" in a class name under `src/Mcp`, so the naive server lives in `src/Demo/Hostile`, outside the kit, which is also where its arch test wants it. Surprise in the full Playwright run: sign-up allows 10 per IP per minute and the suite now signs up more judges than that, so the helper paces itself.
 
+**[live] 17 Nov.** Verification run (14.1, 14.2): package suite under `WK_SEED` 1, 424242 and 1999999999, 595 passed and 1 todo each (7,725, 7,654, 7,901 assertions); waybill-safe pest 132 passed; input-run pest 128 passed; Playwright 21 passed. Also written: README (architecture, honesty notes, the Connect your own AI snippets checked against the Kiro and Claude Code docs) and `docs/kiro-writeup.md`. The tracker still said 61 red tests and 33 ticks; it now says what is true.
+
 **[auto] 16 Nov 03:06 UTC.** 25 commits, tasks ticked 122 of 146 (+37).
 - feat(waybill-safe): list_parks, quote_deal, draft_deal_link on the kit; tick 10B.1. Ran: pest waybill-safe 91 passed, package Arch 46 passed, hooks passed
 - feat(waybill-safe): share_message, cancel_deal_link, explain_deal, get_deal_status, list_my_deals; tick 10B.2. Ran: waybill-safe pest 98 passed, package Arch 46 passed

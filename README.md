@@ -28,7 +28,100 @@ Every dependency in each `composer.json` is an exact version, never a range. Eac
 `warden-kobo/warden-kobo` 0.1.0 through a Composer path repository (`../packages/warden-kobo`).
 Neither app depends on the other.
 
-Full README (architecture, honesty notes) is written in task 15.3.
+## What it is
+
+Money that moves only when the exact approved thing happens. Three parts in one package:
+
+- **Kobo**, the ledger: double-entry, integer kobo (`*_minor` bigint columns, never a float), append-only, with holds, atomic N-way splits and refunds. Reversals are new postings. Every posting balances and carries an idempotency key.
+- **Warden**, the approval gate: a draft is created, a person approves the exact payload hash, and `Warden::execute()` re-checks the payload, the payout accounts and any live conditions at commit time. A mismatch throws `WardenTamperException`, writes zero ledger rows and moves the deal to dispute.
+- **Escrow**, the shared deal state machine: deadlines, a Release Code and a Reject Code, and a human resolver.
+
+Two apps use the package and share nothing else: **WaybillSafe** (a WhatsApp vendor, a motor-park driver and a buyer; fee 1.5% of the item price) and **InputRun** (an AI buying agent drafts a farm-inputs order from a "Sample Feed Mill Catalog"; the farmer approves the exact order; fee 0).
+
+## Architecture
+
+```
+packages/warden-kobo/   namespace WardenKobo\: Kobo, Warden, Escrow, Clock, Mcp kit, Demo (Break It, hostile agent), Console, Ui
+waybill-safe/           Laravel app: roles, fee, payout resolver, screens, its MCP server and tools
+input-run/              Laravel app: roles, catalog, order drafting, agent, its MCP server and tools
+e2e/                    Playwright: consoles, Break It, MCP end to end, UI walks, Connect your own AI
+.kiro/                  specs, steering, hooks, agents, MCP settings
+```
+
+- The package knows only neutral roles (proposer, approver, buyer, seller, carrier, origin, destination, resolver). Each app maps them to labels in its own `config/roles.php`.
+- Money moves only through `Warden::execute()` and `Kobo::run()`. Apps never write ledger tables; hooks and arch tests enforce it.
+- Time comes from the `Clock` classes only. The Time Machine moves one judge's workspace clock and nobody else's.
+- Persistence is PostgreSQL. Concurrency tests use real `SELECT ... FOR UPDATE` on Postgres, never SQLite.
+- The ledger tape and the Warden inspector (full payload hash) live on the judge console only; role screens show whole naira and an 8-plus-8 character fingerprint.
+
+## Honesty notes
+
+- Everything runs on a deterministic **Sandbox Processor Driver**. There is no live Paystack.
+- Paystack Split and Transfers do not give multi-day escrow on their own. Holding customer funds in production needs a **CBN-licensed escrow or trustee partner**. This repository is a ledger and approval-gate package, not a deposit holder.
+- **Disputes are decided by a person.** The resolver allocates the held money; no code decides a dispute.
+- InputRun labels its catalog **"Sample Feed Mill Catalog"** wherever prices or suppliers appear. The prices and mills are made up for this demo.
+- **Release and Reject Codes are four digits.** That is 10,000 values, which is thin on its own. Here, five wrong entries lock a deal's code entry for 15 minutes, codes are stored hashed and never logged, and they are shown once. A production deployment should use longer codes or the buyer's own payment authentication.
+
+## MCP: your AI can draft, only you can approve
+
+**Your AI can draft. Only you can approve. Only Warden can pay.**
+
+Each app exposes an MCP server at `/mcp/waybill-safe` and `/mcp/input-run`. A tool may read, explain, preview, or create, revise and cancel an open draft. No tool approves a draft, executes a payment, writes a ledger row, writes an escrow event, enters or reveals a code, or resolves a dispute, and none returns a code, a code hash or a bearer token. Three layers enforce it: a Kiro hook on every write, an arch test and AST scan in CI, and a registered-tools test against the reviewed list.
+
+- **WaybillSafe:** the buyer's deal link opens the approval page, so anyone holding the link could press Approve in the sandbox. In production, approval would sit behind the buyer's own payment authentication, which no agent can perform. The token itself can never approve; the approval route refuses bearer tokens.
+- **InputRun:** Your AI cannot approve, even with the link. Approving needs the farmer's own signed-in session.
+
+### Connect your own AI
+
+Open the console, then **Connect your own AI**. Name the connection, press **Generate token**, and copy the token: it is shown once, held in memory in the browser tab, and a reload clears it. **Regenerate token** revokes the old one at once. A judge's token expires when judge access closes (`JUDGE_ACCESS_UNTIL`); an owner's token after 30 days. Put the token in the `WK_MCP_TOKEN` environment variable, never in a file.
+
+Endpoints: `https://<waybill-safe host>/mcp/waybill-safe` and `https://<input-run host>/mcp/input-run`. Plain HTTP is refused in production, and no CORS header is sent.
+
+Kiro (`.kiro/settings/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "waybill-safe": {
+      "url": "https://<waybill-safe host>/mcp/waybill-safe",
+      "headers": { "Authorization": "Bearer ${WK_MCP_TOKEN}" }
+    }
+  }
+}
+```
+
+Claude Code:
+
+```
+claude mcp add --transport http waybill-safe https://<waybill-safe host>/mcp/waybill-safe --header "Authorization: Bearer $WK_MCP_TOKEN"
+```
+
+Any MCP client (a plain JSON-RPC check):
+
+```
+curl -s https://<waybill-safe host>/mcp/waybill-safe \
+  -H "Authorization: Bearer $WK_MCP_TOKEN" \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+Syntax verified on 16 Nov 2026 against the [Kiro MCP configuration page](https://kiro.dev/docs/mcp/configuration/) (remote servers take `url` and `headers`, and `${VAR}` expands in header values) and the [Claude Code MCP page](https://code.claude.com/docs/en/mcp) (`claude mcp add --transport http <name> <url> --header ...`). The drawer's copy blocks use the same shapes, and the Playwright tests run the same calls against the real HTTP door. A hand run inside Kiro itself is recorded under task 14.3.
+
+For InputRun, replace `waybill-safe` and its URL with `input-run`. The drawer fills in the real endpoint of whichever app you are in.
+
+### Break It and the hostile agent
+
+The console's **Break It** drawer runs each failure on a deliberately naive wallet and on Warden + Kobo, with every figure read back from database rows: a duplicate signed webhook, a double release (two real parallel requests), a price changed after approval, a payout account swapped after approval. The fourth scenario, **Hostile agent**, connects a real MCP client with a token named "Hostile agent (Break It)" and tries to approve and pay, smuggle a `payout_account` field, change an approved order and swap the payee's account, then sends the same calls to a naive MCP server. The tokens are revoked afterwards.
+
+## Judge access
+
+Judges sign in with the shared access code and get their own workspace with a seeded sample deal, the judge console, the Time Machine, Break It and, optionally, their own AI over MCP. Access closes on `JUDGE_ACCESS_UNTIL` (2027-01-30T00:00:00Z), accounts are capped, and each workspace is isolated: another judge's data is simply not found.
+
+Live URLs: recorded in the deploy notes once tasks 10.6 and 11.7 are done.
+
+## Built with Kiro
+
+See `docs/kiro-usage-tracker.md` and `docs/kiro-usage-log.md` for what Kiro did, with the log of real hook blocks, and `docs/devlog.md` for the day-by-day record, failures included.
 
 ## Running the tests
 
