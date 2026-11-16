@@ -75,3 +75,9 @@ it('canaries in arguments and in a tool result never reach an audit row or the l
     }
     expect(DB::table('mcp_calls')->count())->toBe(2);
 });
+
+it('cuts an order link (/o/) to its last 4 characters like a deal link', function () {
+    $out = Redactor::redact(['link' => 'https://app.test/o/AbCdEfGhIjKlMnOpQrStUvWxYz0123456789']);
+
+    expect($out['link'])->toBe('https://app.test/o/…6789');
+});

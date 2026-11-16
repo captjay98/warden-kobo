@@ -14,8 +14,8 @@ final class Redactor
 
     private const SECRET_KEY = '/code|token|authorization|secret|password|pin/i';
 
-    /** A deal link: `/d/` then a 32+ character token. Only its last 4 characters are kept. */
-    private const DEAL_LINK = '~/d/([A-Za-z0-9_-]{28,})([A-Za-z0-9_-]{4})~';
+    /** A deal or order link: `/d/` or `/o/` then a 32+ character token. Only its last 4 characters are kept. */
+    private const DEAL_LINK = '~/([do])/([A-Za-z0-9_-]{28,})([A-Za-z0-9_-]{4})~';
 
     /** A bearer-shaped value (`<id>|<40 chars>`), wherever it appears. */
     private const BEARER = '/\b\d+\|[A-Za-z0-9]{16,}\b/';
@@ -61,7 +61,7 @@ final class Redactor
 
     public static function scrub(string $text): string
     {
-        $text = (string) preg_replace(self::DEAL_LINK, '/d/…$2', $text);
+        $text = (string) preg_replace(self::DEAL_LINK, '/$1/…$3', $text);
 
         return (string) preg_replace(self::BEARER, '[redacted]', $text);
     }
