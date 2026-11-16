@@ -195,6 +195,11 @@ it('P1 full: random escrow sequences with clock advances keep every invariant, r
 
             $violation = LedgerInvariants::violation($ws);
             expect($violation)->toBeNull("WK_SEED={$seed} step {$step}: {$violation}");
+            // 9B.8: verify_ledger agrees with the independent invariants on every deal at every step.
+            foreach ($deals as $d) {
+                $report = \WardenKobo\Queries\LedgerVerifier::verify($ws, $d);
+                expect($report['ok'])->toBeTrue("WK_SEED={$seed} step {$step}: verify_ledger on deal {$d}: {$report['note']}");
+            }
 
             foreach (DB::table('escrow_deals')->where('workspace_id', $ws)->get() as $row) {
                 if (DealState::from($row->state)->isTerminal()) {
