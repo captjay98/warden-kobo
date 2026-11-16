@@ -32,7 +32,7 @@ final class SearchCatalog extends ReadTool
         foreach (CatalogQuery::search((string) $input['query'], $input['max_price_naira'] ?? null) as $i) {
             $items[] = [
                 'catalog_item_id' => $i['item_id'], 'name' => $i['name'], 'mill' => $i['mill'], 'city' => $i['city'],
-                'unit' => $i['unit'], 'unit_price' => NairaFormatter::forRole($i['unit_price_minor']), 'description' => $i['description'], 'catalog' => $i['catalog'],
+                'unit' => $i['unit'], 'price_each' => NairaFormatter::forRole($i['unit_price_minor']), 'description' => $i['description'], 'catalog' => $i['catalog'],
             ];
         }
 

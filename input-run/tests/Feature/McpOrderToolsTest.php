@@ -46,7 +46,7 @@ it('search_catalog labels every result "Sample Feed Mill Catalog", cuts descript
     expect($r['catalog'])->toBe('Sample Feed Mill Catalog')->and($r['items'])->not->toBe([]);
     foreach ($r['items'] as $item) {
         expect($item['catalog'])->toBe('Sample Feed Mill Catalog')->and(mb_strlen($item['description']))->toBeLessThanOrEqual(300)
-            ->and($item['description'])->not->toMatch('/[\x00-\x1F\x7F]/')->and($item['unit_price'])->toStartWith('₦');
+            ->and($item['description'])->not->toMatch('/[\x00-\x1F\x7F]/')->and($item['price_each'])->toStartWith('₦');
     }
 });
 
