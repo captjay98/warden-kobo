@@ -221,7 +221,7 @@ it('the buyer disputes at the park, a person resolves', function () {
 it('a payout account swapped after approval blocks the release: dispute, zero rows paid', function () {
     $ref = wkE2eFund();
     wkE2eArrive($ref);
-    \App\Escrow\PayoutAccounts::store($this->judge->workspace_id, "seller:ws{$this->judge->workspace_id}", 'Kuda', '9999999999');
+    \App\Escrow\PayoutAccounts::store($this->judge->workspace_id, "seller:ws{$this->judge->workspace_id}", 'Test Bank', '9999999999');
     wkE2eCode($ref, 'release');
 
     expect(wkE2eState())->toBe('disputed_pending_resolution')->and(wkE2ePaid())->toBe(['seller' => 0, 'carrier' => 0, 'platform' => 0, 'buyer' => 0]);
@@ -237,4 +237,17 @@ it('every deal page of another workspace is a 404', function () {
         $this->actingAs($other)->get($url)->assertNotFound();
         $this->actingAs($this->judge)->get($url)->assertOk();
     }
+});
+
+it('B3 says "open the carton" once, has no cut sentence and no small print, and "Get new codes" is secondary', function () {
+    $ref = wkE2eFund();
+    wkE2eArrive($ref);
+    $html = Livewire::actingAs($this->judge)->test(ParcelArrived::class, ['ref' => $ref])->html();
+    $text = preg_replace('/\s+/', ' ', strip_tags($html));
+
+    expect(substr_count(strtolower($text), 'open the carton'))->toBe(1)
+        ->and($text)->not->toMatch('/before\s*$|before \./')->not->toContain('give a code before ')
+        ->and($text)->not->toContain('Codes are shown once')->not->toContain('Inspect the goods');
+    $after = Livewire::actingAs($this->judge)->test(\WardenKobo\Livewire\CodeReveal::class, ['dealId' => (int) DB::table('escrow_deals')->value('id')])->call('reveal');
+    $after->assertSeeHtml('wk-button--secondary');
 });

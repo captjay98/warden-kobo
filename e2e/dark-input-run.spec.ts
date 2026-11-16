@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { apps } from './playwright.config';
 import { signUp as judgeSignUp } from './support/app';
 import { checkScreen, type Finding } from './support/ui';
 
@@ -69,7 +70,7 @@ test.describe('system dark', () => {
 
 test('with no stored choice the page follows the system setting, in both directions', async ({ browser }) => {
     for (const scheme of ['dark', 'light'] as const) {
-        const context = await browser.newContext({ baseURL: 'http://127.0.0.1:8102', colorScheme: scheme });
+        const context = await browser.newContext({ baseURL: `http://127.0.0.1:${apps['input-run'].port}`, colorScheme: scheme });
         const page = await context.newPage();
         await page.goto('/');
         expect(await theme(page)).toBe(scheme);
@@ -79,7 +80,7 @@ test('with no stored choice the page follows the system setting, in both directi
 });
 
 test('the toggle cycles System, Light, Dark, is remembered across a reload, and wins over the system setting', async ({ browser }) => {
-    const context = await browser.newContext({ baseURL: 'http://127.0.0.1:8102', colorScheme: 'dark', viewport: { width: 390, height: 844 } });
+    const context = await browser.newContext({ baseURL: `http://127.0.0.1:${apps['input-run'].port}`, colorScheme: 'dark', viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.goto('/');
     const toggle = () => page.getByRole('button', { name: /^Theme:/ });

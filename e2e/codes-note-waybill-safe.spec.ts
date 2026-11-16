@@ -57,8 +57,8 @@ test('the buyer\'s codes note lives in the drawer bar, in memory only', async ({
     expect(await inbox.innerText()).not.toMatch(/\b\d{4}\b/);
     expect(await inbox.innerText()).not.toContain(release);
     await page.screenshot({ path: `../docs/ui/shots/waybill-safe/C3-sms-inbox-1366.png` });
-    await page.getByRole('button', { name: /₦ only/ }).click();
-    await expect(page.getByRole('button', { name: /₦ and \$/ })).toBeVisible();
+    await page.getByRole('button', { name: /Show dollars/ }).click();
+    await expect(page.getByRole('button', { name: /Hide dollars/ })).toBeVisible();
     await expect(page.locator('.wk-money__usd').first()).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({ path: `../docs/ui/shots/waybill-safe/C3-sms-inbox-390.png` });

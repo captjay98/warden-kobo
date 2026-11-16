@@ -76,7 +76,7 @@ it('draft over MCP, approve on screen, swap the vendor account, release is block
     Livewire::actingAs($judge)->test(ArrivalPanel::class, ['ref' => $ref])->call('logArrival');
 
     // The vendor's payout account is swapped after approval (the testing-only command does the same, see McpSwapCommandTest).
-    PayoutAccounts::store($ws, "seller:ws{$ws}", 'Kuda', '9999999999');
+    PayoutAccounts::store($ws, "seller:ws{$ws}", 'Test Bank', '9999999999');
     $codes = app(Engine::class)->codes()->issue((int) DB::table('escrow_deals')->value('id'));
     Livewire::actingAs($judge)->test(CodeEntryPanel::class, ['ref' => $ref])->set('code', $codes['release'])->call('submit');
 

@@ -217,7 +217,7 @@ it('the farmer disputes at the farm gate, a person resolves', function () {
 it('a payout account swapped after approval blocks the release: dispute, zero rows paid', function () {
     $ref = irE2eFund();
     irE2eArrive($ref);
-    \App\Escrow\PayoutAccounts::store($this->judge->workspace_id, (string) DB::table('suppliers')->where('name', 'Kano Feed Mill')->value('party_ref'), 'Kuda', '9999999999');
+    \App\Escrow\PayoutAccounts::store($this->judge->workspace_id, (string) DB::table('suppliers')->where('name', 'Kano Feed Mill')->value('party_ref'), 'Test Bank', '9999999999');
     irE2eCode($ref, 'release');
 
     expect(irE2eState())->toBe('disputed_pending_resolution')->and(irE2ePaid())->toBe(['seller' => 0, 'carrier' => 0, 'platform' => 0, 'buyer' => 0]);
@@ -233,4 +233,24 @@ it('every deal page of another workspace is a 404', function () {
         $this->actingAs($other)->get($url)->assertNotFound();
         $this->actingAs($this->judge)->get($url)->assertOk();
     }
+});
+
+it('the farm gate screen has no small print about lost codes', function () {
+    expect(file_get_contents(resource_path('views/livewire/farm-gate.blade.php')))->not->toContain('Codes are shown once');
+});
+
+it('the approval card gives the return fee as one computed line; the explanation lives in the README', function () {
+    $token = irE2eCreate();
+    $html = (string) preg_replace('/\s+/', ' ', strip_tags((string) test()->actingAs(test()->judge)->get('/o/'.$token)->getContent()));
+    $payload = json_decode((string) DB::table('warden_drafts')->where('token', $token)->value('payload'), true);
+    $refund = (int) $payload['item']['amount_minor'] - (int) $payload['carrier_fee_minor'];
+    $line = \WardenKobo\Money\NairaFormatter::forRole($refund).' back if rejected';
+
+    expect($html)->toContain($line)->not->toContain('To keep ordering frictionless')
+        ->and(substr_count($html, 'back if rejected'))->toBe(1);
+
+    $root = dirname(base_path());
+    exec(PHP_BINARY.' '.escapeshellarg($root.'/bin/readme-return-fee').' --check', $out, $code);
+    $rule = trim((string) preg_replace('/\s+/', ' ', strip_tags((string) preg_replace('/\{\{--.*?--\}\}/s', '', (string) file_get_contents(resource_path('views/partials/return-fee-rule.blade.php'))))));
+    expect($code)->toBe(0, implode("\n", $out))->and((string) file_get_contents($root.'/README.md'))->toContain('INPUTRUN-RETURN-FEE:START')->toContain(html_entity_decode($rule));
 });

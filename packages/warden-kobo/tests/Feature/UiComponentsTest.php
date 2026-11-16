@@ -131,5 +131,40 @@ it('inspector shows the origin and the label line escaped (R20.18)', function ()
         'i' => ['payload_hash' => $hash, 'approved_hash' => $hash, 'checks' => []],
     ]);
 
-    expect($html)->toContain('Origin:')->toContain('mcp')->toContain('&lt;img src=x onerror=alert(1)&gt;')->not->toContain('<img src=x');
+    expect($html)->toContain('Drafted by:')->toContain('your AI')->not->toContain('Origin:')->not->toContain('mcp')->toContain('&lt;img src=x onerror=alert(1)&gt;')->not->toContain('<img src=x');
+});
+
+
+it('inspector leads with a plain fingerprint line and prints the full hash once when it matches', function () {
+    $hash = str_repeat('ab', 32);
+    $same = Blade::render('<x-wk::warden-inspector :inspection="$i" origin="app" />', ['i' => ['payload_hash' => $hash, 'approved_hash' => $hash, 'checks' => []]]);
+    $other = str_repeat('cd', 32);
+    $diff = Blade::render('<x-wk::warden-inspector :inspection="$i" origin="app_agent" />', ['i' => ['payload_hash' => $hash, 'approved_hash' => $other, 'checks' => []]]);
+    $open = Blade::render('<x-wk::warden-inspector :inspection="$i" />', ['i' => ['payload_hash' => $hash, 'approved_hash' => 'not approved yet', 'checks' => []]]);
+
+    expect($same)->toContain('Approved fingerprint matches')->and(substr_count($same, $hash))->toBe(1)->and($same)->toContain('Drafted by:')->toContain('the app')
+        ->and($diff)->toContain('Approved fingerprint does not match')->toContain($hash)->toContain($other)->toContain('the app&#039;s agent')
+        ->and($open)->toContain('Not approved yet')->and(substr_count($open, $hash))->toBe(1);
+});
+
+it('next-step never ends on a dangling "before" when the step has no deadline yet', function () {
+    app('translator')->addLines(['next.arrived.buyer' => 'Check it, then give a code before :when', 'next.arrived.buyer_open' => 'Check it, then give a code'], 'en');
+    $now = \Carbon\CarbonImmutable::parse('2026-11-01 12:00:00', 'UTC');
+    $open = Blade::render('<x-wk::next-step :step="$s" :now="$now" />', ['s' => new \WardenKobo\Ui\NextStepData('next.arrived.buyer', 'buyer', null), 'now' => $now]);
+    $dated = Blade::render('<x-wk::next-step :step="$s" :now="$now" />', ['s' => new \WardenKobo\Ui\NextStepData('next.arrived.buyer', 'buyer', $now->addHours(2)), 'now' => $now]);
+    app('translator')->addLines(['next.other.x' => 'Do it before :when'], 'en');
+    $fallback = Blade::render('<x-wk::next-step :step="$s" :now="$now" />', ['s' => new \WardenKobo\Ui\NextStepData('next.other.x', 'buyer', null), 'now' => $now]);
+
+    expect($open)->toContain('Check it, then give a code</p>')->not->toContain('before')
+        ->and($dated)->toContain('Check it, then give a code before 1 Nov, 14:00')
+        ->and($fallback)->toContain('Do it</p>');
+});
+
+it('file-picker is a labelled button with the chosen file name announced, and keeps one real file input', function () {
+    $html = Blade::render('<x-wk::file-picker id="photo" model="photo" label="Photo of the ticket (JPEG or PNG, up to 5 MB)" />');
+
+    expect($html)->toContain('<input id="photo" class="wk-file__input" type="file" accept="image/jpeg,image/png" wire:model="photo"')
+        ->toContain('aria-labelledby="photo-label photo-button"')->toContain('<label for="photo" id="photo-button" class="wk-file__button">')
+        ->toContain('Choose photo')->toContain('aria-live="polite"')->toContain('No photo chosen yet')
+        ->not->toMatch('/\bmultiple\b/');
 });

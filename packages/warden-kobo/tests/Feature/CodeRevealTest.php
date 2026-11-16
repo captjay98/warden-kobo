@@ -100,10 +100,11 @@ it('Get new codes revokes the old pair, refuses it, and dispatches the new one',
     expect(DB::table('escrow_deals')->where('id', $t['id'])->value('state'))->toBe('completed_released');
 });
 
-it('the code reveal view tells the buyer to inspect the goods first', function () {
+it('the code reveal view leaves the inspect line to the app screen, and "Get new codes" is a secondary button', function () {
     $t = wkRevealDeal();
 
-    Livewire::test(CodeReveal::class, ['dealId' => $t['id']])->assertSee('Inspect the goods before you give a code');
+    $c = Livewire::test(CodeReveal::class, ['dealId' => $t['id']])->assertDontSee('Inspect the goods')->assertSeeHtml('class="wk-button" wire:click="reveal"');
+    $c->call('reveal')->assertSeeHtml('class="wk-button wk-button--secondary" wire:click="getNewCodes"')->assertSee('Get new codes (the old ones stop working)');
 });
 
 it('ConsoleState dispatches deal-state-changed only when the state differs from the last render', function () {

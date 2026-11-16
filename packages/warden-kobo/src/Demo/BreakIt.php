@@ -87,9 +87,10 @@ final class BreakIt
     }
 
     /** @return array<string, mixed> */
-    public function raceReadback(int $deal, int $naiveBuyer, int $naiveSeller): array
+    public function raceReadback(int $deal, int $naiveBuyer, int $naiveSeller, int $expectedMinor = 0): array
     {
         return [
+            'expected_minor' => $expectedMinor,
             'naive' => ['buyer_wallet_minor' => $this->naive->balance($naiveBuyer), 'seller_wallet_minor' => $this->naive->balance($naiveSeller)],
             'warden' => ['state' => (string) DB::table('escrow_deals')->where('id', $deal)->value('state'), 'hold_remaining_minor' => (int) DB::table('kobo_holds')->where('deal_id', $deal)->value('remaining_minor'), 'ledger_entries' => $this->entries($this->engine->workspaceId())],
         ];

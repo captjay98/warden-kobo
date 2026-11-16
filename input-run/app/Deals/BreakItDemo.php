@@ -32,6 +32,6 @@ final class BreakItDemo implements BreakItAdapter
 
     public function swapPayeeAccount(Draft $draft): void
     {
-        PayoutAccounts::store($this->engine->workspaceId(), (string) $draft->payload['parties']['seller'], 'Kuda', '9999999999');
+        PayoutAccounts::store($this->engine->workspaceId(), (string) $draft->payload['parties']['seller'], 'Test Bank', '9999999999');
     }
 }

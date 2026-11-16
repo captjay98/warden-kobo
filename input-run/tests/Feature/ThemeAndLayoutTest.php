@@ -55,8 +55,7 @@ it('renders the layout with no third-party font host, only the font-src header, 
     expect(ThirdPartyFonts::violations($html))->toBe([])
         ->and(ThirdPartyFonts::violations((string) file_get_contents(public_path('css/theme.css')).file_get_contents(public_path('css/app.css'))))->toBe([])
         ->and($html)->toContain('Sample Feed Mill Catalog')
-        ->and($html)->toContain('Runs on a deterministic Sandbox Processor Driver; no live Paystack.')
-        ->and($html)->toContain('Disputes are decided by a person.')
+        ->and($html)->toContain('About this demo')->and($html)->not->toContain('Paystack')->and(substr_count($html, 'wk-sandbox-footer'))->toBe(1)
         ->and($html)->toContain('id="i-');
 });
 
@@ -132,4 +131,12 @@ it('serves a self-hosted theme script that stores the choice, with no third-part
 
     expect($js)->toContain("'ir-theme'")->toContain('localStorage')->toContain('data-theme')->toContain('data-ir-theme-toggle')
         ->and($js)->not->toMatch('~https?://~');
+});
+
+it('keeps the honesty notes verbatim on the About this demo page', function () {
+    $html = (string) $this->get('/about')->assertOk()->getContent();
+
+    expect($html)->toContain('Runs on a deterministic Sandbox Processor Driver; no live Paystack.')
+        ->and($html)->toContain('Paystack Split and Transfers do not give multi-day escrow on their own; holding customer funds in production needs a CBN-licensed escrow or trustee partner. This is a ledger and approval-gate package, not a deposit holder.')
+        ->and($html)->toContain('Disputes are decided by a person.');
 });

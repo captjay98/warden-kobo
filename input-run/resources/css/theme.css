@@ -56,6 +56,7 @@
   --ir-radius-sm: 8px;
   --ir-tap: 52px;
   --ir-t-xs: 12px; --ir-t-sm: 14px; --ir-t-md: 16px; --ir-t-lg: 20px; --ir-t-xl: 28px; --ir-t-code: 44px;
+  --ir-scroll-shadow: rgb(0 0 0 / 0.22);
   --ir-s1: 4px; --ir-s2: 8px; --ir-s3: 12px; --ir-s4: 16px; --ir-s5: 20px; --ir-s6: 24px; --ir-s8: 32px;
   color-scheme: light;
 }
@@ -97,6 +98,7 @@
   --ir-on-brand: #06130c;
   --ir-bubble: #242826;
   --ir-brand-ink: #97dcb8;
+  --ir-scroll-shadow: rgb(255 255 255 / 0.25);
   color-scheme: dark;
 }
 
@@ -133,6 +135,7 @@
     --ir-on-brand: #06130c;
     --ir-bubble: #242826;
     --ir-brand-ink: #97dcb8;
-    color-scheme: dark;
+    --ir-scroll-shadow: rgb(255 255 255 / 0.25);
+  color-scheme: dark;
   }
 }

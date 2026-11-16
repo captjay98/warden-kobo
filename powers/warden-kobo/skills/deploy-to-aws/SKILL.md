@@ -14,9 +14,9 @@ This is what actually worked for WaybillSafe and InputRun, in account `000000000
 ## Architecture (minimum cost)
 
 - One Lambda function per app on Bref 3 (`php-84-fpm`, 1024 MB, 60 s) behind a Lambda Function URL (`AuthType NONE`), behind one CloudFront distribution (`PriceClass_100`, viewer protocol `https-only`, so plain HTTP gets a 403, never a redirect).
-- A console function (`php-84-console`, 300 s) runs `artisan`: migrations, `warden:live`, `warden:staff`, the owner commands and the hourly `warden:sweep` (one EventBridge rule, `rate(1 hour)`).
+- A console function (`php-84-console`, 300 s) runs `artisan`: migrations, `warden:live`, `warden:staff`, the owner commands and the hourly `warden:sweep` (one EventBridge rule per app, `cron(0 * * * ? *)`, the same minute in both apps so Aurora wakes once an hour).
 - A queue (SQS) with a Bref worker (`Bref\LaravelBridge\Queue\QueueHandler`) and a private files bucket, both from Serverless Lift constructs (`queue`, `storage`). Lift's `server-side-website` cannot use a Function URL, so the CloudFront distribution, its CloudFront Function (sets `X-Forwarded-Host` from the viewer `Host`), the origin access control and the assets bucket are written by hand in `resources:`.
-- No VPC, no NAT, no RDS Proxy, no reserved or provisioned concurrency, log retention 14 days. IAM: `ssm:GetParameters` on the app's own path; the Lift grants for its queue and bucket; InputRun only: `bedrock:InvokeModel` on one inference profile and its foundation-model ARNs.
+- No VPC, no NAT, no RDS Proxy, no provisioned concurrency; reserved concurrency exactly web 20, queue worker 2, console 2 per app (2 x 24 = 48 connections, Aurora max 411; the lint requires these values), log retention 14 days. IAM: `ssm:GetParameters` on the app's own path; the Lift grants for its queue and bucket; InputRun only: `bedrock:InvokeModel` on one inference profile and its foundation-model ARNs.
 - ONE Aurora PostgreSQL Serverless v2 cluster shared by both apps, one database and one login per app.
 - Secrets are SSM SecureStrings under `/warden-kobo/<app>/<stage>/<NAME>`, read at cold start (`bref-ssm:` plus `bref/secrets-loader`). Nothing secret is in the repo, in `serverless.yml`, in a log or on a command line.
 
@@ -96,5 +96,9 @@ Then, as the admin over TLS (`sslmode=require`; a plain connection is refused by
 ## Rules that never change
 
 - Region `us-east-1`; resources named and tagged `warden-kobo`; never touch IAM users, billing, Organizations or the `bref-cloud-connect` role.
-- No reserved or provisioned concurrency; no VPC, NAT or RDS Proxy; no secret anywhere but SSM and the private `.secrets/` file.
+- Reserved concurrency exactly web 20, worker 2, console 2 and no provisioned concurrency; no VPC, NAT or RDS Proxy; no secret anywhere but SSM and the private `.secrets/` file.
 - A hook or a test that blocks a change is fixed in code, never edited away.
+
+## Budgets
+
+`bin/deploy --budgets <email>` (alone, or with `--app` after a deploy) creates two AWS Budgets in `us-east-1` if their names are missing and never changes an existing one: `warden-kobo-bedrock-monthly` (USD 10, cost filter `Service = Amazon Bedrock`) and `warden-kobo-account-monthly` (USD 25). Each emails the address at 80% actual and 100% forecast. Check with `aws budgets describe-budgets --account-id <id> --region us-east-1`.

@@ -83,12 +83,20 @@ final class ServerlessLint
             }
         }
 
-        // Concurrency: the account quota is 10 and AWS keeps 10 unreserved, so nothing can be reserved (R28.1 as amended).
+        // Concurrency (design 16.3, R28.1): reserved caps web 20, worker 2, console (artisan) 2; never provisioned. With two apps
+        // that is 2 x 24 = 48 connections at most, far under Aurora's max_connections at minimum capacity (411).
         foreach (self::allFunctions($config) as $name => $function) {
-            foreach (['reservedConcurrency', 'provisionedConcurrency'] as $key) {
-                if (array_key_exists($key, $function)) {
-                    $out[] = "function {$name}: {$key} is set; no reserved or provisioned concurrency until the account quota is raised (cost and quota).";
+            if (array_key_exists('provisionedConcurrency', $function)) {
+                $out[] = "function {$name}: provisionedConcurrency is set; no provisioned concurrency (cost).";
+            }
+            $want = self::expectedCap($name);
+            $has = $function['reservedConcurrency'] ?? null;
+            if ($want === null) {
+                if ($has !== null) {
+                    $out[] = "function {$name}: reservedConcurrency is set but only web, artisan and the queue worker are capped.";
                 }
+            } elseif ($has !== $want) {
+                $out[] = "function {$name}: reservedConcurrency must be exactly {$want} (design 16.3), found ".json_encode($has).'.';
             }
         }
 
@@ -160,7 +168,7 @@ final class ServerlessLint
 
 
     /**
-     * Checks the CloudFormation a `serverless package` rendered (the real thing, not the source file): no reserved or
+     * Checks the CloudFormation a `serverless package` rendered (the real thing, not the source file): the reserved concurrency caps (web 20, worker 2, artisan 2) and no
      * provisioned concurrency, no VPC, NAT or RDS Proxy, HTTPS-only PriceClass_100 distribution, private buckets, expiring logs
      * and nothing scheduled more often than hourly.
      *
@@ -175,8 +183,12 @@ final class ServerlessLint
             $props = (array) ($resource['Properties'] ?? []);
             switch (true) {
                 case $type === 'AWS::Lambda::Function':
-                    if (isset($props['ReservedConcurrentExecutions'])) {
-                        $out[] = "{$name}: reserved concurrency is set (the account quota is 10).";
+                    $want = self::expectedTemplateCap($name);
+                    $has = $props['ReservedConcurrentExecutions'] ?? null;
+                    if ($want === null && $has !== null) {
+                        $out[] = "{$name}: reserved concurrency is set but only web, artisan and the queue worker are capped.";
+                    } elseif ($want !== null && $has !== $want) {
+                        $out[] = "{$name}: reserved concurrency must be exactly {$want} (design 16.3), found ".json_encode($has).'.';
                     }
                     if (isset($props['VpcConfig'])) {
                         $out[] = "{$name}: the function is in a VPC.";
@@ -224,6 +236,25 @@ final class ServerlessLint
         }
 
         return $out;
+    }
+
+    private static function expectedCap(string $name): ?int
+    {
+        return match (true) {
+            $name === 'web' => 20,
+            $name === 'artisan', str_ends_with($name, ' worker') => 2,
+            default => null,
+        };
+    }
+
+    /** Logical ids of the rendered functions: WebLambdaFunction, ArtisanLambdaFunction, JobsWorkerLambdaFunction. */
+    private static function expectedTemplateCap(string $name): ?int
+    {
+        return match (true) {
+            str_starts_with($name, 'Web') => 20,
+            str_starts_with($name, 'Artisan'), str_contains($name, 'Worker') => 2,
+            default => null,
+        };
     }
 
     /** @return array<string, array<string, mixed>> */

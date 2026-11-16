@@ -21,7 +21,7 @@ it('the console needs a signed-in judge and shows the app\'s role labels', funct
 
     $judge = Judge::make();
     $this->actingAs($judge)->get('/console')->assertOk()
-        ->assertSee('WhatsApp Vendor')->assertSee('Buyer')->assertSee('Motor Park Driver')->assertSee('Origin Motor Park')->assertSee('Platform Dispute Resolver')
+        ->assertSee('Chat vendor')->assertSee('Buyer')->assertSee('Motor Park Driver')->assertSee('Origin Motor Park')->assertSee('Platform Dispute Resolver')
         ->assertSee('Warden inspector')->assertSee('Ledger tape')->assertSee('Deal state');
 });
 

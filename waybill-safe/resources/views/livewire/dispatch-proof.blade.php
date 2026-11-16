@@ -9,8 +9,7 @@
         <form class="wb-form" wire:submit="submit">
             <p class="wb-banner">{{ $label }}</p>
             <div class="wb-field">
-                <label for="photo">Photo of the waybill ticket (JPEG or PNG, up to 5 MB)</label>
-                <input id="photo" type="file" accept="image/jpeg,image/png" wire:model="photo">
+                <x-wk::file-picker id="photo" model="photo" label="Photo of the waybill ticket (JPEG or PNG, up to 5 MB)" />
                 @error('photo') <p class="wb-error" role="alert">{{ $message }}</p> @enderror
             </div>
             <label class="wb-check">

@@ -36,5 +36,17 @@ it('Break It result lines read in naira with the exact kobo beside them', functi
     $judge = Tests\Support\Judge::make();
 
     Livewire\Livewire::actingAs($judge)->test(WardenKobo\Livewire\BreakItDrawer::class)->call('duplicateWebhook')
-        ->assertSee('₦374,000 (37,400,000 kobo)')->assertSee('should be ₦187,000 (18,700,000 kobo)');
+        ->assertSee(['₦374,000', '37,400,000 kobo', 'it should be ₦187,000 (18,700,000 kobo)', '₦187,000', '18,700,000 kobo']);
+});
+
+it('every Break It result is two columns, one big balance each, a plain reason and the ledger rows', function () {
+    $judge = Tests\Support\Judge::make();
+    $c = Livewire\Livewire::actingAs($judge)->test(WardenKobo\Livewire\BreakItDrawer::class);
+
+    $c->call('duplicateWebhook')
+        ->assertSeeHtml('wk-breakit__col--naive')->assertSeeHtml('wk-breakit__col--warden')->assertSeeHtml('wk-breakit__big')
+        ->assertSee('Naive wallet: wrong')->assertSee('Warden + Kobo: correct')
+        ->assertSee('Refused: same payment notification twice')->assertSee('Second delivery: duplicate, ignored');
+    $c->call('priceChanged')->assertSee('Refused: the price changed after approval')->assertSee('Check that fired: payload');
+    $c->call('accountSwapped')->assertSee('Refused: the payout account was swapped after approval')->assertSee('Check that fired: payout_account');
 });

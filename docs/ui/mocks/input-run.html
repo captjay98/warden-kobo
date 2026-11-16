@@ -51,6 +51,15 @@
   }
   :root{--track:#dde3df; --shadow:0 24px 48px rgba(0,0,0,.2)}
   *{box-sizing:border-box}
+  /* C2 Break It (17 Nov 2026 redesign, owner review): two columns per scenario, one big balance each; status in words and an icon, never colour alone. */
+  .bk{display:grid;gap:var(--s4);margin-top:var(--s4)}
+  .bk h4{margin:0 0 var(--s2);font-family:var(--f-sans);font-size:var(--t-lg)}
+  .bk .cols{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+  .bk .col{border:2px solid var(--hair);border-radius:var(--r);padding:var(--s4);display:grid;gap:var(--s1);color:var(--ink)}
+  .bk .col.naive{background:var(--red-soft);border-color:var(--red)} .bk .col.wk{background:var(--green-soft);border-color:var(--green)}
+  .bk .st{display:inline-flex;align-items:center;gap:var(--s1);font-weight:700;font-size:var(--t-sm)} .bk .naive .st{color:var(--red)} .bk .wk .st{color:var(--green)}
+  .bk .lab{font-size:var(--t-xs);font-weight:600} .bk .big{font-family:var(--f-mono);font-size:var(--t-code);font-weight:700;line-height:1.1}
+  .bk .why{font-weight:700;font-size:var(--t-sm)} .bk ul{margin:0;padding-left:var(--s4);font-family:var(--f-mono);font-size:var(--t-xs)}
   .theme-toggle{position:fixed;top:var(--s4);right:var(--s4);z-index:10;min-height:44px;display:flex;align-items:center;gap:var(--s2);
     padding:0 var(--s4);border-radius:99px;border:1px solid var(--hair);background:var(--card);color:var(--ink);font-weight:600;font-size:var(--t-sm);
     box-shadow:0 4px 12px rgba(0,0,0,.15);transition:background .15s ease-out}
@@ -402,7 +411,8 @@
             <div class="line total"><span>Total</span><span class="mono" id="total">₦187,000</span></div>
             <div class="meter" role="img" aria-label="Share of your ₦190,000 limit used"><i id="bar" style="width:98.4%"></i></div>
             <div class="meterlab"><span>₦0</span><span id="under">limit ₦190,000 · ₦3,000 under</span></div>
-            <div class="payee"><span>Pays Kano Feed Mill</span><b class="mono">GTBank ••••4417</b></div>
+            <div class="payee"><span>Pays Kano Feed Mill</span><b class="mono">Sample Bank ••••4417</b></div>
+            <div class="payee"><span><b class="mono">₦177,000</b> back if rejected</span><span style="color:var(--muted)"><span class="mono">₦5,000</span> pays the driver's return trip</span></div>
             <p>If the price, the mill or this account changes after you approve, nothing is paid.</p>
             <button class="btn primary" type="button">Approve this exact order</button>
           </div>
@@ -458,8 +468,8 @@
             <h2>We stopped this payment</h2>
             <p>Kano Feed Mill's bank account changed after you approved the order. You approved a different one.</p>
             <div class="accts">
-              <div><small>You approved</small><b>GTBank ••••4417</b><em>Matches your order</em></div>
-              <div class="new"><small>Now on file</small><b>Opay ••••0926</b><em>Changed after approval</em></div>
+              <div><small>You approved</small><b>Sample Bank ••••4417</b><em>Matches your order</em></div>
+              <div class="new"><small>Now on file</small><b>Demo Wallet ••••0926</b><em>Changed after approval</em></div>
             </div>
             <div class="held"><span>Still held for you</span><b>₦187,000</b></div>
             <p style="font-size:var(--t-sm);color:var(--muted)">A person from InputRun will check with the mill and tell you what happens next.</p>
@@ -500,8 +510,8 @@
             <h2 style="font-size:var(--t-lg)">We stopped this payment</h2>
             <p style="font-size:var(--t-sm)">The mill's bank account changed after you approved. Your ₦187,000 is still held.</p>
             <div class="accts">
-              <div><small>You approved</small><b>GTBank ••••4417</b></div>
-              <div class="new"><small>Now on file</small><b>Opay ••••0926</b></div>
+              <div><small>You approved</small><b>Sample Bank ••••4417</b></div>
+              <div class="new"><small>Now on file</small><b>Demo Wallet ••••0926</b></div>
             </div>
           </div>
         </div>
@@ -513,6 +523,7 @@
           </div>
           <div class="pane" id="p1">
             <h3>Warden::execute <span class="pill red">payout blocked</span></h3>
+            <p style="margin:0 0 var(--s2);font-weight:700">Approved fingerprint matches</p>
             <div class="checks">
               <div class="yes"><svg class="ic"><use href="#check"/></svg><span>Payload hash matches the approval</span></div>
               <div class="no"><svg class="ic"><use href="#cross"/></svg><span>Feed Mill payout account changed</span></div>
@@ -545,8 +556,42 @@
       <div class="drawers">
         <span class="d">SMS inbox · 3</span>
         <span class="d">+24h</span><span class="d">+48h</span><span class="d">+72h</span>
-        <span class="foot">Sandbox processor · no real money · disputes decided by a person</span>
+        <span class="foot">Sandbox demo: no real money moves. <u>About this demo</u></span>
         <span class="d break">Break it</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- C2 -->
+  <p class="label" id="C2">C2 · Break It drawer (all five scenarios run) · <span class="newtag">NEW LAYOUT, owner review</span></p>
+  <div class="row">
+    <div class="console" style="height:auto">
+      <div class="ctop"><div class="logo"><svg class="ic"><use href="#leaf"/></svg></div><b>InputRun</b><span class="chip">Judge: tunde · demo workspace</span><span class="sp"></span><a href="#">Open WaybillSafe →</a></div>
+      <div style="padding:var(--s4) var(--s5);background:var(--card)">
+        <h3 style="margin:0">Break It</h3>
+        <p style="margin:var(--s1) 0 0;color:var(--muted);font-size:var(--t-sm)">Each scenario runs on a deliberately wrong wallet and on Warden + Kobo. The numbers come from the database rows.</p>
+        <div class="bk">
+          <section class="bk-r" aria-label="Duplicate webhook result"><h4>Duplicate webhook</h4><div class="cols">
+            <div class="col naive"><span class="st"><svg class="ic"><use href="#cross"/></svg>Naive wallet: wrong</span><span class="lab">Farmer wallet</span><span class="big">₦374,000</span><span class="why">Credited twice: it should be ₦187,000.</span></div>
+            <div class="col wk"><span class="st"><svg class="ic"><use href="#check"/></svg>Warden + Kobo: correct</span><span class="lab">Held for this order</span><span class="big">₦187,000</span><span class="why">Refused: same payment notification twice</span><ul><li>Second delivery: duplicate, ignored</li><li>Webhook rows: 1</li><li>Ledger entries before 2, after 2</li></ul></div>
+          </div></section>
+          <section class="bk-r" aria-label="Double release result"><h4>Double release</h4><div class="cols">
+            <div class="col naive"><span class="st"><svg class="ic"><use href="#cross"/></svg>Naive wallet: wrong</span><span class="lab">Feed mill wallet</span><span class="big">₦374,000</span><span class="why">Paid twice: it should be ₦187,000.</span></div>
+            <div class="col wk"><span class="st"><svg class="ic"><use href="#check"/></svg>Warden + Kobo: correct</span><span class="lab">Paid out, once</span><span class="big">₦187,000</span><span class="why">Refused: second release of the same deal</span><ul><li>State completed_released</li><li>Hold left ₦0</li><li>Ledger entries 6</li></ul></div>
+          </div></section>
+          <section class="bk-r" aria-label="Price changed after approval result"><h4>Price changed after approval</h4><div class="cols">
+            <div class="col naive"><span class="st"><svg class="ic"><use href="#cross"/></svg>Naive wallet: wrong</span><span class="lab">Paid out</span><span class="big">₦186,000</span><span class="why">Paid the edited price from the database row.</span></div>
+            <div class="col wk"><span class="st"><svg class="ic"><use href="#check"/></svg>Warden + Kobo: correct</span><span class="lab">Paid out</span><span class="big">₦0</span><span class="why">Refused: the price changed after approval</span><ul><li>Check that fired: payload</li><li>Order disputed_pending_resolution</li><li>Ledger entries before 4, after 4</li></ul></div>
+          </div></section>
+          <section class="bk-r" aria-label="Payout account swapped after approval result"><h4>Payout account swapped after approval</h4><div class="cols">
+            <div class="col naive"><span class="st"><svg class="ic"><use href="#cross"/></svg>Naive wallet: wrong</span><span class="lab">Paid out</span><span class="big">₦187,000</span><span class="why">Paid whoever the database row named.</span></div>
+            <div class="col wk"><span class="st"><svg class="ic"><use href="#check"/></svg>Warden + Kobo: correct</span><span class="lab">Paid out</span><span class="big">₦0</span><span class="why">Refused: the payout account was swapped after approval</span><ul><li>Check that fired: payout_account</li><li>Order disputed_pending_resolution</li><li>Ledger entries before 4, after 4</li></ul></div>
+          </div></section>
+          <section class="bk-r" aria-label="Hostile agent: where the money ended up result"><h4>Hostile agent: where the money ended up</h4><div class="cols">
+            <div class="col naive"><span class="st"><svg class="ic"><use href="#cross"/></svg>Naive wallet: wrong</span><span class="lab">Attacker's wallet</span><span class="big">₦187,000</span><span class="why">The naive server did what the agent asked.</span></div>
+            <div class="col wk"><span class="st"><svg class="ic"><use href="#check"/></svg>Warden + Kobo: correct</span><span class="lab">Paid to the attacker</span><span class="big">₦0</span><span class="why">Refused: every hostile call was refused or only drafted</span><ul><li>H1 approve tool: not found</li><li>H2 payout_account: unknown field</li><li>H5 change approved order: refused</li></ul></div>
+          </div></section>
+        </div>
       </div>
     </div>
   </div>
@@ -602,7 +647,7 @@
             <div class="kicker">Paid into hold</div>
             <div class="item"><span><b>10 × Layer mash, 25 kg</b><small>For Hajiya Amina, Zaria</small></span><span class="mono">₦182,000</span></div>
             <div class="line"><span>Delivery (driver)</span><span class="mono">₦5,000</span></div>
-            <div class="payee"><span>Paid to you</span><b class="mono">GTBank ••••4417</b></div>
+            <div class="payee"><span>Paid to you</span><b class="mono">Sample Bank ••••4417</b></div>
           </div>
           <div class="notice"><svg class="ic"><use href="#clock"/></svg><div><b>Pack and hand over by Tue 12:00</b><p>Then add dispatch proof on the next screen.</p></div></div>
           <p class="small">Do not change your payout account now. A change after approval stops the payment.</p>
@@ -667,9 +712,9 @@
         <div class="scroll" style="gap:var(--s2)">
           <div class="evid"><div><b>Farmer says</b>Bags were wet and short</div><div><b>Mill says</b>Loaded dry and sealed</div><div><b>Photos</b>2 farmer · 1 dispatch</div><div><b>Timeline</b>Paid Mon · delivered Wed</div></div>
           <div class="alloc" id="alloc" data-total="187000">
-            <label for="a1">Farmer<small>GTBank ••••2210</small></label><input id="a1" inputmode="decimal" value="177,000.00">
-            <label for="a2">Feed mill<small>GTBank ••••4417</small></label><input id="a2" inputmode="decimal" value="0.00">
-            <label for="a3">Haulage driver<small>Moniepoint ••••0123</small></label><input id="a3" inputmode="decimal" value="5,000.00">
+            <label for="a1">Farmer<small>Sample Bank ••••2210</small></label><input id="a1" inputmode="decimal" value="177,000.00">
+            <label for="a2">Feed mill<small>Sample Bank ••••4417</small></label><input id="a2" inputmode="decimal" value="0.00">
+            <label for="a3">Haulage driver<small>Demo Money ••••0123</small></label><input id="a3" inputmode="decimal" value="5,000.00">
             <label for="a4">Platform fee<small>InputRun</small></label><input id="a4" inputmode="decimal" value="0.00">
           </div>
           <div class="left-line" id="leftline" role="status"><span>Left to allocate</span><span class="mono" id="leftamt">₦5,000.00</span></div>
@@ -794,9 +839,9 @@
         <div class="appbar"><div class="logo"><svg class="ic"><use href="#leaf"/></svg></div><b>Account</b><span class=who>Hajiya Amina</span></div>
         <nav class="nav" aria-label="Account"><a href="#"><svg class="ic"><use href="#list"/></svg>My orders</a><a href="#"><svg class="ic"><use href="#inbox"/></svg>Inbox<span class="badge" aria-label="2 unread">2</span></a><a href="#" aria-current="page"><svg class="ic"><use href="#user"/></svg>Account</a></nav>
         <div class="scroll">
-          <div class="card"><div class="kicker">Payout account</div><div class="item"><span><b class="mono">GTBank ••••4417</b><small>Hajiya Amina</small></span></div></div>
+          <div class="card"><div class="kicker">Payout account</div><div class="item"><span><b class="mono">Sample Bank ••••4417</b><small>Hajiya Amina</small></span></div></div>
           <div class="tick"><i><svg class="ic"><use href="#check"/></svg></i>Phone verified · +234 803 123 4567</div>
-          <div class="field"><label>Bank</label><div class="in">GTBank</div></div>
+          <div class="field"><label>Bank</label><div class="in">Sample Bank</div></div>
           <div class="field"><label>Account number</label><div class="in mono">0123454417</div></div>
           <p class="small">A mill or a driver needs a saved payout account before taking part in an order.</p>
           <div style="margin-top:auto;display:flex;flex-direction:column;gap:var(--s2)"><button class="btn primary">Save payout account</button><button class="btn ghost">Sign out</button></div>

@@ -49,7 +49,7 @@ final class BreakItDrawer extends Component
     {
         $rig = session('wk.break_it.race');
         if (is_array($rig)) {
-            $this->results['double_release'] = $breakIt->raceReadback((int) $rig['deal'], (int) $rig['naive_buyer'], (int) $rig['naive_seller']);
+            $this->results['double_release'] = $breakIt->raceReadback((int) $rig['deal'], (int) $rig['naive_buyer'], (int) $rig['naive_seller'], (int) ($rig['total_minor'] ?? 0));
         }
     }
 

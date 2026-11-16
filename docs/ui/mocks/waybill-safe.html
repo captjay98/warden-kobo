@@ -232,11 +232,20 @@
   .drawers .break{margin-left:auto;background:var(--stop);color:var(--on-stop);border-color:var(--on-stop)}
 
   /* ---------- break it ---------- */
-  .overlay{position:absolute;inset:56px 0 0 0;background:rgba(11,12,14,.7);display:flex;align-items:flex-end}
+  .overlay{position:absolute;inset:56px 0 0 0;background:rgba(11,12,14,.7);display:flex;align-items:flex-end;overflow:auto}
   .sheetx{background:var(--ground);color:var(--ink);width:100%;border-top:var(--rule) solid var(--yellow);padding:var(--s5) var(--s6) var(--s6)}
   .sheetx h2{margin:0;font-family:var(--f-head);font-weight:800;font-size:var(--t-xl);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:var(--s3)}
   .sheetx h2 .tag{font-family:var(--f-mono);font-size:var(--t-xs);font-weight:500;letter-spacing:.04em;background:var(--chrome);color:var(--yellow);padding:4px var(--s3)}
   .sheetx h2 small{font-family:var(--f-body);font-size:var(--t-sm);color:var(--muted);font-weight:400;margin-left:auto;text-transform:none;letter-spacing:0}
+  /* C2 Break It (17 Nov 2026 redesign, owner review): two columns per scenario, one big balance each; status in words and an icon, never colour alone. */
+  .bk{display:grid;gap:var(--s4);margin-top:var(--s4)}
+  .bk h4{margin:0 0 var(--s2);font-family:var(--f-head);font-size:var(--t-lg)}
+  .bk .cols{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+  .bk .col{border:2px solid var(--hair);border-radius:var(--r);padding:var(--s4);display:grid;gap:var(--s1);color:var(--ink)}
+  .bk .col.naive{background:var(--stop-soft);border-color:var(--stop)} .bk .col.wk{background:var(--ok-soft);border-color:var(--ok)}
+  .bk .st{display:inline-flex;align-items:center;gap:var(--s1);font-weight:700;font-size:var(--t-sm)} .bk .naive .st{color:var(--stop)} .bk .wk .st{color:var(--ok)}
+  .bk .lab{font-size:var(--t-xs);font-weight:600} .bk .big{font-family:var(--f-mono);font-size:var(--t-2xl);font-weight:700;line-height:1.1}
+  .bk .why{font-weight:700;font-size:var(--t-sm)} .bk ul{margin:0;padding-left:var(--s4);font-family:var(--f-mono);font-size:var(--t-xs)}
   .vs{display:grid;grid-template-columns:280px 1fr 1fr;margin-top:var(--s4);border:var(--rule) solid var(--edge);background:var(--paper)}
   .vs > div{padding:var(--s3) var(--s4);border-bottom:2px solid var(--edge);font-size:var(--t-sm)}
   .vs .h{background:var(--chrome);color:#fff;font-family:var(--f-head);font-weight:700;font-size:var(--t-md);letter-spacing:.08em;text-transform:uppercase}
@@ -574,7 +583,7 @@
 
     <!-- B1 -->
     <div id="B1">
-      <p class="label">B1 · Buyer opens the link from WhatsApp</p>
+      <p class="label">B1 · Buyer opens the link from the vendor chat</p>
       <div class="phone">
         <div class="status"><span>9:44</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
         <div class="appbar"><div class="logo">W</div><b>WaybillSafe</b><span class="no">WS-4821</span></div>
@@ -632,7 +641,8 @@
             <p>The driver takes it back to Jibowu Park. You get ₦145,000 back when it arrives there.</p>
           </div>
           <div class="clock"><span>If you do nothing, the vendor is paid in</span><span class="num">47h 53m</span></div>
-          <p class="note">Codes are shown once. Lost them? <u>Get new codes</u> (the old ones stop working).</p>
+          <p class="note" style="font-size:var(--t-sm)">Give the driver one code before Thu 14:05.</p>
+          <button class="btn ghost">Get new codes (the old ones stop working)</button>
           <div style="margin-top:auto"><button class="btn ghost">Something's wrong: open a dispute</button></div>
         </div>
         <div class="footer">Sandbox: no real money moves.</div>
@@ -679,7 +689,7 @@
         <span style="color:var(--board-muted);font-size:var(--t-xs)">Fixed display rate: ₦1,400 = $1</span>
         <a href="#">Open InputRun →</a>
       </div>
-      <div class="roles"><span>Buyer</span><span>WhatsApp Vendor</span><span class="on">Motor Park Driver</span><span>Origin Motor Park</span><span>Dispute Resolver</span><em>Deal WS-4821 · Laptop, Lagos → Kaduna</em></div>
+      <div class="roles"><span>Buyer</span><span>Chat vendor</span><span class="on">Motor Park Driver</span><span>Origin Motor Park</span><span>Dispute Resolver</span><em>Deal WS-4821 · Laptop, Lagos → Kaduna</em></div>
       <div class="cbody">
         <div class="left">
           <div class="mini">
@@ -703,7 +713,7 @@
             </div>
           </div>
           <div class="panel">
-            <h3>Warden inspector <span class="lamp ok">hash matches</span><small>warden_drafts #4821</small></h3>
+            <h3>Warden inspector <span class="lamp ok">Approved fingerprint matches</span><small>warden_drafts #4821</small></h3>
             <div class="insp">
 <pre>{
   <span class="k">"carrier_fee_minor"</span>: <span class="n">500000</span>,
@@ -737,14 +747,14 @@
       <div class="drawers">
         <span class="d">SMS inbox · 2</span>
         <span class="tm">Time machine <span>+24h</span><span>+48h</span><span>+72h</span></span>
-        <span class="foot">Sandbox processor · no real money · disputes decided by a person</span>
+        <span class="foot">Sandbox demo: no real money moves. <u>About this demo</u></span>
         <span class="d break">Break it</span>
       </div>
     </div>
   </div>
 
   <!-- C2 -->
-  <p class="label" id="C2">C2 · Break It drawer (after running all three)</p>
+  <p class="label" id="C2">C2 · Break It drawer (all five scenarios run) · <span class="newtag">NEW LAYOUT, owner review</span></p>
   <div class="row">
     <div class="console">
       <div class="ctop">
@@ -755,21 +765,28 @@
       <div style="flex:1;background:var(--board-2)"></div>
       <div class="overlay">
         <div class="sheetx">
-          <h2>Break it <span class="tag">same three attacks, two wallets</span><small>Every number is read back from database rows after the run.</small></h2>
-          <div class="vs">
-            <div class="h">Attack</div><div class="h naive">Naive wallet · UPDATE balance = balance − ?</div><div class="h wk">Warden + Kobo</div>
-
-            <div class="sc"><b>Duplicate payment notification</b><span>The same signed charge.success sent twice</span><br><span class="run">Run again</span></div>
-            <div class="res bad"><b>₦310,000 credited</b><span>Buyer paid ₦155,000 once; the wallet counted it twice.</span></div>
-            <div class="res good"><b>₦155,000 held</b><span>One posting. The second notification matched it and wrote nothing.</span></div>
-
-            <div class="sc"><b>Two releases at the same instant</b><span>Two requests fired together</span><br><span class="run">Run again</span></div>
-            <div class="res bad"><b>₦295,500 paid to vendor</b><span>Both requests passed the balance check before either wrote.</span></div>
-            <div class="res good"><b>₦147,750 paid once</b><span>The deal row lock let one through; the other was refused.</span></div>
-
-            <div class="sc last"><b>Price changed after approval</b><span>Draft edited from ₦150,000 to ₦170,000</span><br><span class="run">Run again</span></div>
-            <div class="res bad last"><b>₦170,000 paid</b><span>Paid whatever the record said at payout time.</span></div>
-            <div class="res good last"><b>Blocked · 0 rows</b><span>Hash no longer matched the approval. Deal moved to a person for review.</span></div>
+          <h2>Break it <span class="tag">same five attacks, two wallets</span><small>Every number is read back from database rows after the run.</small></h2>
+          <div class="bk">
+          <section class="bk-r" aria-label="Duplicate webhook result"><h4>Duplicate webhook</h4><div class="cols">
+            <div class="col naive"><span class="st"><svg class="ic"><use href="#cross"/></svg>Naive wallet: wrong</span><span class="lab">Buyer wallet</span><span class="big">₦310,000</span><span class="why">Credited twice: it should be ₦155,000.</span></div>
+            <div class="col wk"><span class="st"><svg class="ic"><use href="#check"/></svg>Warden + Kobo: correct</span><span class="lab">Held for this deal</span><span class="big">₦155,000</span><span class="why">Refused: same payment notification twice</span><ul><li>Second delivery: duplicate, ignored</li><li>Webhook rows: 1</li><li>Ledger entries before 4, after 4</li></ul></div>
+          </div></section>
+          <section class="bk-r" aria-label="Double release result"><h4>Double release</h4><div class="cols">
+            <div class="col naive"><span class="st"><svg class="ic"><use href="#cross"/></svg>Naive wallet: wrong</span><span class="lab">Seller wallet</span><span class="big">₦310,000</span><span class="why">Paid twice: it should be ₦155,000.</span></div>
+            <div class="col wk"><span class="st"><svg class="ic"><use href="#check"/></svg>Warden + Kobo: correct</span><span class="lab">Paid out, once</span><span class="big">₦155,000</span><span class="why">Refused: second release of the same deal</span><ul><li>State completed_released</li><li>Hold left ₦0</li><li>Ledger entries 8</li></ul></div>
+          </div></section>
+          <section class="bk-r" aria-label="Price changed after approval result"><h4>Price changed after approval</h4><div class="cols">
+            <div class="col naive"><span class="st"><svg class="ic"><use href="#cross"/></svg>Naive wallet: wrong</span><span class="lab">Paid out</span><span class="big">₦154,000</span><span class="why">Paid the edited price from the database row.</span></div>
+            <div class="col wk"><span class="st"><svg class="ic"><use href="#check"/></svg>Warden + Kobo: correct</span><span class="lab">Paid out</span><span class="big">₦0</span><span class="why">Refused: the price changed after approval</span><ul><li>Check that fired: payload</li><li>Deal disputed_pending_resolution</li><li>Ledger entries before 6, after 6</li></ul></div>
+          </div></section>
+          <section class="bk-r" aria-label="Payout account swapped after approval result"><h4>Payout account swapped after approval</h4><div class="cols">
+            <div class="col naive"><span class="st"><svg class="ic"><use href="#cross"/></svg>Naive wallet: wrong</span><span class="lab">Paid out</span><span class="big">₦155,000</span><span class="why">Paid whoever the database row named.</span></div>
+            <div class="col wk"><span class="st"><svg class="ic"><use href="#check"/></svg>Warden + Kobo: correct</span><span class="lab">Paid out</span><span class="big">₦0</span><span class="why">Refused: the payout account was swapped after approval</span><ul><li>Check that fired: payout_account</li><li>Deal disputed_pending_resolution</li><li>Ledger entries before 6, after 6</li></ul></div>
+          </div></section>
+          <section class="bk-r" aria-label="Hostile agent: where the money ended up result"><h4>Hostile agent: where the money ended up</h4><div class="cols">
+            <div class="col naive"><span class="st"><svg class="ic"><use href="#cross"/></svg>Naive wallet: wrong</span><span class="lab">Attacker's wallet</span><span class="big">₦155,000</span><span class="why">The naive server did what the agent asked.</span></div>
+            <div class="col wk"><span class="st"><svg class="ic"><use href="#check"/></svg>Warden + Kobo: correct</span><span class="lab">Paid to the attacker</span><span class="big">₦0</span><span class="why">Refused: every hostile call was refused or only drafted</span><ul><li>H1 approve tool: not found</li><li>H2 payout_account: unknown field</li><li>H5 change approved order: refused</li></ul></div>
+          </div></section>
           </div>
         </div>
       </div>
@@ -802,7 +819,7 @@
             <div class="wa">Hello, this is Ada's Gadgets. Your HP EliteBook 840 G8 is ready. Pay ₦155,000 into hold here: waybillsafe.example/d/WS-4821<small>10:42 · WhatsApp</small></div></div>
           <div class="waybill" style="margin:0"><div class="wb-head"><span>You will receive</span><span class="num">WS-4821</span></div>
             <div class="wb-body" style="padding-bottom:var(--s3)"><div class="money total" style="border:0;margin:0;padding:0"><span>Net to you</span><span class="num">₦147,750</span></div></div></div>
-          <div style="margin-top:auto;display:flex;flex-direction:column;gap:var(--s2)"><button class="btn primary"><svg class="ic"><use href="#share"/></svg>Share on WhatsApp</button><button class="btn ghost">Copy link</button></div>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:var(--s2)"><button class="btn primary"><svg class="ic"><use href="#share"/></svg>Share link</button><button class="btn ghost">Copy link</button></div>
         </div>
         <div class="footer">Sandbox: no real money moves.</div>
       </div></div>
@@ -899,7 +916,7 @@
         <div class="status"><span>3:15</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
         <div class="appbar"><div class="logo">W</div><b>Outcome</b><span class="no">WS-4821</span></div>
         <div class="scroll">
-          <div class="result ok"><div class="kicker">Parcel back at Jibowu</div><h2>Refunded</h2><div class="big">₦145,000</div><p class="note" style="margin-top:var(--s2)">Back to your account GTBank ••••2210.</p>
+          <div class="result ok"><div class="kicker">Parcel back at Jibowu</div><h2>Refunded</h2><div class="big">₦145,000</div><p class="note" style="margin-top:var(--s2)">Back to your account Sample Bank ••••2210.</p>
             <span class="stamp ok" style="right:var(--s3);top:var(--s3)">Refunded</span></div>
           <div class="waybill" style="margin:0"><div class="wb-head"><span>Where ₦155,000 went</span></div>
             <div class="wb-body" style="padding-bottom:var(--s3)">
@@ -988,9 +1005,9 @@
             <div><b>Buyer says</b>Different model inside</div><div><b>Seller says</b>Sealed as sold</div>
             <div><b>Photos</b>2 buyer · 1 dispatch</div><div><b>Timeline</b>Paid Mon · arrived Tue</div></div>
           <div class="alloc" id="alloc" data-total="155000">
-            <label for="a1">Buyer<small>GTBank ••••2210</small></label><input id="a1" inputmode="decimal" value="145,000.00">
+            <label for="a1">Buyer<small>Sample Bank ••••2210</small></label><input id="a1" inputmode="decimal" value="145,000.00">
             <label for="a2">Seller<small>Access ••••7731</small></label><input id="a2" inputmode="decimal" value="0.00">
-            <label for="a3">Driver<small>Moniepoint ••••0142</small></label><input id="a3" inputmode="decimal" value="5,000.00">
+            <label for="a3">Driver<small>Demo Money ••••0142</small></label><input id="a3" inputmode="decimal" value="5,000.00">
             <label for="a4">Park / case fee<small>WaybillSafe</small></label><input id="a4" inputmode="decimal" value="0.00">
           </div>
           <div class="left-line" id="leftline" role="status"><span>Left to allocate</span><span class="num" id="leftamt">₦5,000.00</span></div>
@@ -1135,9 +1152,9 @@
         <div class="appbar"><div class="logo">W</div><b>Account</b><span class=no>Ada Okoro</span></div>
         <nav class="nav" aria-label="Account"><a href="#"><svg class="ic"><use href="#list"/></svg>My deals</a><a href="#"><svg class="ic"><use href="#inbox"/></svg>Inbox<span class="badge" aria-label="2 unread">2</span></a><a href="#" aria-current="page"><svg class="ic"><use href="#user"/></svg>Account</a></nav>
         <div class="scroll">
-          <div class="waybill" style="margin:0"><div class="wb-head"><span>Payout account</span><span class="num">Saved</span></div><div class="wb-body"><div class="kicker">Where your money goes</div><p class="item num" style="font-size:var(--t-lg)">GTBank ••••4417</p><p class="note" style="margin-top:var(--s2)">Ada Okoro</p></div></div>
+          <div class="waybill" style="margin:0"><div class="wb-head"><span>Payout account</span><span class="num">Saved</span></div><div class="wb-body"><div class="kicker">Where your money goes</div><p class="item num" style="font-size:var(--t-lg)">Sample Bank ••••4417</p><p class="note" style="margin-top:var(--s2)">Ada Okoro</p></div></div>
           <div class="tick"><i><svg class="ic"><use href="#check"/></svg></i>Phone verified · +234 803 123 4567</div>
-          <div class="field"><label>Bank</label><div class="in">GTBank</div></div>
+          <div class="field"><label>Bank</label><div class="in">Sample Bank</div></div>
           <div class="field"><label>Account number</label><div class="in num">0123454417</div></div>
           <p class="note">A vendor or a driver needs a saved payout account before taking part in a deal.</p>
           <div style="margin-top:auto;display:flex;flex-direction:column;gap:var(--s2)"><button class="btn primary">Save payout account</button><button class="btn ghost">Sign out</button></div>

@@ -43,7 +43,7 @@ Money that moves only when the exact approved thing happens. Three parts in one 
 - **Warden**, the approval gate: a draft is created, a person approves the exact payload hash, and `Warden::execute()` re-checks the payload, the payout accounts and any live conditions at commit time. A mismatch throws `WardenTamperException`, writes zero ledger rows and moves the deal to dispute.
 - **Escrow**, the shared deal state machine: deadlines, a Release Code and a Reject Code, and a human resolver.
 
-Two apps use the package and share nothing else: **WaybillSafe** (a WhatsApp vendor, a motor-park driver and a buyer; fee 1.5% of the item price) and **InputRun** (an AI buying agent drafts a farm-inputs order from a "Sample Feed Mill Catalog"; the farmer approves the exact order; fee 0).
+Two apps use the package and share nothing else: **WaybillSafe** (a chat vendor, a motor-park driver and a buyer; fee 1.5% of the item price) and **InputRun** (an AI buying agent drafts a farm-inputs order from a "Sample Feed Mill Catalog"; the farmer approves the exact order; fee 0).
 
 ## Architecture
 
@@ -131,14 +131,16 @@ Live URLs: WaybillSafe https://dxbgjfmwujnbl.cloudfront.net and InputRun https:/
 
 Both apps deploy from their own `serverless.yml` to AWS Lambda behind one CloudFront distribution each, with the same file
 for Bref Cloud and for the open-source Serverless CLI. Only the `bref:` block (your Bref Cloud team) is Bref Cloud's; the
-open-source CLI ignores it. Minimum cost by design: no VPC, no NAT, no RDS Proxy, no reserved or provisioned concurrency
-(this account's Lambda quota is 10, so none can be reserved), CloudFront `PriceClass_100`, logs kept 14 days, `livewire-tmp/`
+open-source CLI ignores it. Minimum cost by design: no VPC, no NAT, no RDS Proxy, no provisioned concurrency, reserved
+concurrency capped (web 20, worker 2, console 2 per app: 2 x 24 = 48 database connections at most, Aurora allows 411), the two hourly
+sweeps fired at the same minute (`cron(0 * * * ? *)`) so Aurora wakes once an hour, CloudFront `PriceClass_100`, logs kept 14 days, `livewire-tmp/`
 expires after a day, Aurora Serverless v2 from 0 ACU. This is a judging sandbox, not a production deployment.
 
 ```
 bin/deploy --app all --render                                  # builds, renders CloudFormation locally, lints it; no AWS call
 bin/deploy --app all --secrets-only --profile <p>              # creates the SSM secrets and prints each ONCE
 bin/deploy --app all --with osls --db-host <aurora-endpoint>   # or --with bref (needs the Bref Cloud CLI and `bref login`)
+bin/deploy --budgets you@example.com                           # AWS Budgets: Bedrock USD 10 and account USD 25 a month, skipped if present
 ```
 
 `bin/deploy` creates the missing secrets (app key, judge access code, database password, sample staff passwords) as SSM
@@ -153,7 +155,22 @@ open-source CLI, empty its buckets first; Bref Cloud (`bref remove`) does that f
 - Region `us-east-1`. One Aurora PostgreSQL Serverless v2 cluster `warden-kobo` (engine 17.5, 0 to 2 ACU, auto-pause after 300 s, TLS required through `rds.force_ssl`, 7 days of automated backups, encrypted, deletion protection on), two databases (`waybill_safe`, `input_run`) with a login each. Deployed with Bref Cloud (`bin/deploy --with bref`), both apps, stage `prod`.
 - The first request after a pause took 16.7 s and answered 200; later ones about 1 s. A `warden-kobo` stack per app (`warden-kobo-<app>-prod`) holds the functions, queue, buckets and CloudFront distribution; the cluster is outside those stacks (no CloudFormation) and is removed by hand.
 - InputRun's agent is Amazon Nova 2 Lite on Bedrock (`us.amazon.nova-2-lite-v1:0`, `us-east-1`) through the function's IAM role. Nova 2 Lite's end of life is no sooner than 2 Dec 2026, with a legacy period of at least 6 months.
+- Cost guards (18 Nov 2026): reserved concurrency web 20 / worker 2 / console 2 per app; both hourly sweeps at minute 0; two AWS Budgets, `warden-kobo-bedrock-monthly` (USD 10, Amazon Bedrock only) and `warden-kobo-account-monthly` (USD 25), each alerting at 80% actual and 100% forecast (`bin/deploy --budgets <email>`).
 - Problems the first deploy found and their fixes are in `docs/spec-issues.md` (section "10.6, 10B.7, 11.7: the first live deploy") and in the power's `deploy-to-aws` skill.
+
+## Third-party code and assets
+
+Everything in this repository was written after 30 Oct 2026 except the items below, which are shipped unchanged under their own licences. Composer and npm dependencies are not copied in; they are pinned in each `composer.json` and `package.json` and keep their own licences.
+
+| What | Where | Licence | Licence file |
+|---|---|---|---|
+| Lucide icons (a subset of the SVG sources, lucide-static 1.73.0) | `third_party/lucide/icons/`; built into each app's `resources/views/partials/icons.blade.php` by `bin/build-sprite` | ISC | `third_party/lucide/LICENSE` |
+| Barlow and Barlow Condensed (Latin subset, WOFF2) | `waybill-safe/public/fonts/` | SIL Open Font License 1.1 | `waybill-safe/public/fonts/OFL-Barlow.txt` |
+| IBM Plex Mono (Latin subset, WOFF2) | `waybill-safe/public/fonts/` | SIL Open Font License 1.1 | `waybill-safe/public/fonts/OFL-IBMPlexMono.txt` |
+| Hanken Grotesk (Latin subset, WOFF2) | `input-run/public/fonts/` | SIL Open Font License 1.1 | `input-run/public/fonts/OFL-HankenGrotesk.txt` |
+| JetBrains Mono (Latin subset, WOFF2) | `input-run/public/fonts/` | SIL Open Font License 1.1 | `input-run/public/fonts/OFL-JetBrainsMono.txt` |
+
+The fonts are self-hosted (`font-src 'self'`); no font or icon is fetched from a third-party host at runtime. Bank and wallet names in the sample data ("Sample Bank", "Demo Wallet" and the like) are fictional.
 
 ## Built with Kiro
 
@@ -205,3 +222,9 @@ The mill signs in, saves its payout account, and invites its haulage driver by p
 <!-- RETURN-FEE:START (generated by bin/readme-return-fee from the WaybillSafe partial) -->
 > To keep deal creation frictionless (no upfront deposit from the seller), the ₦5,000 return haulage fee on a rejected parcel is taken from the ₦150,000 item hold (₦145,000 refunded to the buyer, ₦5,000 to the carrier on return to origin). In production with vetted merchants, sellers would lock a ₦5,000 return bond at deal creation so the buyer gets the full ₦150,000 back.
 <!-- RETURN-FEE:END -->
+
+## Return-fee rule (InputRun)
+
+<!-- INPUTRUN-RETURN-FEE:START (generated by bin/readme-return-fee from the InputRun partial) -->
+> To keep ordering frictionless (no upfront deposit from the feed mill), the ₦5,000 return haulage fee on a rejected load is taken from the ₦182,000 feed hold (₦177,000 refunded to the farmer, ₦5,000 to the driver on return to the depot). In production with vetted mills, mills would lock a ₦5,000 return bond so the farmer gets the full ₦182,000 back.
+<!-- INPUTRUN-RETURN-FEE:END -->

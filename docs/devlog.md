@@ -206,12 +206,22 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 16 Nov 19:49 UTC.** 1 commit, tasks ticked 166 of 179 (+7).
 - feat(deploy): serverless.yml per app (Bref Cloud or osls), hand-written CloudFront, S3 proofs, Aurora resume, secrets and judge code, bin/deploy; Bedrock Converse client; InputRun dark theme; tick 10.6b-10.6g, 11.6a
 
+**[auto] 16 Nov 22:27 UTC.** 1 commit, tasks ticked 168 of 179 (+2).
+- feat(deploy): both apps live on AWS (Bref Cloud, Aurora Serverless v2, CloudFront); build fixes; live checks; deploy-to-aws power skill; tick 10.6, 10B.7
+
 ## Next
 
-- Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).
-- A cut list against 4 December, then the two apps, Break It, the judge console, deployment and the video.
+Counted from `tasks.md` on 17 Nov 2026: 169 of 181 task lines ticked; 12 open, two of them optional and deferred (19.1, 19.2). What is left:
+
+- The owner's screenshot gates: 10A.7 (WaybillSafe), 11A.7 (InputRun), 12A.4 (console). The screens are listed in `docs/ui/shots/REVIEW.md`; each rejected screen becomes a `-fix` task.
+- 14.3 a judge click-through of both apps in a real browser, and 14.4 the traceability pass (every requirement to a passing test or a recorded gap).
+- 15.1 redeploy both apps from the final commit and re-run the live checks; 15.2 confirm the production settings (judge code, cut-off date, caps).
+- 15.4 make the repository public, 15.5 record the demo video (under 3 minutes), 15.7 the Devpost testing instructions.
 - A public blog post for the bonus prize, built from this file.
 
 **[live] 16 Nov.** 16B.2 and most of 16B.1: `warden:sweep` is hourly now; `DeadlineSweeper::sweepDeals` (ids, limit 50), `VisibleDeals::dueIds`, the `SweepOnRead` middleware (also a Livewire persistent middleware), and `applyAsPerson` sweeps that deal first so a late release meets `completed_auto_released`. A route lint helper (`PartyRouteMatrix::routesWithoutSweep`) is ready for the apps. Surprise: my docblock example named an app and the boundary arch test caught it. Still open on 16B.1: the P6 concurrent sweep-on-read property and the apps adding the middleware to their routes (17.x/18.x).
 
 **[live] 16 Nov.** 16A.1, 16A.2, 16B.1 closed: the new account screens are in both mocks and `screens.md`; the package components (sign-up, sign-in, verify-phone, inbox, deal-row, invite-row, unread-badge) carry no look values and both apps skin them in their own CSS; the P6 property now includes sweep-on-read callers and passes. Surprise: the disk filled to 100% mid-run and Postgres crashed into recovery, so 114 InputRun tests failed with connection errors that looked like code failures; clearing a browser cache and restarting Postgres.app's server turned them green. Also the built `public/css/app.css` must be regenerated (`composer css`) or the "built CSS equals source" test fails.
+
+**[live] 17 Nov.** A fix batch from an external review, aimed at what a judge sees. Trademarks out of the sample data: banks are "Sample Bank", "Demo Wallet", "Test Bank", "Demo Money", "Example Bank" and "Trial Bank" in seeders, tests and mocks; the WaybillSafe role label is "Chat vendor" and the share button says "Share link" (the plain option; recorded in `docs/spec-issues.md`). The five-line honesty footer became one line and an "About this demo" page (`/about`) that keeps the notes verbatim. The console no longer lets a drawer cover the role tabs, Deal state or Ledger tape: with a drawer open the board becomes a page that scrolls, and each side card scrolls inside itself with a shadow cue (Playwright `overlap-*.spec.ts`, 1366x768 and 360px). Break It is a two-column side by side with one big balance each. Surprise: the "blank" Warden + Kobo row was never missing data or a render race; the old drawer was capped at 40vh inside a 100vh page and `.wk-breakit__cols` had no grid rule in either app, so the Warden column sat below the drawer's own scroll fold. B3 lost its cut sentence: in `arrived` the deadline is null until the simulated SMS is delivered, so "give a code before :when" rendered as "before"; `<x-wk::next-step>` now uses a `<key>_open` sentence or drops the deadline clause. InputRun's approval card has one computed line ("₦177,000 back if rejected"); `bin/readme-return-fee` writes both apps' rules into the README. The inspector leads with "Approved fingerprint matches" and prints the full hash once; "Origin: mcp" reads "Drafted by: your AI"; "₦ only" reads "Show dollars". Proof photo inputs are a shared `<x-wk::file-picker>`. Docs: Powers are used (the tracker and the write-up said they were not), and task counts come from `tasks.md`. Also: the e2e config takes `WK_E2E_PREFIX` and `WK_E2E_PORT`, so this batch ran on its own `wk_s15u_*` databases (a few early probe runs used the default `wk_e2e_*` before the variable was set).
+

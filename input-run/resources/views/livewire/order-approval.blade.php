@@ -43,10 +43,11 @@
         <ol class="ir-list">
             <li>Your money is <b>held</b>. The feed mill can't touch it yet.</li>
             <li>At the farm gate, <b>count the bags</b> in front of the driver.</li>
-            <li>Right count? Give the driver the <b>release code</b>. Wrong or short? Give the <b>reject code</b> and get <span class="wk-mono">{{ $naira($rejectRefund) }}</span> back.</li>
+            <li>Right count? Give the driver the <b>release code</b>. Wrong or short? Give the <b>reject code</b>.</li>
         </ol>
         <p class="ir-muted">No dispatch within 24 hours? You get all {{ $naira($payload['total_minor']) }} back.</p>
-        @include('partials.return-fee-rule')
+        {{-- One computed line; the full return-fee explanation is in the README (bin/readme-return-fee, from partials/return-fee-rule). --}}
+        <p class="ir-money"><span><span class="wk-mono">{{ $naira($rejectRefund) }}</span> back if rejected</span><span class="ir-muted"><span class="wk-mono">{{ $naira($payload['carrier_fee_minor']) }}</span> pays the driver's return trip</span></p>
         <p><x-wk::fingerprint :hash="$draft->payloadHash" /> <span class="ir-muted">You're agreeing to exactly this order.</span></p>
         @if ($error !== null)
             <p class="ir-error" role="alert"><x-wk::status-chip kind="blocked" /> {{ $error }}</p>

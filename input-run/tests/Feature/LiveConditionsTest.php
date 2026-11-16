@@ -74,7 +74,7 @@ it('blocks the payout when the supplier\'s payout account changed after approval
     $judge = Judge::make();
     $f = Orders::arrived($judge);
     $ref = DB::table('suppliers')->where('name', 'Kano Feed Mill')->value('party_ref');
-    PayoutAccounts::store((int) $judge->workspace_id, $ref, 'Kuda', '9999999999');
+    PayoutAccounts::store((int) $judge->workspace_id, $ref, 'Test Bank', '9999999999');
     $before = DB::table('kobo_entries')->count();
 
     irRelease($f['deal']);

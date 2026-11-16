@@ -1,5 +1,5 @@
 {{-- The judge console (design 12). Structure only: every look comes from the app's CSS. Region ids are the same in both apps. --}}
-<div class="wk-console" wire:poll.2s x-data="{ drawer: null, aiCalls: 0 }" x-on:wk-ai-activity.window="aiCalls = $event.detail.recent">
+<div class="wk-console" wire:poll.2s x-data="{ drawer: null, aiCalls: 0 }" x-bind:class="{ 'wk-console--open': drawer !== null }" x-on:wk-ai-activity.window="aiCalls = $event.detail.recent">
     <p class="wk-console__mode" role="note">Judge mode</p>
     @php($newRoute = config('warden-kobo.console.new_deal_route'))
     @php($newUrl = $newRoute !== null && \Illuminate\Support\Facades\Route::has($newRoute) ? route($newRoute) : null)
@@ -46,7 +46,7 @@
         </section>
 
         <div class="wk-console__side">
-            <section id="wk-deal-state" class="wk-console__panel" aria-label="Deal state">
+            <section id="wk-deal-state" class="wk-console__panel wk-console__panel--scroll" aria-label="Deal state" tabindex="0">
                 <h2>Deal state</h2>
                 @if ($state === null)
                     <p>No deal yet.</p>
@@ -61,7 +61,7 @@
                     <x-wk::deal-timeline :events="$events" />
                 @endif
             </section>
-            <section id="wk-inspector" class="wk-console__panel" aria-label="Warden inspector">
+            <section id="wk-inspector" class="wk-console__panel wk-console__panel--scroll" aria-label="Warden inspector" tabindex="0">
                 <h2>Warden inspector</h2>
                 @if ($inspection === null)
                     <p>Nothing to inspect yet.</p>
@@ -69,7 +69,7 @@
                     <x-wk::warden-inspector :inspection="$inspection" :origin="$inspection['origin']" />
                 @endif
             </section>
-            <section id="wk-ledger-tape" class="wk-console__panel" aria-label="Ledger tape">
+            <section id="wk-ledger-tape" class="wk-console__panel wk-console__panel--scroll" aria-label="Ledger tape" tabindex="0">
                 <h2>Ledger tape</h2>
                 <x-wk::ledger-tape :rows="$tape" />
             </section>
@@ -92,7 +92,7 @@
     <nav id="wk-drawer-bar" class="wk-console__bar" aria-label="Drawers">
         <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'sms'" x-on:click="drawer = drawer === 'sms' ? null : 'sms'; $wire.openSms()">SMS inbox</button>
         <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'time'" x-on:click="drawer = drawer === 'time' ? null : 'time'">Time Machine</button>
-        <button type="button" class="wk-console__drawer-button" aria-pressed="{{ $showUsd ? 'true' : 'false' }}" wire:click="toggleUsd">{{ $showUsd ? '₦ and $' : '₦ only' }}</button>
+        <button type="button" class="wk-console__drawer-button" aria-pressed="{{ $showUsd ? 'true' : 'false' }}" wire:click="toggleUsd">{{ $showUsd ? 'Hide dollars' : 'Show dollars' }}</button>
         @if (config('warden-kobo.connect.path') !== null)
             <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'connect'" x-on:click="drawer = drawer === 'connect' ? null : 'connect'">Connect your own AI</button>
             <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'activity'" x-on:click="drawer = drawer === 'activity' ? null : 'activity'">AI activity <span class="wk-console__badge" x-text="aiCalls" aria-label="calls in the last minute">0</span></button>

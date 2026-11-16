@@ -11,9 +11,9 @@ Each app maps roles to display labels in its own `config/roles.php`; every UI la
 
 | role | waybill-safe | input-run |
 |---|---|---|
-| proposer | WhatsApp Vendor | AI Buying Agent |
+| proposer | Chat vendor | AI Buying Agent |
 | approver | Buyer | Farmer |
-| seller | WhatsApp Vendor | Feed Mill |
+| seller | Chat vendor | Feed Mill |
 | carrier | Motor Park Driver | Haulage Truck Driver |
 | origin | Origin Motor Park | Feed Mill Depot |
 | destination | Destination Motor Park | Farm Gate |

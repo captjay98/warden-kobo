@@ -78,10 +78,10 @@
     @else
         <h1>Share the deal link</h1>
         <section class="wb-card">
-            <p>Send this link to the buyer on WhatsApp. They see the exact terms and pay into the hold.</p>
+            <p>Send this link to the buyer in your chat. They see the exact terms and pay into the hold.</p>
             <p class="wk-mono wb-link">{{ $link }}</p>
             <a class="wb-button" href="{{ \App\Deals\ShareMessage::whatsappUrl($link) }}" rel="noopener">
-                <x-wk::icon name="message-square" /> Share on WhatsApp
+                <x-wk::icon name="message-square" /> Share link
             </a>
             <p class="wb-muted">Deal <span class="wk-mono">WS-{{ $ref }}</span>. The link works once the buyer signs in to this sandbox.</p>
         </section>

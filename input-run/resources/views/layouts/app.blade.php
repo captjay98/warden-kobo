@@ -21,7 +21,7 @@
             @yield('content')
         </main>
         <x-wk::sandbox-footer class="ir-footer">
-            <p>{{ config('inputrun.catalog_label') }}: prices and suppliers are made up for this demo.</p>
+            {{ config('inputrun.catalog_label') }}: prices and suppliers are made up.
         </x-wk::sandbox-footer>
     </div>
     @livewireScripts

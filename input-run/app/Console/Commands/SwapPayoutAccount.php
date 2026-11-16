@@ -29,7 +29,7 @@ final class SwapPayoutAccount extends Command
 
             return self::FAILURE;
         }
-        $fingerprint = PayoutAccounts::store($ws, (string) $ref, 'Kuda', '9999999999');
+        $fingerprint = PayoutAccounts::store($ws, (string) $ref, 'Test Bank', '9999999999');
         $this->info("Swapped; new fingerprint {$fingerprint}");
 
         return self::SUCCESS;

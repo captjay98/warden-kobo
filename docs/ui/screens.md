@@ -13,7 +13,7 @@ The two final mocks and this file are what the build agents work from. Match the
 | | WaybillSafe | InputRun |
 |---|---|---|
 | Feels like | A motor-park waybill: a tear-off ticket with a serial number, stamps and a dashed tear line | Quiet and utilitarian: white space, one font family, colour only for go and stop |
-| Main surface | A deal link opened from WhatsApp | A chat with the buying agent |
+| Main surface | A deal link opened from a chat | A chat with the buying agent |
 | Ground and colour | Cool white ground, white paper, near-black ink, chrome yellow (always with black text), stop red, release green, near-black console panels | Cool near-white ground, white cards, deep green for go, red only for blocked and rejected |
 | Type | Barlow Condensed (headings, uppercase), Barlow (body), IBM Plex Mono (waybill numbers, codes, amounts) | Hanken Grotesk throughout, JetBrains Mono for codes, amounts and accounts |
 | Shape | 12px corners (8px small), 1px rules, a 2px dashed tear line, rotated 2px-bordered stamps | 12px corners, 1px hairline borders, no shadows or decorative rules |
@@ -71,7 +71,7 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 **Components.**
 - *App bar*: light, a 32px green logo tile, the app or screen name at 20px, and the person or order id muted on the right. Not a solid green bar.
 - *Chat* (F1): the farmer's message is a quiet filled `bubble`, right-aligned, with a small tail-less corner. The agent's reply is plain text on the ground under a small "Buying agent" label. The agent's tool use is a single muted line with a search icon (`Searched Sample Feed Mill Catalog · 3 mills deliver to Zaria`). No avatars.
-- *Order card* (F2): white card with the itemised line, a bag stepper (minus, count, plus), delivery, a bold total, a thin `meter` showing the total against the limit with the amount under it, a green-soft payee line (`Pays Kano Feed Mill · GTBank ••••4417`), one sentence of what happens if anything changes, and one primary button, "Approve this exact order". The stepper stops at the last quantity that keeps the total under the limit.
+- *Order card* (F2): white card with the itemised line, a bag stepper (minus, count, plus), delivery, a bold total, a thin `meter` showing the total against the limit with the amount under it, a green-soft payee line (`Pays Kano Feed Mill · Sample Bank ••••4417`), one sentence of what happens if anything changes, and one primary button, "Approve this exact order". The stepper stops at the last quantity that keeps the total under the limit.
 - *Farm gate* (F4): a large stepper for "bags counted" and a one-line verdict. Counting the ordered number highlights the Release code card; any other number highlights the Reject code card and says why. The inactive code card dims. Each code card has a label, a short condition, the four digits at 44px mono, and one line of what it does with the money. Colour is never the only signal; the label always says Release or Reject.
 - *Payment blocked* (F5, C1): a white card with a red 1px border. Inside: a red kicker "Nothing was paid" with a shield-cross icon, the heading "We stopped this payment" at 28px, one sentence of cause, two account boxes side by side ("You approved" in green-soft, "Now on file" in red-soft with "Changed after approval"), a "Still held for you" line with the amount, and a short note that a person will review. Below the card sits a four-step trail with dots (done = green, blocked = red, waiting = hollow). Do not shrink this into a small card.
 - *Buttons*: primary is a green fill with `on-green` text; secondary is a card fill with a green border and green text. One primary per screen. Disabled and hover states are defined on both.
@@ -98,9 +98,9 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 **Sign-in**
 - ● S1 Judge access: access code, judge name, password. Same code works in InputRun.
 
-**Vendor** (WhatsApp vendor = proposer + seller)
+**Vendor** (chat vendor = proposer + seller)
 - ● V1 Create deal: item, price, driver fee, origin and destination park; live breakdown ("you receive ₦147,750").
-- ● V2 Share link: WhatsApp share button and the link preview text.
+- ● V2 Share link: "Share link" button (the system share sheet; WhatsApp is one target, never named on screen) and the link preview text.
 - ● V3 Deal status: timeline, what the vendor must do next and by when.
 - ● V4 Dispatch proof: waybill ticket photo, "parcel sealed" tick, driver phone. Label: "shows the parcel entered transit, not what is inside".
 - ● V5 Returned parcel: confirm it's back, or contest within 48h.
@@ -108,7 +108,7 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 **Buyer** (approver + buyer)
 - ● B1 Deal link: the exact terms, how the hold works in three steps, the deal fingerprint, "Pay ₦155,000 into hold".
 - ● B2 Tracking: timeline with each deadline in plain words.
-- ● B3 Parcel arrived: "open the carton first", Release and Reject codes, auto-release countdown.
+- ● B3 Parcel arrived: "Open the carton first" said once (the banner), Release and Reject codes, auto-release countdown, one next-step line ("Give the driver one code before …", or without a time before the SMS is delivered), "Get new codes (the old ones stop working)" as a secondary button, no small print.
 - ● B4 Open a dispute: reason and photo.
 - ● B5 Outcome: released, refunded ₦145,000, or resolved.
 
@@ -126,7 +126,7 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 
 **Judge console** (desktop, stacks below the role view on a phone)
 - ● C1 Console: role switcher, role view, deal state with deadlines, Warden inspector, ledger tape, drawer bar (SMS inbox, Time Machine, Break It, Buyer's codes note, Connect your own AI), ₦/$ toggle, link to InputRun.
-- ● C2 Break It drawer: naive wallet beside Warden + Kobo for the three attacks, plus a fourth scenario, "Hostile agent": a real MCP client calls the app's own endpoint (approve tool, extra payout_account field, revise after approval, account swap).
+- ● C2 Break It drawer (**new layout, owner review at 12A.4**): for every scenario a true side by side, two columns, one big balance each: the naive column red with the wrong number and "Naive wallet: wrong", the Warden + Kobo column green with "Warden + Kobo: correct", a plain reason (for example "Refused: same payment notification twice") and its ledger rows. Readable from across a room. Scenarios: duplicate webhook, double release, price changed after approval, payout account swapped, hostile agent. Earlier: naive wallet beside Warden + Kobo for the three attacks, plus a fourth scenario, "Hostile agent": a real MCP client calls the app's own endpoint (approve tool, extra payout_account field, revise after approval, account swap).
 - ● C3 SMS inbox drawer.
 - ● C4 Connect your own AI drawer: endpoint URL, name this connection, generate or regenerate the token (shown once), copy-ready Kiro, Claude Code and generic snippets. WaybillSafe states the buyer-link caveat; InputRun states "Your AI cannot approve, even with the link."
 - ● C5 AI activity feed: each call from the judge's connected AI as it happens, with outcome icon and label.
@@ -146,7 +146,7 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 
 **Farmer** (approver + buyer)
 - ● F1 Chat: the request, the agent's reply, its catalog search shown as a step.
-- ● F2 Draft order card: sample-catalog label, line items, total against the farmer's limit, payee account, "Approve this exact order".
+- ● F2 Draft order card: sample-catalog label, line items, total against the farmer's limit, payee account, one computed return-fee line ("₦177,000 back if rejected", "₦5,000 pays the driver's return trip"; the explanation is in the README), "Approve this exact order".
 - ● F3 Order tracking.
 - ● F4 Feed at the farm gate: "count the bags first", Release and Reject codes.
 - ● F5 Payment blocked: "the mill's account changed after you approved; nothing was paid; a person will check it".
@@ -183,3 +183,11 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 ## Changed after 16A.1
 - The two mocks no longer link Google Fonts: they load the apps' own WOFF2 files by relative path, so a mock makes no third-party request.
 - New layouts waiting for owner review: the landing page (L1) and My deals (V6) / My orders (F7). Everything else in the accounts group is built from a mocked screen.
+
+## 17 Nov 2026: review fixes (owner review at 10A.7, 11A.7, 12A.4)
+
+- Footer on every screen: one line, "Sandbox demo: no real money moves." and an "About this demo" link to `/about`, which holds the honesty notes verbatim.
+- WaybillSafe role label "Chat vendor" (was "WhatsApp Vendor"); sample banks are fictional ("Sample Bank", "Demo Wallet").
+- C1: an open drawer never covers the role tabs, Deal state or Ledger tape: the board becomes a page that scrolls, each side card scrolls inside itself with a shadow cue. The inspector leads with "Approved fingerprint matches" (or "does not match", or "Not approved yet") and prints the full hash once; "Drafted by: your AI / the app / the app's agent" replaces "Origin: mcp". The dollar toggle reads "Show dollars" / "Hide dollars".
+- V4 and M1 dispatch proof: the photo input is a "Choose photo" button with the chosen file name under it (`<x-wk::file-picker>`).
+

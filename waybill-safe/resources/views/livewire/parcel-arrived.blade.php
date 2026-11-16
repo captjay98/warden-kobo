@@ -29,7 +29,6 @@
         <p class="wb-card">If you do nothing, the vendor is paid in <x-wk::countdown :until="$deal->deadlineAt" :now="$now" /></p>
     @endif
     <livewire:wk-code-reveal :deal-id="$deal->id" />
-    <p class="wb-muted">Codes are shown once. Lost them? Get new codes; the old ones stop working.</p>
     @if ($disputed !== null)
         <p class="wb-card" aria-live="polite"><x-wk::status-chip kind="waiting" label="Dispute open" /> {{ $disputed }}</p>
     @else

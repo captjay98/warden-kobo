@@ -10,6 +10,8 @@ declare(strict_types=1);
  *   bin/deploy --app all --with bref --db-host <aurora-endpoint>
  *   bin/deploy --app all --render        renders CloudFormation locally and lints it; makes no AWS call
  *   bin/deploy --app all --secrets-only  creates and prints the secrets, then stops (create the database users first)
+ *   bin/deploy --budgets <email> [--profile name]   creates the two AWS Budgets (Bedrock USD 10, account USD 25) if missing;
+ *                                        also works together with --app: the budgets are checked after a real deploy
  *
  * Options: --skip-assets  --skip-migrate  --other-url <url>  --help
  *
@@ -31,19 +33,20 @@ $apps = [
     'input-run' => ['commands' => ['migrate --force', 'warden:live', 'inputrun:live', 'warden:staff']],
 ];
 
-$o = getopt('', ['app:', 'stage:', 'with:', 'region:', 'profile:', 'db-host:', 'other-url:', 'render', 'secrets-only', 'skip-assets', 'skip-migrate', 'help']);
-if ($o === false || isset($o['help']) || ! isset($o['app'])) {
+$o = getopt('', ['app:', 'stage:', 'with:', 'region:', 'profile:', 'db-host:', 'other-url:', 'budgets:', 'render', 'secrets-only', 'skip-assets', 'skip-migrate', 'help']);
+if ($o === false || isset($o['help']) || (! isset($o['app']) && ! isset($o['budgets']))) {
     fwrite(STDERR, <<<'USAGE'
 Usage:
   bin/deploy --app waybill-safe|input-run|all --db-host <aurora-endpoint> [--with osls|bref] [--stage prod] [--profile name] [--region us-east-1]
   bin/deploy --app all --render         render CloudFormation locally and lint it (no AWS call)
   bin/deploy --app all --secrets-only   create and print the secrets, then stop
+  bin/deploy --budgets <email>          create the two AWS Budgets if missing (add --app to do it after a deploy)
 Options: --skip-assets  --skip-migrate  --other-url <url>  --help
 USAGE
     ."\n");
     exit(isset($o['help']) ? 0 : 64);
 }
-$selected = $o['app'] === 'all' ? array_keys($apps) : [(string) $o['app']];
+$selected = ! isset($o['app']) ? [] : ($o['app'] === 'all' ? array_keys($apps) : [(string) $o['app']]);
 foreach ($selected as $a) {
     if (! isset($apps[$a])) {
         fail("Unknown app '{$a}'. Use waybill-safe, input-run or all.");
@@ -61,6 +64,7 @@ if (! is_file($autoload)) {
 require $autoload;
 
 use WardenKobo\Deploy\AwsSsmStore;
+use WardenKobo\Deploy\Budgets;
 use WardenKobo\Deploy\DeployTool;
 use WardenKobo\Deploy\SecretsProvisioner;
 use WardenKobo\Deploy\ServerlessLint;
@@ -115,6 +119,28 @@ function stackOutputs(string $stack, string $region, array $env, string $root): 
     return $map;
 }
 
+/** Creates each warden-kobo-* budget that does not exist yet; never changes or deletes one. Budgets live in us-east-1. */
+function ensureBudgets(string $email, string $root, array $env): void
+{
+    [$code, $account] = run(['aws', 'sts', 'get-caller-identity', '--query', 'Account', '--output', 'text', '--region', 'us-east-1'], $root, $env, true);
+    $code === 0 || fail('No usable AWS credentials for budgets: '.trim($account));
+    $account = trim($account);
+    foreach (Budgets::definitions($email) as $def) {
+        [$code, $out] = run(['aws', 'budgets', 'describe-budget', '--account-id', $account, '--budget-name', $def['name'], '--region', 'us-east-1'], $root, $env, true);
+        if ($code === 0) {
+            say("== budget {$def['name']}: already exists, left as it is.");
+
+            continue;
+        }
+        str_contains($out, 'NotFound') || fail("Could not look up budget {$def['name']}: ".trim($out));
+        [$code, $out] = run(['aws', 'budgets', 'create-budget', '--account-id', $account, '--region', 'us-east-1',
+            '--budget', json_encode($def['budget'], JSON_UNESCAPED_SLASHES),
+            '--notifications-with-subscribers', json_encode($def['notifications'], JSON_UNESCAPED_SLASHES)], $root, $env, true);
+        $code === 0 || fail("Could not create budget {$def['name']}: ".trim($out));
+        say("== budget {$def['name']}: created (alerts to {$email}).");
+    }
+}
+
 // --- render: local CloudFormation, no AWS ------------------------------------------------------------------------------
 if (isset($o['render'])) {
     $fake = ['AWS_ACCESS_KEY_ID' => 'fake', 'AWS_SECRET_ACCESS_KEY' => 'fake', 'AWS_SHARED_CREDENTIALS_FILE' => '/dev/null', 'AWS_CONFIG_FILE' => '/dev/null', 'AWS_SESSION_TOKEN' => '', 'AWS_PROFILE' => '', 'SLS_TELEMETRY_DISABLED' => '1'];
@@ -141,6 +167,12 @@ if (isset($o['render'])) {
         $status = $problems === [] ? $status : 1;
     }
     exit($status);
+}
+
+// --- budgets only ------------------------------------------------------------------------------------------------------
+if ($selected === []) {
+    ensureBudgets((string) $o['budgets'], $root, $awsEnv);
+    exit(0);
 }
 
 // --- real deploy -------------------------------------------------------------------------------------------------------
@@ -241,6 +273,9 @@ if (count($selected) === 2 && ! isset($o['secrets-only'])) {
             run($tool->deploy($stage, ['dbHost' => $dbHost, 'otherAppUrl' => 'https://'.$otherOut['CdnDomain'], 'appUrl' => 'https://'.($mine['CdnDomain'] ?? '')]), "{$root}/.build/{$app}", $awsEnv);
         }
     }
+}
+if (isset($o['budgets']) && ! isset($o['secrets-only'])) {
+    ensureBudgets((string) $o['budgets'], $root, $awsEnv);
 }
 say();
 say('Done. The judge access code and the staff logins were printed above only when they were created; read them later with');

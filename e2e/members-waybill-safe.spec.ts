@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { apps } from './playwright.config';
 import { checkBoth, type Finding } from './support/ui';
 
 // 17.4 and 17A.1 (R21 to R26, R19.10, R19.11): three people in three browsers, vendor, driver and buyer. Sign up, verify through the
@@ -12,7 +13,7 @@ let n = 0;
 const phone = () => `080${String(stamp + n++).padStart(8, '0')}`;
 
 async function person(browser: Browser) {
-    const context = await browser.newContext({ baseURL: `http://127.0.0.1:8101` });
+    const context = await browser.newContext({ baseURL: `http://127.0.0.1:${apps["waybill-safe"].port}` });
     return context.newPage();
 }
 
@@ -111,7 +112,7 @@ test('three members run a deal from sign-up to release, and a second buyer is re
     // V6: My deals, with the vendor's role
     await vendor.goto('/deals');
     await expect(vendor.getByText('HP EliteBook 840 G8')).toBeVisible();
-    await expect(vendor.getByText('WhatsApp Vendor')).toBeVisible();
+    await expect(vendor.getByText('Chat vendor')).toBeVisible();
     await checkBoth(vendor, app, 'V6-my-deals', findings);
 
     // V4: dispatch; D2: arrival

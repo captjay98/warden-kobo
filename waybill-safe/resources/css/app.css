@@ -66,7 +66,7 @@ p { margin: 0; }
 
 /* buttons: one primary per screen, yellow with black text */
 .wb-button, .wk-button { min-height: var(--wb-tap); padding: 0 var(--wb-s5); border-radius: var(--wk-radius); border: 1px solid var(--wk-ink); background: var(--wk-brand); color: var(--wk-ink); font: inherit; font-weight: 700; font-size: var(--wb-t-md); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: var(--wb-s2); text-decoration: none; width: 100%; }
-.wb-button--secondary { background: var(--wk-surface); border-color: var(--wb-edge); }
+.wb-button--secondary, .wk-button--secondary { background: var(--wk-surface); border-color: var(--wb-edge); }
 .wb-button--stop { background: var(--wk-danger-soft); border-color: var(--wk-danger); color: var(--wk-danger); }
 .wb-button[disabled] { opacity: .5; cursor: not-allowed; }
 
@@ -232,3 +232,51 @@ p { margin: 0; }
 .wk-error { margin: 0; color: var(--wk-danger); font-weight: 600; }
 .wk-deal-row__title { display: inline-flex; align-items: center; min-height: var(--wb-tap); }
 .wk-account a, .wk-account button { min-height: var(--wb-tap); }
+
+/* footer: one line and the About link, a 44px target */
+.wb-footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--wb-s2); color: inherit; text-decoration: underline; }
+.wb-footer p { margin: 0; }
+.wk-honesty-notes { display: grid; gap: var(--wb-s3); padding-left: var(--wb-s4); }
+
+/* Console layout fix: an open drawer turns the board into a page that scrolls, so the drawer sits below the cards and never covers
+   the role tabs, Deal state or Ledger tape. The ledger tape scrolls inside its own panel, with a shadow at the cut edge as the cue. */
+.wk-console__panel--scroll { min-height: 8rem; background-image: linear-gradient(var(--wb-board-2) 30%, transparent), linear-gradient(transparent, var(--wb-board-2) 70%), radial-gradient(farthest-side at 50% 0, var(--wb-scroll-shadow), transparent), radial-gradient(farthest-side at 50% 100%, var(--wb-scroll-shadow), transparent); background-position: 0 0, 0 100%, 0 0, 0 100%; background-repeat: no-repeat; background-size: 100% 2rem, 100% 2rem, 100% 0.6rem, 100% 0.6rem; background-attachment: local, local, scroll, scroll; }
+.wk-console__panel--scroll:focus-visible { outline: 2px solid var(--wk-brand); outline-offset: -2px; }
+@media (min-width: 768px) {
+  .wb-console-page:has(.wk-console--open) { height: auto; min-height: 100vh; overflow: visible; }
+  .wk-console--open .wk-console__grid { flex: none; }
+  .wk-console--open .wk-console__side { grid-template-rows: auto auto auto; }
+  .wk-console--open .wk-console__panel { max-height: 18rem; }
+  .wk-console--open .wk-console__role { overflow: visible; }
+}
+@media (min-width: 768px) {
+  /* Closed: the three side cards share the height the board has, each scrolls inside itself, so nothing is cut off by the window. */
+  .wk-console__side { grid-template-rows: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.2fr); }
+  .wk-console__panel--scroll { min-height: 0; }
+}
+
+/* Break It: two columns, one big balance each. Wrong is red with the word "wrong"; correct is green with the word "correct". */
+.wk-console--open .wk-console__drawer { max-height: none; overflow: visible; }
+.wk-breakit__buttons { display: flex; flex-wrap: wrap; gap: var(--wb-s2); margin: var(--wb-s2) 0 var(--wb-s3); }
+.wk-breakit__result { margin-top: var(--wb-s4); }
+.wk-breakit__result h3 { margin: 0 0 var(--wb-s2); }
+.wk-breakit__cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--wb-s3); }
+.wk-breakit__col { border: 2px solid var(--wk-line); border-radius: var(--wk-radius); padding: var(--wb-s4); display: grid; gap: var(--wb-s1); align-content: start; color: var(--wk-ink); }
+.wk-breakit__col--naive { background: var(--wk-danger-soft); border-color: var(--wk-danger); }
+.wk-breakit__col--warden { background: var(--wk-ok-soft); border-color: var(--wk-ok); }
+.wk-breakit__col p, .wk-breakit__col ul { margin: 0; }
+.wk-breakit__col > .wk-chip { justify-self: start; }
+.wk-breakit__label { font-size: var(--wb-t-xs); font-weight: 600; }
+.wk-breakit__big { font-size: var(--wb-t-2xl); line-height: 1.1; font-weight: 700; overflow-wrap: anywhere; }
+.wk-breakit__kobo { font-size: var(--wb-t-xs); }
+.wk-breakit__reason { font-weight: 700; }
+.wk-breakit__rows { padding-left: var(--wb-s4); font-size: var(--wb-t-xs); }
+@media (max-width: 767px) { .wk-breakit__cols { grid-template-columns: 1fr; } }
+
+/* Proof photo picker: the real input is hidden but focusable; its label is the button, the chosen name shows under it. */
+.wk-file { position: relative; display: grid; gap: var(--wb-s2); }
+.wk-file__label { margin: 0; font-weight: 700; font-size: var(--wb-t-sm); }
+.wk-file__input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.wk-file__button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: var(--wb-s2); padding: 0 var(--wb-s4); border-radius: var(--wk-radius); font-weight: 700; cursor: pointer; border: 1px solid var(--wb-edge); background: var(--wk-surface); color: var(--wk-ink); }
+.wk-file__input:focus-visible + .wk-file__button { outline: 3px solid var(--wk-ink); outline-offset: 2px; }
+.wk-file__name { margin: 0; font-size: var(--wb-t-xs); color: var(--wk-muted); overflow-wrap: anywhere; }

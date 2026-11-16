@@ -88,22 +88,37 @@ it('uses the S3 disk for Livewire temporary uploads when the deploy sets it', fu
 });
 
 it('has no file input that takes several files', function () {
-    $views = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views')));
-    foreach ($views as $file) {
+    // The app's views and the package's (the file picker lives there); at least one file input must be found.
+    $seen = 0;
+    $files = [];
+    foreach ([resource_path('views'), base_path('vendor/warden-kobo/warden-kobo/resources/views')] as $dir) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir)) as $f) {
+            $files[] = $f;
+        }
+    }
+    foreach ($files as $file) {
         if (! str_ends_with((string) $file, '.blade.php')) {
             continue;
         }
         $html = (string) file_get_contents((string) $file);
         if (preg_match_all('/<input[^>]*type="file"[^>]*>/i', $html, $m)) {
             foreach ($m[0] as $tag) {
+                $seen++;
                 expect($tag)->not->toMatch('/\bmultiple\b/', $file.' has a multiple file input');
             }
         }
     }
+    expect($seen)->toBeGreaterThan(0);
 });
 
 it('defaults to the local disk', function () {
     config(['warden-kobo.files.proofs_disk' => 'local']);
 
     expect(\WardenKobo\Files\ProofDisk::isRemote())->toBeFalse();
+});
+
+it('the proof photo input is the shared file-picker button, not the browser default', function () {
+    $view = (string) file_get_contents(resource_path('views/livewire/'.(is_file(resource_path('views/livewire/dispatch-proof.blade.php')) ? 'dispatch-proof' : 'mill-dispatch').'.blade.php'));
+    expect($view)->toContain('<x-wk::file-picker')->not->toContain('type="file"')
+        ->and((string) file_get_contents(public_path('css/app.css')))->toContain('.wk-file__button')->toContain('.wk-file__input:focus-visible');
 });

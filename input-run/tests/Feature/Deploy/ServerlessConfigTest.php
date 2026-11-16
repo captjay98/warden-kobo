@@ -28,6 +28,15 @@ it('deploys with Bref Cloud and with the open-source CLI: the bref block, the Br
     expect($pkg['devDependencies'])->toBe(['osls' => '3.81.0', 'serverless-lift' => '1.38.0']);
 });
 
+it('caps concurrency at web 20, worker 2, artisan 2 and fires the sweep at minute 0 of every hour', function () {
+    $c = irServerless();
+
+    expect($c['functions']['web']['reservedConcurrency'])->toBe(20)
+        ->and($c['functions']['artisan']['reservedConcurrency'])->toBe(2)
+        ->and($c['constructs']['jobs']['worker']['reservedConcurrency'])->toBe(2)
+        ->and($c['functions']['artisan']['events'][0]['schedule']['rate'])->toBe('cron(0 * * * ? *)');
+});
+
 it('has the three functions with the Bref runtimes, a Function URL on web, and the hourly sweep', function () {
     $f = irServerless()['functions'];
 
@@ -35,14 +44,14 @@ it('has the three functions with the Bref runtimes, a Function URL on web, and t
         ->and($f['web']['runtime'])->toBe('php-84-fpm')->and($f['web']['url'])->toBeTrue()->and($f['web']['timeout'])->toBe(60)
         ->and($f['artisan']['runtime'])->toBe('php-84-console')
         ->and($f['artisan']['events'])->toHaveCount(1)
-        ->and($f['artisan']['events'][0]['schedule'])->toBe(['rate' => 'rate(1 hour)', 'input' => '"warden:sweep"']);
+        ->and($f['artisan']['events'][0]['schedule'])->toBe(['rate' => 'cron(0 * * * ? *)', 'input' => '"warden:sweep"']);
     expect(irServerless()['constructs']['jobs']['worker']['handler'])->toBe('Bref\LaravelBridge\Queue\QueueHandler');
 });
 
-it('reserves no concurrency anywhere (the account quota is 10) and has no VPC, NAT or RDS Proxy', function () {
+it('provisions no concurrency and has no VPC, NAT or RDS Proxy', function () {
     $text = (string) file_get_contents(base_path('serverless.yml'));
 
-    expect($text)->not->toMatch('/reservedConcurrency|provisionedConcurrency|AWS::RDS::DBProxy|NatGateway|^\s*vpc:/mi');
+    expect($text)->not->toMatch('/provisionedConcurrency|AWS::RDS::DBProxy|NatGateway|^\s*vpc:/mi');
 });
 
 it('reads every secret from SSM under its own path and gives the staff passwords to the artisan function only', function () {

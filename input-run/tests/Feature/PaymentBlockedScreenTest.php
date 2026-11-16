@@ -32,12 +32,12 @@ it('says the mill\'s account changed, shows the account approved and the account
     $judge = Judge::make();
     $f = Orders::arrived($judge);
     $ref = DB::table('suppliers')->where('name', 'Kano Feed Mill')->value('party_ref');
-    PayoutAccounts::store((int) $judge->workspace_id, $ref, 'Kuda', '9999999999');
+    PayoutAccounts::store((int) $judge->workspace_id, $ref, 'Test Bank', '9999999999');
     irBlockRelease($f['deal']);
 
     Livewire::actingAs($judge)->test(OrderTracking::class, ['ref' => $f['draft']->ref])
         ->assertSee('We stopped this payment')->assertSee('Nothing was paid')->assertSee('account changed after you approved')
-        ->assertSee('You approved')->assertSee('GTBank ••••4417')->assertSee('Account now')->assertSee('Kuda ••••9999')
+        ->assertSee('You approved')->assertSee('Sample Bank ••••4417')->assertSee('Account now')->assertSee('Test Bank ••••9999')
         ->assertSee('Payment blocked')->assertDontSee('9999999999');
 });
 

@@ -9,7 +9,7 @@ One package (`packages/warden-kobo/`: Kobo ledger, Warden approval gate, Escrow 
 
 ## Spec
 
-- `.kiro/specs/warden-kobo/` holds `requirements.md` (R1 to R20), `design.md` and `tasks.md`. `tasks.md` has 146 tasks; 128 are ticked and 18 are open. The open ones are deployment, owner review of the UI screenshots, the demo video, the live checks and the final traceability pass; each needs a host, credentials or the owner.
+- `.kiro/specs/warden-kobo/` holds `requirements.md` (R1 to R29), `design.md` and `tasks.md`. On 17 Nov 2026 `tasks.md` has 181 task lines (counted with `grep -cE '^\s*- \[[x ]\]'`): 169 ticked and 12 open, two of which (19.1, 19.2) are optional and deferred until after submission. The open ones are deployment, owner review of the UI screenshots, the demo video, the live checks and the final traceability pass; each needs a host, credentials or the owner.
 - A task is ticked only after its tests are green. Commit subjects carry the check that was run, for example `feat(demo): hostile-agent scenario engine ... Ran: package pest 595 passed, waybill-safe pest 132, input-run pest 128, playwright 21 passed`.
 - Errors found while building are in `docs/spec-issues.md` (14 entries), for example a Pest 4.7.8 and PHPUnit pin conflict and an `.env.testing` file the root `.gitignore` would have hidden. Where tests and spec disagreed, the devlog records that we followed the tests.
 
@@ -69,5 +69,5 @@ The hostile agent (`packages/warden-kobo/src/Demo/Hostile/`) is the demonstratio
 - Writes through the shell skip every PreToolUse hook. The Pest arch tests are the second gate. Several early files were written through the shell for that reason (noted in `docs/kiro-usage-log.md`).
 - `pre-task-reminder` and `post-task-verify` were not seen firing under headless `/spec run`; the agent ran the tasks inline. The Stop and SessionStart hooks carry the same checks (tracker, "Hooks: PreTaskExec, PostTaskExec").
 - The SessionStart hook output in this session reported `Module not found ".agents/scripts/kiro-hook-adapter.mjs"`: a hook adapter path from a different tool configuration. It did not affect the work.
-- Powers are not used; nothing here needed one.
+- The power (`powers/warden-kobo/`) was installed and activated live from its local path, and its three skills were listed; its `warden` MCP server showed no tools in the scratch directory (no Laravel project there), so that part is not verified live (`docs/kiro-usage-tracker.md`, "Power").
 - Deployment, the owner's UI review, the demo video and the live MCP check are still open (`tasks.md`: 10.6, 10A.7, 10B.7, 11.7, 11A.7, 12A.3, 12A.4, 15.1, 15.2, 15.4, 15.5).

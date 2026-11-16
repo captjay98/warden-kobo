@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { signUp } from './support/app';
+import { assertBreakItSideBySide } from './support/breakit';
 
 // 13.3, 13.5 (R16.6, design 9): the double release is two plain JSON requests fired together by the browser; they must
 // overlap in time, exactly one release succeeds and the other is refused, the naive wallet pays twice. Rows read back.
@@ -31,4 +32,9 @@ test('the other three scenarios show the naive and Warden + Kobo columns', async
     await page.getByRole('button', { name: 'Payout account swapped after approval' }).click();
     await expect(page.getByText('payout_account').first()).toBeVisible();
     await page.screenshot({ path: `../docs/ui/shots/${app}/C2-break-it-1366.png` });
+});
+
+test('Break It is a true side by side in every scenario, the Warden + Kobo column never blank', async ({ page }) => {
+    await signUp(page);
+    await assertBreakItSideBySide(page, app);
 });

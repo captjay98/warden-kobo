@@ -22,8 +22,8 @@ final class SandboxAccountsSeeder implements SampleDealSeeder
 {
     public function seed(int $workspaceId): void
     {
-        PayoutAccounts::store($workspaceId, "seller:ws{$workspaceId}", 'GTBank', '0123454417');
-        PayoutAccounts::store($workspaceId, "carrier:ws{$workspaceId}", 'Opay', '8012345678');
+        PayoutAccounts::store($workspaceId, "seller:ws{$workspaceId}", 'Sample Bank', '0123454417');
+        PayoutAccounts::store($workspaceId, "carrier:ws{$workspaceId}", 'Demo Wallet', '8012345678');
 
         if (! JudgeLimits::canCreateDeal($workspaceId)) {
             return;

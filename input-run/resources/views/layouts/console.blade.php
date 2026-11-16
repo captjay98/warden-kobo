@@ -27,7 +27,7 @@
     <main id="main" class="ir-console-main">
         {{ $slot ?? '' }}
     </main>
-    <x-wk::sandbox-footer class="ir-footer"><p>{{ config('inputrun.catalog_label') }}: prices and suppliers are made up for this demo.</p></x-wk::sandbox-footer>
+    <x-wk::sandbox-footer class="ir-footer">{{ config('inputrun.catalog_label') }}: prices and suppliers are made up.</x-wk::sandbox-footer>
     @livewireScripts
 </body>
 </html>

@@ -48,8 +48,7 @@ it('renders the layout with no third-party font host, only the font-src header, 
     $html = (string) $response->getContent();
     expect(ThirdPartyFonts::violations($html))->toBe([])
         ->and(ThirdPartyFonts::violations((string) file_get_contents(public_path('css/theme.css')).file_get_contents(public_path('css/app.css'))))->toBe([])
-        ->and($html)->toContain('Runs on a deterministic Sandbox Processor Driver; no live Paystack.')
-        ->and($html)->toContain('Disputes are decided by a person.')
+        ->and($html)->toContain('About this demo')->and($html)->not->toContain('Paystack')->and(substr_count($html, 'wk-sandbox-footer'))->toBe(1)
         ->and($html)->toContain('id="i-');
 });
 
@@ -68,4 +67,12 @@ it('links to the other app from the top bar, and only there (R1.3)', function ()
     config()->set('app.other_app_url', 'https://inputrun.example/');
 
     $this->get('/')->assertSee('href="https://inputrun.example/"', false);
+});
+
+it('keeps the honesty notes verbatim on the About this demo page', function () {
+    $html = (string) $this->get('/about')->assertOk()->getContent();
+
+    expect($html)->toContain('Runs on a deterministic Sandbox Processor Driver; no live Paystack.')
+        ->and($html)->toContain('Paystack Split and Transfers do not give multi-day escrow on their own; holding customer funds in production needs a CBN-licensed escrow or trustee partner. This is a ledger and approval-gate package, not a deposit holder.')
+        ->and($html)->toContain('Disputes are decided by a person.');
 });

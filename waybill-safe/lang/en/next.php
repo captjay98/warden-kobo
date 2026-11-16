@@ -18,7 +18,8 @@ return [
         'buyer' => 'The parcel is on the way. It should arrive before :when',
     ],
     'arrived' => [
-        'buyer' => 'Open the carton, check it, then give a code before :when',
+        'buyer' => 'Give the driver one code before :when',
+        'buyer_open' => 'Give the driver one code when you have checked it',
         'carrier' => 'Ask the buyer for a code after they check the parcel',
     ],
     'rejected_in_return_transit' => [

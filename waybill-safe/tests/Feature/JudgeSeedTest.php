@@ -18,6 +18,6 @@ it('seeds the vendor and driver payout accounts into a new judge workspace', fun
 
     $seller = PayoutAccounts::forParty($account->workspaceId, "seller:ws{$account->workspaceId}");
     $carrier = PayoutAccounts::forParty($account->workspaceId, "carrier:ws{$account->workspaceId}");
-    expect($seller->bank)->toBe('GTBank')->and($seller->account_number_masked)->toBe('••••4417')
-        ->and($carrier->bank)->toBe('Opay')->and($carrier->fingerprint)->not->toBe($seller->fingerprint);
+    expect($seller->bank)->toBe('Sample Bank')->and($seller->account_number_masked)->toBe('••••4417')
+        ->and($carrier->bank)->toBe('Demo Wallet')->and($carrier->fingerprint)->not->toBe($seller->fingerprint);
 });

@@ -115,7 +115,7 @@ it('a payee whose account changed needs the resolver\'s confirmation, and the ev
     $judge = Judge::make();
     $d = Deals::funded($judge);
     Deals::walk($d['deal'], [[EscrowEvent::Dispatch, 'seller'], [EscrowEvent::Arrive, 'carrier']]);
-    PayoutAccounts::store($judge->workspace_id, "seller:ws{$judge->workspace_id}", 'Kuda', '2222222222');
+    PayoutAccounts::store($judge->workspace_id, "seller:ws{$judge->workspace_id}", 'Test Bank', '2222222222');
     try {
         app(Engine::class)->escrow()->apply($d['deal'], EscrowEvent::Release, 'carrier', 'r');
     } catch (\WardenKobo\Warden\WardenTamperException) {

@@ -19,7 +19,7 @@ uses(DatabaseMigrations::class);
 it('labels every neutral role the WaybillSafe way', function (string $role, string $label) {
     expect(RoleLabel::for($role))->toBe($label);
 })->with([
-    ['proposer', 'WhatsApp Vendor'], ['approver', 'Buyer'], ['buyer', 'Buyer'], ['seller', 'WhatsApp Vendor'],
+    ['proposer', 'Chat vendor'], ['approver', 'Buyer'], ['buyer', 'Buyer'], ['seller', 'Chat vendor'],
     ['carrier', 'Motor Park Driver'], ['origin', 'Origin Motor Park'], ['destination', 'Destination Motor Park'], ['resolver', 'Platform Dispute Resolver'],
 ]);
 
@@ -36,18 +36,18 @@ it('charges 1.5% of the item and sets the return fee equal to the carrier fee', 
 it('binds the app resolver, which reads the live payout account of the deal\'s seller and carrier', function () {
     $ws = Workspace::create(['name' => 'w']);
     $warden = new Warden($ws->id, new FakeClock(CarbonImmutable::parse('2026-11-15T12:00:00Z')));
-    PayoutAccounts::store($ws->id, 'vendor:1', 'GTBank', '0123456789');
-    PayoutAccounts::store($ws->id, 'driver:1', 'Opay', '8012345678');
+    PayoutAccounts::store($ws->id, 'vendor:1', 'Sample Bank', '0123456789');
+    PayoutAccounts::store($ws->id, 'driver:1', 'Demo Wallet', '8012345678');
     $draft = $warden->draft(['total_minor' => 100, 'parties' => ['seller' => 'vendor:1', 'carrier' => 'driver:1', 'approver' => 'buyer:1']], 'p');
     $deal = $warden->approve($draft, $draft->payloadHash, 'a');
     $resolver = app(PayoutAccountResolver::class);
     expect($resolver)->toBeInstanceOf(\WardenKobo\Accounts\MemberPayoutAccountResolver::class);
 
     $seller = $resolver->fingerprint((string) $deal->id, 'seller');
-    expect($seller)->toBe(PayoutAccounts::fingerprintOf('GTBank', '0123456789'))
-        ->and($resolver->fingerprint((string) $deal->id, 'carrier'))->toBe(PayoutAccounts::fingerprintOf('Opay', '8012345678'));
+    expect($seller)->toBe(PayoutAccounts::fingerprintOf('Sample Bank', '0123456789'))
+        ->and($resolver->fingerprint((string) $deal->id, 'carrier'))->toBe(PayoutAccounts::fingerprintOf('Demo Wallet', '8012345678'));
 
-    PayoutAccounts::store($ws->id, 'vendor:1', 'GTBank', '9999999999');
+    PayoutAccounts::store($ws->id, 'vendor:1', 'Sample Bank', '9999999999');
     expect($resolver->fingerprint((string) $deal->id, 'seller'))->not->toBe($seller);
     expect(DB::table('payout_accounts')->where('party_ref', 'vendor:1')->value('account_number_masked'))->toBe('••••9999')
         ->and(json_encode(DB::table('payout_accounts')->get()))->not->toContain('9999999999');

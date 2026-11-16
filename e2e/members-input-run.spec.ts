@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { apps } from './playwright.config';
 import { artisan } from './support/app';
 import { checkBoth, type Finding } from './support/ui';
 
@@ -14,7 +15,7 @@ const phone = () => `080${String(stamp + n++).padStart(8, '0')}`;
 const password = 'password-one-e2e';
 
 async function person(browser: Browser) {
-    const context = await browser.newContext({ baseURL: 'http://127.0.0.1:8102' });
+    const context = await browser.newContext({ baseURL: `http://127.0.0.1:${apps['input-run'].port}` });
     return context.newPage();
 }
 

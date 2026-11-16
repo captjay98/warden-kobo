@@ -25,9 +25,13 @@ const agentEnv = {
     AGENT_PER_WORKSPACE_PER_HOUR: '3', AGENT_DAILY_CEILING: '500',
 };
 
+// The database prefix and the first port can be overridden (WK_E2E_PREFIX, WK_E2E_PORT) so two builders never share a database or a server.
+const prefix = process.env.WK_E2E_PREFIX ?? 'wk_e2e';
+const port = Number(process.env.WK_E2E_PORT ?? 8101);
+
 export const apps = {
-    'waybill-safe': { dir: '../waybill-safe', port: 8101, db: 'wk_e2e_waybill_safe', ability: 'mcp:waybill-safe' },
-    'input-run': { dir: '../input-run', port: 8102, db: 'wk_e2e_input_run', ability: 'mcp:input-run' },
+    'waybill-safe': { dir: '../waybill-safe', port, db: `${prefix}_waybill_safe`, ability: 'mcp:waybill-safe' },
+    'input-run': { dir: '../input-run', port: port + 1, db: `${prefix}_input_run`, ability: 'mcp:input-run' },
 } as const;
 
 export default defineConfig({

@@ -5,8 +5,8 @@
 #   Open source: npx osls deploy --stage prod                (osls is pinned in package.json)
 # `bin/deploy` at the repo root does both passes of the first deploy for you; see the README.
 #
-# Cost rules: no VPC, no NAT, no RDS Proxy, no reserved or provisioned concurrency (the account quota is 10, so nothing can be
-# reserved), CloudFront PriceClass_100, caching only for static assets, logs kept 14 days, livewire-tmp/ expires after 1 day.
+# Cost rules: no VPC, no NAT, no RDS Proxy, no provisioned concurrency; reserved concurrency caps web 20, worker 2, console 2
+# (2 x 24 = 48 database connections at most, far under Aurora's 411), CloudFront PriceClass_100, caching only for static assets, logs kept 14 days, livewire-tmp/ expires after 1 day.
 
 service: warden-kobo-waybill-safe
 
@@ -84,6 +84,7 @@ functions:
         runtime: php-84-fpm
         timeout: 60
         memorySize: 1024
+        reservedConcurrency: 20
         url: true
 
     # artisan: migrations, `warden:live`, `warden:staff`, the owner commands, and the hourly sweep (R28.6).
@@ -92,15 +93,16 @@ functions:
         runtime: php-84-console
         timeout: 300
         memorySize: 1024
+        reservedConcurrency: 2
         environment:
             # Only this function holds the sample staff passwords (R28.7); the web function never reads them.
             STAFF_PASSWORD_ORIGIN: bref-ssm:/warden-kobo/waybill-safe/${sls:stage}/STAFF_PASSWORD_ORIGIN
             STAFF_PASSWORD_DESTINATION: bref-ssm:/warden-kobo/waybill-safe/${sls:stage}/STAFF_PASSWORD_DESTINATION
             STAFF_PASSWORD_RESOLVER: bref-ssm:/warden-kobo/waybill-safe/${sls:stage}/STAFF_PASSWORD_RESOLVER
         events:
-            # The one schedule: deadlines of deals nobody opens, draft expiry, due SMS. Everything else is swept on read.
+            # The one schedule, at minute 0 of every hour in both apps so Aurora wakes once an hour: deadlines of deals nobody opens, draft expiry, due SMS. Everything else is swept on read.
             -   schedule:
-                    rate: rate(1 hour)
+                    rate: cron(0 * * * ? *)
                     input: '"warden:sweep"'
 
 constructs:
@@ -112,6 +114,7 @@ constructs:
             runtime: php-84
             timeout: 60
             memorySize: 512
+            reservedConcurrency: 2
 
     # The private files bucket: Block Public Access, TLS only, livewire-tmp/ expires after one day (R28.3).
     storage:

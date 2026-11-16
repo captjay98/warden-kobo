@@ -22,7 +22,7 @@ final class SwapPayoutAccount extends Command
             return self::FAILURE;
         }
         $ws = (int) $this->argument('workspace');
-        $fingerprint = PayoutAccounts::store($ws, "seller:ws{$ws}", 'Kuda', '9999999999');
+        $fingerprint = PayoutAccounts::store($ws, "seller:ws{$ws}", 'Test Bank', '9999999999');
         $this->info("Swapped; new fingerprint {$fingerprint}");
 
         return self::SUCCESS;

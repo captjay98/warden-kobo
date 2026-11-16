@@ -26,6 +26,8 @@ use WardenKobo\Http\Middleware\SweepOnRead;
 use WardenKobo\Http\Middleware\WorkspaceFromSession;
 
 // The landing page for a visitor; a member goes to My orders and a judge to the console (R26.1 to R26.3).
+Route::view('/about', 'about')->middleware('web')->name('about');
+
 Route::get('/', function (Request $request) {
     return match ($request->user()?->kind) {
         'member' => redirect('/orders'),

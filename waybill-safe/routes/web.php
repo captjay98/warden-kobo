@@ -25,6 +25,8 @@ use WardenKobo\Http\Middleware\SweepOnRead;
 use WardenKobo\Http\Middleware\WorkspaceFromSession;
 
 // The landing page for a visitor; a member goes to My deals and a judge to the console (R26.1 to R26.3).
+Route::view('/about', 'about')->middleware('web')->name('about');
+
 Route::get('/', function (Request $request) {
     $kind = $request->user()?->kind;
 

@@ -46,6 +46,7 @@
   --wb-radius-sm: 8px;
   --wb-board: #1a1c1f;
   --wb-board-2: #212326;
+  --wb-scroll-shadow: rgb(255 255 255 / 0.28);
   --wb-board-line: #34373b;
   --wb-board-text: #eceef0;
   --wb-board-muted: #a6adb5;

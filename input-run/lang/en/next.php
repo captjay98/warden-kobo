@@ -18,7 +18,8 @@ return [
         'buyer' => 'The load is on the way. It should arrive before :when',
     ],
     'arrived' => [
-        'buyer' => 'Count the bags at the farm gate, check them, then give a code before :when',
+        'buyer' => 'Give the driver one code before :when',
+        'buyer_open' => 'Give the driver one code when you have counted the bags',
         'carrier' => 'Ask the farmer for a code after they check the load',
     ],
     'rejected_in_return_transit' => [

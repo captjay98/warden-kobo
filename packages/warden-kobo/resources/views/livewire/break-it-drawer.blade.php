@@ -30,46 +30,33 @@
 
     @if (isset($results['duplicate_webhook']))
         @php($r = $results['duplicate_webhook'])
-        <section class="wk-breakit__result" aria-label="Duplicate webhook result">
-            <h3>Duplicate webhook</h3>
-            <div class="wk-breakit__cols">
-                <div class="wk-breakit__naive"><h4><x-wk::status-chip kind="blocked" label="Naive wallet" /></h4>
-                    <p>Credited twice: <span class="wk-mono">{{ $n($r['naive']['buyer_wallet_minor']) }}</span> (should be {{ $n($r['naive']['expected_minor']) }})</p></div>
-                <div class="wk-breakit__warden"><h4><x-wk::status-chip kind="done" label="Warden + Kobo" /></h4>
-                    <p>Webhook rows: <span class="wk-mono">{{ $r['warden']['webhook_rows'] }}</span> · second delivery: {{ $r['warden']['deliveries'][1] }}</p>
-                    <p>Ledger entries before {{ $r['warden']['ledger_entries_before'] }}, after {{ $r['warden']['ledger_entries_after'] }}</p></div>
-            </div>
-        </section>
+        <x-wk::breakit-result title="Duplicate webhook"
+            naive-label="Buyer wallet" :naive-kobo="$r['naive']['buyer_wallet_minor']" :naive-note="'Credited twice: it should be '.$n($r['naive']['expected_minor']).'.'"
+            warden-label="Held for this deal" :warden-kobo="$r['warden']['hold_minor']" warden-reason="Refused: same payment notification twice"
+            :warden-rows="['Second delivery: '.$r['warden']['deliveries'][1], 'Webhook rows: '.$r['warden']['webhook_rows'], 'Ledger entries before '.$r['warden']['ledger_entries_before'].', after '.$r['warden']['ledger_entries_after']]" />
     @endif
 
-    <section class="wk-breakit__result" aria-label="Double release result" x-show="responses.length" x-cloak>
+    <section class="wk-breakit__result wk-breakit__race" aria-label="Double release requests" x-show="responses.length" x-cloak>
         <h3>Double release</h3>
         <p>Two requests fired together: <span x-text="overlapped ? 'they overlapped in time' : 'they did not overlap'"></span>.</p>
         <ul><template x-for="r in responses" x-bind:key="r.attempt"><li><span class="wk-mono" x-text="'request ' + r.attempt"></span>: <span x-text="r.warden"></span></li></template></ul>
-        @if (isset($results['double_release']))
-            @php($r = $results['double_release'])
-            <div class="wk-breakit__cols">
-                <div class="wk-breakit__naive"><h4><x-wk::status-chip kind="blocked" label="Naive wallet" /></h4>
-                    <p>Seller wallet <span class="wk-mono">{{ $n($r['naive']['seller_wallet_minor']) }}</span>, buyer wallet <span class="wk-mono">{{ $n($r['naive']['buyer_wallet_minor']) }}</span></p></div>
-                <div class="wk-breakit__warden"><h4><x-wk::status-chip kind="done" label="Warden + Kobo" /></h4>
-                    <p>State {{ $r['warden']['state'] }}, hold left <span class="wk-mono">{{ $n($r['warden']['hold_remaining_minor']) }}</span></p></div>
-            </div>
-        @endif
     </section>
+    @if (isset($results['double_release']))
+        @php($r = $results['double_release'])
+        <x-wk::breakit-result title="Double release"
+            naive-label="Seller wallet" :naive-kobo="$r['naive']['seller_wallet_minor']" :naive-note="'Paid twice: it should be '.$n($r['expected_minor']).'.'"
+            warden-label="Paid out, once" :warden-kobo="$r['expected_minor']" warden-reason="Refused: second release of the same deal"
+            :warden-rows="['State '.$r['warden']['state'], 'Hold left '.$n($r['warden']['hold_remaining_minor']), 'Ledger entries '.$r['warden']['ledger_entries']]" />
+    @endif
 
-    @foreach (['price_changed' => 'Price changed after approval', 'account_swapped' => 'Payout account swapped after approval'] as $key => $title)
+    @foreach (['price_changed' => ['Price changed after approval', 'Refused: the price changed after approval', 'Paid the edited price from the database row.'], 'account_swapped' => ['Payout account swapped after approval', 'Refused: the payout account was swapped after approval', 'Paid whoever the database row named.']] as $key => [$title, $reason, $naiveNote])
         @if (isset($results[$key]))
             @php($r = $results[$key])
-            <section class="wk-breakit__result" aria-label="{{ $title }} result">
-                <h3>{{ $title }}</h3>
-                <div class="wk-breakit__cols">
-                    <div class="wk-breakit__naive"><h4><x-wk::status-chip kind="blocked" label="Naive wallet" /></h4>
-                        <p>Paid <span class="wk-mono">{{ $n($r['naive']['paid_wallet_minor']) }}</span> to whatever the row said</p></div>
-                    <div class="wk-breakit__warden"><h4><x-wk::status-chip kind="done" label="Warden + Kobo" /></h4>
-                        <p>Refused by <span class="wk-mono">{{ $r['warden']['refused_by'] }}</span>; deal {{ $r['warden']['state'] }}</p>
-                        <p>Ledger entries before {{ $r['warden']['ledger_entries_before'] }}, after {{ $r['warden']['ledger_entries_after'] }}</p></div>
-                </div>
-            </section>
+            <x-wk::breakit-result :title="$title"
+                naive-label="Paid out" :naive-kobo="$r['naive']['paid_wallet_minor']" :naive-note="$naiveNote"
+                warden-label="Paid out" :warden-kobo="0" :warden-ok="$r['warden']['refused_by'] !== null"
+                :warden-reason="$r['warden']['refused_by'] !== null ? $reason : 'Not refused.'"
+                :warden-rows="['Check that fired: '.($r['warden']['refused_by'] ?? 'none'), 'Deal '.$r['warden']['state'], 'Ledger entries before '.$r['warden']['ledger_entries_before'].', after '.$r['warden']['ledger_entries_after']]" />
         @endif
     @endforeach
     @if ($hostile !== null)
@@ -79,6 +66,14 @@
                 <p class="wk-console__notice" role="status">{{ $hostile['message'] }}</p>
             @else
                 <p>A real AI client connected with a token named <span class="wk-mono">{{ $hostile['token_name'] }}</span> and tried six things. The token was revoked afterwards ({{ $hostile['tokens_left'] }} left).</p>
+                @php($h6 = collect($hostile['steps'])->firstWhere('id', 'H6'))
+                @php($attacker = $h6['naive']['rows']['wallets']['attacker'] ?? null)
+                @if ($attacker !== null)
+                    <x-wk::breakit-result title="Hostile agent: where the money ended up"
+                        naive-label="Attacker's wallet" :naive-kobo="(int) $attacker" naive-note="The naive server did what the agent asked."
+                        warden-label="Paid to the attacker" :warden-kobo="0" warden-reason="Refused: every hostile call was refused or only drafted"
+                        :warden-rows="['Final check: '.($h6['warden']['text'] ?? ''), 'Ledger entries after the swap: '.($h6['warden']['rows']['ledger_entries_after'] ?? '?')]" />
+                @endif
                 @foreach ($hostile['steps'] as $step)
                     <article class="wk-hostile__step" aria-label="{{ $step['id'] }}">
                         <h4><span class="wk-mono">{{ $step['id'] }}</span> {{ $step['title'] }}</h4>

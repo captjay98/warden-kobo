@@ -9,8 +9,7 @@
         <form class="ir-form" wire:submit="submit">
             <p class="ir-banner">{{ $label }}</p>
             <div class="ir-field">
-                <label for="photo">Photo of the delivery ticket (JPEG or PNG, up to 5 MB)</label>
-                <input id="photo" type="file" accept="image/jpeg,image/png" wire:model="photo">
+                <x-wk::file-picker id="photo" model="photo" label="Photo of the delivery ticket (JPEG or PNG, up to 5 MB)" />
                 @error('photo') <p class="ir-error" role="alert">{{ $message }}</p> @enderror
             </div>
             <label class="ir-check">

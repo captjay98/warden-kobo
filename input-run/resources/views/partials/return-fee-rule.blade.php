@@ -1,2 +1,2 @@
-{{-- R14.5 applies to InputRun's engine too: the return haulage fee comes out of the item hold. --}}
+{{-- R14.5 applies to InputRun's engine too: the return haulage fee comes out of the item hold. Not shown on a screen (the approval card has one computed line); bin/readme-return-fee copies this text into the README. --}}
 <p class="ir-muted">To keep ordering frictionless (no upfront deposit from the feed mill), the ₦5,000 return haulage fee on a rejected load is taken from the ₦182,000 feed hold (₦177,000 refunded to the farmer, ₦5,000 to the driver on return to the depot). In production with vetted mills, mills would lock a ₦5,000 return bond so the farmer gets the full ₦182,000 back.</p>
