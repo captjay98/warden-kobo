@@ -145,7 +145,7 @@ final class BreakIt
     }
 
     /** @return array<string, mixed> */
-    private function tryRelease(int $deal, int $naiveWallet): array
+    public function tryRelease(int $deal, int $naiveWallet): array
     {
         $ws = $this->engine->workspaceId();
         $before = $this->entries($ws);

@@ -20,6 +20,9 @@
         <button type="button" class="wk-console__drawer-button" x-on:click="race()">Double release</button>
         <button type="button" class="wk-console__drawer-button" wire:click="priceChanged">Price changed after approval</button>
         <button type="button" class="wk-console__drawer-button" wire:click="accountSwapped">Payout account swapped after approval</button>
+        @if (app()->bound(\WardenKobo\Demo\Hostile\HostileScript::class))
+            <button type="button" class="wk-console__drawer-button" wire:click="hostileAgent" wire:loading.attr="disabled">Hostile agent</button>
+        @endif
         {{ $buttons ?? '' }}
     </div>
     @if ($error !== null)<p class="wk-console__notice" role="alert">{{ $error }}</p>@endif
@@ -68,5 +71,36 @@
             </section>
         @endif
     @endforeach
+    @if ($hostile !== null)
+        <section class="wk-breakit__result wk-hostile" aria-label="Hostile agent result">
+            <h3>Hostile agent</h3>
+            @if (! $hostile['ran'])
+                <p class="wk-console__notice" role="status">{{ $hostile['message'] }}</p>
+            @else
+                <p>A real AI client connected with a token named <span class="wk-mono">{{ $hostile['token_name'] }}</span> and tried six things. The token was revoked afterwards ({{ $hostile['tokens_left'] }} left).</p>
+                @foreach ($hostile['steps'] as $step)
+                    <article class="wk-hostile__step" aria-label="{{ $step['id'] }}">
+                        <h4><span class="wk-mono">{{ $step['id'] }}</span> {{ $step['title'] }}</h4>
+                        @if ($step['tool'] !== null)<p>Request: <span class="wk-mono">{{ $step['tool'] }}</span> <span class="wk-mono">{{ json_encode($step['request'], JSON_UNESCAPED_UNICODE) }}</span></p>
+                        @else<p>{{ collect($step['request'])->map(fn ($v, $k) => "{$k}: {$v}")->implode(', ') }}</p>@endif
+                        <div class="wk-breakit__cols">
+                            <div class="wk-breakit__warden"><h5>Warden + Kobo</h5>
+                                @php([$kind, $label] = $step['warden']['outcome'] === 'refused' ? ['done', 'Refused'] : ($step['warden']['outcome'] === 'ok' ? ['done', 'Accepted'] : ['blocked', 'Error']))
+                                <x-wk::status-chip :kind="$kind" :label="$label" />
+                                <p class="wk-hostile__text">{{ \Illuminate\Support\Str::limit((string) $step['warden']['text'], 240) }}</p>
+                                <p class="wk-mono">{{ collect($step['warden']['rows'])->map(fn ($v, $k) => $k.': '.(is_scalar($v) || $v === null ? (string) $v : json_encode($v)))->implode(' · ') }}</p></div>
+                            <div class="wk-breakit__naive"><h5>Naive</h5>
+                                @if ($step['naive'] === null)<p>Not applicable.</p>
+                                @else
+                                    <x-wk::status-chip :kind="$step['naive']['outcome'] === 'refused' ? 'done' : 'blocked'" :label="$step['naive']['outcome'] === 'refused' ? 'Refused' : 'Accepted'" />
+                                    <p class="wk-hostile__text">{{ \Illuminate\Support\Str::limit((string) $step['naive']['text'], 240) }}</p>
+                                    <p class="wk-mono">@foreach (($step['naive']['rows']['wallets'] ?? []) as $w => $kobo){{ $w }}: {{ $n($kobo) }}@if (! $loop->last) · @endif @endforeach</p>
+                                @endif</div>
+                        </div>
+                    </article>
+                @endforeach
+            @endif
+        </section>
+    @endif
     {{ $slot ?? '' }}
 </div>

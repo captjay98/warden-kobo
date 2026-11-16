@@ -12,6 +12,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(\WardenKobo\Demo\BreakItAdapter::class, \App\Deals\BreakItDemo::class);
+        $this->app->bind(\WardenKobo\Demo\Hostile\HostileScript::class, \App\Deals\HostileDemo::class);
         // The sandbox webhook secret: the owner can set it; otherwise one is derived from the app key (sandbox only, R10.2).
         if ((string) config('warden-kobo.webhook_secret') === '') {
             config(['warden-kobo.webhook_secret' => hash_hmac('sha256', 'sandbox-webhook', (string) config('app.key'))]);
@@ -29,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
         // S1 (judge sign-up and sign-in) is drawn in the waybill look; the package only supplies the form.
         config(['warden-kobo.judge.layout' => 'layouts.judge', 'warden-kobo.judge.home' => '/console', 'warden-kobo.console.layout' => 'layouts.console']);
         config(['warden-kobo.console.roles' => $this->consoleRoles()]);
+        config(['warden-kobo.demo.naive_mcp' => true]);
         config(['warden-kobo.connect' => ['path' => '/mcp/waybill-safe', 'ability' => \App\Mcp\WaybillSafeServer::ABILITY, 'server' => 'waybill-safe', 'note' => 'Sandbox only: no real money moves. Anyone holding the buyer link can approve the deal, so share it only with the buyer; the token never can.']]);
         \App\Mcp\WaybillSafeServer::registerAs('waybill-safe', \App\Mcp\WaybillSafeServer::REVIEWED_TOOLS);
     }

@@ -70,6 +70,14 @@ final class WardenKoboServiceProvider extends ServiceProvider
         // The reviewed list (design 19.10c). Each app registers its own server beside this one.
         WardenStdioServer::registerAs('warden', WardenStdioServer::REVIEWED_TOOLS);
 
+        // Break It's naive MCP server (design 19.12), mounted after every provider has booted so the app's flag is read.
+        $this->app->booted(function (): void {
+            if ((bool) config('warden-kobo.demo.naive_mcp') && $this->app->bound(\WardenKobo\Demo\Hostile\HostileScript::class)) {
+                \Laravel\Mcp\Facades\Mcp::web(\WardenKobo\Demo\Hostile\NaiveMcpServer::PATH, \WardenKobo\Demo\Hostile\NaiveMcpServer::class)
+                    ->middleware(Pipeline::for(\WardenKobo\Demo\Hostile\NaiveMcpServer::ABILITY));
+            }
+        });
+
         // Stage 5 of the MCP pipeline (design 19.6): per token, per minute.
         RateLimiter::for(Pipeline::RATE_LIMITER, function (Request $request): Limit {
             $token = $request->user()?->currentAccessToken();

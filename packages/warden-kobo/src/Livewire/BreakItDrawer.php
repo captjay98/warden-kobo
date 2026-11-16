@@ -51,6 +51,20 @@ final class BreakItDrawer extends Component
         }
     }
 
+    /** @var array<string, mixed>|null the hostile-agent scenario's steps, read back from rows */
+    public ?array $hostile = null;
+
+    /** The fourth scenario (design 19.12): a hostile AI agent through the real MCP door, then the same calls to the naive server. */
+    public function hostileAgent(\WardenKobo\Demo\Hostile\HostileAgentScenario $scenario): void
+    {
+        $this->error = null;
+        try {
+            $this->hostile = $scenario->run(\WardenKobo\Auth\WkUser::query()->findOrFail(auth()->id()));
+        } catch (Throwable $e) {
+            $this->error = 'That scenario could not run: '.$e->getMessage();
+        }
+    }
+
     public function render(): View
     {
         return view('wk::livewire.break-it-drawer');

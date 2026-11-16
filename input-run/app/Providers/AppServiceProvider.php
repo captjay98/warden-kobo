@@ -12,6 +12,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(\WardenKobo\Demo\BreakItAdapter::class, \App\Deals\BreakItDemo::class);
+        $this->app->bind(\WardenKobo\Demo\Hostile\HostileScript::class, \App\Deals\HostileDemo::class);
         // The sandbox webhook secret: the owner can set it; otherwise one is derived from the app key (sandbox only, R10.2).
         if ((string) config('warden-kobo.webhook_secret') === '') {
             config(['warden-kobo.webhook_secret' => hash_hmac('sha256', 'sandbox-webhook', (string) config('app.key'))]);
@@ -34,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
         // S1 (judge sign-up and sign-in) is drawn in the farm look; the package only supplies the form.
         config(['warden-kobo.judge.layout' => 'layouts.judge', 'warden-kobo.judge.home' => '/console', 'warden-kobo.console.layout' => 'layouts.console']);
         config(['warden-kobo.console.roles' => $this->consoleRoles()]);
+        config(['warden-kobo.demo.naive_mcp' => true]);
         config(['warden-kobo.connect' => ['path' => '/mcp/input-run', 'ability' => \App\Mcp\InputRunServer::ABILITY, 'server' => 'input-run', 'note' => 'Your AI cannot approve, even with the link.']]);
         \App\Mcp\InputRunServer::registerAs('input-run', \App\Mcp\InputRunServer::REVIEWED_TOOLS);
     }

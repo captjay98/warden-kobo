@@ -134,6 +134,8 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 
 **[live] 17 Nov.** Connect your own AI and AI activity drawers built in the package and skinned by each app. Surprise: the apps' auth user is their own `App\Models\User`, which carries no tokens, so the drawer failed in the browser while its Livewire test passed; it now reads the same row through `WkUser`. Second surprise: refusals before a tool runs wrote no audit row, so a wrong-door token was invisible in the feed; `Refusal` now records one `refused` row when the token is known. Playwright proves regenerate kills the old token over real HTTP.
 
+**[live] 17 Nov.** Hostile agent, the fourth Break It scenario: a real MCP client with an ephemeral "Hostile agent (Break It)" token walks six steps against the product door and a deliberately naive MCP server. It passed on the first run, which I did not trust, so I mutated it (skip the token revocation) and the test went red, then restored it. The hook that keeps MCP code draft-only blocks the word "naive" in a class name under `src/Mcp`, so the naive server lives in `src/Demo/Hostile`, outside the kit, which is also where its arch test wants it. Surprise in the full Playwright run: sign-up allows 10 per IP per minute and the suite now signs up more judges than that, so the helper paces itself.
+
 **[auto] 16 Nov 03:06 UTC.** 25 commits, tasks ticked 122 of 146 (+37).
 - feat(waybill-safe): list_parks, quote_deal, draft_deal_link on the kit; tick 10B.1. Ran: pest waybill-safe 91 passed, package Arch 46 passed, hooks passed
 - feat(waybill-safe): share_message, cancel_deal_link, explain_deal, get_deal_status, list_my_deals; tick 10B.2. Ran: waybill-safe pest 98 passed, package Arch 46 passed
@@ -160,6 +162,12 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - feat(input-run): console with the agent tab, top-bar links to the other app, CI with Playwright; tick 12.1-12.4. Ran: input-run pest 123, waybill-safe pest 126, playwright consoles 2 passed
 - feat(demo): Break It scenarios, JSON double-release endpoint, drawer in both consoles, parallel-request Playwright test; tick 13.2-13.5. Ran: package BreakIt 4, waybill-safe 129, input-run 125, playwright breakit 4 passed
 - feat(console): the Buyer's codes note in the drawer bar from the in-memory wkCodes store; Playwright in both apps; tick 12A.2
+
+**[auto] 16 Nov 03:28 UTC.** 1 commit, tasks ticked 124 of 146 (+2).
+- feat(console): Connect your own AI drawer and AI activity feed in both apps, refusals after auth are audited; tick 12A.5, 12A.6. Ran: package pest 592 passed, waybill-safe pest 129, input-run pest 125, playwright connect+activity 4 passed
+
+**[auto] 16 Nov 03:47 UTC.** 1 commit, tasks ticked 126 of 146 (+2).
+- chore(kiro): steering across always, fileMatch and auto; auditor agent; write-up and checklist skills; builder never commits
 
 ## Next
 

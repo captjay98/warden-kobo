@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import type { Page } from '@playwright/test';
+import { test, type Page } from '@playwright/test';
 import { apps } from '../playwright.config';
 
 export type AppName = keyof typeof apps;
@@ -26,8 +26,17 @@ export function artisan(app: AppName, ...args: string[]): string {
 let counter = 0;
 export const judgeName = () => `Judge${Date.now().toString(36)}${counter++}`;
 
+// The app allows 10 sign-ups per IP per minute (JudgeSignup::PER_IP). The suite signs up more judges than that, so stay under it.
+const signUps: Record<string, number[]> = {};
+async function waitForSignUpRoom(key: string) {
+    const recent = (signUps[key] ??= []).filter((t) => Date.now() - t < 61_000);
+    if (recent.length >= 9) await new Promise((r) => setTimeout(r, 61_000 - (Date.now() - (recent[0] ?? 0))));
+    signUps[key] = [...recent.filter((t) => Date.now() - t < 61_000), Date.now()];
+}
+
 /** Sign up a new judge through the real form (shared access code); returns the judge name. */
 export async function signUp(page: Page, name = judgeName()): Promise<string> {
+    await waitForSignUpRoom(test.info().project.name);
     await page.goto('/judge/signup');
     await page.getByLabel('Access code').fill('e2e-access-code');
     await page.getByLabel('Judge name').fill(name);

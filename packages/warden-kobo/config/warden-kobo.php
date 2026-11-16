@@ -27,7 +27,14 @@ return [
         'layout' => 'wk::judge.layout',
     ],
 
+    // Break It's naive MCP server (design 19.12). Off unless the app turns it on; it answers only a token with ability mcp:demo.
+    'demo' => [
+        'naive_mcp' => (bool) env('WK_DEMO_NAIVE_MCP', false),
+    ],
+
     'mcp' => [
+        // The app's own address, a loopback URL in production, used by the hostile-agent scenario's real HTTP client (design 19.12).
+        'self_url' => (string) env('MCP_SELF_URL', ''),
         // Open drafts per workspace across the app and MCP together (R20.14).
         'max_open_drafts' => (int) env('WK_MCP_MAX_OPEN_DRAFTS', 10),
         'rate_per_minute' => (int) env('WK_MCP_RATE_PER_MINUTE', 60),

@@ -175,3 +175,7 @@ p { margin: 0; }
 .wk-activity__row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 8px; border: 1px solid var(--wk-line, currentColor); border-radius: var(--wk-radius); }
 .wk-activity__args, .wk-activity__plain { flex-basis: 100%; overflow-wrap: anywhere; }
 .wk-activity__badge { font-size: 0.875rem; font-weight: 400; }
+
+/* Hostile agent (C2, fourth scenario) */
+.wk-hostile__step { margin-top: 12px; padding: 8px; border: 1px solid var(--wk-line, currentColor); border-radius: var(--wk-radius); }
+.wk-hostile__text { overflow-wrap: anywhere; }
