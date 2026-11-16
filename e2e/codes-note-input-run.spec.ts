@@ -50,6 +50,20 @@ test('the buyer\'s codes note lives in the drawer bar, in memory only', async ({
     // A reload clears the store, and a second judge never has it.
     await page.reload();
     await expect(page.locator('#wk-codes-note')).toBeHidden();
+
+    // 12A.3 (R19.6b): C3, the SMS inbox, never holds a code; the naira and dollar toggle works on the console. Screenshots for the owner.
+    await page.getByRole('button', { name: 'SMS inbox' }).click();
+    const inbox = page.locator('#wk-drawer-sms');
+    await expect(inbox.getByText('SMS inbox')).toBeVisible();
+    expect(await inbox.innerText()).not.toMatch(/\b\d{4}\b/);
+    expect(await inbox.innerText()).not.toContain(release);
+    await page.screenshot({ path: `../docs/ui/shots/input-run/C3-sms-inbox-1366.png` });
+    await page.getByRole('button', { name: /₦ only/ }).click();
+    await expect(page.getByRole('button', { name: /₦ and \$/ })).toBeVisible();
+    await expect(page.locator('.wk-money__usd').first()).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: `../docs/ui/shots/input-run/C3-sms-inbox-390.png` });
+
     const other = await browser.newPage({ baseURL: page.url().split('/console')[0] });
     await signUp(other);
     await other.goto('/console');

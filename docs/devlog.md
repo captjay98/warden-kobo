@@ -138,6 +138,8 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 
 **[live] 17 Nov.** Verification run (14.1, 14.2): package suite under `WK_SEED` 1, 424242 and 1999999999, 595 passed and 1 todo each (7,725, 7,654, 7,901 assertions); waybill-safe pest 132 passed; input-run pest 128 passed; Playwright 21 passed. Also written: README (architecture, honesty notes, the Connect your own AI snippets checked against the Kiro and Claude Code docs) and `docs/kiro-writeup.md`. The tracker still said 61 red tests and 33 ticks; it now says what is true.
 
+**[live] 17 Nov.** Found a real gap while screenshotting C3: the ₦/$ toggle flipped its label and did nothing, because no view used the money component. It now adds the fixed-rate dollar line to the console's deal total and to every ledger tape amount (two new tests, red first). One failure I could not explain: a single package run threw 82 unique-constraint errors across the Feature tests, then passed on five reruns (597 passed). I did not find the cause; if it comes back, check for a leftover process holding `wk_package_test`.
+
 **[auto] 16 Nov 03:06 UTC.** 25 commits, tasks ticked 122 of 146 (+37).
 - feat(waybill-safe): list_parks, quote_deal, draft_deal_link on the kit; tick 10B.1. Ran: pest waybill-safe 91 passed, package Arch 46 passed, hooks passed
 - feat(waybill-safe): share_message, cancel_deal_link, explain_deal, get_deal_status, list_my_deals; tick 10B.2. Ran: waybill-safe pest 98 passed, package Arch 46 passed

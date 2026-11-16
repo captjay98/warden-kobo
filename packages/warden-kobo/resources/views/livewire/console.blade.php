@@ -32,6 +32,9 @@
                     <p>No deal yet.</p>
                 @else
                     <p><x-wk::status-chip :kind="in_array($state, ['disputed_pending_resolution'], true) ? 'blocked' : (str_starts_with($state, 'completed') || $state === 'resolved' ? 'done' : 'waiting')" :label="$state" /> <span class="wk-mono">{{ $ref }}</span></p>
+                    @if ($total !== null)
+                        <p>Deal total: <x-wk::money :kobo="$total" /></p>
+                    @endif
                     @if ($deadlineLeft !== null)
                         <p>Deadline ({{ $deadlineKind }}): <span class="wk-mono">{{ $deadlineLeft }}</span></p>
                     @endif

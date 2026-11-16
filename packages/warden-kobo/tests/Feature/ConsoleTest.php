@@ -110,3 +110,23 @@ it('the currency toggle flips the display state and the label says it is a fixed
     $c->assertSee('Fixed display rate: ₦1,400 = $1');
     expect(session('wk.show_usd'))->toBeTrue();
 });
+
+it('shows the deal total in naira, and the fixed-rate dollar line on the console only after the toggle', function () {
+    $w = wkConsoleWorld();
+
+    $c = Livewire::actingAs($w['user'])->test(Console::class);
+    $c->assertSee('Deal total')->assertSee('₦15,500')->assertDontSee('$11.07');
+
+    $c->call('toggleUsd')->assertSee('$11.07')->assertSee('Fixed display rate: ₦1,400 = $1');
+    $c->call('toggleUsd')->assertDontSee('$11.07');
+});
+
+it('puts the dollar line beside each ledger tape amount when the toggle is on', function () {
+    $w = wkConsoleWorld(true);
+
+    $c = Livewire::actingAs($w['user'])->test(Console::class);
+    $off = $c->html();
+    $c->call('toggleUsd');
+
+    expect(substr_count($off, 'wk-money__usd'))->toBe(0)->and(substr_count($c->html(), 'wk-money__usd'))->toBeGreaterThan(1);
+});
