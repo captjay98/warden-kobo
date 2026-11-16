@@ -18,7 +18,7 @@ use WardenKobo\Money\InvalidNairaInputException;
 use WardenKobo\Tests\TestCase;
 use WardenKobo\Warden\Draft;
 
-uses(TestCase::class);
+uses(TestCase::class, \Illuminate\Foundation\Testing\DatabaseMigrations::class);
 
 final class KitCalls
 {
@@ -78,7 +78,10 @@ function kitGateway(): DraftGateway
 
 function kitContext(?DraftGateway $gateway = null): ToolContext
 {
-    return new ToolContext(1, null, null, 'mcp:test', DraftOrigin::Mcp, 'test client', $gateway);
+    // Every invoke() writes an audit row (9B.7), so the context needs a real workspace.
+    $ws = \Illuminate\Support\Facades\DB::table('workspaces')->value('id') ?? \WardenKobo\Tests\Support\LedgerSeed::workspace();
+
+    return new ToolContext((int) $ws, null, null, 'mcp:test', DraftOrigin::Mcp, 'test client', $gateway);
 }
 
 beforeEach(function () {

@@ -9,6 +9,8 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Tool;
+use Throwable;
+use WardenKobo\Mcp\Audit\McpAudit;
 use WardenKobo\Mcp\Context\ToolContext;
 use WardenKobo\Mcp\Context\ToolContextFactory;
 use WardenKobo\Mcp\Input\Field;
@@ -38,18 +40,45 @@ abstract class GuardedTool extends Tool
         return $this->invoke($context, $request->all())->toResponse();
     }
 
-    /** @param array<string, mixed> $arguments */
+    /**
+     * The single entry for MCP and the in-app agent. Every call, refused or crashed included, leaves one audit row,
+     * written in a finally (design 19.6).
+     *
+     * @param array<string, mixed> $arguments
+     */
     final public function invoke(ToolContext $context, array $arguments): ToolResult
     {
+        $started = hrtime(true);
+        $result = null;
+        $outcome = 'error';
+        $errorCode = null;
+
         try {
-            $input = StrictInput::validate($this->fields(), $arguments);
-        } catch (UnknownFieldException|InvalidToolInputException $e) {
-            return ToolResult::error($e->getMessage());
+            try {
+                $input = StrictInput::validate($this->fields(), $arguments);
+            } catch (UnknownFieldException|InvalidToolInputException $e) {
+                $outcome = 'refused';
+                $errorCode = 'invalid_input';
+
+                return $result = ToolResult::error($e->getMessage());
+            }
+
+            $context = $this->offersDraftGateway() ? $context : $context->withoutGateway();
+            $result = $this->run($context, $input);
+            $outcome = $result->isError ? 'refused' : 'ok';
+
+            return $result;
+        } catch (Throwable $e) {
+            $errorCode = (new \ReflectionClass($e))->getShortName();
+
+            throw $e;
+        } finally {
+            McpAudit::record(
+                $context, 'tool', $this->name(), $arguments,
+                $result === null ? null : ($result->isError ? ['error' => $result->message] : $result->data),
+                $outcome, $errorCode, intdiv(hrtime(true) - $started, 1_000_000),
+            );
         }
-
-        $context = $this->offersDraftGateway() ? $context : $context->withoutGateway();
-
-        return $this->run($context, $input);
     }
 
     /** @return array<string, mixed> */

@@ -17,6 +17,7 @@ final class ToolContext
         public readonly DraftOrigin $origin,
         public readonly string $clientLabel,
         private readonly ?DraftGateway $gateway = null,
+        public readonly string $server = '',
     ) {}
 
     public function gateway(): ?DraftGateway
@@ -26,6 +27,6 @@ final class ToolContext
 
     public function withoutGateway(): self
     {
-        return new self($this->workspaceId, $this->userId, $this->tokenId, $this->ability, $this->origin, $this->clientLabel, null);
+        return new self($this->workspaceId, $this->userId, $this->tokenId, $this->ability, $this->origin, $this->clientLabel, null, $this->server);
     }
 }

@@ -17,12 +17,14 @@ final class Refusal
     public static function respond(Request $request, string $stage, int $status, string $message): JsonResponse
     {
         $tokenId = null;
+        $label = null;
         $user = $request->user();
         if ($user !== null && method_exists($user, 'currentAccessToken')) {
             $token = $user->currentAccessToken();
             $tokenId = is_object($token) && method_exists($token, 'getKey') ? $token->getKey() : null;
+            $label = is_object($token) && isset($token->name) ? (string) $token->name : null;
         }
-        Log::warning('mcp request refused', ['stage' => $stage, 'reason' => $message, 'status' => $status, 'token_id' => $tokenId, 'path' => $request->path()]);
+        Log::warning('mcp request refused', ['stage' => $stage, 'reason' => $message, 'status' => $status, 'token_id' => $tokenId, 'client_label' => $label, 'path' => $request->path()]);
 
         return new JsonResponse(['error' => $message], $status);
     }

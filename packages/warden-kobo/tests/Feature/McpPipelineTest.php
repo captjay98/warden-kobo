@@ -173,3 +173,16 @@ it('refuses an oversized body before parsing it, and logs the refusal without th
     expect($out['status'])->toBe(413);
     Log::shouldHaveReceived('warning')->withArgs(fn ($m, $ctx) => $ctx['stage'] === 'body_size' && ! str_contains(json_encode($ctx), 'xxxx'));
 });
+
+it('a refusal after authentication logs the client label and the stage, never the token', function () {
+    $t = ConnectionTokens::issue(wkJudge('a'), 'Labelled AI', 'mcp:other-app')['plain'];
+    $logged = [];
+    Log::listen(function ($e) use (&$logged) {
+        $logged[] = $e->context;
+    });
+
+    wkClient($t)->listTools();
+
+    expect($logged[0]['stage'] ?? null)->toBe('ability')->and($logged[0]['client_label'] ?? null)->toBe('Labelled AI')
+        ->and(json_encode($logged))->not->toContain(explode('|', $t)[1]);
+});
