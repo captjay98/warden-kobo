@@ -33,5 +33,12 @@ return [
         'rate_per_minute' => (int) env('WK_MCP_RATE_PER_MINUTE', 60),
         'max_body_bytes' => (int) env('WK_MCP_MAX_BODY_BYTES', 16384),
         'owner_token_days' => (int) env('WK_MCP_OWNER_TOKEN_DAYS', 30),
+        // Connection for mcp_calls rows; null is the application's default connection.
+        'audit_connection' => null,
+        // The read-only role of design 14, used by the stdio server and the build-time Postgres MCP.
+        'readonly_connection' => 'wk_mcp',
+        'readonly_username' => (string) env('WK_MCP_DB_USERNAME', 'wk_mcp'),
+        'readonly_password' => (string) env('WK_MCP_DB_PASSWORD', ''),
+        'stdio_workspace' => (int) env('WK_MCP_WORKSPACE', 0),
     ],
 ];

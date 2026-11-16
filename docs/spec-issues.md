@@ -72,3 +72,12 @@ Design 19.2 places `ConnectionTokens` under `src/Mcp/Auth/`. The `mcp-draft-only
 named `issue` inside `src/Mcp/**`, because that name issues Release and Reject codes. Issuing a connection token is a
 person's console action and must never be reachable from a tool either, so the class moved to
 `WardenKobo\Auth\ConnectionTokens` (with `WkUser`) and keeps the design's method names. The hook was not changed.
+
+## 9B.11 stdio audit rows and the read-only role
+
+Design 19.15 says the stdio server is audited (`origin = stdio`) and design 14 says it reads through `wk_mcp`, a role with
+`default_transaction_read_only = on`. A read-only role cannot insert audit rows, so the stdio process uses two connections:
+every query runs on `wk_mcp`, and only `McpAudit` writes through the application connection
+(`warden-kobo.mcp.audit_connection`). `DraftOrigin` gained a `stdio` case for those rows; no draft ever has it.
+Local Postgres here uses trust authentication, so the test that proves reads go through the role starts the server under a
+role name that does not exist (a wrong password would not be noticed).

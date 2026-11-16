@@ -66,3 +66,11 @@ it('mcp_calls is append-only: an UPDATE and a DELETE raise', function () {
     expect(fn () => DB::table('mcp_calls')->where('id', $id)->delete())->toThrow(\Illuminate\Database\QueryException::class, 'append-only');
     expect(fn () => DB::table('mcp_calls')->insert(['workspace_id' => $ws, 'origin' => 'web', 'server' => 's', 'kind' => 'tool', 'name' => 'x', 'outcome' => 'ok']))->toThrow(\Illuminate\Database\QueryException::class);
 });
+
+it('every server in McpRegistry registers exactly its reviewed tools and passes every rule', function () {
+    expect(McpRegistry::servers())->toHaveKey('warden');
+
+    foreach (McpRegistry::servers() as $name => $entry) {
+        expect(RegisteredToolsCheck::violations($entry['class']::describeTools(), $entry['tools']))->toBe([], $name);
+    }
+});

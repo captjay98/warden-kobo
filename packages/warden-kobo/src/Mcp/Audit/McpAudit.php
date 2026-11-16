@@ -19,7 +19,8 @@ final class McpAudit
      */
     public static function record(ToolContext $context, string $kind, string $name, array $arguments, ?array $result, string $outcome, ?string $errorCode, int $durationMs): void
     {
-        DB::table('mcp_calls')->insert([
+        // The stdio server reads through the read-only wk_mcp role; its audit rows go through the application connection.
+        DB::connection(config('warden-kobo.mcp.audit_connection'))->table('mcp_calls')->insert([
             'workspace_id' => $context->workspaceId,
             'token_id' => $context->tokenId,
             'origin' => $context->origin->value === 'app' ? 'app_agent' : $context->origin->value,

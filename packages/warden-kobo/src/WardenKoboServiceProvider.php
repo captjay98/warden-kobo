@@ -10,12 +10,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use WardenKobo\Clock\SystemClock;
+use WardenKobo\Console\McpRoleCommand;
 use WardenKobo\Console\OwnerCommand;
+use WardenKobo\Console\StdioMcpCommand;
 use WardenKobo\Console\SweepCommand;
 use WardenKobo\Escrow\DeadlineSweeper;
 use WardenKobo\Mcp\Context\TokenToolContextFactory;
 use WardenKobo\Mcp\Context\ToolContextFactory;
 use WardenKobo\Mcp\Http\Pipeline;
+use WardenKobo\Mcp\Servers\WardenStdioServer;
 use WardenKobo\Warden\PayoutAccountResolver;
 use WardenKobo\Workspace\JudgeSignup;
 
@@ -24,6 +27,19 @@ final class WardenKoboServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/warden-kobo.php', 'warden-kobo');
+
+        // The read-only connection (design 14): the default connection's settings under the wk_mcp role.
+        $this->app->booted(function (): void {
+            $config = $this->app['config'];
+            $name = (string) $config->get('warden-kobo.mcp.readonly_connection', 'wk_mcp');
+            if ($config->get("database.connections.{$name}") === null) {
+                $base = (array) $config->get('database.connections.'.$config->get('database.default'), []);
+                $config->set("database.connections.{$name}", array_replace($base, [
+                    'username' => $config->get('warden-kobo.mcp.readonly_username'),
+                    'password' => $config->get('warden-kobo.mcp.readonly_password'),
+                ]));
+            }
+        });
 
         // Tokens only: no cookie or session ever authenticates an MCP call (R20.13).
         $this->app['config']->set('sanctum.stateful', []);
@@ -47,6 +63,9 @@ final class WardenKoboServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/webhooks.php');
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/judge.php');
 
+        // The reviewed list (design 19.10c). Each app registers its own server beside this one.
+        WardenStdioServer::registerAs('warden', WardenStdioServer::REVIEWED_TOOLS);
+
         // Stage 5 of the MCP pipeline (design 19.6): per token, per minute.
         RateLimiter::for(Pipeline::RATE_LIMITER, function (Request $request): Limit {
             $token = $request->user()?->currentAccessToken();
@@ -56,7 +75,7 @@ final class WardenKoboServiceProvider extends ServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SweepCommand::class, OwnerCommand::class]);
+            $this->commands([SweepCommand::class, OwnerCommand::class, McpRoleCommand::class, StdioMcpCommand::class]);
         }
         $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('warden:sweep')->everyMinute());
     }
