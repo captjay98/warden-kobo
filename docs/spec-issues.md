@@ -175,3 +175,28 @@ New mock ids: WaybillSafe L1, S2-S5, V6 (My deals), V7 (My drivers), D5 (accept 
 ## 16B.1 Read routes for the sweep lint
 
 `PartyRouteMatrix::routesWithoutSweep` takes route-name prefixes. Each app lists its own deal-showing GET routes (`deals.`, `console`, `proofs.` in WaybillSafe; `orders.`, `console`, `chat`, `proofs.` in InputRun) and fails if any lacks `SweepOnRead`. The package's signed-in account routes (verify, profile; the inbox and My deals routes arrive with 17.x) carry it too.
+
+## 17.1 `PayoutAccountResolver` binding needed before 17.3
+
+The member release path (17.1's "re-run through members") reads `user:{id}` payees, so the app resolver has to be `MemberPayoutAccountResolver` wrapping the sandbox `PayoutAccounts` from 17.1, not 17.3. Done in 17.1; 17.3 keeps its profile screen and swap test. `RolesAndConfigTest` now asserts the wrapper.
+
+## 17.1 Approver ref in sandbox approvals
+
+Routing the sandbox's approve through `PartyGate` (needed to remove the baseline entries) records `approver_ref = user:{judge id}` instead of `buyer:ws{n}`. The payload and its hash are unchanged. `DealApprovalTest` was updated to the new ref.
+
+## 17.2 "The live seeder adds the parks"
+
+WaybillSafe's parks are a static list in `config/parks.php` that both the sandbox and the live workspace read, so there is no row for a seeder to add. No `LiveSeeder` was written; `warden:live` has no seeder hook in the package either. A park grant scope is the config key (`jibowu`, `kawo`, ...), documented in the README.
+
+## 17.2 Sample staff accounts
+
+R28.7's sample staff are created by the deploy script of 10.6f, which is not part of this task. The grant mechanics they use are tested here (park staff, destination staff, resolver).
+
+## 17.4 `auth.providers.users.model` was the app's own User, so a real session was not a member
+
+The package's design note says an app may point the auth provider at `WkUser`; both apps left it at `App\Models\User`. Tests use `actingAs(WkUser)` so they never noticed, but in a browser `auth()->user()` was an `App\Models\User`, and every `instanceof WkUser` check (PartyGate callers, My deals, the nav) failed with a 404. Found by the 17.4 Playwright run. WaybillSafe's `config/auth.php` now defaults to `WkUser` (test added). InputRun still has the old default: task 18.1 must make the same change.
+
+## 17.4 V7 "My drivers" route fields and the claim screen
+
+The V7 mock draws From and To park fields on the invite form. The design (20.5, decided 17 Nov 2026) makes a driver a standing contact of the vendor with no route, so the built screen has only the phone number. B6's "Claim this deal" interstitial is not built either: opening the link claims it at once (design 20.5), and the screen shows only the used, expired and mismatch refusals. `CarrierLinks::pendingFrom` and `CarrierLinks::cancel` were added to the package so V7 can list and cancel open invites without the app touching `wk_invites`.
+

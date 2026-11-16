@@ -19,7 +19,8 @@ class AppServiceProvider extends ServiceProvider
         }
         // Warden re-checks the live payout accounts of a deal through this at execute time (design 5.3).
         $this->app->bind(\WardenKobo\Workspace\SampleDealSeeder::class, \App\Escrow\SandboxAccountsSeeder::class);
-        $this->app->singleton(\WardenKobo\Warden\PayoutAccountResolver::class, \App\Escrow\PayoutAccounts::class);
+        // A member's payee ref is `user:{id}` (read from their saved account); the sandbox's seeded refs keep the app's own table (design 20.3).
+        $this->app->singleton(\WardenKobo\Warden\PayoutAccountResolver::class, fn () => new \WardenKobo\Accounts\MemberPayoutAccountResolver(new \App\Escrow\PayoutAccounts()));
     }
 
     /**
@@ -28,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // S1 (judge sign-up and sign-in) is drawn in the waybill look; the package only supplies the form.
+        config(['warden-kobo.accounts.layout' => 'layouts.account']);
         config(['warden-kobo.judge.layout' => 'layouts.judge', 'warden-kobo.judge.home' => '/console', 'warden-kobo.console.layout' => 'layouts.console']);
         config(['warden-kobo.console.roles' => $this->consoleRoles()]);
         config(['warden-kobo.console.new_deal_route' => 'deals.create']);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\FindsDeal;
 use Carbon\CarbonImmutable;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -27,29 +28,32 @@ use WardenKobo\Workspace\Engine;
 #[Layout('layouts.app')]
 final class DealApproval extends Component implements NextStep
 {
+    use FindsDeal;
+
+    /** The sandbox link `/d/{token}` opens it by token (a judge); a member opens it by ref after claiming the link (R23). */
     #[Locked]
-    public string $token;
+    public string $ref = '';
 
     #[Locked]
     public string $shownHash = '';
 
     public ?string $error = null;
 
-    public function mount(string $token, Engine $engine): void
+    public function mount(Engine $engine, ?string $token = null, ?string $ref = null): void
     {
-        $draft = $engine->warden()->draftByToken($token);
+        $draft = $token !== null ? $engine->warden()->draftByToken($token) : ($ref !== null ? $engine->warden()->draftByRef($ref) : null);
         abort_if($draft === null, 404);
-        $this->token = $token;
+        $this->ref = (string) $draft->ref;
+        $this->draftOrFail($engine);
         $this->shownHash = $draft->payloadHash;
     }
 
     public function approve(Engine $engine): void
     {
         $this->error = null;
-        $draft = $engine->warden()->draftByToken($this->token);
-        abort_if($draft === null, 404);
+        $draft = $this->draftOrFail($engine);
         try {
-            $engine->warden()->approve($draft, $this->shownHash, (string) ($draft->payload['parties']['approver'] ?? 'buyer'));
+            $this->gate()->approve($this->actor(), $draft, $this->shownHash);
         } catch (PayloadHashMismatchException) {
             $this->error = 'These terms changed after you opened them, so nothing was paid. Ask the vendor for a new link.';
         } catch (DraftNotOpenException) {
@@ -70,8 +74,7 @@ final class DealApproval extends Component implements NextStep
 
     public function render(Engine $engine): View
     {
-        $draft = $engine->warden()->draftByToken($this->token);
-        abort_if($draft === null, 404);
+        $draft = $this->draftOrFail($engine);
         $status = $this->status($engine);
         $payload = $draft->payload;
 
@@ -91,8 +94,6 @@ final class DealApproval extends Component implements NextStep
     /** @return array<string, mixed>|null */
     private function status(Engine $engine): ?array
     {
-        $draft = $engine->warden()->draftByToken($this->token);
-
-        return $draft === null ? null : DealStatusQuery::forRef($engine->workspaceId(), (string) $draft->ref, 'buyer');
+        return DealStatusQuery::forRef($engine->workspaceId(), $this->ref, 'buyer');
     }
 }

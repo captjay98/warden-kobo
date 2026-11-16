@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Escrow;
 
 use App\Deals\DealDrafting;
+use WardenKobo\Auth\WkUser;
 use WardenKobo\Mcp\Context\DraftOrigin;
+use WardenKobo\Parties\PartyGate;
 use WardenKobo\Workspace\CurrentWorkspace;
 use WardenKobo\Workspace\Engine;
 use WardenKobo\Workspace\JudgeLimits;
@@ -35,7 +37,10 @@ final class SandboxAccountsSeeder implements SampleDealSeeder
                 'item' => 'Sample parcel', 'price_naira' => '150000', 'carrier_fee_naira' => '5000',
                 'origin' => 'jibowu', 'destination' => 'kawo',
             ], DraftOrigin::App);
-            app(Engine::class)->warden()->approve($draft, $draft->payloadHash, (string) $draft->payload['parties']['approver']);
+            $judge = WkUser::query()->where('workspace_id', $workspaceId)->where('kind', 'judge')->orderBy('id')->first();
+            if ($judge !== null) {
+                app(PartyGate::class)->approve($judge, $draft, $draft->payloadHash);
+            }
         } finally {
             $previous === null ? CurrentWorkspace::clear() : CurrentWorkspace::set($previous);
         }

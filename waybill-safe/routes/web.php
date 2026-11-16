@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\ProofPhotoController;
+use App\Http\Middleware\BuyerLink;
 use App\Livewire\ArrivalPanel;
 use App\Livewire\CodeEntryPanel;
 use App\Livewire\CreateDeal;
@@ -13,18 +14,43 @@ use App\Livewire\SellerCollection;
 use App\Livewire\DispatchProof;
 use App\Livewire\DealApproval;
 use App\Livewire\DealTracking;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Livewire\DealsPage;
+use App\Livewire\DriversPage;
+use App\Livewire\MessagesPage;
+use WardenKobo\Http\Middleware\RequireSignedIn;
 use WardenKobo\Livewire\Console;
 use WardenKobo\Http\Middleware\SweepOnRead;
 use WardenKobo\Http\Middleware\WorkspaceFromSession;
 
-Route::view('/', 'home')->name('home');
+// The landing page for a visitor; a member goes to My deals and a judge to the console (R26.1 to R26.3).
+Route::get('/', function (Request $request) {
+    $kind = $request->user()?->kind;
+
+    return match ($kind) {
+        'member' => redirect('/deals'),
+        'judge', 'owner' => redirect('/console'),
+        default => view('home'),
+    };
+})->middleware('web')->name('home');
+
+// The buyer link: a member claims it, a judge opens it in the sandbox (R23). It handles its own sign-in redirect.
+Route::get('/d/{token}', DealApproval::class)->middleware([BuyerLink::class, WorkspaceFromSession::class, SweepOnRead::class])->name('deals.show');
 
 // Deadlines that passed are applied before any of these renders (sweep-on-read, R27.1). Every deal screen belongs to the signed-in judge's workspace (R16.1).
+// A member's own pages send a signed-out visitor to member sign-in.
+Route::middleware([RequireSignedIn::class, WorkspaceFromSession::class, SweepOnRead::class])->group(function () {
+    Route::get('/deals', DealsPage::class)->name('deals.index');
+    Route::get('/inbox', MessagesPage::class)->name('inbox');
+    Route::get('/drivers', DriversPage::class)->name('drivers');
+});
+
 Route::middleware([WorkspaceFromSession::class, SweepOnRead::class])->group(function () {
+
     Route::get('/console', Console::class)->name('console');
     Route::get('/deals/new', CreateDeal::class)->name('deals.create');
-    Route::get('/d/{token}', DealApproval::class)->name('deals.show');
+    Route::get('/deals/{ref}/pay', DealApproval::class)->name('deals.pay');
     Route::get('/deals/{ref}/dispatch', DispatchProof::class)->name('deals.dispatch');
     Route::get('/deals/{ref}/arrival', ArrivalPanel::class)->name('deals.arrival');
     Route::get('/deals/{ref}/parcel', ParcelArrived::class)->name('deals.parcel');

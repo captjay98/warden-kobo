@@ -59,6 +59,35 @@ final class CarrierLinks
         });
     }
 
+    /**
+     * The seller's carrier invites that can still be accepted, for the "My drivers" list.
+     *
+     * @return list<object{id: int, phone: string, expires_at: string}>
+     */
+    public function pendingFrom(int $sellerId): array
+    {
+        $now = Clocks::base()->now()->toIso8601String();
+
+        return DB::table('wk_invites')->where('kind', 'carrier')->where('issuer_user_id', $sellerId)->whereNull('used_at')->whereNull('revoked_at')
+            ->where('expires_at', '>', $now)->orderBy('id')->get(['id', 'phone', 'expires_at'])
+            ->map(fn ($r): object => (object) ['id' => (int) $r->id, 'phone' => (string) $r->phone, 'expires_at' => (string) $r->expires_at])->all();
+    }
+
+    /** The seller withdraws an invite that is still open. @throws InviteRefusedException */
+    public function cancel(WkUser $seller, int $inviteId): void
+    {
+        DB::transaction(function () use ($seller, $inviteId): void {
+            $invite = DB::table('wk_invites')->where('id', $inviteId)->where('kind', 'carrier')->where('issuer_user_id', $seller->id)->lockForUpdate()->first();
+            if ($invite === null) {
+                throw new InviteRefusedException('unknown');
+            }
+            if ($invite->used_at !== null) {
+                throw new InviteRefusedException('used');
+            }
+            DB::table('wk_invites')->where('id', $invite->id)->whereNull('revoked_at')->update(['revoked_at' => Clocks::base()->now()->toIso8601String()]);
+        });
+    }
+
     public function isLinked(int $sellerId, int $carrierId): bool
     {
         return DB::table('wk_carrier_links')->where('seller_user_id', $sellerId)->where('carrier_user_id', $carrierId)->exists();

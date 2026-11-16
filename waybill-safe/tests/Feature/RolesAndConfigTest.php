@@ -41,10 +41,10 @@ it('binds the app resolver, which reads the live payout account of the deal\'s s
     $draft = $warden->draft(['total_minor' => 100, 'parties' => ['seller' => 'vendor:1', 'carrier' => 'driver:1', 'approver' => 'buyer:1']], 'p');
     $deal = $warden->approve($draft, $draft->payloadHash, 'a');
     $resolver = app(PayoutAccountResolver::class);
+    expect($resolver)->toBeInstanceOf(\WardenKobo\Accounts\MemberPayoutAccountResolver::class);
 
     $seller = $resolver->fingerprint((string) $deal->id, 'seller');
-    expect($resolver)->toBeInstanceOf(PayoutAccounts::class)
-        ->and($seller)->toBe(PayoutAccounts::fingerprintOf('GTBank', '0123456789'))
+    expect($seller)->toBe(PayoutAccounts::fingerprintOf('GTBank', '0123456789'))
         ->and($resolver->fingerprint((string) $deal->id, 'carrier'))->toBe(PayoutAccounts::fingerprintOf('Opay', '8012345678'));
 
     PayoutAccounts::store($ws->id, 'vendor:1', 'GTBank', '9999999999');
@@ -55,4 +55,32 @@ it('binds the app resolver, which reads the live payout account of the deal\'s s
 
 it('every view label that names a role comes from config/roles.php', function () {
     expect(array_keys(config('roles')))->toBe(['proposer', 'approver', 'buyer', 'seller', 'carrier', 'origin', 'destination', 'resolver']);
+});
+
+// 17.1 (R22.5, design 20.1): each role says how it is filled and which screen it opens; the package reads neither.
+it('declares how each role is filled: vendor and buyer self-serve, driver invited, park staff and resolver owner-assigned', function () {
+    $modes = array_map(fn (array $role): string => $role['mode'], config('roles'));
+
+    expect($modes)->toBe([
+        'proposer' => 'self_serve', 'approver' => 'self_serve', 'buyer' => 'self_serve', 'seller' => 'self_serve',
+        'carrier' => 'invited', 'origin' => 'owner', 'destination' => 'owner', 'resolver' => 'owner',
+    ]);
+});
+
+it('names a route for the screen of each role and state, and every route exists', function () {
+    foreach (config('roles') as $role => $entry) {
+        expect($entry['screen'])->toHaveKey('default');
+        foreach ($entry['screen'] as $state => $route) {
+            expect(\Illuminate\Support\Facades\Route::has($route))->toBeTrue("{$role}/{$state} names missing route {$route}");
+        }
+    }
+});
+
+it('resolves the screen of a role for a deal state, falling back to its default', function () {
+    expect(\App\Support\RoleScreens::route('buyer', 'drafted'))->toBe('deals.pay')
+        ->and(\App\Support\RoleScreens::route('buyer', 'arrived'))->toBe('deals.parcel')
+        ->and(\App\Support\RoleScreens::route('buyer', 'funded'))->toBe('deals.track')
+        ->and(\App\Support\RoleScreens::route('seller', 'funded'))->toBe('deals.dispatch')
+        ->and(\App\Support\RoleScreens::route('carrier', 'arrived'))->toBe('deals.code')
+        ->and(\App\Support\RoleScreens::route('resolver', 'disputed_pending_resolution'))->toBe('deals.resolve');
 });

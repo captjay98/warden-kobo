@@ -5,7 +5,17 @@ declare(strict_types=1);
 namespace App\Deals;
 
 use App\Escrow\PayoutAccounts;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
+use WardenKobo\Accounts\PayoutAccountStore;
+use WardenKobo\Auth\WkUser;
+use WardenKobo\Invites\CarrierLinks;
+use WardenKobo\Invites\Invites;
+use WardenKobo\Members\MemberLimitException;
+use WardenKobo\Members\MemberLimits;
+use WardenKobo\Parties\Parties;
+use WardenKobo\Parties\PartyRefusedException;
 use WardenKobo\Escrow\PayoutPlanner;
 use WardenKobo\Escrow\PlainWords;
 use WardenKobo\Mcp\Context\DraftOrigin;
@@ -31,20 +41,48 @@ final class DealDrafting
      *
      * @throws InvalidArgumentException with a message for the vendor
      */
-    public function quote(array $input): array
+    public function quote(array $input, ?WkUser $member = null): array
     {
-        $payload = Warden::previewPayload($this->terms($input));
+        $payload = Warden::previewPayload($this->terms($input, $member));
         $plan = PayoutPlanner::projectDraft($payload, 'release');
 
         return ['payload' => $payload, 'seller_receives_minor' => array_sum(PlainWords::legsFor($plan, 'seller'))];
     }
 
     /** @param array<string, mixed> $input */
-    public function draft(array $input, DraftOrigin $origin, ?string $originLabel = null, ?int $tokenId = null): Draft
+    public function draft(array $input, DraftOrigin $origin, ?string $originLabel = null, ?int $tokenId = null, ?WkUser $member = null): Draft
     {
-        $payload = $this->quote($input)['payload'];
+        if ($member === null) {
+            $payload = $this->quote($input)['payload'];
 
-        return $this->engine->warden()->draft($payload, $payload['parties']['proposer'], $origin, $originLabel, $tokenId);
+            return $this->engine->warden()->draft($payload, $payload['parties']['proposer'], $origin, $originLabel, $tokenId);
+        }
+
+        // A member's deal (R22, R23): the vendor is proposer and seller, the carrier is one of the vendor's accepted drivers, and the
+        // buyer is whoever claims the link (the payload does not name them, so a claim never changes the hash).
+        $payload = $this->quote($input, $member)['payload'];
+        try {
+            $limits = app(MemberLimits::class);
+            $limits->assertCanDraft($member);
+            $limits->assertCanCreateDeal($member);
+        } catch (MemberLimitException) {
+            throw new InvalidArgumentException('You have reached the limit of open deals. Finish or cancel one first.');
+        }
+
+        return DB::transaction(function () use ($payload, $member, $origin, $originLabel, $tokenId): Draft {
+            $draft = $this->engine->warden()->draft($payload, $payload['parties']['proposer'], $origin, $originLabel, $tokenId);
+            $parties = app(Parties::class);
+            try {
+                $parties->add($draft, 'proposer', $member, $member);
+                $parties->add($draft, 'seller', $member, $member);
+                $parties->add($draft, 'carrier', WkUser::query()->findOrFail((int) substr((string) $payload['parties']['carrier'], 5)), $member);
+            } catch (PartyRefusedException $e) {
+                throw new InvalidArgumentException($this->partyMessage($e->reason));
+            }
+            app(Invites::class)->issueBuyerLink($draft, $member);
+
+            return $draft;
+        });
     }
 
     /** The same draft through the MCP door's gateway: same terms, same payload, same hash (R20.19). @param array<string, mixed> $input */
@@ -57,7 +95,7 @@ final class DealDrafting
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
-    private function terms(array $input): array
+    private function terms(array $input, ?WkUser $member = null): array
     {
         $item = trim((string) preg_replace('/[\x00-\x1F\x7F]/u', ' ', (string) ($input['item'] ?? '')));
         if ($item === '' || mb_strlen($item) > 120) {
@@ -78,6 +116,10 @@ final class DealDrafting
             throw new InvalidArgumentException('The price and the driver fee must both be more than ₦0.');
         }
 
+        if ($member !== null) {
+            return $this->memberTerms($member, $input, $item, $origin, $destination, $price, $fee);
+        }
+
         $ws = $this->engine->workspaceId();
         $seller = "seller:ws{$ws}";
         $carrier = "carrier:ws{$ws}";
@@ -93,6 +135,52 @@ final class DealDrafting
                 'carrier' => (string) (PayoutAccounts::forParty($ws, $carrier)->fingerprint ?? 'none'),
             ],
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    private function memberTerms(WkUser $member, array $input, string $item, string $origin, string $destination, int $price, int $fee): array
+    {
+        if (! Gate::forUser($member)->allows('verified-member')) {
+            throw new InvalidArgumentException('Verify your phone number before you make a deal.');
+        }
+        $accounts = app(PayoutAccountStore::class);
+        if (! $accounts->has($member->id)) {
+            throw new InvalidArgumentException('Save your payout account in your profile before you make a deal, so the buyer\'s money can reach you.');
+        }
+        $links = app(CarrierLinks::class);
+        $wanted = (string) ($input['driver'] ?? '');
+        $driverId = $wanted !== '' ? (int) $wanted : $links->defaultFor($member->id);
+        if ($driverId === null || $driverId === 0) {
+            throw new InvalidArgumentException('Choose one of your drivers. Add a driver by phone first if you have none; they must accept before you can name them.');
+        }
+        if (! $links->isLinked($member->id, $driverId)) {
+            throw new InvalidArgumentException('That driver has not accepted your invite yet, so you cannot name them on a deal.');
+        }
+        if (! $accounts->has($driverId)) {
+            throw new InvalidArgumentException('That driver has not saved a payout account yet.');
+        }
+
+        return [
+            'parties' => ['approver' => 'party:buyer', 'proposer' => "user:{$member->id}", 'seller' => "user:{$member->id}", 'carrier' => "user:{$driverId}"],
+            'locations' => ['origin' => $origin, 'destination' => $destination],
+            'item' => ['description' => $item, 'amount_minor' => $price],
+            'carrier_fee_minor' => $fee,
+            'fee_bps' => (int) config('escrow.fee_bps'),
+            'payout_accounts' => ['seller' => $accounts->fingerprintFor($member->id), 'carrier' => $accounts->fingerprintFor($driverId)],
+        ];
+    }
+
+    private function partyMessage(string $reason): string
+    {
+        return match ($reason) {
+            'no_payout_account' => 'Save your payout account in your profile first.',
+            'not_a_linked_carrier' => 'That driver has not accepted your invite yet, so you cannot name them on a deal.',
+            'unverified' => 'Verify your phone number before you make a deal.',
+            default => 'This deal could not be made. Check the driver and try again.',
+        };
     }
 
     private function naira(mixed $text, string $what): int

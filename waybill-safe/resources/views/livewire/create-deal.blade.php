@@ -33,6 +33,28 @@
                 </select>
             </div>
 
+            @if ($isMember)
+                <div class="wb-field">
+                    <label for="driver">{{ \App\Support\RoleLabel::for('carrier') }}</label>
+                    <select id="driver" wire:model.live="driver">
+                        <option value="">{{ count($drivers) === 0 ? 'No accepted drivers yet' : 'Your default driver' }}</option>
+                        @foreach ($drivers as $d)
+                            <option value="{{ $d->id }}">{{ $d->name }}{{ $d->is_default ? ' (default)' : '' }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <fieldset class="wb-field">
+                    <legend>Add a driver by phone</legend>
+                    <label for="driver_phone">Their phone number</label>
+                    <input id="driver_phone" class="wk-mono" type="tel" inputmode="tel" wire:model="driver_phone" autocomplete="off">
+                    <button type="button" class="wb-button wb-button--secondary" wire:click="addDriver">Send invite</button>
+                    @if ($notice !== null)
+                        <p class="wb-muted" role="status">{{ $notice }}</p>
+                    @endif
+                    <p class="wb-muted">A driver can be named on a deal only after they accept your invite in their inbox.</p>
+                </fieldset>
+            @endif
+
             @if ($plan !== null)
                 <section class="wb-ticket" aria-label="Where the money goes">
                     <div class="wb-ticket__head"><span class="wb-ticket__title">Where the money goes</span></div>

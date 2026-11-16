@@ -62,7 +62,7 @@ final class SellerCollection extends Component
     {
         $deal = $this->dealOrFail($engine);
         try {
-            $engine->escrow()->apply($deal->id, $event, 'seller', "{$event->value}:{$deal->id}");
+            $this->gate()->apply($this->actor(), $deal, $event, "{$event->value}:{$deal->id}");
             $this->done = $label;
         } catch (IllegalTransitionException) {
             $this->error = 'This can only be done while the parcel waits at the origin park.';

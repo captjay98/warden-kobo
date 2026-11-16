@@ -15,14 +15,10 @@ const WK_DIRECT_ENGINE_PATTERN = '/(?:\bescrow\(\)\s*->|\bEscrow\s*::|\bwarden\(
 const WK_ROLE_FROM_REQUEST_PATTERN = '/(?:request\(\)|\$request)\s*->\s*(?:input|get|query|post|string|header)\s*\(\s*[\'"](?:role|actor_role|actor|x-role)[\'"]|request\(\s*[\'"](?:role|actor_role|actor)[\'"]/i';
 
 /**
- * Files that still call the engine directly, until tasks 17.1 and 18.1 route every action through PartyGate. This is a ratchet:
+ * Files that still call the engine directly, until task 18.1 routes (17.1 removed WaybillSafe's) every action through PartyGate. This is a ratchet:
  * a new file may not be added, and an entry that no longer calls the engine must be removed.
  */
 const WK_DIRECT_ENGINE_BASELINE = [
-    'waybill-safe/app/Deals/BreakItDemo.php', 'waybill-safe/app/Livewire/DealApproval.php', 'waybill-safe/app/Livewire/DealTracking.php',
-    'waybill-safe/app/Livewire/ResolverPanel.php', 'waybill-safe/app/Livewire/SellerCollection.php', 'waybill-safe/app/Livewire/OriginReturn.php',
-    'waybill-safe/app/Livewire/DispatchProof.php', 'waybill-safe/app/Livewire/ArrivalPanel.php', 'waybill-safe/app/Livewire/ParcelArrived.php',
-    'waybill-safe/app/Escrow/SandboxAccountsSeeder.php',
     'input-run/app/Catalog/SampleSeeder.php', 'input-run/app/Deals/BreakItDemo.php', 'input-run/app/Deals/OrderDrafting.php',
     'input-run/app/Livewire/FarmGate.php', 'input-run/app/Livewire/OrderApproval.php', 'input-run/app/Livewire/DepotReturn.php',
     'input-run/app/Livewire/HaulageJob.php', 'input-run/app/Livewire/OrderTracking.php', 'input-run/app/Livewire/ArbiterPanel.php',

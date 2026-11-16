@@ -207,3 +207,28 @@ p { margin: 0; }
 .wk-inbox__new { display: inline-flex; align-items: center; gap: var(--wb-s1); font-weight: 600; color: var(--wk-ink); }
 .wk-inbox__body { margin: 0; }
 .wk-note { font-size: var(--wb-t-sm); color: var(--wk-muted); }
+
+/* Member navigation, landing, tabs (17A.1): the mock's nav, tabs3 and steps, drawn with this app's tokens. */
+.wb-nav { display: flex; gap: var(--wb-s1); padding: 0 var(--wb-s3); background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); overflow-x: auto; }
+.wb-nav a { display: inline-flex; align-items: center; gap: var(--wb-s1); min-height: var(--wb-tap); padding: 0 var(--wb-s3); color: var(--wk-ink); text-decoration: none; font-size: var(--wb-t-sm); font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; }
+.wb-nav a[aria-current="page"] { border-bottom-color: var(--wk-brand); }
+.wb-nav .wk-icon, .wb-nav svg { width: 18px; height: 18px; }
+.wb-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--wb-s1); }
+.wb-tab { min-height: var(--wb-tap); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); background: var(--wk-surface); color: var(--wk-ink); font: inherit; font-weight: 600; }
+.wb-tab[aria-current="true"] { background: var(--wk-ink); color: var(--wk-surface); }
+.wb-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: var(--wb-s2); }
+.wb-steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: var(--wb-s3); align-items: start; padding: var(--wb-s3); background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); }
+.wb-steps li::before { content: counter(step); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px; background: var(--wk-brand); color: var(--wk-ink); font-weight: 700; font-family: var(--wk-font-mono); }
+.wb-actions { display: grid; gap: var(--wb-s2); }
+.wb-center { text-align: center; }
+.wb-ticket__stub { display: flex; justify-content: space-between; gap: var(--wb-s3); padding: var(--wb-s2) var(--wb-s4); border-top: 2px dashed var(--wk-line); font-size: var(--wb-t-xs); color: var(--wk-muted); text-transform: uppercase; letter-spacing: .04em; }
+
+/* Account forms from the package (sign-up, sign-in, verify, profile): 56px controls, tokens only (17A.1). */
+.wk-account h1, .wk-account h2 { margin: 0 0 var(--wb-s2); }
+.wk-form { display: grid; gap: var(--wb-s2); }
+.wk-form label { font-weight: 600; }
+.wk-form input { box-sizing: border-box; width: 100%; min-height: var(--wb-tap); padding: 0 var(--wb-s3); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); background: var(--wk-surface); color: var(--wk-ink); font: inherit; }
+.wk-form button, .wk-button { min-height: var(--wb-tap); padding: 0 var(--wb-s4); }
+.wk-error { margin: 0; color: var(--wk-danger); font-weight: 600; }
+.wk-deal-row__title { display: inline-flex; align-items: center; min-height: var(--wb-tap); }
+.wk-account a, .wk-account button { min-height: var(--wb-tap); }

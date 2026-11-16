@@ -30,6 +30,7 @@ final class ParcelArrived extends Component
     {
         $this->ref = $ref;
         $this->dealOrFail($engine);
+        $this->requireRole($engine, 'buyer');
     }
 
     public ?string $disputed = null;
@@ -39,7 +40,7 @@ final class ParcelArrived extends Component
     {
         $deal = $this->dealOrFail($engine);
         try {
-            $engine->escrow()->apply($deal->id, \WardenKobo\Escrow\EscrowEvent::Dispute, 'buyer', "dispute:{$deal->id}");
+            $this->gate()->apply($this->actor(), $deal, \WardenKobo\Escrow\EscrowEvent::Dispute, "dispute:{$deal->id}");
             $this->disputed = 'A person will decide. The clocks are stopped and the money stays held.';
         } catch (\WardenKobo\Escrow\IllegalTransitionException) {
             $this->disputed = 'A dispute can only be opened while the parcel waits at the park.';

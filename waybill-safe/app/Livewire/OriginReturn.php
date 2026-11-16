@@ -36,7 +36,7 @@ final class OriginReturn extends Component
     {
         $deal = $this->dealOrFail($engine);
         try {
-            $engine->escrow()->apply($deal->id, EscrowEvent::ReturnLogged, 'origin', "return:{$deal->id}");
+            $this->gate()->apply($this->actor(), $deal, EscrowEvent::ReturnLogged, "return:{$deal->id}");
             $this->logged = true;
         } catch (IllegalTransitionException) {
             $this->error = 'Only a rejected parcel on its way back can be logged here.';

@@ -45,7 +45,7 @@ it('approving funds the hold with 15,500,000 kobo and moves to funded', function
 
     expect(DB::table('escrow_deals')->value('state'))->toBe('funded')
         ->and((int) DB::table('kobo_holds')->value('placed_minor'))->toBe(15_500_000)
-        ->and(DB::table('warden_approvals')->value('approver_ref'))->toBe("buyer:ws{$judge->workspace_id}");
+        ->and(DB::table('warden_approvals')->value('approver_ref'))->toBe("user:{$judge->id}");
 });
 
 it('refuses a payload changed before approval and funds nothing', function () {

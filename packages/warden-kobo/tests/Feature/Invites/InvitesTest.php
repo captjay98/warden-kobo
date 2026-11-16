@@ -249,3 +249,21 @@ it('canary: a buyer link never reaches a log line, an audit row, an event, a par
     expect($dump)->not->toContain($token)->not->toContain($new)
         ->and(Redactor::scrub("https://app.test/d/{$new}"))->not->toContain($new);
 });
+
+// 17.4 (design 20.7): the seller's "My drivers" list shows invites still open and lets the seller cancel one.
+it('lists a seller\'s open carrier invites and lets only that seller cancel one, which the driver then no longer sees', function () {
+    $stranger = PartyWorld::member('Stranger');
+    $newcomer = PartyWorld::member('Newcomer');
+    $id = $this->links->invite($this->seller, PhoneNumber::parse((string) $newcomer->phone));
+
+    $open = $this->links->pendingFrom($this->seller->id);
+    expect($open)->toHaveCount(1)->and($open[0]->id)->toBe($id)->and($open[0]->phone)->toBe($newcomer->phone)
+        ->and($this->links->pendingFrom($stranger->id))->toBe([]);
+
+    expect(fn () => $this->links->cancel($stranger, $id))->toThrow(InviteRefusedException::class);
+    expect($this->invites->pendingFor($newcomer))->toHaveCount(1);
+
+    $this->links->cancel($this->seller, $id);
+    expect($this->links->pendingFrom($this->seller->id))->toBe([])->and($this->invites->pendingFor($newcomer))->toBe([]);
+    expect(fn () => $this->invites->acceptCarrier($newcomer, $id))->toThrow(InviteRefusedException::class);
+});

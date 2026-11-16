@@ -194,6 +194,9 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 16 Nov 15:27 UTC.** 1 commit, tasks ticked 148 of 179 (+3).
 - feat(accounts-ui): account screens in mocks, package components, app skins, P6 with sweep-on-read; tick 16A.1, 16A.2, 16B.1. Ran: package pest 773 passed, waybill-safe 139, input-run 135, hooks pass
 
+**[auto] 16 Nov 15:37 UTC.** 1 commit, tasks ticked 148 of 179.
+- docs: README sweep-on-read note; devlog and session logs
+
 ## Next
 
 - Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).

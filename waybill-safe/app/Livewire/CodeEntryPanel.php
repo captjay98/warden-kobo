@@ -51,7 +51,7 @@ final class CodeEntryPanel extends Component
         $this->notice = null;
 
         try {
-            $result = $engine->codeEntry()->enter($deal->id, $code, 'code:'.$deal->id.':'.bin2hex(random_bytes(8)));
+            $result = $this->gate()->enterCode($this->actor(), $deal, $code, 'code:'.$deal->id.':'.bin2hex(random_bytes(8)));
             $this->outcome = ($result['event'] ?? '') === 'release' ? 'Released' : 'Rejected';
         } catch (InvalidCodeException $e) {
             $this->notice = $e->attemptsLeft > 0
