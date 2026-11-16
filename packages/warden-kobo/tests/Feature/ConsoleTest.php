@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Livewire\Livewire;
+use WardenKobo\Auth\WkUser;
+use WardenKobo\Clock\FakeClock;
+use WardenKobo\Escrow\Escrow;
+use WardenKobo\Escrow\EscrowEvent;
+use WardenKobo\Livewire\Console;
+use WardenKobo\Tests\Support\ArrayPayoutAccountResolver;
+use WardenKobo\Tests\Support\Console\RolePane;
+use WardenKobo\Warden\Warden;
+use WardenKobo\Workspace\CurrentWorkspace;
+use WardenKobo\Workspace\Workspace;
+
+// 12.1, 12.2 (R16.2 to R16.5, R16.7, R19.6b): the judge console: role switcher, tape, inspector, deal state, drawers.
+
+uses(DatabaseMigrations::class);
+
+beforeEach(function () {
+    config()->set('app.key', 'base64:'.base64_encode(str_repeat('k', 32)));
+    view()->addNamespace('wk-test', dirname(__DIR__).'/Support/views');
+    Livewire::component('wk-test-role-pane', RolePane::class);
+    config()->set('warden-kobo.console.roles', [
+        ['key' => 'buyer', 'label' => 'Farmer', 'screens' => ['funded' => ['wk-test-role-pane', 'ref']], 'default' => ['wk-test-role-pane', 'ref']],
+        ['key' => 'seller', 'label' => 'Feed Mill', 'screens' => ['funded' => ['wk-test-role-pane', 'ref']], 'default' => ['wk-test-role-pane', 'ref']],
+    ]);
+});
+afterEach(fn () => CurrentWorkspace::clear());
+
+/** @return array{user: WkUser, ws: Workspace, ref: string, deal: int} */
+function wkConsoleWorld(bool $arrived = false): array
+{
+    $ws = Workspace::create(['name' => 'Ada']);
+    CurrentWorkspace::set($ws->id);
+    $user = WkUser::create(['name' => 'Ada', 'password' => Hash::make('password-one'), 'kind' => 'judge', 'workspace_id' => $ws->id]);
+    $clock = $ws->clock(new FakeClock(CarbonImmutable::parse('2026-11-15T12:00:00Z')));
+    app()->instance('wk.clock', $clock);
+    $warden = new Warden($ws->id, $clock);
+    $draft = $warden->draft(['total_minor' => 1_550_000, 'item' => ['amount_minor' => 1_500_000], 'carrier_fee_minor' => 50_000], 'p');
+    $deal = $warden->approve($draft, $draft->payloadHash, 'a');
+    if ($arrived) {
+        $escrow = new Escrow($ws->id, $clock, new ArrayPayoutAccountResolver());
+        $escrow->apply($deal->id, EscrowEvent::Dispatch, 'seller', 'd');
+        $escrow->apply($deal->id, EscrowEvent::Arrive, 'carrier', 'a');
+        DB::table('sms_messages')->insert(['workspace_id' => $ws->id, 'deal_id' => $deal->id, 'to_role' => 'buyer', 'body' => 'Your parcel arrived.', 'queued_at' => '2026-11-15T12:00:00Z']);
+    }
+
+    return ['user' => $user, 'ws' => $ws, 'ref' => (string) $draft->ref, 'deal' => $deal->id];
+}
+
+it('shows the role switcher with the app labels, the role screen for the chosen deal and role', function () {
+    $w = wkConsoleWorld();
+
+    $c = Livewire::actingAs($w['user'])->test(Console::class);
+
+    $c->assertSee('Farmer')->assertSee('Feed Mill')->assertSee('role pane for '.$w['ref'])
+        ->assertSeeHtml('wire:poll.2s');
+    $c->call('chooseRole', 'seller')->assertSet('role', 'seller');
+});
+
+it('the ledger tape shows kobo, the inspector shows the full hash, the state shows its deadline', function () {
+    $w = wkConsoleWorld();
+    $hash = DB::table('warden_drafts')->value('payload_hash');
+
+    $c = Livewire::actingAs($w['user'])->test(Console::class);
+
+    $c->assertSee('kobo')->assertSee($hash)->assertSee('funded')->assertSee('Payload unchanged')->assertSee('Deadline (dispatch)');
+});
+
+it('a deal with no money moved shows an empty tape and "No deal yet" before anything is drafted', function () {
+    $ws = Workspace::create(['name' => 'Empty']);
+    CurrentWorkspace::set($ws->id);
+    $user = WkUser::create(['name' => 'Empty', 'password' => Hash::make('password-one'), 'kind' => 'judge', 'workspace_id' => $ws->id]);
+
+    Livewire::actingAs($user)->test(Console::class)->assertSee('No deal yet');
+});
+
+it('the Time Machine adds 24, 48 or 72 hours and refuses anything else', function () {
+    $w = wkConsoleWorld();
+
+    $c = Livewire::actingAs($w['user'])->test(Console::class)->call('advance', 24);
+    expect((int) DB::table('workspaces')->where('id', $w['ws']->id)->value('clock_offset_seconds'))->toBe(86_400);
+    $c->call('advance', 48);
+    expect((int) DB::table('workspaces')->where('id', $w['ws']->id)->value('clock_offset_seconds'))->toBe(86_400 + 172_800);
+    $c->call('advance', 5)->assertSee('24, 48 or 72');
+    expect((int) DB::table('workspaces')->where('id', $w['ws']->id)->value('clock_offset_seconds'))->toBe(86_400 + 172_800);
+});
+
+it('opening the SMS inbox delivers the deal\'s messages; the inbox never shows a code', function () {
+    $w = wkConsoleWorld(true);
+
+    $c = Livewire::actingAs($w['user'])->test(Console::class)->call('openSms');
+
+    $c->assertSee('Your parcel arrived.');
+    expect(DB::table('sms_messages')->whereNull('delivered_at')->count())->toBe(0);
+    expect($c->html())->not->toMatch('/(?<!\d)\d{4}(?!\d)\s*(?:is your|code)/i');
+});
+
+it('the currency toggle flips the display state and the label says it is a fixed display rate', function () {
+    $w = wkConsoleWorld();
+
+    $c = Livewire::actingAs($w['user'])->test(Console::class)->call('toggleUsd');
+
+    $c->assertSee('Fixed display rate: ₦1,400 = $1');
+    expect(session('wk.show_usd'))->toBeTrue();
+});

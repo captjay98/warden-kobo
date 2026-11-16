@@ -77,6 +77,7 @@ final class WardenKoboServiceProvider extends ServiceProvider
         // The package's Livewire components, for the apps' pages (design 18.6).
         if (class_exists(\Livewire\Livewire::class)) {
             \Livewire\Livewire::component('wk-code-reveal', \WardenKobo\Livewire\CodeReveal::class);
+            \Livewire\Livewire::component('wk-console', \WardenKobo\Livewire\Console::class);
             \Livewire\Livewire::component('wk-console-state', \WardenKobo\Livewire\ConsoleState::class);
             // Livewire's update requests re-run this, so every component action stays inside the judge's workspace.
             \Livewire\Livewire::addPersistentMiddleware([\WardenKobo\Http\Middleware\RefuseBearerOnApproval::class, \WardenKobo\Http\Middleware\WorkspaceFromSession::class]);

@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Support\Facades\DB;
+use Tests\Support\Deals;
+use Tests\Support\Judge;
+use WardenKobo\Escrow\EscrowEvent;
+use WardenKobo\Workspace\CurrentWorkspace;
+
+// 12.1 (R16.2, R16.3, R3.2): WaybillSafe's console: its own role labels and the same screens the role pages use.
+
+uses(DatabaseMigrations::class);
+
+beforeEach(fn () => config()->set('app.key', 'base64:'.base64_encode(str_repeat('k', 32))));
+afterEach(fn () => CurrentWorkspace::clear());
+
+it('the console needs a signed-in judge and shows the app\'s role labels', function () {
+    $this->get('/console')->assertRedirect(route('warden-kobo.judge.login'));
+
+    $judge = Judge::make();
+    $this->actingAs($judge)->get('/console')->assertOk()
+        ->assertSee('WhatsApp Vendor')->assertSee('Buyer')->assertSee('Motor Park Driver')->assertSee('Origin Motor Park')->assertSee('Platform Dispute Resolver')
+        ->assertSee('Warden inspector')->assertSee('Ledger tape')->assertSee('Deal state');
+});
+
+it('shows the role\'s own screen for the deal\'s state, and the tape and inspector of a funded deal', function () {
+    $judge = Judge::make();
+    $d = Deals::funded($judge);
+
+    $this->actingAs($judge)->get('/console')->assertOk()
+        ->assertSee('Hand it to the driver')           // the vendor's dispatch screen while the deal is funded
+        ->assertSee($d['draft']->payloadHash)          // the inspector prints the full hash
+        ->assertSee('15,500,000 kobo');                // the tape is in kobo
+    Deals::walk($d['deal'], [[EscrowEvent::Dispatch, 'seller'], [EscrowEvent::Arrive, 'carrier']]);
+
+    Livewire\Livewire::actingAs($judge)->test(WardenKobo\Livewire\Console::class)->call('chooseRole', 'buyer')->assertSee('Open the carton first');
+});
+
+it('no role view prints a ledger figure in kobo (R19.6)', function () {
+    $judge = Judge::make();
+    Deals::funded($judge);
+
+    $html = Livewire\Livewire::actingAs($judge)->test(WardenKobo\Livewire\Console::class)->html();
+    $roleView = explode('id="wk-deal-state"', explode('id="wk-role-view"', $html)[1])[0];
+
+    expect($roleView)->not->toContain('kobo');
+});
+
+it('the console has the same landmark regions as the other app, in the same order', function () {
+    $judge = Judge::make();
+
+    $html = $this->actingAs($judge)->get('/console')->getContent();
+    $order = ['wk-role-view', 'wk-deal-state', 'wk-inspector', 'wk-ledger-tape', 'wk-drawer-bar'];
+    $positions = array_map(fn (string $id) => strpos($html, 'id="'.$id.'"'), $order);
+
+    expect($positions)->each->not->toBeFalse();
+    $sorted = $positions;
+    sort($sorted);
+    expect($positions)->toBe($sorted);
+});

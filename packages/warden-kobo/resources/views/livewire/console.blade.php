@@ -1,0 +1,86 @@
+{{-- The judge console (design 12). Structure only: every look comes from the app's CSS. Region ids are the same in both apps. --}}
+<div class="wk-console" wire:poll.2s x-data="{ drawer: null }">
+    <div class="wk-console__grid">
+        <section id="wk-role-view" class="wk-console__role" aria-label="Role view">
+            <div class="wk-console__tabs" role="tablist" aria-label="Role">
+                @foreach ($roles as $r)
+                    <button type="button" role="tab" class="wk-console__tab" aria-selected="{{ $r['key'] === $role ? 'true' : 'false' }}" wire:click="chooseRole('{{ $r['key'] }}')">{{ $r['label'] }}</button>
+                @endforeach
+            </div>
+            @if (count($deals) > 1)
+                <label class="wk-console__deal-pick"><span class="sr-only">Deal</span>
+                    <select wire:change="chooseDeal($event.target.value)">
+                        @foreach ($deals as $d)
+                            <option value="{{ $d['ref'] }}" @selected($d['ref'] === $ref)>{{ $d['ref'] }} · {{ $d['state'] }}</option>
+                        @endforeach
+                    </select>
+                </label>
+            @endif
+            @if ($pane !== null)
+                <div class="wk-console__pane" wire:key="pane-{{ $role }}-{{ $ref }}-{{ $state }}">
+                    @livewire($pane['component'], $pane['args'], key('pane-'.$role.'-'.$ref.'-'.$state))
+                </div>
+            @else
+                <p class="wk-console__empty">No deal yet. Create one from a role screen.</p>
+            @endif
+        </section>
+
+        <div class="wk-console__side">
+            <section id="wk-deal-state" class="wk-console__panel" aria-label="Deal state">
+                <h2>Deal state</h2>
+                @if ($state === null)
+                    <p>No deal yet.</p>
+                @else
+                    <p><x-wk::status-chip :kind="in_array($state, ['disputed_pending_resolution'], true) ? 'blocked' : (str_starts_with($state, 'completed') || $state === 'resolved' ? 'done' : 'waiting')" :label="$state" /> <span class="wk-mono">{{ $ref }}</span></p>
+                    @if ($deadlineLeft !== null)
+                        <p>Deadline ({{ $deadlineKind }}): <span class="wk-mono">{{ $deadlineLeft }}</span></p>
+                    @endif
+                    <x-wk::deal-timeline :events="$events" />
+                @endif
+            </section>
+            <section id="wk-inspector" class="wk-console__panel" aria-label="Warden inspector">
+                <h2>Warden inspector</h2>
+                @if ($inspection === null)
+                    <p>Nothing to inspect yet.</p>
+                @else
+                    <x-wk::warden-inspector :inspection="$inspection" :origin="$inspection['origin']" />
+                @endif
+            </section>
+            <section id="wk-ledger-tape" class="wk-console__panel" aria-label="Ledger tape">
+                <h2>Ledger tape</h2>
+                <x-wk::ledger-tape :rows="$tape" />
+            </section>
+        </div>
+    </div>
+
+    @if ($notice !== null)
+        <p class="wk-console__notice" role="alert">{{ $notice }}</p>
+    @endif
+
+    <nav id="wk-drawer-bar" class="wk-console__bar" aria-label="Drawers">
+        <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'sms'" x-on:click="drawer = drawer === 'sms' ? null : 'sms'; $wire.openSms()">SMS inbox</button>
+        <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'time'" x-on:click="drawer = drawer === 'time' ? null : 'time'">Time Machine</button>
+        <button type="button" class="wk-console__drawer-button" aria-pressed="{{ $showUsd ? 'true' : 'false' }}" wire:click="toggleUsd">{{ $showUsd ? '₦ and $' : '₦ only' }}</button>
+        {{ $bar ?? '' }}
+    </nav>
+
+    <section id="wk-drawer-sms" class="wk-console__drawer" x-show="drawer === 'sms'" x-cloak aria-label="SMS inbox">
+        <h2>SMS inbox</h2>
+        @forelse ($sms as $m)
+            <p><span class="wk-mono">{{ $m->to_role }}</span> {{ $m->delivered_at === null ? '(queued)' : '' }} {{ $m->body }}</p>
+        @empty
+            <p>No messages yet.</p>
+        @endforelse
+    </section>
+    <section id="wk-drawer-time" class="wk-console__drawer" x-show="drawer === 'time'" x-cloak aria-label="Time Machine">
+        <h2>Time Machine</h2>
+        <p>This workspace's clock is {{ $clockOffsetHours }} hours ahead.</p>
+        @foreach ([24, 48, 72] as $h)
+            <button type="button" class="wk-console__drawer-button" wire:click="advance({{ $h }})">+{{ $h }}h</button>
+        @endforeach
+    </section>
+    <p class="wk-console__fx">{{ \WardenKobo\Money\Fx::LABEL }}</p>
+    @if ($dealId !== null)
+        <livewire:wk-console-state :deal-id="$dealId" :key="'state-'.$dealId" />
+    @endif
+</div>

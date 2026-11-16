@@ -22,7 +22,37 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // S1 (judge sign-up and sign-in) is drawn in the waybill look; the package only supplies the form.
-        config(['warden-kobo.judge.layout' => 'layouts.judge']);
+        config(['warden-kobo.judge.layout' => 'layouts.judge', 'warden-kobo.judge.home' => '/console', 'warden-kobo.console.layout' => 'layouts.console']);
+        config(['warden-kobo.console.roles' => $this->consoleRoles()]);
         \App\Mcp\WaybillSafeServer::registerAs('waybill-safe', \App\Mcp\WaybillSafeServer::REVIEWED_TOOLS);
+    }
+
+    /**
+     * The judge console's roles (design 12): each role's label comes from config/roles.php, and its screen depends on the
+     * deal's state. The screens are the same components the role pages use.
+     *
+     * @return list<array{key: string, label: string, screens: array<string, array{0: string, 1: ?string}>, default: array{0: string, 1: ?string}}>
+     */
+    private function consoleRoles(): array
+    {
+        $label = fn (string $role): string => \App\Support\RoleLabel::for($role);
+        $tracking = [\App\Livewire\DealTracking::class, 'ref'];
+
+        return [
+            ['key' => 'seller', 'label' => $label('seller'), 'default' => $tracking, 'screens' => [
+                'drafted' => [\App\Livewire\CreateDeal::class, null],
+                'funded' => [\App\Livewire\DispatchProof::class, 'ref'],
+                'return_at_origin' => [\App\Livewire\SellerCollection::class, 'ref'],
+            ]],
+            ['key' => 'buyer', 'label' => $label('buyer'), 'default' => $tracking, 'screens' => [
+                'drafted' => [\App\Livewire\DealApproval::class, 'token'],
+                'arrived' => [\App\Livewire\ParcelArrived::class, 'ref'],
+            ]],
+            ['key' => 'carrier', 'label' => $label('carrier'), 'default' => [\App\Livewire\ArrivalPanel::class, 'ref'], 'screens' => [
+                'arrived' => [\App\Livewire\CodeEntryPanel::class, 'ref'],
+            ]],
+            ['key' => 'origin', 'label' => $label('origin'), 'default' => [\App\Livewire\OriginReturn::class, 'ref'], 'screens' => []],
+            ['key' => 'resolver', 'label' => $label('resolver'), 'default' => [\App\Livewire\ResolverPanel::class, 'ref'], 'screens' => []],
+        ];
     }
 }
