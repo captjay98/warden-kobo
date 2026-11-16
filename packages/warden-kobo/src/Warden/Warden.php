@@ -106,7 +106,7 @@ final class Warden
      *
      * @throws NonCanonicalPayloadException when the payload holds a float or other non-canonical value
      */
-    public function draft(array $payload, string $proposerRef, ?DraftOrigin $origin = null, ?string $originLabel = null, ?int $originTokenId = null): Draft
+    public function draft(array $payload, string $proposerRef, ?DraftOrigin $origin = null, ?string $originLabel = null, ?int $originTokenId = null, ?string $presetRef = null): Draft
     {
         $json = Canonical::encode($payload);
         $hash = hash('sha256', $json);
@@ -120,7 +120,7 @@ final class Warden
 
         // origin is audit metadata beside the payload, never inside it: the same terms hash the same from every door.
         do {
-            $ref = self::newRef();
+            $ref = $presetRef ?? self::newRef();
             try {
                 $id = (int) DB::table('warden_drafts')->insertGetId([
                     'workspace_id' => $this->workspaceId,
@@ -140,6 +140,9 @@ final class Warden
                 if (! str_contains($e->getMessage(), 'ref')) {
                     throw $e;
                 }
+                if ($presetRef !== null) {
+                    throw new \RuntimeException("draft ref {$presetRef} is already taken");
+                }
                 $inserted = false;
             }
         } while (! $inserted);
@@ -150,13 +153,7 @@ final class Warden
     /** Random Crockford base32, 12 characters: the handle tools use for a draft. Not a capability (design 19.5). */
     private static function newRef(): string
     {
-        $alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-        $ref = '';
-        for ($i = 0; $i < 12; $i++) {
-            $ref .= $alphabet[random_int(0, 31)];
-        }
-
-        return $ref;
+        return DraftRef::generate();
     }
 
     /** The draft behind a deal link, looked up inside this workspace only; null for another workspace or an unknown token. */

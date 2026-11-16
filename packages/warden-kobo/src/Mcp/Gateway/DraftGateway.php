@@ -31,9 +31,9 @@ final class DraftGateway implements DraftGatewayContract
         return new self(new Warden($workspaceId, $clock), $clock, $originLabel, $tokenId, $proposerRef);
     }
 
-    public function draft(array $input, DraftOrigin $origin): Draft
+    public function draft(array $input, DraftOrigin $origin, ?string $ref = null): Draft
     {
-        return $this->warden->draft(Warden::previewPayload($input), $this->proposerRef, $origin, $this->originLabel, $this->tokenId);
+        return $this->warden->draft(Warden::previewPayload($input), $this->proposerRef, $origin, $this->originLabel, $this->tokenId, $ref);
     }
 
     public function preview(array $input): array
@@ -41,8 +41,8 @@ final class DraftGateway implements DraftGatewayContract
         return Warden::previewPayload($input);
     }
 
-    public function cancel(Draft $draft, DraftOrigin $origin): void
+    public function cancel(Draft $draft, DraftOrigin $origin, ?string $replacedByRef = null): void
     {
-        $this->warden->cancelDraft($draft, $this->proposerRef, "cancel:{$draft->id}");
+        $this->warden->cancelDraft($draft, $this->proposerRef, "cancel:{$draft->id}", $replacedByRef);
     }
 }

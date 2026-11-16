@@ -62,7 +62,7 @@ function kitGateway(): DraftGateway
 {
     return new class implements DraftGateway
     {
-        public function draft(array $input, DraftOrigin $origin): Draft
+        public function draft(array $input, DraftOrigin $origin, ?string $ref = null): Draft
         {
             throw new LogicException('not used');
         }
@@ -72,7 +72,7 @@ function kitGateway(): DraftGateway
             return [];
         }
 
-        public function cancel(Draft $draft, DraftOrigin $origin): void {}
+        public function cancel(Draft $draft, DraftOrigin $origin, ?string $replacedByRef = null): void {}
     };
 }
 

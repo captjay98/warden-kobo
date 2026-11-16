@@ -91,6 +91,7 @@ abstract class GuardedTool extends Tool
                 Field::INTEGER => $schema->integer()->min($field->min)->max($field->max),
                 Field::ENUM => $schema->string()->enum($field->options),
                 Field::TEXT => $schema->string()->max($field->max),
+                Field::OBJECTS => $schema->array()->items($schema->object(array_map(fn (array $range) => $schema->integer()->min($range[0])->max($range[1])->required(), $field->shape))->withoutAdditionalProperties())->min($field->min)->max($field->max),
                 default => $schema->string(),
             };
             $type = $type->description($field->description);

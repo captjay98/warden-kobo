@@ -11,7 +11,7 @@ use WardenKobo\Warden\Draft;
 interface DraftGateway
 {
     /** @param array<string, mixed> $input */
-    public function draft(array $input, DraftOrigin $origin): Draft;
+    public function draft(array $input, DraftOrigin $origin, ?string $ref = null): Draft;
 
     /**
      * @param  array<string, mixed>  $input
@@ -19,5 +19,5 @@ interface DraftGateway
      */
     public function preview(array $input): array;
 
-    public function cancel(Draft $draft, DraftOrigin $origin): void;
+    public function cancel(Draft $draft, DraftOrigin $origin, ?string $replacedByRef = null): void;
 }

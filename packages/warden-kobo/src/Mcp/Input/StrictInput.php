@@ -51,6 +51,7 @@ final class StrictInput
             Field::INTEGER => self::integer($name, $field, $value),
             Field::REF => self::ref($name, $value),
             Field::ENUM => self::enum($name, $field, $value),
+            Field::OBJECTS => self::objects($name, $field, $value),
             default => self::text($name, $field, $value),
         };
     }
@@ -80,6 +81,37 @@ final class StrictInput
         }
 
         return $value;
+    }
+
+    /** @return list<array<string, int>> */
+    private static function objects(string $name, Field $field, mixed $value): array
+    {
+        if (! is_array($value) || ! array_is_list($value) || $value === [] || count($value) > $field->max) {
+            throw new InvalidToolInputException("Field '{$name}' must be a list of 1 to {$field->max} items.");
+        }
+        $keys = array_keys($field->shape);
+        $out = [];
+        foreach ($value as $i => $item) {
+            if (! is_array($item) || array_is_list($item) && $item !== []) {
+                throw new InvalidToolInputException("Field '{$name}[{$i}]' must be an object with: ".implode(', ', $keys).'.');
+            }
+            foreach (array_keys($item) as $key) {
+                if (! in_array((string) $key, $keys, true)) {
+                    throw UnknownFieldException::for("{$name}[{$i}].{$key}", $keys);
+                }
+            }
+            $row = [];
+            foreach ($field->shape as $key => [$min, $max]) {
+                $v = $item[$key] ?? null;
+                if (! is_int($v) || $v < $min || $v > $max) {
+                    throw new InvalidToolInputException("Field '{$name}[{$i}].{$key}' must be a whole number from {$min} to {$max}.");
+                }
+                $row[$key] = $v;
+            }
+            $out[] = $row;
+        }
+
+        return $out;
     }
 
     private static function enum(string $name, Field $field, mixed $value): string
