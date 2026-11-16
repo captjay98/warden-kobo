@@ -8,7 +8,6 @@ use WardenKobo\Clock\Clock;
 use WardenKobo\Mcp\Context\DraftOrigin;
 use WardenKobo\Mcp\DraftGateway as DraftGatewayContract;
 use WardenKobo\Warden\Draft;
-use WardenKobo\Warden\DraftLimit;
 use WardenKobo\Warden\Warden;
 
 /**
@@ -28,8 +27,6 @@ final class DraftGateway implements DraftGatewayContract
 
     public function draft(array $input, DraftOrigin $origin): Draft
     {
-        DraftLimit::assertRoom($this->warden->workspaceId(), $this->clock);
-
         return $this->warden->draft(Warden::previewPayload($input), $this->proposerRef, $origin, $this->originLabel, $this->tokenId);
     }
 

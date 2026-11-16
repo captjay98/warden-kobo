@@ -104,6 +104,8 @@ final class Warden
     {
         $json = Canonical::encode($payload);
         $hash = hash('sha256', $json);
+        // One open-draft cap for every door: app screens, the in-app agent and MCP (R20.14, design 19.5).
+        DraftLimit::assertRoom($this->workspaceId, $this->clock);
         $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
         $now = $this->clock->now();
         $expires = $now->addHours(self::DRAFT_TTL_HOURS);

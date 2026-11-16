@@ -141,3 +141,23 @@ it('a cancelled draft frees its place under the cap', function () {
     \WardenKobo\Warden\DraftLimit::assertRoom($t['ws'], $t['clock']);
     expect(true)->toBeTrue();
 });
+
+it('the cap is enforced by Warden::draft itself, so every door (app screen, chat, MCP) meets the same rule', function () {
+    $t = wkDraftWorld();
+    config()->set('warden-kobo.mcp.max_open_drafts', 2);
+    $t['warden']->draft(['total_minor' => 1], 'app');
+    $t['warden']->draft(['total_minor' => 2], 'app');
+
+    expect(fn () => $t['warden']->draft(['total_minor' => 3], 'app'))->toThrow(DraftLimitException::class);
+    expect(DB::table('warden_drafts')->count())->toBe(2);
+});
+
+it('counts open drafts with the workspace clock: an expired one frees its place', function () {
+    $t = wkDraftWorld();
+    config()->set('warden-kobo.mcp.max_open_drafts', 1);
+    $t['warden']->draft(['total_minor' => 1], 'app');
+    $t['clock']->advanceHours(24);
+
+    $t['warden']->draft(['total_minor' => 2], 'app');
+    expect(DB::table('warden_drafts')->count())->toBe(2);
+});
