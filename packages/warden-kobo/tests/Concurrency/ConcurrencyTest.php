@@ -109,3 +109,30 @@ it('P6: sweeping once, many times, and from concurrent workers acts once per tra
         expect(LedgerInvariants::violation($ws))->toBeNull();
     }
 })->group('concurrency');
+
+
+it('9B.3: approve versus cancel on the same draft gives exactly one winner and one clear refusal', function () {
+    $outcomes = [];
+    foreach (range(1, 6) as $round) {
+        $ws = Workspace::create(['name' => 'w'.random_int(1, 1_000_000)])->id;
+        $draft = (new Warden($ws, new FakeClock(CarbonImmutable::parse(WK_NOW))))->draft(['total_minor' => 1_000_000], 'p');
+
+        $out = Workers::race([
+            ['action' => 'approve', 'workspace' => $ws, 'draft' => $draft->id, 'now' => WK_NOW],
+            ['action' => 'cancel_draft', 'workspace' => $ws, 'draft' => $draft->id, 'key' => "c{$round}", 'now' => WK_NOW],
+        ]);
+
+        $ok = array_values(array_filter($out, fn ($o) => $o['ok'] === true));
+        $refused = array_values(array_filter($out, fn ($o) => $o['ok'] === false));
+        expect($ok)->toHaveCount(1, json_encode($out))->and($refused)->toHaveCount(1)
+            ->and($refused[0]['error'])->toBe(\WardenKobo\Warden\DraftNotOpenException::class);
+
+        $approved = DB::table('warden_approvals')->where('draft_id', $draft->id)->exists();
+        $cancelled = DB::table('warden_drafts')->where('id', $draft->id)->value('cancelled_at') !== null;
+        expect($approved xor $cancelled)->toBeTrue();
+        if ($cancelled) {
+            expect(DB::table('kobo_holds')->where('workspace_id', $ws)->count())->toBe(0)->and(DB::table('escrow_deals')->where('draft_id', $draft->id)->exists())->toBeFalse();
+        }
+        $outcomes[] = $approved ? 'approved' : 'cancelled';
+    }
+})->group('concurrency');

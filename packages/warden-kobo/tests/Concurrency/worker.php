@@ -16,6 +16,8 @@ use WardenKobo\Escrow\DeadlineSweeper;
 use WardenKobo\Escrow\Escrow;
 use WardenKobo\Escrow\EscrowEvent;
 use WardenKobo\Tests\Support\ArrayPayoutAccountResolver;
+use WardenKobo\Warden\Draft;
+use WardenKobo\Warden\Warden;
 use WardenKobo\WardenKoboServiceProvider;
 
 require __DIR__.'/../bootstrap.php';
@@ -59,6 +61,17 @@ try {
     $result = match ($spec['action']) {
         'sweep' => (new DeadlineSweeper($clock, $resolver))->sweep(),
         'apply' => (new Escrow($spec['workspace'], $clock, $resolver))->apply($spec['deal'], EscrowEvent::from($spec['event']), $spec['role'], $spec['key'], $spec['input'] ?? []),
+        'approve', 'cancel_draft' => (function () use ($spec, $clock): array {
+            $row = Illuminate\Support\Facades\DB::table('warden_drafts')->where('id', $spec['draft'])->first();
+            $draft = new Draft((int) $row->id, (int) $row->workspace_id, $row->token, json_decode($row->payload, true), $row->payload_hash, $row->proposer_ref, CarbonImmutable::parse($row->expires_at));
+            $warden = new Warden($spec['workspace'], $clock);
+            if ($spec['action'] === 'approve') {
+                return ['deal' => $warden->approve($draft, $draft->payloadHash, 'a')->id];
+            }
+            $warden->cancelDraft($draft, 'p', $spec['key']);
+
+            return ['cancelled' => true];
+        })(),
         default => throw new InvalidArgumentException('unknown action'),
     };
     fwrite(STDOUT, json_encode(['ok' => true, 'result' => $result])."\n");

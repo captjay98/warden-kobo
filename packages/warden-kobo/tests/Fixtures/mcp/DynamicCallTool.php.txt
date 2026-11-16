@@ -1,0 +1,12 @@
+<?php
+
+namespace WardenKobo\Mcp\Tools;
+
+final class DynamicCallTool
+{
+    public function handle($warden, string $name): void
+    {
+        $warden->{$name}();
+        DB::table('kobo_entries')->insert([]);
+    }
+}

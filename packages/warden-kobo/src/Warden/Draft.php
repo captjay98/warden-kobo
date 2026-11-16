@@ -18,6 +18,8 @@ final class Draft
         public readonly string $payloadHash,
         public readonly string $proposerRef,
         public readonly CarbonImmutable $expiresAt,
+        public readonly ?string $ref = null,
+        public readonly string $origin = 'app',
     ) {
     }
 }

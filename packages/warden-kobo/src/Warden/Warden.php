@@ -6,7 +6,11 @@ namespace WardenKobo\Warden;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\UniqueConstraintViolationException;
 use RuntimeException;
+use WardenKobo\Escrow\EscrowEvent;
+use WardenKobo\Escrow\TransitionTable;
+use WardenKobo\Mcp\Context\DraftOrigin;
 use WardenKobo\Clock\Clock;
 use WardenKobo\Escrow\Deal;
 use WardenKobo\Escrow\DealState;
@@ -96,25 +100,100 @@ final class Warden
      *
      * @throws NonCanonicalPayloadException when the payload holds a float or other non-canonical value
      */
-    public function draft(array $payload, string $proposerRef): Draft
+    public function draft(array $payload, string $proposerRef, ?DraftOrigin $origin = null, ?string $originLabel = null, ?int $originTokenId = null): Draft
     {
         $json = Canonical::encode($payload);
         $hash = hash('sha256', $json);
         $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
         $now = $this->clock->now();
         $expires = $now->addHours(self::DRAFT_TTL_HOURS);
+        $origin ??= DraftOrigin::App;
+        $label = $originLabel === null ? null : mb_substr((string) preg_replace('/[\x00-\x1F\x7F]/u', '', $originLabel), 0, 80);
 
-        $id = (int) DB::table('warden_drafts')->insertGetId([
-            'workspace_id' => $this->workspaceId,
-            'token' => $token,
-            'payload' => $json,
-            'payload_hash' => $hash,
-            'proposer_ref' => $proposerRef,
-            'expires_at' => $expires->toIso8601String(),
-            'created_at' => $now->toIso8601String(),
-        ]);
+        // origin is audit metadata beside the payload, never inside it: the same terms hash the same from every door.
+        do {
+            $ref = self::newRef();
+            try {
+                $id = (int) DB::table('warden_drafts')->insertGetId([
+                    'workspace_id' => $this->workspaceId,
+                    'token' => $token,
+                    'payload' => $json,
+                    'payload_hash' => $hash,
+                    'proposer_ref' => $proposerRef,
+                    'ref' => $ref,
+                    'origin' => $origin->value,
+                    'origin_label' => $label,
+                    'origin_token_id' => $originTokenId,
+                    'expires_at' => $expires->toIso8601String(),
+                    'created_at' => $now->toIso8601String(),
+                ]);
+                $inserted = true;
+            } catch (UniqueConstraintViolationException $e) {
+                if (! str_contains($e->getMessage(), 'ref')) {
+                    throw $e;
+                }
+                $inserted = false;
+            }
+        } while (! $inserted);
 
-        return new Draft($id, $this->workspaceId, $token, $payload, $hash, $proposerRef, $expires);
+        return new Draft($id, $this->workspaceId, $token, $payload, $hash, $proposerRef, $expires, $ref, $origin->value);
+    }
+
+    /** Random Crockford base32, 12 characters: the handle tools use for a draft. Not a capability (design 19.5). */
+    private static function newRef(): string
+    {
+        $alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+        $ref = '';
+        for ($i = 0; $i < 12; $i++) {
+            $ref .= $alphabet[random_int(0, 31)];
+        }
+
+        return $ref;
+    }
+
+    public function workspaceId(): int
+    {
+        return $this->workspaceId;
+    }
+
+    /**
+     * Cancel an open draft (design 19.5): lock it, refuse one that is approved, cancelled or expired, mark it cancelled and
+     * write a `reject_draft` event. It never touches the ledger. A repeat with the same key does nothing more.
+     *
+     * @throws DraftNotOpenException
+     */
+    public function cancelDraft(Draft $draft, string $actorRef, string $key, ?string $replacedByRef = null): void
+    {
+        DB::transaction(function () use ($draft, $actorRef, $key, $replacedByRef): void {
+            $row = DB::table('warden_drafts')->where('id', $draft->id)->where('workspace_id', $this->workspaceId)->lockForUpdate()->first();
+            if ($row === null) {
+                throw new RuntimeException("draft {$draft->id} not found in this workspace");
+            }
+            if (DB::table('escrow_events')->where('workspace_id', $this->workspaceId)->where('idempotency_key', $key)->exists()) {
+                return;
+            }
+            $now = $this->clock->now();
+            if (DB::table('warden_approvals')->where('draft_id', $draft->id)->exists()) {
+                throw new DraftNotOpenException("draft {$draft->id} is already approved");
+            }
+            if ($row->cancelled_at !== null) {
+                throw new DraftNotOpenException("draft {$draft->id} is already cancelled");
+            }
+            if (! $now->lessThan(CarbonImmutable::parse($row->expires_at))) {
+                throw new DraftNotOpenException("draft {$draft->id} has expired");
+            }
+            $to = TransitionTable::target(DealState::Drafted, EscrowEvent::RejectDraft);
+
+            DB::table('warden_drafts')->where('id', $draft->id)->update(['cancelled_at' => $now->toIso8601String()]);
+            DB::table('escrow_events')->insert([
+                'workspace_id' => $this->workspaceId, 'deal_id' => null, 'draft_id' => $draft->id,
+                'from_state' => DealState::Drafted->value, 'to_state' => $to->value, 'event' => EscrowEvent::RejectDraft->value,
+                'actor_role' => 'proposer', 'idempotency_key' => $key,
+                'result' => json_encode(['draft_id' => $draft->id, 'event' => 'reject_draft', 'to' => $to->value], JSON_THROW_ON_ERROR),
+                'meta' => $replacedByRef === null ? null : json_encode(['replaced_by' => $replacedByRef], JSON_THROW_ON_ERROR),
+                'created_at' => $now->toIso8601String(),
+            ]);
+        });
     }
 
     /**
@@ -140,6 +219,10 @@ final class Warden
                 }
 
                 return $existing;
+            }
+
+            if ($row->cancelled_at !== null) {
+                throw new DraftNotOpenException("draft {$draft->id} was cancelled");
             }
 
             $now = $this->clock->now();

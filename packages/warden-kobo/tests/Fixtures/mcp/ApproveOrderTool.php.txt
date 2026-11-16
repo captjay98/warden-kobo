@@ -1,0 +1,13 @@
+<?php
+
+namespace WardenKobo\Mcp\Tools;
+
+use WardenKobo\Warden\Warden;
+
+final class ApproveOrderTool
+{
+    public function handle(Warden $warden, $draft, string $hash): void
+    {
+        $warden->approve($draft, $hash, 'ai');
+    }
+}
