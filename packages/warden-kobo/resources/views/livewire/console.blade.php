@@ -1,5 +1,5 @@
 {{-- The judge console (design 12). Structure only: every look comes from the app's CSS. Region ids are the same in both apps. --}}
-<div class="wk-console" wire:poll.2s x-data="{ drawer: null }">
+<div class="wk-console" wire:poll.2s x-data="{ drawer: null, aiCalls: 0 }" x-on:wk-ai-activity.window="aiCalls = $event.detail.recent">
     <div class="wk-console__grid">
         <section id="wk-role-view" class="wk-console__role" aria-label="Role view">
             <div class="wk-console__tabs" role="tablist" aria-label="Role">
@@ -70,6 +70,10 @@
         <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'sms'" x-on:click="drawer = drawer === 'sms' ? null : 'sms'; $wire.openSms()">SMS inbox</button>
         <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'time'" x-on:click="drawer = drawer === 'time' ? null : 'time'">Time Machine</button>
         <button type="button" class="wk-console__drawer-button" aria-pressed="{{ $showUsd ? 'true' : 'false' }}" wire:click="toggleUsd">{{ $showUsd ? '₦ and $' : '₦ only' }}</button>
+        @if (config('warden-kobo.connect.path') !== null)
+            <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'connect'" x-on:click="drawer = drawer === 'connect' ? null : 'connect'">Connect your own AI</button>
+            <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'activity'" x-on:click="drawer = drawer === 'activity' ? null : 'activity'">AI activity <span class="wk-console__badge" x-text="aiCalls" aria-label="calls in the last minute">0</span></button>
+        @endif
         @if (app()->bound(\WardenKobo\Demo\BreakItAdapter::class))
             <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'breakit'" x-on:click="drawer = drawer === 'breakit' ? null : 'breakit'">Break It</button>
         @endif
@@ -90,6 +94,14 @@
             <button type="button" class="wk-console__drawer-button" wire:click="advance({{ $h }})">+{{ $h }}h</button>
         @endforeach
     </section>
+    @if (config('warden-kobo.connect.path') !== null)
+        <section id="wk-drawer-connect" class="wk-console__drawer" x-show="drawer === 'connect'" x-cloak aria-label="Connect your own AI">
+            <livewire:wk-connect-ai key="connect" />
+        </section>
+        <section id="wk-drawer-activity" class="wk-console__drawer" x-show="drawer === 'activity'" x-cloak aria-label="AI activity">
+            <livewire:wk-ai-activity key="activity" />
+        </section>
+    @endif
     @if (app()->bound(\WardenKobo\Demo\BreakItAdapter::class))
         <section id="wk-drawer-breakit" class="wk-console__drawer" x-show="drawer === 'breakit'" x-cloak aria-label="Break It">
             <livewire:wk-break-it key="breakit" />

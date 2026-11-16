@@ -34,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
         // S1 (judge sign-up and sign-in) is drawn in the farm look; the package only supplies the form.
         config(['warden-kobo.judge.layout' => 'layouts.judge', 'warden-kobo.judge.home' => '/console', 'warden-kobo.console.layout' => 'layouts.console']);
         config(['warden-kobo.console.roles' => $this->consoleRoles()]);
+        config(['warden-kobo.connect' => ['path' => '/mcp/input-run', 'ability' => \App\Mcp\InputRunServer::ABILITY, 'server' => 'input-run', 'note' => 'Your AI cannot approve, even with the link.']]);
         \App\Mcp\InputRunServer::registerAs('input-run', \App\Mcp\InputRunServer::REVIEWED_TOOLS);
     }
 

@@ -149,3 +149,15 @@ a { color: var(--wk-brand); }
 }
 
 .wk-console__codes { margin: 0; padding: var(--ir-s2) var(--ir-s3); border: 1px solid var(--wk-brand); border-radius: var(--wk-radius); display: flex; flex-wrap: wrap; gap: var(--ir-s3); align-items: center; }
+
+/* Connect your own AI (C4) and AI activity (C5) drawers */
+.wk-console__badge { display: inline-block; min-width: 1.5em; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--wk-brand); color: var(--wk-surface); font-size: 0.8125rem; text-align: center; }
+.wk-connect__form { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.wk-connect__form input { min-height: 44px; padding: 0 12px; border: 1px solid var(--wk-line, currentColor); border-radius: var(--wk-radius); font: inherit; }
+.wk-connect__form label { flex-basis: 100%; font-weight: 600; }
+.wk-connect__secret, .wk-connect__export, .wk-connect__url { overflow-wrap: anywhere; }
+.wk-connect__code { overflow-x: auto; padding: 8px; border: 1px solid var(--wk-line, currentColor); border-radius: var(--wk-radius); font-size: 0.8125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wk-activity__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wk-activity__row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 8px; border: 1px solid var(--wk-line, currentColor); border-radius: var(--wk-radius); }
+.wk-activity__args, .wk-activity__plain { flex-basis: 100%; overflow-wrap: anywhere; }
+.wk-activity__badge { font-size: 0.875rem; font-weight: 400; }

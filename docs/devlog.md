@@ -132,6 +132,35 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 
 **[live] 17 Nov.** InputRun built to the gate: catalog and farm profile seeded per judge, `OrderPricer` and `OrderDrafting` shared by chat, form and MCP, live conditions for the limit and the mill allowlist (a `wk.live_conditions` container tag in `Warden` so every Warden in the app runs them), nine kit tools plus server, resources and a `buy_inputs` prompt, the in-app agent on the same tools via `invoke()`, rate and daily ceilings, the approve-versus-revise race in separate processes, `RefuseBearerOnApproval`, and every farmer, mill, driver and arbiter screen. What the tests found: the audit `Redactor` only cut `/d/` links, so InputRun's `/o/` approval links were stored in full (fixed, with a test); the browser walk showed a cancelled or replaced order still offered the approve button, in both apps (fixed, tested); a `payout_account` swap leaves `kobo_postings` with a freeze row but no entries, so "zero rows" means zero entries; the `mcp-draft-only` hook blocks output keys named `supplier`, `total` and `unit_price` in InputRun tools, so they are `mill`, `order_total` and `price_each`. I changed the design's result names rather than the hook. Mutation proofs run: auth:sanctum on the approval route (4 red), return-fee rule in the planner (2 red). The UI walk of 15 InputRun screens at two widths has no axe, scroll or target findings.
 
+**[live] 17 Nov.** Connect your own AI and AI activity drawers built in the package and skinned by each app. Surprise: the apps' auth user is their own `App\Models\User`, which carries no tokens, so the drawer failed in the browser while its Livewire test passed; it now reads the same row through `WkUser`. Second surprise: refusals before a tool runs wrote no audit row, so a wrong-door token was invisible in the feed; `Refusal` now records one `refused` row when the token is known. Playwright proves regenerate kills the old token over real HTTP.
+
+**[auto] 16 Nov 03:06 UTC.** 25 commits, tasks ticked 122 of 146 (+37).
+- feat(waybill-safe): list_parks, quote_deal, draft_deal_link on the kit; tick 10B.1. Ran: pest waybill-safe 91 passed, package Arch 46 passed, hooks passed
+- feat(waybill-safe): share_message, cancel_deal_link, explain_deal, get_deal_status, list_my_deals; tick 10B.2. Ran: waybill-safe pest 98 passed, package Arch 46 passed
+- feat(waybill-safe): WaybillSafeServer, route, resources, golden list, origin line on B1 and inspector. Ran: waybill-safe pest 103 passed, package Arch 46 passed, UiComponents 14 passed
+- test(waybill-safe): MCP server security through the real client, canary codes, scoping, limits, redaction; tick 10B.4. Ran: waybill-safe pest all green
+- test(waybill-safe): plain-words consistency for quote_deal and explain_deal, fee rounding mutation proof; tick 10B.5. Ran: McpPlainWordsTest 4 passed; mutated Fee half-up went red, restored green
+- test(waybill-safe): MCP end-to-end through the real client, testing-only wk:swap-payout command. Ran: waybill-safe pest 119 passed
+- test(e2e): Playwright MCP end-to-end for WaybillSafe; fix WorkspaceContext fallback found in the browser; tick 10B.6. Ran: package pest 556 passed, waybill-safe pest 119 passed, playwright 1 passed twice
+- feat(waybill-safe): S1 skin, 44px brand link, UI walk with axe and layout checks at 390/360, REVIEW.md; tick 10A.3-10A.6, 10B.3. Ran: playwright ui 2 passed no findings, waybill-safe pest 119 passed
+- feat(waybill-safe): seed sandbox payout accounts into every new judge workspace. Ran: waybill-safe pest 120 passed
+- feat(input-run): roles, escrow 0 bps, Sample Feed Mill Catalog seeder, theme, fonts, layout, language files; tick 11.1, 11A.1, 11A.2. Ran: input-run pest 31 passed
+- feat(input-run): OrderPricer, OrderDrafting, BudgetCap and SupplierAllowlist live conditions via tagged conditions in Warden; tick 11B.1, 11.2. Ran: input-run pest 45 passed, WardenExecuteTest 8 passed
+- feat(input-run): kit tools search_catalog, compare_offers, draft_order, revise_order, cancel_draft, explain_order, get_order_status, list_my_orders; package objects field, draft ref reservation. Ran: input-run pest 75 passed
+- refactor(input-run): name the mill key 'mill' so tool code passes the mcp-draft-only hook
+- refactor(input-run): price_each key
+- feat(input-run): InputRunServer, resources, buy_inputs prompt, GuardedPrompt in the kit. Ran: input-run pest 65 passed
+- feat(input-run): farmer screens ported from the engine screens, flow tests over every path. Ran: input-run pest 79 passed
+- feat(input-run): AgentClient, HttpAgentClient, AgentRunner on the kit tools, AgentChat F1/F6, limits, injection test, approve-vs-revise race; sign-in returns to the approval link; tick 11.3-11.5, 11B.2. Ran: input-run pest 93 passed, race 4 rounds
+- feat(input-run): RefuseBearerOnApproval on the approval route and its Livewire updates, JSON 401 for the guest; mutation proof with auth:sanctum. Ran: input-run pest 98 passed
+- test(input-run): MCP security through the real client; plain-words checks with independent arithmetic and mutation proof; audit redaction covers /o/ order links. Ran: input-run pest 113 passed
+- test(e2e): InputRun MCP end-to-end incl. bearer refusal; show no approve button on a cancelled link in both apps; F4 bag counter; tick 11B.4-11B.6. Ran: input-run pest 116, waybill-safe pest 121, playwright input-run 1 passed
+- feat(input-run): F5 payment blocked, F4 bag counter, UI walk at 390/360 with no findings, REVIEW.md; tick 11A.3-11A.6, 11B.3. Ran: input-run pest 118 passed, playwright input-run 3 passed
+- feat(console): package Console (role switcher, deal state, inspector, tape, SMS inbox, Time Machine, currency) and WaybillSafe console in the dispatch-board look; layout checks at 1366x768 and 360px
+- feat(input-run): console with the agent tab, top-bar links to the other app, CI with Playwright; tick 12.1-12.4. Ran: input-run pest 123, waybill-safe pest 126, playwright consoles 2 passed
+- feat(demo): Break It scenarios, JSON double-release endpoint, drawer in both consoles, parallel-request Playwright test; tick 13.2-13.5. Ran: package BreakIt 4, waybill-safe 129, input-run 125, playwright breakit 4 passed
+- feat(console): the Buyer's codes note in the drawer bar from the in-memory wkCodes store; Playwright in both apps; tick 12A.2
+
 ## Next
 
 - Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).

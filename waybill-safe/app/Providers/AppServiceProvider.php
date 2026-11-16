@@ -29,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
         // S1 (judge sign-up and sign-in) is drawn in the waybill look; the package only supplies the form.
         config(['warden-kobo.judge.layout' => 'layouts.judge', 'warden-kobo.judge.home' => '/console', 'warden-kobo.console.layout' => 'layouts.console']);
         config(['warden-kobo.console.roles' => $this->consoleRoles()]);
+        config(['warden-kobo.connect' => ['path' => '/mcp/waybill-safe', 'ability' => \App\Mcp\WaybillSafeServer::ABILITY, 'server' => 'waybill-safe', 'note' => 'Sandbox only: no real money moves. Anyone holding the buyer link can approve the deal, so share it only with the buyer; the token never can.']]);
         \App\Mcp\WaybillSafeServer::registerAs('waybill-safe', \App\Mcp\WaybillSafeServer::REVIEWED_TOOLS);
     }
 

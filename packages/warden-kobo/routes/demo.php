@@ -12,3 +12,4 @@ Route::middleware(['web', RefuseBearerOnApproval::class, WorkspaceFromSession::c
 
 // The in-memory "Buyer's codes" store of the console (design 18.6). Served by the package so both apps load the same file.
 Route::get('/wk/wk-codes.js', fn () => response()->file(dirname(__DIR__).'/resources/js/wk-codes.js', ['Content-Type' => 'application/javascript']))->name('warden-kobo.js.codes');
+Route::get('/wk/wk-token.js', fn () => response()->file(dirname(__DIR__).'/resources/js/wk-token.js', ['Content-Type' => 'application/javascript']))->name('warden-kobo.js.token');

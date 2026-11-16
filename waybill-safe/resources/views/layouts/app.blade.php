@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/app.css">
     <script src="/wk/wk-codes.js"></script>
+    <script src="/wk/wk-token.js"></script>
     @livewireStyles
 </head>
 <body>
