@@ -83,7 +83,7 @@ final class WardenKoboServiceProvider extends ServiceProvider
         }
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SweepCommand::class, OwnerCommand::class, McpRoleCommand::class, StdioMcpCommand::class]);
+            $this->commands([SweepCommand::class, OwnerCommand::class, McpRoleCommand::class, StdioMcpCommand::class, \WardenKobo\Console\TestingTokenCommand::class]);
         }
         $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('warden:sweep')->everyMinute());
     }

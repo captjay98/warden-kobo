@@ -1,0 +1,47 @@
+import { defineConfig } from '@playwright/test';
+
+// One server per app, each on its own wk_e2e_* database, started with 8 PHP workers so parallel requests are served in
+// parallel (R16.8). The testing-only commands (wk:swap-payout, warden:testing-token) run through support/app.ts with APP_ENV=testing.
+const common = {
+    APP_ENV: 'local', // Livewire swaps its upload disk when the environment is 'testing', so the server runs as local
+    APP_DEBUG: 'true',
+    APP_KEY: 'base64:dUMGsI406ty2trUiu/ADquMqyTC2+f7SLPBCTKV5aJk=',
+    DB_CONNECTION: 'pgsql',
+    DB_HOST: process.env.DB_HOST ?? '127.0.0.1',
+    DB_PORT: process.env.DB_PORT ?? '5432',
+    DB_USERNAME: process.env.DB_USERNAME ?? 'postgres',
+    DB_PASSWORD: process.env.DB_PASSWORD ?? 'postgres',
+    SESSION_DRIVER: 'file',
+    CACHE_STORE: 'file',
+    QUEUE_CONNECTION: 'sync',
+    JUDGE_ACCESS_CODE: 'e2e-access-code',
+    JUDGE_ACCESS_UNTIL: '2099-01-01T00:00:00Z',
+    PHP_CLI_SERVER_WORKERS: '8',
+};
+
+export const apps = {
+    'waybill-safe': { dir: '../waybill-safe', port: 8101, db: 'wk_e2e_waybill_safe', ability: 'mcp:waybill-safe' },
+    'input-run': { dir: '../input-run', port: 8102, db: 'wk_e2e_input_run', ability: 'mcp:input-run' },
+} as const;
+
+export default defineConfig({
+    testDir: '.',
+    testMatch: '**/*.spec.ts',
+    timeout: 60_000,
+    workers: 1,
+    reporter: [['list']],
+    globalSetup: './support/global-setup.ts',
+    projects: Object.entries(apps).map(([name, a]) => ({
+        name,
+        testMatch: `**/*-${name}.spec.ts`,
+        use: { baseURL: `http://127.0.0.1:${a.port}` },
+    })),
+    webServer: Object.entries(apps).map(([name, a]) => ({
+        command: `php artisan serve --host=127.0.0.1 --port=${a.port} --no-reload`,
+        cwd: a.dir,
+        url: `http://127.0.0.1:${a.port}/up`,
+        reuseExistingServer: false,
+        timeout: 60_000,
+        env: { ...common, DB_DATABASE: a.db, MCP_SELF_URL: `http://127.0.0.1:${a.port}` },
+    })),
+});

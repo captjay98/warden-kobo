@@ -1,0 +1,15 @@
+{
+  "name": "warden-kobo-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:waybill": "playwright test --project=waybill-safe"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.65.0",
+    "@types/node": "22.10.2",
+    "typescript": "5.7.2"
+  }
+}

@@ -93,3 +93,14 @@ it('keeps two workspaces apart: deals, actions and clocks', function () {
     $a->advance(72);
     expect($b->fresh()->clock_offset_seconds)->toBe(0);
 });
+
+it('WorkspaceContext falls back to the signed-in user\'s own workspace when no middleware set one (Livewire updates over real HTTP)', function () {
+    $ws = Workspace::create(['name' => 'Ada']);
+    $user = \WardenKobo\Auth\WkUser::create(['name' => 'Ada', 'password' => \Illuminate\Support\Facades\Hash::make('password-one'), 'kind' => 'judge', 'workspace_id' => $ws->id]);
+    \WardenKobo\Workspace\CurrentWorkspace::clear();
+
+    expect(fn () => \WardenKobo\Workspace\WorkspaceContext::id())->toThrow(RuntimeException::class);
+    test()->actingAs($user);
+
+    expect(\WardenKobo\Workspace\WorkspaceContext::id())->toBe((int) $ws->id);
+});

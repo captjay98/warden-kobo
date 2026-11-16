@@ -12,7 +12,11 @@ final class WorkspaceContext
 {
     public static function id(): int
     {
-        return CurrentWorkspace::id() ?? throw new RuntimeException('No current workspace is set for this request.');
+        // Livewire update requests over real HTTP do not always re-run the route middleware; the signed-in user's own
+        // workspace is the same answer (R16.1), so a component never runs without one.
+        $fromUser = auth()->user()?->workspace_id;
+
+        return CurrentWorkspace::id() ?? ($fromUser === null ? null : (int) $fromUser) ?? throw new RuntimeException('No current workspace is set for this request.');
     }
 
     /** `wk.clock` may be bound by an app or a test; otherwise the current workspace's own clock on real time. */
