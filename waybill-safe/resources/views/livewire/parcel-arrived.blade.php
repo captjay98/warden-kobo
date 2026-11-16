@@ -1,0 +1,33 @@
+@php
+    $from = $parks[$draft->payload['locations']['origin']] ?? null;
+    $naira = fn (int $kobo): string => \WardenKobo\Money\NairaFormatter::forRole($kobo);
+@endphp
+<div class="wb-stack">
+    <h1>Your parcel is here</h1>
+    <div class="wb-banner">
+        <p><b>Open the carton first</b></p>
+        <p>Check it with the driver watching. Only then give a code.</p>
+    </div>
+
+    {{-- Codes arrive once in the codes-revealed event and live only in this browser tab's memory. --}}
+    <div class="wb-stack" x-data="{ codes: null }" x-on:codes-revealed.window="if ($event.detail.dealId === {{ $deal->id }}) codes = $event.detail">
+        <div class="wk-code-card wk-code-card--release" role="group" x-bind:aria-label="codes ? 'Release code: ' + codes.release.split('').join(', ') : 'Release code'">
+            <p class="wk-code-card__label"><x-wk::icon name="check" /><span>Release code</span></p>
+            <p class="wb-muted">It's right</p>
+            <p class="wk-code-card__digits" aria-hidden="true"><span class="wk-code-card__cell" x-text="codes ? codes.release : '····'">····</span></p>
+            <p>The vendor is paid <span class="wk-mono">{{ $naira($releaseSeller) }}</span> and the driver <span class="wk-mono">{{ $naira($releaseCarrier) }}</span>.</p>
+        </div>
+        <div class="wk-code-card wk-code-card--reject" role="group" x-bind:aria-label="codes ? 'Reject code: ' + codes.reject.split('').join(', ') : 'Reject code'">
+            <p class="wk-code-card__label"><x-wk::icon name="x" /><span>Reject code</span></p>
+            <p class="wb-muted">Wrong, broken or empty</p>
+            <p class="wk-code-card__digits" aria-hidden="true"><span class="wk-code-card__cell" x-text="codes ? codes.reject : '····'">····</span></p>
+            <p>The driver takes it back to {{ $from['short'] ?? 'the origin' }} Park. @foreach ($rejectBuyer as $s){{ $s->text }}.@endforeach</p>
+        </div>
+    </div>
+
+    @if ($deal->deadlineAt !== null)
+        <p class="wb-card">If you do nothing, the vendor is paid in <x-wk::countdown :until="$deal->deadlineAt" :now="$now" /></p>
+    @endif
+    <livewire:wk-code-reveal :deal-id="$deal->id" />
+    <p class="wb-muted">Codes are shown once. Lost them? Get new codes; the old ones stop working.</p>
+</div>

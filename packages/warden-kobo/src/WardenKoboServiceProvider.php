@@ -74,6 +74,12 @@ final class WardenKoboServiceProvider extends ServiceProvider
             return Limit::perMinute((int) config('warden-kobo.mcp.rate_per_minute', 60))->by($key);
         });
 
+        // The package's Livewire components, for the apps' pages (design 18.6).
+        if (class_exists(\Livewire\Livewire::class)) {
+            \Livewire\Livewire::component('wk-code-reveal', \WardenKobo\Livewire\CodeReveal::class);
+            \Livewire\Livewire::component('wk-console-state', \WardenKobo\Livewire\ConsoleState::class);
+        }
+
         if ($this->app->runningInConsole()) {
             $this->commands([SweepCommand::class, OwnerCommand::class, McpRoleCommand::class, StdioMcpCommand::class]);
         }

@@ -107,3 +107,4 @@ p { margin: 0; }
 .wb-money { display: flex; justify-content: space-between; gap: var(--wb-s3); }
 .wb-money--total { font-weight: 700; font-size: var(--wb-t-lg); border-top: 1px solid var(--wb-edge); padding-top: var(--wb-s2); }
 .wb-steps { margin: 0; padding-left: var(--wb-s5); display: grid; gap: var(--wb-s2); }
+.wb-code-input { font-size: var(--wb-t-xl); letter-spacing: .3em; text-align: center; }
