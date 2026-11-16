@@ -19,6 +19,12 @@ const common = {
     PHP_CLI_SERVER_WORKERS: '8',
 };
 
+// InputRun's agent talks to the mock chat-completions server of support/mock-agent.mjs; three requests an hour per judge.
+const agentEnv = {
+    AGENT_API_KEY: 'e2e-key', AGENT_API_URL: 'http://127.0.0.1:8190/v1/chat/completions', AGENT_MODEL: 'mock-model',
+    AGENT_PER_WORKSPACE_PER_HOUR: '3', AGENT_DAILY_CEILING: '500',
+};
+
 export const apps = {
     'waybill-safe': { dir: '../waybill-safe', port: 8101, db: 'wk_e2e_waybill_safe', ability: 'mcp:waybill-safe' },
     'input-run': { dir: '../input-run', port: 8102, db: 'wk_e2e_input_run', ability: 'mcp:input-run' },
@@ -36,12 +42,12 @@ export default defineConfig({
         testMatch: `**/*-${name}.spec.ts`,
         use: { baseURL: `http://127.0.0.1:${a.port}` },
     })),
-    webServer: Object.entries(apps).map(([name, a]) => ({
+    webServer: [{ command: 'node support/mock-agent.mjs', url: 'http://127.0.0.1:8190/', reuseExistingServer: false, timeout: 20_000 }, ...Object.entries(apps).map(([name, a]) => ({
         command: `php artisan serve --host=127.0.0.1 --port=${a.port} --no-reload`,
         cwd: a.dir,
         url: `http://127.0.0.1:${a.port}/up`,
         reuseExistingServer: false,
         timeout: 60_000,
-        env: { ...common, DB_DATABASE: a.db, MCP_SELF_URL: `http://127.0.0.1:${a.port}` },
-    })),
+        env: { ...common, ...(name === 'input-run' ? agentEnv : {}), DB_DATABASE: a.db, MCP_SELF_URL: `http://127.0.0.1:${a.port}` },
+    }))],
 });

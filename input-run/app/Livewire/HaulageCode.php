@@ -73,6 +73,6 @@ final class HaulageCode extends Component
         return view('livewire.haulage-code', [
             'draft' => $draft,
             'fee' => array_sum(PlainWords::legsFor(PayoutPlanner::projectDraft($draft->payload, 'release'), 'carrier')),
-        ])->title('Waybill IR-'.$this->ref);
+        ])->title('Order IR-'.$this->ref);
     }
 }

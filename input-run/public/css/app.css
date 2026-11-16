@@ -106,3 +106,8 @@ a { color: var(--wk-brand); }
 .ir-keypad-btn { min-width: 52px; min-height: 52px; font: inherit; font-size: var(--ir-t-xl); background: var(--wk-surface); color: var(--wk-ink); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); cursor: pointer; }
 .ir-verdict { display: flex; align-items: center; gap: var(--ir-s2); font-weight: 600; }
 [x-cloak] { display: none !important; }
+
+.ir-label--stop { color: var(--wk-danger); display: flex; align-items: center; gap: var(--ir-s2); }
+
+.ir-route { font-weight: 700; font-size: var(--ir-t-lg); }
+.ir-amount { font-size: var(--ir-t-xl); font-weight: 600; }

@@ -221,7 +221,7 @@ it('a payout account swapped after approval blocks the release: dispute, zero ro
     irE2eCode($ref, 'release');
 
     expect(irE2eState())->toBe('disputed_pending_resolution')->and(irE2ePaid())->toBe(['seller' => 0, 'carrier' => 0, 'platform' => 0, 'buyer' => 0]);
-    Livewire::actingAs($this->judge)->test(OrderTracking::class, ['ref' => $ref])->assertSee('Payment stopped');
+    Livewire::actingAs($this->judge)->test(OrderTracking::class, ['ref' => $ref])->assertSee('We stopped this payment');
 });
 
 it('every deal page of another workspace is a 404', function () {

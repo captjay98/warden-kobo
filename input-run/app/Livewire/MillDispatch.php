@@ -19,7 +19,7 @@ use WardenKobo\Workspace\Engine;
 
 /**
  * V3: the vendor hands the parcel to a driver and records the dispatch proof (R14.3): the ticket photo (JPEG or PNG,
- * up to 5 MB, private disk, shown only through a signed route), the sealed-parcel confirmation and the driver's phone.
+ * up to 5 MB, private disk, shown only through a signed route), the sealed-load confirmation and the driver's phone.
  */
 #[Layout('layouts.app')]
 final class MillDispatch extends Component
@@ -55,7 +55,7 @@ final class MillDispatch extends Component
             'sealed' => ['accepted'],
             'carrier_phone' => ['required', 'regex:/^(\+?234|0)[789][01]\d{8}$/'],
         ], [
-            'sealed.accepted' => 'Confirm the parcel is sealed before you hand it over.',
+            'sealed.accepted' => 'Confirm the load is sealed before you hand it over.',
             'carrier_phone.regex' => 'Enter the driver\'s Nigerian phone number, for example 08012345678.',
         ]);
 

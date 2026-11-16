@@ -1,14 +1,14 @@
 @php($fee = \WardenKobo\Money\NairaFormatter::forRole($fee))
 <div class="ir-stack">
-    <section class="ir-ticket" aria-label="Driver's copy">
-        <div class="ir-ticket__head">
-            <span class="ir-ticket__title">{{ \App\Support\RoleLabel::for('carrier') }}'s copy</span>
-            <span class="ir-ticket__serial">IR-{{ $draft->ref }}</span>
+    <section class="ir-card" aria-label="Driver's copy">
+        <div class="ir-money">
+            <span class="ir-label">{{ \App\Support\RoleLabel::for('carrier') }}'s copy</span>
+            <span class="wk-mono">IR-{{ $draft->ref }}</span>
         </div>
-        <div class="ir-ticket__body">
+        <div class="ir-stack">
             <p class="ir-muted">Your fee</p>
-            <p class="ir-amount">{{ $fee }}</p>
-            <p>Enter the buyer's code: you're paid {{ $fee }} whichever code they give.</p>
+            <p class="ir-amount wk-mono">{{ $fee }}</p>
+            <p>Enter the farmer's code: you're paid {{ $fee }} whichever code they give.</p>
         </div>
     </section>
 
@@ -20,7 +20,7 @@
     @else
         <form class="ir-form" wire:submit="submit" x-data="{ digits: @entangle('code') }">
             <div class="ir-field">
-                <label for="code">Buyer's code</label>
+                <label for="code">Farmer's code</label>
                 <input id="code" class="wk-mono ir-code-input" type="text" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off" wire:model="code">
             </div>
             <div class="ir-keypad" role="group" aria-label="Keypad">
@@ -34,7 +34,7 @@
             @error('code') <p class="ir-error" role="alert">{{ $message }}</p> @enderror
             @if ($notice !== null) <p class="ir-error" role="alert"><x-wk::status-chip kind="blocked" label="Not accepted" /> {{ $notice }}</p> @endif
             <p class="ir-muted">Five wrong codes lock entry for 15 minutes.</p>
-            <p class="ir-muted">The buyer's codes are in the drawer bar.</p>
+            <p class="ir-muted">The farmer's codes are in the drawer bar.</p>
         </form>
     @endif
 </div>

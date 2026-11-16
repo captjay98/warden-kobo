@@ -36,7 +36,7 @@ final class OrderTracking extends Component
         'completed_released' => 'Released',
         'completed_auto_released' => 'Released automatically',
         'completed_returned_refunded' => 'Refunded',
-        'completed_not_returned' => 'Paid to the vendor',
+        'completed_not_returned' => 'Paid to the feed mill',
         'cancelled_refunded' => 'Cancelled and refunded',
         'expired_refunded' => 'Refunded: not sent in time',
         'resolved' => 'Resolved by a person',
@@ -88,7 +88,16 @@ final class OrderTracking extends Component
             'now' => $engine->clock()->now(),
             'paid' => $paid,
             'payer' => Warden::payerReference($ws, $draft->id),
-        ])->title('Deal IR-'.$this->ref);
+            'accountNow' => $this->accountNow($draft->payload, $ws),
+        ])->title('Order IR-'.$this->ref);
+    }
+
+    /** The seller's payout account as it is right now, as a label with the masked number only. */
+    private function accountNow(array $payload, int $ws): string
+    {
+        $account = \App\Escrow\PayoutAccounts::forParty($ws, (string) ($payload['parties']['seller'] ?? ''));
+
+        return $account === null ? 'no account' : "{$account->bank} {$account->account_number_masked}";
     }
 
     private function step(DealState $state, ?CarbonImmutable $deadline): ?NextStepData

@@ -20,6 +20,8 @@ export default async function globalSetup() {
         const psql = (sql: string) => execFileSync('psql', ['-h', env.DB_HOST, '-p', env.DB_PORT, '-U', env.DB_USERNAME, '-d', 'postgres', '-c', sql], { env, stdio: 'pipe' });
         psql(`DROP DATABASE IF EXISTS ${a.db} WITH (FORCE)`);
         psql(`CREATE DATABASE ${a.db}`);
+        // Rate-limit counters live in the file cache and workspace ids repeat across runs, so start every run clean.
+        execFileSync('php', ['artisan', 'cache:clear'], { cwd: a.dir, env: { ...env, DB_DATABASE: a.db, CACHE_STORE: 'file' }, stdio: 'pipe' });
         execFileSync('php', ['artisan', 'migrate', '--force'], { cwd: a.dir, env: { ...env, DB_DATABASE: a.db }, stdio: 'pipe' });
     }
 }

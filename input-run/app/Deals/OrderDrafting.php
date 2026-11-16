@@ -118,6 +118,13 @@ final class OrderDrafting
         }
     }
 
+    private static function accountLabel(int $workspaceId, string $partyRef): string
+    {
+        $account = PayoutAccounts::forParty($workspaceId, $partyRef);
+
+        return $account === null ? 'no account' : "{$account->bank} {$account->account_number_masked}";
+    }
+
     public function limit(): int
     {
         return (int) DB::table('farm_profiles')->where('workspace_id', $this->engine->workspaceId())->value('limit_minor');
@@ -147,6 +154,8 @@ final class OrderDrafting
             'extras' => [
                 'request_id' => $requestId, 'supplier_id' => $order['supplier_id'], 'mill' => $order['mill'], 'catalog' => $order['catalog'],
                 'delivery' => $order['delivery_code'],
+                // Shown on F5 as the account the farmer approved; it is part of the hashed payload, so it cannot be edited later.
+                'payee_label' => self::accountLabel($ws, $order['party_ref']),
                 'lines' => array_map(fn (array $l): array => ['item_id' => $l['item_id'], 'name' => $l['name'], 'qty' => $l['qty'], 'unit_price_minor' => $l['unit_price_minor']], $order['lines']),
             ],
         ];

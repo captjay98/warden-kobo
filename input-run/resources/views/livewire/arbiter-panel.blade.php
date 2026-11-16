@@ -1,6 +1,6 @@
 <div class="ir-stack">
     <h1>{{ \App\Support\RoleLabel::for('resolver') }}</h1>
-    <p class="ir-muted">Waybill <span class="wk-mono">IR-{{ $draft->ref }}</span>: {{ $draft->payload['item']['description'] }}</p>
+    <p class="ir-muted">Order <span class="wk-mono">IR-{{ $draft->ref }}</span>: {{ $draft->payload['item']['description'] }}</p>
 
     @if ($blocked !== null)
         <section class="ir-card ir-card--stop">
