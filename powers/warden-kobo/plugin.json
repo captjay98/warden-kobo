@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "warden-kobo",
+  "version": "1.0.0",
+  "description": "Build money flows on the Warden + Kobo skeleton: integer ledger, exact-payload approval gate, escrow state machine, draft-only MCP",
+  "author": {
+    "name": "Jamal Ibrahim Umar"
+  },
+  "keywords": [
+    "warden",
+    "kobo",
+    "escrow",
+    "approval gate",
+    "ledger",
+    "double-entry",
+    "payout",
+    "idempotency",
+    "draft-only MCP",
+    "naira"
+  ],
+  "license": "MIT"
+}

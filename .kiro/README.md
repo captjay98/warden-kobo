@@ -19,10 +19,11 @@ Check everything with `php .kiro/hooks/tests/run.php` (hooks) and `php .kiro/hoo
 | Hook: before a spec task | `hooks/pre-task-reminder.json` | Agent hook: red first, integer kobo, Clock only, never edit hooks | task output |
 | Hook: new test file | `hooks/red-first-reminder.json` | Agent hook: show the new test failing before implementing | |
 | Hook: format on save | `hooks/pint-on-save.json` | Pint on saved PHP in the two apps | |
-| Hook: end of turn | `hooks/stop-gate.json` | Offers the hook suite and the tests of every changed project (asks first); the verified carrier of post-task-verify | `hooks/logs/live-session-2026-11-15.txt` |
+| Hook: end of turn | `hooks/stop-gate.json` | Runs the hook suite and the tests of every changed project at the end of every turn, without asking; the verified carrier of post-task-verify | `hooks/logs/live-session-2026-11-15.txt` |
 | Custom agent: builder | `agents/builder.json` | Red-first implementer with scoped shell and write permissions | |
 | Custom agent: reviewer | `agents/reviewer.json` | Read-only review of a diff against the boundary, money and MCP rules | |
 | Custom agent: auditor | `agents/auditor.json` | Read-only check that a ticked task or a devlog claim is backed by a test run | |
+| Power | `../powers/warden-kobo/` | Installable Agent Plugins power (three skills, read-only `warden` MCP entry) for other Laravel projects that use the package; installed locally and activated in a scratch repo, MCP tools not verified live | `../powers/warden-kobo/README.md` |
 | Skill | `skills/warden-mcp-tool/SKILL.md` | How to add an MCP tool without breaking draft-only | |
 | Skill | `skills/kiro-writeup/SKILL.md` | The Kiro write-up from evidence only (task 15.6) | |
 | Skill | `skills/submission-checklist/SKILL.md` | Devpost requirements checked against the repo and the live sites | |

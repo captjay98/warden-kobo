@@ -173,6 +173,12 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 16 Nov 03:47 UTC.** 1 commit, tasks ticked 126 of 146 (+2).
 - chore(kiro): steering across always, fileMatch and auto; auditor agent; write-up and checklist skills; builder never commits
 
+**[auto] 16 Nov 04:24 UTC.** 4 commits, tasks ticked 133 of 146 (+7).
+- feat(demo): hostile-agent scenario engine, NaiveMcpServer, Break It drawer step cards in both apps; tick 13.6, 13.7. Ran: package pest 595 passed, waybill-safe pest 132, input-run pest 128, playwright 21 passed, mutation (no token revoke) went red
+- docs: README with architecture, honesty notes and Connect your own AI snippets; Kiro write-up; tracker refreshed; tick 12.5, 14.1, 14.2, 15.3, 15.6. Ran: package pest 595 passed under 3 seeds, waybill-safe 132, input-run 128, playwright 21 passed
+- feat(console): dollar line on the console deal total and ledger tape when the toggle is on; C3 screenshots and checks; tick 12A.1, 12A.3. Ran: package pest 597 passed, waybill-safe 132, input-run 128, playwright codes-note+console 4 passed
+- docs: task-level traceability table and the Devpost testing instructions draft (URLs and code pending deploy)
+
 ## Next
 
 - Turn the 61 red tests green, starting with `Escrow` (tasks 5.2 to 5.6).

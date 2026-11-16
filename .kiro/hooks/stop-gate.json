@@ -3,28 +3,13 @@
   "hooks": [
     {
       "name": "stop-gate",
-      "description": "At the end of an agent turn, offer to run the hook suite and composer test in every changed project. Asks first. Verified live: Stop fires and shows the question. This carries the checks of post-task-verify, because PostTaskExec did not fire in headless `/spec run`.",
+      "description": "At the end of every agent turn, run the hook suite and composer test in every project with uncommitted changes. Runs without asking. Verified live: Stop fires. Carries the checks of post-task-verify, because PostTaskExec did not fire in headless `/spec run`.",
       "trigger": "Stop",
       "action": {
         "type": "command",
         "command": "php .kiro/hooks/scripts/post-task-verify.php"
       },
-      "timeout": 600,
-      "confirm": {
-        "question": "Run the hook suite and the tests of every changed project before you finish?",
-        "options": [
-          {
-            "id": "run",
-            "label": "Yes, run it",
-            "run": true
-          },
-          {
-            "id": "skip",
-            "label": "Not this time",
-            "run": false
-          }
-        ]
-      }
+      "timeout": 600
     }
   ]
 }
