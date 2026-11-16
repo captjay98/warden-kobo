@@ -103,3 +103,7 @@ p { margin: 0; }
 .wb-stack { display: grid; gap: var(--wb-s4); }
 .wb-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--wb-s3); }
 .wb-link { word-break: break-all; background: var(--wk-bg); border: 1px solid var(--wk-line); border-radius: var(--wb-radius-sm); padding: var(--wb-s2) var(--wb-s3); font-size: var(--wb-t-sm); }
+.wb-ticket__item { font-weight: 600; font-size: var(--wb-t-lg); }
+.wb-money { display: flex; justify-content: space-between; gap: var(--wb-s3); }
+.wb-money--total { font-weight: 700; font-size: var(--wb-t-lg); border-top: 1px solid var(--wb-edge); padding-top: var(--wb-s2); }
+.wb-steps { margin: 0; padding-left: var(--wb-s5); display: grid; gap: var(--wb-s2); }

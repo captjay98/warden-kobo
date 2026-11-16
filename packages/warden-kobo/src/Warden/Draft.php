@@ -20,6 +20,7 @@ final class Draft
         public readonly CarbonImmutable $expiresAt,
         public readonly ?string $ref = null,
         public readonly string $origin = 'app',
+        public readonly ?string $originLabel = null,
     ) {
     }
 }

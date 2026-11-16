@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Deals\DealDrafting;
+use App\Livewire\DealApproval;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
+use Tests\Support\Judge;
+use WardenKobo\Mcp\Context\DraftOrigin;
+use WardenKobo\Warden\Canonical;
+use WardenKobo\Workspace\CurrentWorkspace;
+
+// 10.3 (R14.2, R5.2): the buyer sees the exact terms and fingerprint, and approving funds ₦155,000.
+
+uses(DatabaseMigrations::class);
+
+afterEach(fn () => CurrentWorkspace::clear());
+
+function wkDraftFor($judge, DraftOrigin $origin = DraftOrigin::App, ?string $label = null)
+{
+    Judge::enter($judge);
+
+    return app(DealDrafting::class)->draft(['item' => 'HP EliteBook 840 G8', 'price_naira' => '150000', 'carrier_fee_naira' => '5000', 'origin' => 'jibowu', 'destination' => 'kawo'], $origin, $label);
+}
+
+it('shows the exact terms, the route, the fingerprint and the pay button', function () {
+    $judge = Judge::make();
+    $draft = wkDraftFor($judge);
+
+    Livewire::actingAs($judge)->test(DealApproval::class, ['token' => $draft->token])
+        ->assertSee('HP EliteBook 840 G8')->assertSee('Jibowu')->assertSee('Kawo')
+        ->assertSee('₦150,000')->assertSee('₦5,000')->assertSee('₦155,000')
+        ->assertSee('Deal fingerprint')->assertSee(Canonical::shortHash($draft->payloadHash))
+        ->assertSee('Pay ₦155,000 into hold')->assertSee('₦145,000');
+});
+
+it('approving funds the hold with 15,500,000 kobo and moves to funded', function () {
+    $judge = Judge::make();
+    $draft = wkDraftFor($judge);
+
+    Livewire::actingAs($judge)->test(DealApproval::class, ['token' => $draft->token])->call('approve')->assertSee('Your ₦155,000 is held');
+
+    expect(DB::table('escrow_deals')->value('state'))->toBe('funded')
+        ->and((int) DB::table('kobo_holds')->value('placed_minor'))->toBe(15_500_000)
+        ->and(DB::table('warden_approvals')->value('approver_ref'))->toBe("buyer:ws{$judge->workspace_id}");
+});
+
+it('refuses a payload changed before approval and funds nothing', function () {
+    $judge = Judge::make();
+    $draft = wkDraftFor($judge);
+    $c = Livewire::actingAs($judge)->test(DealApproval::class, ['token' => $draft->token]);
+    DB::statement("UPDATE warden_drafts SET payload = jsonb_set(payload, '{item,amount_minor}', '1') WHERE id = ?", [$draft->id]);
+
+    $c->call('approve')->assertSee('These terms changed after you opened them');
+
+    expect(DB::table('escrow_deals')->count())->toBe(0)->and(DB::table('kobo_holds')->count())->toBe(0);
+});
+
+it('says when the draft came from the vendor\'s connected AI', function () {
+    $judge = Judge::make();
+    $draft = wkDraftFor($judge, DraftOrigin::Mcp, 'Ada <b>AI</b>');
+
+    Livewire::actingAs($judge)->test(DealApproval::class, ['token' => $draft->token])
+        ->assertSee('Drafted by your connected AI (Ada <b>AI</b>)', escape: true)->assertDontSee('<b>AI</b>', escape: false);
+});
+
+it('another workspace\'s link is not found', function () {
+    $a = Judge::make('A');
+    $draft = wkDraftFor($a);
+    CurrentWorkspace::clear();
+    $b = Judge::make('B');
+
+    $this->actingAs($b)->get('/d/'.$draft->token)->assertNotFound();
+    $this->actingAs($a)->get('/d/'.$draft->token)->assertOk();
+});

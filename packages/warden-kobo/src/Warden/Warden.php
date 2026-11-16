@@ -138,7 +138,7 @@ final class Warden
             }
         } while (! $inserted);
 
-        return new Draft($id, $this->workspaceId, $token, $payload, $hash, $proposerRef, $expires, $ref, $origin->value);
+        return new Draft($id, $this->workspaceId, $token, $payload, $hash, $proposerRef, $expires, $ref, $origin->value, $label);
     }
 
     /** Random Crockford base32, 12 characters: the handle tools use for a draft. Not a capability (design 19.5). */
@@ -151,6 +151,30 @@ final class Warden
         }
 
         return $ref;
+    }
+
+    /** The draft behind a deal link, looked up inside this workspace only; null for another workspace or an unknown token. */
+    public function draftByToken(string $token): ?Draft
+    {
+        $row = DB::table('warden_drafts')->where('workspace_id', $this->workspaceId)->where('token', $token)->first();
+
+        return $row === null ? null : self::draftFromRow($row);
+    }
+
+    public function draftByRef(string $ref): ?Draft
+    {
+        $row = DB::table('warden_drafts')->where('workspace_id', $this->workspaceId)->where('ref', $ref)->first();
+
+        return $row === null ? null : self::draftFromRow($row);
+    }
+
+    private static function draftFromRow(object $row): Draft
+    {
+        return new Draft(
+            (int) $row->id, (int) $row->workspace_id, (string) $row->token,
+            json_decode((string) $row->payload, true, 512, JSON_THROW_ON_ERROR), (string) $row->payload_hash,
+            (string) $row->proposer_ref, CarbonImmutable::parse($row->expires_at)->utc(), $row->ref, (string) $row->origin, $row->origin_label,
+        );
     }
 
     public function workspaceId(): int
@@ -236,6 +260,10 @@ final class Warden
             }
 
             $payload = json_decode((string) $row->payload, true, 512, JSON_THROW_ON_ERROR);
+            // The stored payload must still be the one that was hashed: a change made before approval is refused (R14.2).
+            if (! hash_equals((string) $row->payload_hash, Canonical::hash($payload))) {
+                throw new PayloadHashMismatchException('the stored payload changed after it was drafted');
+            }
             $total = $payload['total_minor'] ?? null;
             if (! is_int($total)) {
                 throw new RuntimeException('payload has no integer total_minor');

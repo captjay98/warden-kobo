@@ -164,3 +164,25 @@ it('refuses a draft from another workspace', function () {
     expect(fn () => wkApproveWarden($other, wkApproveClock())->approve($draft, $draft->payloadHash, 'a'))->toThrow(RuntimeException::class);
     expect(DB::table('warden_approvals')->count())->toBe(0);
 });
+
+it('refuses approval when the stored payload no longer matches its own hash (changed before approval), with nothing written', function () {
+    $ws = LedgerSeed::workspace();
+    $warden = wkApproveWarden($ws, wkApproveClock());
+    $draft = $warden->draft(['total_minor' => 15500000, 'item' => ['amount_minor' => 15000000]], 'p');
+    DB::statement("UPDATE warden_drafts SET payload = jsonb_set(payload, '{total_minor}', '1') WHERE id = ?", [$draft->id]);
+    $before = wkApproveCounts();
+
+    expect(fn () => $warden->approve($draft, $draft->payloadHash, 'a'))->toThrow(PayloadHashMismatchException::class);
+    expect(wkApproveCounts())->toBe($before);
+});
+
+it('finds a draft by its link token inside the workspace only', function () {
+    $ws = LedgerSeed::workspace();
+    $other = LedgerSeed::workspace();
+    $draft = wkApproveWarden($ws, wkApproveClock())->draft(['total_minor' => 100], 'p');
+
+    $found = wkApproveWarden($ws, wkApproveClock())->draftByToken($draft->token);
+    expect($found?->id)->toBe($draft->id)->and($found?->payload)->toBe(['total_minor' => 100])->and($found?->ref)->toBe($draft->ref)
+        ->and(wkApproveWarden($other, wkApproveClock())->draftByToken($draft->token))->toBeNull()
+        ->and(wkApproveWarden($ws, wkApproveClock())->draftByToken('nope'))->toBeNull();
+});

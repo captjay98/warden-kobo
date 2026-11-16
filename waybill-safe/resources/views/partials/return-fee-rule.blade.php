@@ -1,0 +1,2 @@
+{{-- R14.5: the return-fee rule, verbatim. The README build step reads this same file (10.8). --}}
+<p class="wb-muted wb-return-fee">To keep deal creation frictionless (no upfront deposit from the seller), the ₦5,000 return haulage fee on a rejected parcel is taken from the ₦150,000 item hold (₦145,000 refunded to the buyer, ₦5,000 to the carrier on return to origin). In production with vetted merchants, sellers would lock a ₦5,000 return bond at deal creation so the buyer gets the full ₦150,000 back.</p>
