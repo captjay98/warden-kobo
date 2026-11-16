@@ -35,6 +35,25 @@ final class PlainWords
     }
 
     /**
+     * Like for(), but a viewer with no leg gets an explicit "nothing" sentence (design 19.7), so an explanation is never
+     * empty: `outcomes.{event}.{viewer}_none`, else the generic `outcomes.nothing`.
+     *
+     * @return list<Sentence>
+     */
+    public static function forOrNothing(MoneyPlan $plan, string $viewer, string $event, ?string $namespace = null): array
+    {
+        $sentences = self::for($plan, $viewer, $event, $namespace);
+        if ($sentences !== []) {
+            return $sentences;
+        }
+        $prefix = $namespace === null ? '' : $namespace.'::';
+        $translator = app('translator');
+        $key = $translator->has("{$prefix}outcomes.{$event}.{$viewer}_none", 'en') ? "outcomes.{$event}.{$viewer}_none" : 'outcomes.nothing';
+
+        return [new Sentence($key, 0, (string) $translator->get($prefix.$key, [], 'en'))];
+    }
+
+    /**
      * The legs of a plan that pay one viewer. The buyer is paid by the refund; seller, carrier and platform by captures.
      *
      * @return list<int>

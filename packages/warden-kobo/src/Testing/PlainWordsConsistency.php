@@ -8,6 +8,7 @@ use RuntimeException;
 use WardenKobo\Escrow\Breakdown;
 use WardenKobo\Escrow\DealState;
 use WardenKobo\Escrow\MoneyPlan;
+use WardenKobo\Escrow\OutcomeExplainer;
 use WardenKobo\Escrow\PayoutPlanner;
 use WardenKobo\Escrow\PlainWords;
 use WardenKobo\Escrow\PlanInput;
@@ -58,6 +59,24 @@ final class PlainWordsConsistency
                 'reject_not_returned' => PayoutPlanner::projectDraft($payload, 'reject_not_returned'),
             ];
             $held = ['return_expired' => $item, 'seller_confirm' => $item, 'collection_expired' => $item];
+            // Third surface (design 19.7): the explainer's sentences and naira-text amounts against the same plans.
+            foreach (self::VIEWERS as $viewer) {
+                foreach (OutcomeExplainer::forPayload($payload, $viewer, $namespace) as $outcome => $explained) {
+                    $legs = PlainWords::legsFor(PayoutPlanner::projectDraft($payload, $outcome), $viewer);
+                    $said = [];
+                    foreach ($explained['sentences'] as $text) {
+                        array_push($said, ...self::amounts($text));
+                    }
+                    $structured = array_map(fn (array $a): int => NairaInput::parse($a['amount_naira']), $explained['amounts']);
+                    sort($said);
+                    sort($structured);
+                    $expected = $legs;
+                    sort($expected);
+                    if ($said !== $expected || $structured !== $expected) {
+                        $out[] = "{$label}/explain/{$outcome}/{$viewer}: explainer says [".implode(',', $said).'] and ['.implode(',', $structured).'] but the legs are ['.implode(',', $expected).']';
+                    }
+                }
+            }
             foreach ($cases as $event => $plan) {
                 $expected = $held[$event] ?? $total;
                 if ($plan->total() + $plan->freezeMinor !== $expected) {

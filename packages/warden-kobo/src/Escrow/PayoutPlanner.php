@@ -44,7 +44,7 @@ final class PayoutPlanner
 
     /**
      * The plan an outcome would post for a payload, before any deal exists (design 18.5). Outcomes: release, cancel,
-     * reject_returned (carrier paid both legs, buyer refunded the rest), reject_not_returned (carrier, then seller and platform).
+     * reject_returned (carrier paid both legs, buyer refunded the rest), not_returned (alias reject_not_returned: carrier, then seller and platform from the frozen item).
      * Built from the same planner functions Escrow::apply uses, so what a screen says cannot drift from what posts.
      *
      * @param  array<string, mixed>  $payload
@@ -61,7 +61,7 @@ final class PayoutPlanner
             'release' => self::plan(DealState::Arrived, 'release', new PlanInput($payload, $total)),
             'cancel' => self::plan(DealState::Funded, 'cancel', new PlanInput($payload, $total)),
             'reject_returned' => self::rejectThen($payload, $total, $item, 'seller_confirm', DealState::ReturnAtOrigin),
-            'reject_not_returned' => self::rejectThen($payload, $total, $item, 'return_expired', DealState::RejectedInReturnTransit),
+            'reject_not_returned', 'not_returned' => self::rejectThen($payload, $total, $item, 'return_expired', DealState::RejectedInReturnTransit),
             default => throw new InvalidArgumentException("Unknown outcome '{$outcome}'."),
         };
     }
