@@ -24,7 +24,7 @@ final class GetDealStatus extends ReadTool
 
     protected function run(ToolContext $context, array $input): ToolResult
     {
-        $status = DealStatusQuery::forRef($context->workspaceId, (string) $input['deal_ref'], 'seller');
+        $status = DealStatusQuery::forRef($context->workspaceId, (string) $input['deal_ref'], 'seller', $context->member());
 
         return $status === null ? ToolResult::error('Not found.') : ToolResult::ok(['deal_ref' => $status['ref']] + $status);
     }

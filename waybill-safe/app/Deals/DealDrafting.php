@@ -71,18 +71,60 @@ final class DealDrafting
 
         return DB::transaction(function () use ($payload, $member, $origin, $originLabel, $tokenId): Draft {
             $draft = $this->engine->warden()->draft($payload, $payload['parties']['proposer'], $origin, $originLabel, $tokenId);
-            $parties = app(Parties::class);
-            try {
-                $parties->add($draft, 'proposer', $member, $member);
-                $parties->add($draft, 'seller', $member, $member);
-                $parties->add($draft, 'carrier', WkUser::query()->findOrFail((int) substr((string) $payload['parties']['carrier'], 5)), $member);
-            } catch (PartyRefusedException $e) {
-                throw new InvalidArgumentException($this->partyMessage($e->reason));
-            }
-            app(Invites::class)->issueBuyerLink($draft, $member);
+            $this->recordMemberDeal($draft, $payload, $member);
 
             return $draft;
         });
+    }
+
+    /**
+     * A member's own AI drafts through the gateway (R29, design 20.12): the same terms, payload and hash as the form, the member
+     * as proposer and seller, the member's default accepted driver as carrier (the AI never names one, R29.5), and the buyer link.
+     * The open-draft and live-deal limits count per member (R29.4).
+     *
+     * @param  array<string, mixed>  $input
+     *
+     * @throws InvalidArgumentException with a plain-words message for the member
+     */
+    public function draftViaForMember(DraftGateway $gateway, array $input, DraftOrigin $origin, WkUser $member): Draft
+    {
+        unset($input['driver']);
+        if (app(CarrierLinks::class)->defaultFor($member->id) === null) {
+            throw new InvalidArgumentException('You have no accepted driver yet, so I cannot draft this deal. Add a driver by phone in the app and ask them to accept, then try again.');
+        }
+        $terms = $this->terms($input, $member);
+        try {
+            $limits = app(MemberLimits::class);
+            $limits->assertCanDraft($member);
+            $limits->assertCanCreateDeal($member);
+        } catch (MemberLimitException) {
+            throw new InvalidArgumentException('You have reached the limit of open deals. Finish or cancel one first.');
+        }
+
+        return DB::transaction(function () use ($gateway, $terms, $origin, $member): Draft {
+            $draft = $gateway->draft($terms, $origin);
+            $this->recordMemberDeal($draft, $terms, $member);
+
+            return $draft;
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     *
+     * @throws InvalidArgumentException
+     */
+    private function recordMemberDeal(Draft $draft, array $payload, WkUser $member): void
+    {
+        $parties = app(Parties::class);
+        try {
+            $parties->add($draft, 'proposer', $member, $member);
+            $parties->add($draft, 'seller', $member, $member);
+            $parties->add($draft, 'carrier', WkUser::query()->findOrFail((int) substr((string) $payload['parties']['carrier'], 5)), $member);
+        } catch (PartyRefusedException $e) {
+            throw new InvalidArgumentException($this->partyMessage($e->reason));
+        }
+        app(Invites::class)->issueBuyerLink($draft, $member);
     }
 
     /** The same draft through the MCP door's gateway: same terms, same payload, same hash (R20.19). @param array<string, mixed> $input */

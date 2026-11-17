@@ -25,7 +25,7 @@ final class ShareMessageTool extends ReadTool
 
     protected function run(ToolContext $context, array $input): ToolResult
     {
-        $draft = DraftLookup::byRef($context->workspaceId, (string) $input['deal_ref']);
+        $draft = DraftLookup::byRef($context->workspaceId, (string) $input['deal_ref'], $context->member());
         if ($draft === null) {
             return ToolResult::error('Not found.');
         }

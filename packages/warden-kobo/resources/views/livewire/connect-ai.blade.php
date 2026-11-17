@@ -10,7 +10,9 @@
         <input id="wk-connection-name" type="text" wire:model="name" maxlength="80" autocomplete="off">
         <button type="submit" class="wk-console__drawer-button">Generate token</button>
         <button type="button" class="wk-console__drawer-button" wire:click="regenerate">Regenerate token</button>
+        <button type="button" class="wk-console__drawer-button" wire:click="revoke">Revoke token</button>
     </form>
+    @if ($notice !== null)<p role="status" class="wk-connect__notice">{{ $notice }}</p>@endif
 
     <div class="wk-connect__token" x-show="$store.wkToken && $store.wkToken.value" x-cloak aria-live="polite">
         <p>Your token, shown once. Copy it now: a reload hides it.</p>

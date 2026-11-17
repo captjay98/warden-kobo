@@ -20,8 +20,9 @@ const common = {
 };
 
 // InputRun's agent talks to the mock chat-completions server of support/mock-agent.mjs; three requests an hour per judge.
+const agentPort = Number(process.env.WK_E2E_AGENT_PORT ?? 8190); // override beside WK_E2E_PORT so two builders never share the mock agent
 const agentEnv = {
-    AGENT_API_KEY: 'e2e-key', AGENT_API_URL: 'http://127.0.0.1:8190/v1/chat/completions', AGENT_MODEL: 'mock-model',
+    AGENT_API_KEY: 'e2e-key', AGENT_API_URL: `http://127.0.0.1:${agentPort}/v1/chat/completions`, AGENT_MODEL: 'mock-model',
     AGENT_PER_WORKSPACE_PER_HOUR: '3', AGENT_DAILY_CEILING: '500',
 };
 
@@ -46,7 +47,7 @@ export default defineConfig({
         testMatch: `**/*-${name}.spec.ts`,
         use: { baseURL: `http://127.0.0.1:${a.port}` },
     })),
-    webServer: [{ command: 'node support/mock-agent.mjs', url: 'http://127.0.0.1:8190/', reuseExistingServer: false, timeout: 20_000 }, ...Object.entries(apps).map(([name, a]) => ({
+    webServer: [{ command: 'node support/mock-agent.mjs', env: { MOCK_AGENT_PORT: String(agentPort) }, url: `http://127.0.0.1:${agentPort}/`, reuseExistingServer: false, timeout: 20_000 }, ...Object.entries(apps).map(([name, a]) => ({
         command: `php artisan serve --host=127.0.0.1 --port=${a.port} --no-reload`,
         cwd: a.dir,
         url: `http://127.0.0.1:${a.port}/up`,

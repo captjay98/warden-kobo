@@ -51,6 +51,8 @@ return [
         'max_live_deals' => (int) env('MEMBER_MAX_LIVE_DEALS', 5),
         'max_open_drafts' => (int) env('MEMBER_MAX_OPEN_DRAFTS', 10),
         'max_ai_calls_per_hour' => (int) env('MEMBER_MAX_AI_CALLS', 20),
+        // A member's own-AI connection token lives this many days (R29.1).
+        'mcp_token_days' => (int) env('MEMBER_MCP_TOKEN_DAYS', 30),
         'max_accounts' => (int) env('MEMBER_MAX_ACCOUNTS', 200),
         'signups_per_hour_per_ip' => (int) env('MEMBER_SIGNUPS_PER_HOUR_PER_IP', 10),
     ],

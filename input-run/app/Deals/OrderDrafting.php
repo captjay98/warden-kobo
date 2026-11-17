@@ -160,10 +160,10 @@ final class OrderDrafting
         return $user !== null && $user->kind === 'member' ? $user : null;
     }
 
-    /** A member may revise or cancel only an order they proposed or approve (the draft's party rows, R22). */
+    /** A member may revise or cancel only an order they proposed (the draft's party rows, R22, R29.2). */
     private function assertOwnOrder(Draft $draft, ?WkUser $farmer): void
     {
-        if ($farmer !== null && app(PartyGate::class)->roles($farmer, $draft) === []) {
+        if ($farmer !== null && ! in_array('proposer', app(PartyGate::class)->roles($farmer, $draft), true)) {
             throw new OrderRefusedException('Not found.');
         }
     }

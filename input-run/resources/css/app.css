@@ -284,7 +284,7 @@ a { color: var(--wk-brand); }
 .ir-m-nav > a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 var(--ir-s3); color: var(--wk-ink); font-size: var(--ir-t-sm); font-weight: 600; text-decoration: none; border-radius: var(--ir-radius-sm); }
 .ir-m-nav > a:hover { background: var(--wk-brand-soft); }
 .ir-m-nav .ir-m-nav__signin { border: 1px solid var(--wk-line); }
-.ir-m-nav__anchor, .ir-m-nav .ir-theme { display: none !important; }
+.ir-m-nav__anchor { display: none !important; }
 
 /* hero */
 .ir-m-hero { padding: var(--ir-s8) 0; }
@@ -362,10 +362,11 @@ a { color: var(--wk-brand); }
 }
 
 @media (max-width: 420px) { .ir-m-can-cannot { grid-template-columns: 1fr; } }
+/* 360px: brand, Sign in and the theme button must share one row without scrolling sideways */
+@media (max-width: 420px) { .ir-m-nav { gap: 0; } .ir-m-nav > a, .ir-m-nav .ir-theme { padding: 0 var(--ir-s2); } .ir-m-bar__in { gap: var(--ir-s1); } }
 @media (min-width: 768px) {
   .ir-m-wrap { padding: 0 var(--ir-s8); }
   .ir-m-nav__anchor { display: inline-flex !important; }
-  .ir-m-nav .ir-theme { display: inline-flex !important; align-items: center; }
   .ir-m-hero { padding: 72px 0; }
   .ir-m-actions { grid-template-columns: auto auto; justify-content: start; }
   .ir-m-actions .ir-button { width: auto; min-width: 180px; }

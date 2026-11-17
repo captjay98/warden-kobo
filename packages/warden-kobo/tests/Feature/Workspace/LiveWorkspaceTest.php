@@ -17,7 +17,6 @@ use WardenKobo\Escrow\EscrowEvent;
 use WardenKobo\Http\Middleware\JudgeMode;
 use WardenKobo\Http\Middleware\WorkspaceFromSession;
 use WardenKobo\Livewire\BreakItDrawer;
-use WardenKobo\Livewire\ConnectAi;
 use WardenKobo\Livewire\Console;
 use WardenKobo\Members\MemberLimitException;
 use WardenKobo\Members\MemberLimits;
@@ -187,11 +186,11 @@ it('R26.9: walks the judge-mode routes as judge, member, owner and guest; a judg
         ->and($this->actingAs($judge)->get("/live-deal/{$draft->ref}")->getStatusCode())->toBe(404);
 });
 
-it('R26.9: a member cannot use the console, Break It or the connect-your-own-AI drawer', function () {
+it('R26.9: a member cannot use the console or Break It (the own-AI drawer is open to a member since R29, see MemberAiTest)', function () {
     $member = PartyWorld::member('Member');
     CurrentWorkspace::set(Workspace::live()->id);
 
-    foreach ([Console::class, BreakItDrawer::class, ConnectAi::class] as $component) {
+    foreach ([Console::class, BreakItDrawer::class] as $component) {
         Livewire::actingAs($member)->test($component)->assertStatus(404);
     }
 });

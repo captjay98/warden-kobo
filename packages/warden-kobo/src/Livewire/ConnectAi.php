@@ -7,6 +7,7 @@ namespace WardenKobo\Livewire;
 use Illuminate\View\View;
 use Livewire\Component;
 use WardenKobo\Auth\ConnectionTokens;
+use WardenKobo\Auth\MemberTokenRefusedException;
 use WardenKobo\Auth\WkUser;
 
 /**
@@ -16,11 +17,14 @@ use WardenKobo\Auth\WkUser;
  */
 final class ConnectAi extends Component
 {
-    use \WardenKobo\Workspace\RequiresJudgeMode;
+    use \WardenKobo\Workspace\RequiresOwnAiAccess;
 
     public string $name = 'My AI';
 
     public ?string $expires = null;
+
+    /** A plain sentence for the person: a refusal (phone not verified) or "revoked". Never a token. */
+    public ?string $notice = null;
 
     public function generate(): void
     {
@@ -32,6 +36,15 @@ final class ConnectAi extends Component
         $this->issue(true);
     }
 
+    /** Switches the connection off at once: the token stops working (R29.1). */
+    public function revoke(): void
+    {
+        ConnectionTokens::revoke(WkUser::query()->findOrFail(auth()->id()));
+        $this->expires = null;
+        $this->notice = 'Your connection is revoked. The token no longer works.';
+        $this->dispatch('wk-token-cleared');
+    }
+
     public function render(): View
     {
         $cfg = (array) config('warden-kobo.connect');
@@ -41,7 +54,7 @@ final class ConnectAi extends Component
         return view('wk::livewire.connect-ai', [
             'url' => $url,
             'server' => $server,
-            'note' => (string) ($cfg['note'] ?? ''),
+            'note' => (string) (auth()->user()?->kind === 'member' ? ($cfg['member_note'] ?? '') : ($cfg['note'] ?? '')),
             'kiro' => json_encode(['mcpServers' => [$server => ['url' => $url, 'headers' => ['Authorization' => 'Bearer ${WK_MCP_TOKEN}']]]], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
             'claude' => 'claude mcp add --transport http '.$server.' '.$url.' --header "Authorization: Bearer $WK_MCP_TOKEN"',
             'generic' => "curl -s {$url} \\\n  -H \"Authorization: Bearer \$WK_MCP_TOKEN\" \\\n  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \\\n  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}'",
@@ -54,7 +67,14 @@ final class ConnectAi extends Component
         $user = WkUser::query()->findOrFail(auth()->id());
         $cfg = (array) config('warden-kobo.connect');
         $ability = (string) ($cfg['ability'] ?? '');
-        $result = $replace ? ConnectionTokens::regenerate($user, $this->name, $ability) : ConnectionTokens::issue($user, $this->name, $ability);
+        $this->notice = null;
+        try {
+            $result = $replace ? ConnectionTokens::regenerate($user, $this->name, $ability) : ConnectionTokens::issue($user, $this->name, $ability);
+        } catch (MemberTokenRefusedException $e) {
+            $this->notice = $e->getMessage();
+
+            return;
+        }
         $this->expires = $result['expires_at']->toIso8601String();
         $this->dispatch('wk-token-issued', token: $result['plain']);
     }

@@ -23,6 +23,7 @@ final class McpAudit
         DB::connection(config('warden-kobo.mcp.audit_connection'))->table('mcp_calls')->insert([
             'workspace_id' => $context->workspaceId,
             'token_id' => $context->tokenId,
+            'user_id' => $context->userId,
             'origin' => $context->origin->value === 'app' ? 'app_agent' : $context->origin->value,
             'server' => mb_substr($context->server, 0, 40),
             'kind' => $kind,

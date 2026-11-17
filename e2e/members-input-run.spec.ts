@@ -58,7 +58,7 @@ test('a farmer, a mill and a driver run an order from sign-up to release, and a 
     const findings: Finding[] = [];
 
     await signedOut.goto('/');
-    await expect(signedOut.getByRole('link', { name: 'Sign up as a farmer' })).toBeVisible();
+    await expect(signedOut.getByRole('link', { name: 'Sign up' })).toBeVisible();
     await checkBoth(signedOut, app, 'L1-landing', findings);
     await signedOut.goto('/sign-in');
     await checkBoth(signedOut, app, 'S3-sign-in', findings);

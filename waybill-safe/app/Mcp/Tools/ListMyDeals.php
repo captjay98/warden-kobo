@@ -26,7 +26,7 @@ final class ListMyDeals extends ReadTool
     protected function run(ToolContext $context, array $input): ToolResult
     {
         $deals = [];
-        foreach (DraftListQuery::forWorkspace($context->workspaceId, 20) as $row) {
+        foreach (DraftListQuery::forWorkspace($context->workspaceId, 20, $context->member()) as $row) {
             $deals[] = [
                 'deal_ref' => $row['ref'],
                 'item' => (string) ($row['payload']['item']['description'] ?? ''),

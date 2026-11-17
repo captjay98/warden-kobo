@@ -20,6 +20,10 @@ final class ConnectionTokens
     /** @return array{plain: string, id: int, expires_at: CarbonImmutable} */
     public static function issue(WkUser $user, string $name, string $ability): array
     {
+        if ($user->kind === 'member' && $user->phone_verified_at === null) {
+            throw new MemberTokenRefusedException('Verify your phone number before you connect your own AI.');
+        }
+
         return DB::transaction(function () use ($user, $name, $ability): array {
             $label = mb_substr((string) preg_replace('/[\x00-\x1F\x7F]/u', '', trim($name)), 0, 80);
             $expires = self::expiryFor($user);
@@ -50,6 +54,10 @@ final class ConnectionTokens
 
     private static function expiryFor(WkUser $user): CarbonImmutable
     {
+        if ($user->kind === 'member') {
+            // A member's token is short-lived and independent of judge access (R29.1).
+            return CarbonImmutable::now('UTC')->addDays((int) config('warden-kobo.members.mcp_token_days', 30));
+        }
         if ($user->kind === 'owner') {
             return CarbonImmutable::now('UTC')->addDays((int) config('warden-kobo.mcp.owner_token_days', 30));
         }

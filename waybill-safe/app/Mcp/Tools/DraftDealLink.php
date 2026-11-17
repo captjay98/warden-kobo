@@ -38,8 +38,16 @@ final class DraftDealLink extends DraftTool
         $drafting = app(DealDrafting::class);
         $terms = $this->dealInput($input) + ['origin' => (string) $input['origin_park'], 'destination' => (string) $input['destination_park']];
         try {
-            $quote = $drafting->quote($terms);
-            $draft = $drafting->draftVia($context->gateway() ?? throw new \LogicException('draft tool without a gateway'), $terms, $context->origin);
+            $gateway = $context->gateway() ?? throw new \LogicException('draft tool without a gateway');
+            $member = $context->member();
+            if ($member === null) {
+                $quote = $drafting->quote($terms);
+                $draft = $drafting->draftVia($gateway, $terms, $context->origin);
+            } else {
+                // The member's own checks (driver, payout account, limits) speak first, in plain words; the quote follows the draft.
+                $draft = $drafting->draftViaForMember($gateway, $terms, $context->origin, $member);
+                $quote = $drafting->quote($terms, $member);
+            }
         } catch (InvalidArgumentException $e) {
             return ToolResult::error($e->getMessage());
         } catch (DraftLimitException) {

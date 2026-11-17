@@ -14,4 +14,13 @@
         <button type="submit" class="wk-button">{{ __('wk::accounts.profile.submit') }}</button>
         @if ($saved) <p role="status">{{ __('wk::accounts.profile.saved') }}</p> @endif
     </form>
+
+    @if (config('warden-kobo.connect.ability'))
+        {{-- R29: a member's own AI. The same C4 and C5 components as the judge console; both show only this member's own data. --}}
+        <section class="wk-account__ai" aria-label="{{ __('wk::accounts.profile.own_ai') }}">
+            <p>{{ __('wk::accounts.profile.own_ai_intro') }}</p>
+            @livewire('wk-connect-ai')
+            @livewire('wk-ai-activity')
+        </section>
+    @endif
 </div>

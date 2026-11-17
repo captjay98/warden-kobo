@@ -6,14 +6,21 @@ namespace WardenKobo\Queries;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use WardenKobo\Auth\WkUser;
+use WardenKobo\Parties\VisibleDeals;
 use WardenKobo\Warden\Draft;
 
 /** Read-only: one draft of a workspace by its ref, as the immutable Draft snapshot. Null for an unknown or foreign ref. */
 final class DraftLookup
 {
-    public static function byRef(int $workspaceId, string $ref): ?Draft
+    /** With a member given, only a draft that member proposed is found (R29.2); anyone else's ref is null, like an unknown one. */
+    public static function byRef(int $workspaceId, string $ref, ?WkUser $member = null): ?Draft
     {
-        $row = DB::table('warden_drafts')->where('workspace_id', $workspaceId)->where('ref', $ref)->first();
+        $query = DB::table('warden_drafts')->where('workspace_id', $workspaceId)->where('ref', $ref);
+        if ($member !== null) {
+            VisibleDeals::asProposer($query, $member, 'warden_drafts.id');
+        }
+        $row = $query->first();
 
         return $row === null ? null : new Draft(
             (int) $row->id, (int) $row->workspace_id, (string) $row->token,

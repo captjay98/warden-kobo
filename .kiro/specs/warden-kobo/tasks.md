@@ -1,6 +1,6 @@
 # Implementation Plan: Warden + Kobo (shared package, WaybillSafe, InputRun)
 
-Implements `requirements.md` (R1–R29) per `design.md` (sections cited as §n; properties as P1–P12). Conventions: UI tasks: 0A, 9A, 10A, 11A, 12A, 16A, 17A, 18A (R19). MCP tasks: 9B, 10B, 11B, 12A.5–12A.6, 13.6–13.7 (R20); group 19 (R29) is deferred, after submission, and optional. Accounts, parties, invites, inbox and sweep-on-read: 16, 16A, 16B, 17, 18 (R21–R27). AWS settings: 10.6a–10.6g, 11.7 (R28).
+Implements `requirements.md` (R1–R29) per `design.md` (sections cited as §n; properties as P1–P12). Conventions: UI tasks: 0A, 9A, 10A, 11A, 12A, 16A, 17A, 18A (R19). MCP tasks: 9B, 10B, 11B, 12A.5–12A.6, 13.6–13.7 (R20); group 19 (R29) is in the first release (re-included 17 Nov 2026). Accounts, parties, invites, inbox and sweep-on-read: 16, 16A, 16B, 17, 18 (R21–R27). AWS settings: 10.6a–10.6g, 11.7 (R28).
 
 ## Overview
 
@@ -282,10 +282,10 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
 
 - [x] 18A.1 Skin the 16A.1 screens in the clean and quiet look for InputRun (landing, sign-up, sign-in, verify, profile, My orders, inbox, My drivers); axe and keyboard pass, 360px, tokens only; screenshots to `docs/ui/shots/input-run/` and `REVIEW.md`; reviewed at the gate 11A.7. (R19.2, R19.10, R19.11)
 
-## 19. A member's own AI (R29; deferred, after submission; optional, not queued)
+## 19. A member's own AI (R29; re-included in the first release, 17 Nov 2026)
 
-- [ ]* 19.1 (optional, deferred, after submission) Test then implement the member token (design 20.12): `ConnectionTokens::issue` for a member (30 days, app ability), `WorkspaceFromToken` selecting the live workspace, `VisibleDeals::asProposer` in the queries the tools use, `DraftLimit` per member, the account-page panel reusing the C4 components and the `wkToken` store; the MCP arch and AST tests keep passing with the new forbidden classes; WaybillSafe's `draft_deal_link` uses the default accepted driver and refuses plainly when none exists. (R29.1–R29.5)
-- [ ]* 19.2 (optional, deferred, after submission) Security tests through the real HTTP client for both apps: member A's token cannot see or draft on member B's drafts ("not found"); the R20 acceptance checks still pass; no tool can invite, accept, claim, nominate or revoke; a canary invite token never appears in a result or audit row. (R29.2, R29.3, R20.8)
+- [x] 19.1 Test then implement the member token (design 20.12): `ConnectionTokens::issue` for a member (30 days, app ability), `WorkspaceFromToken` selecting the live workspace, `VisibleDeals::asProposer` in the queries the tools use, `DraftLimit` per member, the account-page panel reusing the C4 components and the `wkToken` store; the MCP arch and AST tests keep passing with the new forbidden classes; WaybillSafe's `draft_deal_link` uses the default accepted driver and refuses plainly when none exists. (R29.1–R29.5)
+- [x] 19.2 Security tests through the real HTTP client for both apps: member A's token cannot see or draft on member B's drafts ("not found"); the R20 acceptance checks still pass; no tool can invite, accept, claim, nominate or revoke; a canary invite token never appears in a result or audit row. (R29.2, R29.3, R20.8)
 
 ## 14. Full verification
 
@@ -831,7 +831,7 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
 - Tests run on real PostgreSQL. Package tests live in `packages/warden-kobo/tests/`, app tests in each app's `tests/`.
 - Commit after each task group; the build and the full test suite must be green before moving on.
 - Hooks and steering come first (steering in 0A.3, hooks in group 1) so they guard everything written afterwards, and their blocking is evidence for the Kiro write-up. Deployment starts early (the spike 10.6a, then 10.6 for WaybillSafe and 11.7 for InputRun) so Lambda, CloudFront, Aurora and Bedrock problems surface weeks before the deadline.
-- Accounts (groups 16 to 18) are the main change of 17 Nov 2026 and are required. Group 19 (a member's own AI, R29) is deferred, after submission, and its tasks are optional. The owner is asked to run the deploy script for the judge code (10.6f) when it is ready.
+- Accounts (groups 16 to 18) are the main change of 17 Nov 2026 and are required. Group 19 (a member's own AI, R29) is in the first release (re-included by the owner on 17 Nov 2026) and its tasks are required. The owner is asked to run the deploy script for the judge code (10.6f) when it is ready.
 - Everything here is required for the entry (both apps, Break It, deployment, video). If something has to give, cut from within a group: the photo-upload extras (10.4), extra property-test seeds (14.1), or the separate-process version of P5 (6.7) if the browser double release (13.3) already proves it. The MCP groups (R20) are not on any cut list.
 
 UI rules for every task below:

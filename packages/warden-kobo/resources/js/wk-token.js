@@ -5,4 +5,8 @@ document.addEventListener('alpine:init', () => {
     window.addEventListener('wk-token-issued', (event) => {
         Alpine.store('wkToken').value = (event.detail ?? {}).token ?? null;
     });
+    // Revoking clears the copy on screen too.
+    window.addEventListener('wk-token-cleared', () => {
+        Alpine.store('wkToken').value = null;
+    });
 });

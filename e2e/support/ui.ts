@@ -41,6 +41,76 @@ export async function checkScreen(page: Page, app: string, screen: string, width
     });
     if (layout.overflow > 0) found.push({ screen, width, kind: 'overflow', detail: `${layout.overflow}px of horizontal scroll` });
     for (const s of layout.small) found.push({ screen, width, kind: 'target', detail: s });
+
+    // Gate checks (10A.7, 11A.7, 12A.4), once per screen at 390px.
+    if (width === 390) found.push(...(await gateChecks(page, app, screen, width)));
+    return found;
+}
+
+/**
+ * Keyboard-only pass, no third-party request or font, and status never by colour alone. Evidence: a grayscale screenshot
+ * (`<screen>-gray-390.png`) in which every status must still read from its text or icon.
+ */
+export async function gateChecks(page: Page, app: string, screen: string, width: number): Promise<Finding[]> {
+    const found: Finding[] = [];
+    const add = (kind: string, detail: string) => found.push({ screen, width, kind, detail });
+
+    // 1. Every resource the page loaded came from its own origin (R19.9, R28.4: the app and, on the deploy, its own S3 bucket).
+    const foreign = await page.evaluate(() => {
+        const own = location.origin;
+        return performance.getEntriesByType('resource').map((e) => e.name).filter((n) => n.startsWith('http') && !n.startsWith(own)).map((n) => new URL(n).host);
+    });
+    for (const h of new Set(foreign)) add('third-party', `a resource was loaded from ${h}`);
+    const fonts = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family));
+    const fontCss = await page.evaluate(() => [...document.styleSheets].flatMap((sh) => { try { return [...sh.cssRules].filter((r) => r instanceof CSSFontFaceRule).map((r) => (r as CSSFontFaceRule).style.getPropertyValue('src')); } catch { return []; } }));
+    for (const src of fontCss) if (/https?:\/\//.test(src) && !src.includes(new URL(page.url()).host)) add('third-party-font', src.slice(0, 80));
+    void fonts;
+
+    // 2. Status is never colour alone: a status chip always has a label and an icon; nothing styled as a status is empty text.
+    const chips = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[class*="wk-status-chip"], [class*="status-chip"]')]
+        .filter((el) => el.getBoundingClientRect().width > 0)
+        .map((el) => ({ text: (el.textContent ?? '').trim(), icon: !!el.querySelector('svg'), cls: el.className })));
+    for (const c of chips) {
+        if (c.text.length === 0) add('status-colour-only', `a status chip has no text (${c.cls})`);
+        if (!c.icon) add('status-colour-only', `status chip "${c.text}" has no icon`);
+    }
+
+    // 3. Keyboard only: Tab reaches every visible control, each with a visible focus indicator, and focus is never trapped.
+    const expected = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => { const r = el.getBoundingClientRect(); const st = getComputedStyle(el); return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none' && !el.closest('[inert], [hidden]') && !(el instanceof HTMLInputElement && el.type === 'file' && r.width < 2); }).length);
+    // Reset the sequential-focus starting point to the top of the document, as a fresh page load has it.
+    await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); window.scrollTo(0, 0); const b = document.body; b.setAttribute('tabindex', '-1'); b.focus({ preventScroll: true }); b.removeAttribute('tabindex'); window.getSelection()?.removeAllRanges(); });
+    const seen = new Set<string>();
+    let noRing = 0; let steps = 0; let trapped = false; let last = '';
+    for (; steps < Math.min(expected + 12, 90); steps++) {
+        await page.keyboard.press('Tab');
+        const f = await page.evaluate(() => {
+            const el = document.activeElement as HTMLElement | null;
+            if (!el || el === document.body || el === document.documentElement) return null;
+            const st = getComputedStyle(el);
+            const ring = (st.outlineStyle !== 'none' && parseFloat(st.outlineWidth) > 0) || st.boxShadow !== 'none';
+            const parentRing = el.closest('label')?.matches(':focus-within') ? getComputedStyle(el.closest('label')!).boxShadow !== 'none' : false;
+            const path: string[] = []; for (let n: HTMLElement | null = el; n && path.length < 3; n = n.parentElement) path.push(n.tagName.toLowerCase() + (n.id ? '#' + n.id : ''));
+            const idx = [...document.querySelectorAll('*')].indexOf(el);
+            return { key: idx + ' ' + path.join('<') + ':' + (el.textContent ?? '').trim().slice(0, 20), ring: ring || parentRing, name: el.tagName.toLowerCase() + ' "' + (el.getAttribute('aria-label') ?? el.textContent ?? el.getAttribute('name') ?? '').trim().slice(0, 24) + '"' };
+        });
+        if (f === null) { if (seen.size > 0) break; continue; }
+        if (f.key === last) { trapped = true; break; }
+        last = f.key; seen.add(f.key);
+        if (!f.ring) { noRing++; add('keyboard', `focus is not visible on ${f.name}`); }
+    }
+    if (trapped) add('keyboard', 'focus is stuck on one control (a keyboard trap)');
+    if (expected > 0 && seen.size === 0) add('keyboard', 'Tab reaches no control');
+    // Livewire wrappers and radio groups reduce the distinct count; allow a control that shares a key, but not a missing half.
+    if (seen.size < expected * 0.6) add('keyboard', `Tab reached ${seen.size} of ${expected} visible controls (reached: ${[...seen].join(' | ')})`);
+    void noRing;
+
+    // 4. Grayscale evidence for the status-by-colour check.
+    await page.addStyleTag({ content: 'html{filter:grayscale(1)!important}' }).then(async (tag) => {
+        await page.screenshot({ path: `${shotsDir(app)}/${screen}-gray-${width}.png`, fullPage: true });
+        await tag.evaluate((el) => el.remove());
+    });
+    await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); });
     return found;
 }
 

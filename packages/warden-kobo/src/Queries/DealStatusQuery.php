@@ -6,7 +6,9 @@ namespace WardenKobo\Queries;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use WardenKobo\Auth\WkUser;
 use WardenKobo\Escrow\DealState;
+use WardenKobo\Parties\VisibleDeals;
 use WardenKobo\Ui\NextStepResolver;
 
 /**
@@ -16,9 +18,13 @@ use WardenKobo\Ui\NextStepResolver;
 final class DealStatusQuery
 {
     /** @return array{ref: string, state: string, next_step: ?array{text_key: string, role: string, deadline_at: ?string}, payment_blocked: bool, blocked_reason?: string}|null */
-    public static function forRef(int $workspaceId, string $ref, string $role): ?array
+    public static function forRef(int $workspaceId, string $ref, string $role, ?WkUser $member = null): ?array
     {
-        $draft = DB::table('warden_drafts')->where('workspace_id', $workspaceId)->where('ref', $ref)->first();
+        $query = DB::table('warden_drafts')->where('workspace_id', $workspaceId)->where('ref', $ref);
+        if ($member !== null) {
+            VisibleDeals::asProposer($query, $member, 'warden_drafts.id');
+        }
+        $draft = $query->first();
         if ($draft === null) {
             return null;
         }

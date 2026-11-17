@@ -55,6 +55,27 @@ final class VisibleDeals
     }
 
     /**
+     * Restrict a query to the drafts and deals this member proposed (R29.2, design 20.12): the narrower rule an AI token gets.
+     * A member only; any other user is given the whole workspace by the caller, as with `constrain`.
+     *
+     * @template T of Builder|EloquentBuilder
+     *
+     * @param  T  $query
+     * @return T
+     */
+    public static function asProposer(Builder|EloquentBuilder $query, ?WkUser $user, string $draftIdExpr): Builder|EloquentBuilder
+    {
+        if ($user === null) {
+            return $query->whereRaw('1 = 0');
+        }
+        if ($user->kind !== 'member') {
+            return $query;
+        }
+
+        return $query->whereRaw("EXISTS (SELECT 1 FROM deal_parties pp WHERE pp.draft_id = {$draftIdExpr} AND pp.role = 'proposer' AND pp.user_id = ?)", [$user->id]);
+    }
+
+    /**
      * Ids of the deals this user may see whose deadline has passed on `$clock`, oldest first (R27.1, R27.6).
      *
      * @return list<int>

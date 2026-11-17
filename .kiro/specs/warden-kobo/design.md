@@ -391,7 +391,7 @@ The Devpost testing instructions (R18.4, R26.7) say each app needs its own judge
 | R26 | 20.8, 20.9 |
 | R27 | 7, 20.11, 16.3 |
 | R28 | 16.1–16.4, 16.6, 20.9 (R28.7) |
-| R29 (deferred) | 20.12 |
+| R29 (re-included) | 20.12 |
 
 ## 18. UI: looks, display rules and screens (R19)
 
@@ -881,11 +881,11 @@ No invite or buyer-link token is logged or audited (`Redactor` already cuts deal
 - The hourly run is `warden:sweep` across all workspaces. Locally the scheduler runs it with `->hourly()`; live it is the EventBridge rule of 16.3.
 - P6 is extended with these callers (section 15). Deadlines are applied before anyone sees a deal because every read path above runs the sweep first; a test that lists the read routes and checks each carries the middleware fails if a route is added without it.
 
-### 20.12 A member's own AI (R29, deferred, after submission)
+### 20.12 A member's own AI (R29, re-included)
 
-Decided 17 Nov 2026: R29 is deferred out of the first release, because the judge sandbox already demonstrates Connect your own AI and the draft-only MCP. The design below is kept for the later release; tasks 19.1 and 19.2 are optional and not queued.
+Decided 17 Nov 2026: R29 was first deferred, then re-included in the first release by the owner on 17 Nov 2026. Tasks 19.1 and 19.2 are queued like any other.
 
-`ConnectionTokens::issue` already accepts any `WkUser`; for a member it sets `expiresAt = now + 30 days` and the app's agent ability, and the token's `WorkspaceFromToken` stage selects the live workspace. Every tool's queries (`DraftListQuery`, `DealStatusQuery`, `LedgerVerifier` lookups) read through `VisibleDeals::asProposer($user)`, so another member's ref is "not found". `DraftGateway::draft` records the token's member as proposer; `DraftLimit` counts per member. No tool touches `Invites`, `Parties`, `Grants` or `CarrierLinks` (the `mcp-draft-only` arch and AST tests list those classes as forbidden, like `Escrow`). WaybillSafe's `draft_deal_link` uses the member's default accepted driver (refused in plain words when none); InputRun's carrier comes from the supplier's default driver. The account page has a "Connect your own AI" panel reusing the console's C4 components (token shown once, `wkToken` store). If time runs out this whole section is cut and the live apps ship without a member token; the judge token and R20 are unaffected.
+`ConnectionTokens::issue` already accepts any `WkUser`; for a member it sets `expiresAt = now + 30 days` and the app's agent ability, and the token's `WorkspaceFromToken` stage selects the live workspace. Every tool's queries (`DraftListQuery`, `DealStatusQuery`, `LedgerVerifier` lookups) read through `VisibleDeals::asProposer($user)`, so another member's ref is "not found". `DraftGateway::draft` records the token's member as proposer; `DraftLimit` counts per member. No tool touches `Invites`, `Parties`, `Grants` or `CarrierLinks` (the `mcp-draft-only` arch and AST tests list those classes as forbidden, like `Escrow`). WaybillSafe's `draft_deal_link` uses the member's default accepted driver (refused in plain words when none); InputRun's carrier comes from the supplier's default driver. The account page has a "Connect your own AI" panel reusing the console's C4 components (token shown once, `wkToken` store). The judge token and R20 are unaffected by this section.
 
 ### 20.13 Security tests (R22, R23)
 
@@ -909,7 +909,7 @@ Decided on 17 Nov 2026: questions 1, 4, 7 and 8. Questions 2, 3, 5 and 6 are sti
 4. **Which accounts do judges get for the roles that are not self-serve?** InputRun needs a mill account (owner-created) before a farmer can order; park staff and the arbiter are owner-assigned too. Does the owner publish shared sample credentials for a sample mill (and an arbiter) in the Devpost instructions, or do judges use only Judge mode for those roles? WaybillSafe's vendor, buyer and driver are all self-serve, so a judge with three browsers can walk it end to end except the resolver. **Decided 17 Nov 2026: seed sample staff accounts per environment** (WaybillSafe origin park staff, destination park staff and resolver; InputRun the Sample Feed Mill staff, a haulage driver and the arbiter), with passwords generated at deploy like the judge code and listed only in the private Devpost testing field (R28.7, 20.9).
 5. **Buyer link unbound by default.** Unless the vendor types the buyer's phone, the first verified member to open the link claims it. The vendor can see and re-issue it while the draft is unapproved. Confirm, or make the buyer's phone mandatory on V1.
 6. **Forgot password** is out of scope (the owner resets with an artisan command). Confirm.
-7. **R29 (member's own AI)** is specified small and marked cuttable. **Decided 17 Nov 2026: deferred, after submission** (20.12; tasks 19.1 and 19.2 are optional).
+7. **R29 (member's own AI)** is specified small. **Decided 17 Nov 2026: first deferred, then re-included in the first release by the owner** (20.12; tasks 19.1 and 19.2 are queued).
 8. **New screens have no mocks** (premise corrected below). Landing, sign-up, sign-in, verify phone, profile with payout account, My deals, inbox, claim-link states, My drivers and the invite rows are new (R19.1). Task 16A.1 draws them from the existing tokens and the owner reviews them at the UI gates. **Decided 17 Nov 2026: the mocks exist; build from the closest mocked screen (20.8, task 16A.1).** Correction to the premise: the mocks already contain WaybillSafe S1, V1-V5, B1-B5, D1-D4, O1, R1, C1-C5 and InputRun F1-F6, M1, M2, H1, A1, C1, C4, C5.
 
 ### 20.15 Effects on existing sections

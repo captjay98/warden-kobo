@@ -98,7 +98,10 @@ final class WardenKoboServiceProvider extends ServiceProvider
         // Stage 5 of the MCP pipeline (design 19.6): per token, per minute.
         RateLimiter::for(Pipeline::RATE_LIMITER, function (Request $request): Limit {
             $token = $request->user()?->currentAccessToken();
-            $key = is_object($token) && method_exists($token, 'getKey') ? 'token:'.$token->getKey() : 'ip:'.$request->ip();
+            $user = $request->user();
+            // A member has one connection at a time, so the limit follows the member and regenerating a token resets nothing (R29.4).
+            $key = $user !== null && ($user->kind ?? null) === 'member' ? 'mcp:member:'.$user->getAuthIdentifier()
+                : (is_object($token) && method_exists($token, 'getKey') ? 'token:'.$token->getKey() : 'ip:'.$request->ip());
 
             return Limit::perMinute((int) config('warden-kobo.mcp.rate_per_minute', 60))->by($key);
         });

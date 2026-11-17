@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WardenKobo\Mcp\Context;
 
 use Illuminate\Support\Facades\DB;
+use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\SystemClock;
 use WardenKobo\Clock\WorkspaceClock;
 use WardenKobo\Mcp\DraftGateway;
@@ -33,6 +34,20 @@ final class ToolContext
         $gateway = \WardenKobo\Mcp\Gateway\DraftGateway::forWorkspace($workspaceId, new WorkspaceClock(new SystemClock(), $offset), $label, null, "agent:ws{$workspaceId}");
 
         return new self($workspaceId, $userId, null, 'app', DraftOrigin::AppAgent, $label, $gateway, 'app');
+    }
+
+    /**
+     * The signed-in member this call acts for, or null in a judge's sandbox where the whole workspace is the judge's own.
+     * Every query that reads drafts or deals takes it, so a member's token sees only that member's own (R29.2).
+     */
+    public function member(): ?WkUser
+    {
+        if ($this->userId === null) {
+            return null;
+        }
+        $user = WkUser::query()->find($this->userId);
+
+        return $user !== null && $user->kind === 'member' ? $user : null;
     }
 
     public function gateway(): ?DraftGateway

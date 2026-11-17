@@ -19,7 +19,7 @@ use WardenKobo\Workspace\WorkspaceContext;
  */
 final class AiActivity extends Component
 {
-    use \WardenKobo\Workspace\RequiresJudgeMode;
+    use \WardenKobo\Workspace\RequiresOwnAiAccess;
 
     public function mount(): void
     {
@@ -36,13 +36,21 @@ final class AiActivity extends Component
     {
         $since = (new SystemClock())->now()->subMinute();
 
-        return DB::table('mcp_calls')->where('workspace_id', WorkspaceContext::id())->where('origin', 'mcp')->where('created_at', '>=', $since)->count();
+        return $this->calls()->where('created_at', '>=', $since)->count();
+    }
+
+    /** A judge sees the sandbox's calls; a member sees only the calls made with their own connection (R29). */
+    private function calls(): \Illuminate\Database\Query\Builder
+    {
+        $query = DB::table('mcp_calls')->where('workspace_id', WorkspaceContext::id())->where('origin', 'mcp');
+        $user = auth()->user();
+
+        return ($user->kind ?? null) === 'member' ? $query->where('user_id', $user->getAuthIdentifier()) : $query;
     }
 
     public function render(): View
     {
-        $workspace = WorkspaceContext::id();
-        $rows = DB::table('mcp_calls')->where('workspace_id', $workspace)->where('origin', 'mcp')->orderByDesc('id')->limit(50)->get();
+        $rows = $this->calls()->orderByDesc('id')->limit(50)->get();
         return view('wk::livewire.ai-activity', [
             'calls' => $rows->map(fn ($r): array => [
                 'time' => CarbonImmutable::parse((string) $r->created_at)->utc()->format('H:i:s'),

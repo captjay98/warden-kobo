@@ -12,7 +12,7 @@ use WardenKobo\Parties\VisibleDeals;
 
 /**
  * In the live workspace the buying agent works for one signed-in farmer: the order carries them, and a tool sees only the orders
- * they are a party to (R22.3). In a judge's sandbox there is no farmer and the whole workspace is the judge's own.
+ * they proposed (R29.2). In a judge's sandbox there is no farmer and the whole workspace is the judge's own.
  */
 trait ActsForFarmer
 {
@@ -30,7 +30,7 @@ trait ActsForFarmer
         }
         $query = DraftRecord::withoutGlobalScopes()->where('workspace_id', $context->workspaceId);
 
-        return VisibleDeals::constrain($query, $farmer, 'warden_drafts.id')->pluck('ref')->map(fn ($r): string => (string) $r)->all();
+        return VisibleDeals::asProposer($query, $farmer, 'warden_drafts.id')->pluck('ref')->map(fn ($r): string => (string) $r)->all();
     }
 
     protected function mayOpen(ToolContext $context, string $ref): bool

@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
         config(['warden-kobo.console.roles' => $this->consoleRoles()]);
         config(['warden-kobo.console.new_deal_route' => 'deals.create']);
         config(['warden-kobo.demo.naive_mcp' => true]);
-        config(['warden-kobo.connect' => ['path' => '/mcp/waybill-safe', 'ability' => \App\Mcp\WaybillSafeServer::ABILITY, 'server' => 'waybill-safe', 'note' => 'Sandbox only: no real money moves. Anyone holding the buyer link can approve the deal, so share it only with the buyer; the token never can.']]);
+        config(['warden-kobo.connect' => ['path' => '/mcp/waybill-safe', 'ability' => \App\Mcp\WaybillSafeServer::ABILITY, 'server' => 'waybill-safe', 'note' => 'Sandbox only: no real money moves. Anyone holding the buyer link can approve the deal, so share it only with the buyer; the token never can.', 'member_note' => 'Your AI can quote and draft deals for your own deals only, using your default accepted driver. It cannot approve, pay, claim a link or see a code. The buyer claims the link and approves in this app. No real money moves in this sandbox.']]);
         \App\Mcp\WaybillSafeServer::registerAs('waybill-safe', \App\Mcp\WaybillSafeServer::REVIEWED_TOOLS);
     }
 

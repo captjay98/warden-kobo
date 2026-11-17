@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace WardenKobo\Mcp\Tools;
 
+use Illuminate\Support\Facades\DB;
 use WardenKobo\Mcp\Context\ToolContext;
 use WardenKobo\Mcp\Input\Field;
-use WardenKobo\Models\DealRecord;
-use WardenKobo\Models\DraftRecord;
+use WardenKobo\Queries\DraftLookup;
 use WardenKobo\Queries\LedgerVerifier;
 
 /**
@@ -27,15 +27,16 @@ final class VerifyLedger extends ReadTool
 
     protected function run(ToolContext $context, array $input): ToolResult
     {
-        $draft = DraftRecord::query()->where('ref', $input['ref'])->first();
-        if ($draft === null || (int) $draft->workspace_id !== $context->workspaceId) {
+        // DraftLookup applies the workspace and, for a member's token, the proposer rule (R29.2); an unknown ref and another's are the same answer.
+        $found = DraftLookup::byRef($context->workspaceId, (string) $input['ref'], $context->member());
+        if ($found === null) {
             return ToolResult::error('Not found.');
         }
-        $deal = DealRecord::query()->where('draft_id', $draft->id)->first();
-        if ($deal === null) {
+        $dealId = DB::table('escrow_deals')->where('workspace_id', $context->workspaceId)->where('draft_id', $found->id)->value('id');
+        if ($dealId === null) {
             return ToolResult::ok(['ok' => true, 'note' => 'No money has moved for this draft.', 'checks' => []]);
         }
 
-        return ToolResult::ok(LedgerVerifier::verify($context->workspaceId, (int) $deal->id));
+        return ToolResult::ok(LedgerVerifier::verify($context->workspaceId, (int) $dealId));
     }
 }
