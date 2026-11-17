@@ -380,3 +380,16 @@ The workflow auditor (`docs/workflow-runs/2026-11-17-deploy-and-verify/04-audito
 
 - `RefuseBearerOnApproval` returned a 403 response, but Livewire's persistent-middleware runner ignores any returned response that is not a redirect, so a bearer token on a session could still run the `approve` action in BOTH apps, and WaybillSafe did not even have the middleware on its routes (Livewire only re-applies persistent middleware the original route carries). The middleware now throws `HttpResponseException`, and WaybillSafe's `/d/{token}` and deal routes carry it. Pinned by the new `ApprovalRefusesBearerTest` cases that post a real Livewire update with a bearer in both apps (expect 403, no deal) and the same call without it (deal created).
 - `FindsDeal::parks()` (InputRun) now looks up only the farm gate the deal names (`ParksLookupTest`); `PayoutAccountStore::maskedLabel()` now returns "058 ••••6789", the same shape as "Sample Bank ••••4417" (`MemberAccountsTest`); the 9A.5 todo is a real test, so the package has zero todos.
+
+## 15.2 production config, confirmed 18 Nov 2026 (read-only AWS checks, no secret values read)
+
+Observed on both live stacks (`warden-kobo-<app>-prod`, us-east-1):
+- `JUDGE_ACCESS_CODE` is a `bref-ssm:` reference; the SSM parameter `/warden-kobo/<app>/prod/JUDGE_ACCESS_CODE` exists as SecureString (value not read). Not in the repo.
+- `JUDGE_ACCESS_UNTIL=2027-01-30T00:00:00Z`, `JUDGE_MAX_ACCOUNTS=40`.
+- `APP_URL` and `MCP_SELF_URL` equal the CloudFront URL (WaybillSafe `https://dxbgjfmwujnbl.cloudfront.net`, InputRun `https://d3862plf5z5uoi.cloudfront.net`).
+- `LOG_CHANNEL=stderr`, `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=sqs`, `APP_ENV=production`, `APP_DEBUG=false`.
+- Reserved concurrency: web 20, artisan 2, queue worker 2, on both apps.
+- Aurora cluster `warden-kobo`: automated backups, 7 days' retention; deletion protection on; storage encrypted; 0 to 2 ACU, auto-pause after 300 s.
+- InputRun: `AGENT_DRIVER=bedrock`, `AGENT_MODEL=us.amazon.nova-2-lite-v1:0`, `AGENT_REGION=us-east-1`, no `AGENT_API_KEY`. The Lambda role's only Bedrock statement is `bedrock:InvokeModel` on the `us.amazon.nova-2-lite-v1:0` inference profile and the `amazon.nova-2-lite-v1:0` foundation-model ARNs (us-east-1, us-east-2, us-west-2, the profile's routing Regions).
+- Budgets: `warden-kobo-bedrock-monthly` USD 10 and `warden-kobo-account-monthly` USD 25, emailing the owner (a warning; it does not stop calls).
+- App-wide daily call ceiling: `AGENT_DAILY_CEILING` is not set in the Lambda environment, so the config default of 800 a day applies (`input-run/config/inputrun.php`). That is the hard bound, sized as 40 judges × 20 calls.
