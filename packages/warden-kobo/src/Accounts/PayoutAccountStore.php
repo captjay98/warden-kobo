@@ -46,9 +46,10 @@ final class PayoutAccountStore
 
     public function maskedLabel(int $userId): ?string
     {
-        $last4 = DB::table('wk_payout_accounts')->where('user_id', $userId)->value('last4');
+        $row = DB::table('wk_payout_accounts')->where('user_id', $userId)->first(['bank', 'last4']);
 
-        return $last4 === null ? null : '•••• '.$last4;
+        // The same shape as a sandbox account ("Sample Bank ••••4417"): the bank, then the masked last four.
+        return $row === null ? null : "{$row->bank} ••••{$row->last4}";
     }
 
     public static function fingerprint(string $bank, string $number): string

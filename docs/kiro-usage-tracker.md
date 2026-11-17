@@ -14,7 +14,7 @@ Generated evidence (written by hooks, not by hand):
 
 | Kiro feature | Where | What it does here | Status | Evidence |
 |---|---|---|---|---|
-| Spec-driven development | `.kiro/specs/warden-kobo/` | Requirements (R1-R29), design, 181 task lines (169 ticked, 12 open on 17 Nov 2026; count with `grep -cE '^\s*- \[x\]' .kiro/specs/warden-kobo/tasks.md`) with a wave dependency graph; every task cites a requirement | In use: 128 of 146 ticked (16 Nov 2026) | `tasks.md`, `docs/spec-issues.md` |
+| Spec-driven development | `.kiro/specs/warden-kobo/` | Requirements (R1-R29), design, 181 task lines (173 ticked, 8 open on 18 Nov 2026; count with `grep -cE '^\s*- \[x\]' .kiro/specs/warden-kobo/tasks.md`) with a wave dependency graph; every task cites a requirement | In use: 173 of 181 ticked (18 Nov 2026); R29 re-included and built | `tasks.md`, `docs/spec-issues.md` |
 | Steering, always | `.kiro/steering/{product,tech,structure,boundary}.md` | The rules every session needs | Seen live: listed as always-included | front matter |
 | Steering, fileMatch | `money.md`, `roles.md`, `ui.md` | Money and role rules load for package, app, migration, lang and view files; UI rules for views, CSS and e2e | Seen live: not loaded until a matching file is touched | front matter |
 | Steering, auto | `mcp.md` | Loads on demand when the work is about MCP tools or servers | Seen live: offered as auto with its description | front matter |
@@ -36,10 +36,10 @@ Generated evidence (written by hooks, not by hand):
 
 ## Honest gaps (kept here so nobody has to find them)
 
-- No package test is red (595 passed, 1 todo on 16 Nov 2026). Earlier in the build 61 were red because tests were committed ahead of their implementation; they were turned green task by task.
+- No test is red on 18 Nov 2026 and the package has zero todos (the 9A.5 inspector test is filled in). Earlier in the build 61 were red because tests were committed ahead of their implementation; they were turned green task by task.
 - Open: deployment, owner UI review, the demo video and the live checks (see `docs/kiro-writeup.md`).
 - Writes made through the shell skip every hook; the Pest arch tests are the second gate.
-- The power (`powers/warden-kobo/`) is used and installed (see the Power row), but its `warden` MCP server is not verified live: it needs a Laravel project that uses the package, and the scratch directory had none.
+- The power (`powers/warden-kobo/`) is used and installed (see the Power row), but its `warden` MCP server is not verified live: it needs a Laravel project that uses the package, and the scratch directory had none. The A/B test (`docs/power-ab-test.md`, six runs) found zero violations in both conditions, so it does not show the power prevents them; it shows only a difference in how the package was used, found after the runs.
 
 ## How to check it yourself
 

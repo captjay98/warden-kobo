@@ -52,7 +52,7 @@ final class MillCollection extends Component
 
         return view('livewire.mill-collection', [
             'draft' => $draft,
-            'park' => $this->parks()[$draft->payload['locations']['origin']] ?? ['name' => ''],
+            'park' => $this->parks($draft->payload['locations'] ?? [])[$draft->payload['locations']['origin']] ?? ['name' => ''],
             'mine' => PlainWords::forOrNothing($plan, 'seller', 'reject_returned'),
             'buyer' => PlainWords::legsFor($plan, 'buyer')[0] ?? 0,
         ])->title('Collect IR-'.$this->ref);

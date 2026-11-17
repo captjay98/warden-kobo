@@ -87,3 +87,19 @@ it('a session of another workspace is refused', function () {
 
     irNothingMoved();
 });
+
+it('the Livewire update that carries approve refuses a bearer on a session, and no deal is created', function () {
+    [$judge, $draft, $bearer] = irOpenOrder();
+
+    $html = $this->actingAs($judge)->get('/o/'.$draft->token)->assertOk()->getContent();
+    preg_match('/wire:snapshot="([^"]+)"/', $html, $m);
+    $payload = ['components' => [['snapshot' => html_entity_decode($m[1], ENT_QUOTES), 'updates' => new stdClass(), 'calls' => [['path' => '', 'method' => 'approve', 'params' => []]]]], '_token' => csrf_token()];
+    $update = \Livewire\Mechanisms\HandleRequests\EndpointResolver::updatePath();
+
+    $this->actingAs($judge)->withHeaders(['Authorization' => 'Bearer '.$bearer, 'X-Livewire' => 'true'])->postJson($update, $payload)->assertForbidden();
+    irNothingMoved();
+
+    // The same call without the bearer is the farmer approving, and it works.
+    $this->flushHeaders()->actingAs($judge)->withHeaders(['X-Livewire' => 'true'])->postJson($update, $payload)->assertOk();
+    expect(DB::table('escrow_deals')->count())->toBe(1);
+});

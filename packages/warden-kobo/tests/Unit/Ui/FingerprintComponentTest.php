@@ -52,5 +52,15 @@ it('fails loudly for an invalid hash instead of printing a wrong fingerprint', f
     expect(fn () => Blade::render('<x-wk::fingerprint hash="nope" />'))->toThrow(ViewException::class, 'A hash must be 64 lowercase hex characters.');
 });
 
-it('equals the characters of the hash printed by warden-inspector')
-    ->todo('9A.9: <x-wk::warden-inspector> does not exist until 9A.9; see docs/spec-issues.md, task 9A.5');
+it('equals the characters of the hash printed by warden-inspector', function () {
+    $hash = Canonical::hash(['amount_minor' => 15_500_000, 'item' => 'sample']);
+    $inspector = Blade::render('<x-wk::warden-inspector :inspection="$i" />', ['i' => ['payload_hash' => $hash, 'approved_hash' => $hash, 'checks' => []]]);
+    $fingerprint = Blade::render('<x-wk::fingerprint :hash="$hash" />', ['hash' => $hash]);
+
+    // The inspector prints the full 64 characters once; the fingerprint is the first and last eight of exactly that string.
+    expect($inspector)->toContain($hash);
+    [$head, $tail] = explode('...', Canonical::shortHash($hash));
+    expect(str_replace(' ', '', $head))->toBe(substr($hash, 0, 8))
+        ->and(str_replace(' ', '', $tail))->toBe(substr($hash, -8))
+        ->and($fingerprint)->toContain($head.'...'.$tail);
+});

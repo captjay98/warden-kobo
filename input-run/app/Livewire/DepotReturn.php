@@ -46,7 +46,7 @@ final class DepotReturn extends Component
     public function render(Engine $engine): View
     {
         $draft = $this->draftOrFail($engine);
-        $park = $this->parks()[$draft->payload['locations']['origin']] ?? ['name' => '', 'short' => ''];
+        $park = $this->parks($draft->payload['locations'] ?? [])[$draft->payload['locations']['origin']] ?? ['name' => '', 'short' => ''];
 
         return view('livewire.depot-return', ['draft' => $draft, 'park' => $park])->title('Return IR-'.$this->ref);
     }

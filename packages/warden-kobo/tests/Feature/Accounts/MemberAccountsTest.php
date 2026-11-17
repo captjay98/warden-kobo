@@ -243,7 +243,7 @@ it('keeps only a fingerprint and the last 4 digits of a payout account', functio
         ->and($row->fingerprint)->toMatch('/^[0-9a-f]{64}$/')
         ->and(json_encode($row))->not->toContain('0123456789')
         ->and($store->fingerprintFor($user->id))->toBe($row->fingerprint)
-        ->and($store->maskedLabel($user->id))->toBe('•••• 6789');
+        ->and($store->maskedLabel($user->id))->toBe('058 ••••6789');
 
     $store->save($user, '058', '0123456780');
     expect($store->fingerprintFor($user->id))->not->toBe($row->fingerprint)
@@ -334,10 +334,10 @@ it('saves a payout account in the Profile component and never keeps the full num
 
     $t = Livewire::actingAs($user)->test(Profile::class)->set('bank', '058')->set('number', '0123456789')->call('save')->assertHasNoErrors();
 
-    expect(app(PayoutAccountStore::class)->maskedLabel($user->id))->toBe('•••• 6789')
+    expect(app(PayoutAccountStore::class)->maskedLabel($user->id))->toBe('058 ••••6789')
         ->and($t->get('number'))->toBe('')
         ->and(json_encode($t->snapshot))->not->toContain('0123456789')
-        ->and($t->html())->toContain('•••• 6789')->not->toContain('0123456789');
+        ->and($t->html())->toContain('058 ••••6789')->not->toContain('0123456789');
     Livewire::actingAs($user)->test(Profile::class)->set('bank', '058')->set('number', '123')->call('save')->assertHasErrors('number');
 });
 
@@ -353,4 +353,13 @@ it('dispatches MemberRegistered once, after the account exists', function () {
 
     \Illuminate\Support\Facades\Event::assertDispatchedTimes(\WardenKobo\Accounts\MemberRegistered::class, 1);
     \Illuminate\Support\Facades\Event::assertDispatched(\WardenKobo\Accounts\MemberRegistered::class, fn ($e) => $e->user->is($user));
+});
+
+it('a member account label has the same shape as a sandbox account: the bank, then the masked last four', function () {
+    $user = wkVerified();
+    $store = app(PayoutAccountStore::class);
+    $store->save($user, 'Sample', '0123454417');
+
+    expect($store->maskedLabel($user->id))->toBe('Sample ••••4417')
+        ->and($store->maskedLabel($user->id))->toMatch('/^\S+ ••••\d{4}$/');
 });

@@ -59,7 +59,7 @@ final class FarmGate extends Component
         return view('livewire.farm-gate', [
             'draft' => $draft,
             'deal' => $deal,
-            'parks' => $this->parks(),
+            'parks' => $this->parks($draft->payload['locations'] ?? []),
             'ordered' => (int) collect($draft->payload['extras']['lines'] ?? [])->sum('qty'),
             'releaseSeller' => array_sum(PlainWords::legsFor($release, 'seller')),
             'releaseCarrier' => array_sum(PlainWords::legsFor($release, 'carrier')),

@@ -52,7 +52,7 @@ final class HaulageJob extends Component
 
         return view('livewire.haulage-job', [
             'draft' => $draft,
-            'parks' => $this->parks(),
+            'parks' => $this->parks($draft->payload['locations'] ?? []),
             'fee' => PlainWords::legsFor(PayoutPlanner::projectDraft($draft->payload, 'release'), 'carrier')[0] ?? 0,
             'status' => DealStatusQuery::forRef($engine->workspaceId(), $this->ref, 'carrier'),
         ])->title('Job IR-'.$this->ref);

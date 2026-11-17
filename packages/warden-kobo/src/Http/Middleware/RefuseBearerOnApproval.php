@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WardenKobo\Http\Middleware;
 
 use Closure;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -22,9 +23,13 @@ final class RefuseBearerOnApproval
         // Bearer alone is not authenticated here (the session guard ignores it) and is sent to sign in; with a session as
         // well it is the AI riding on a person's session, which is refused.
         if ($request->bearerToken() !== null && $request->user() !== null) {
-            return $request->expectsJson() || $request->isJson()
+            $refusal = $request->expectsJson() || $request->isJson()
                 ? response()->json(['message' => self::MESSAGE], 403)
                 : response(self::MESSAGE, 403);
+
+            // Thrown, not returned: Livewire runs this as persistent middleware on its update request and ignores any returned
+            // response that is not a redirect, so only an exception stops the approve action there.
+            throw new HttpResponseException($refusal);
         }
 
         return $next($request);

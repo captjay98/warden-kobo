@@ -29,6 +29,8 @@ $rules = [
     ['/Kobo\\\\Models/', 'App code must not use Kobo\\Models. The ledger is the package\'s alone.'],
     ['/\$\w*deal\w*->state\s*=(?!=)/i', 'Deal state changes only through Escrow::apply.'],
     ['/[\'"]escrow_deals[\'"].*[\'"]state[\'"]\s*=>/', 'escrow_deals.state is written only by the package.'],
+    ['/(?:DB::|->)table\(\s*[\'"](deal_parties|wk_party_log|wk_grants|wk_invites|wk_carrier_links|wk_payout_accounts|wk_phone_codes)[\'"]/', 'App code must not touch the party, grant, invite, carrier-link, payout-account or phone-code tables. They belong to the package (R22).'],
+    ['/\b(?:Escrow::apply|Warden::approve|Warden::cancelDraft)\s*\(/', 'Apps act on a deal only through PartyGate (apply, approve, cancelDraft), never Escrow::apply, Warden::approve or Warden::cancelDraft (R22).'],
     ['/(?:Kobo::|\$kobo->)\s*(placeHold|capture|refund|freeze|releaseFrozen)\s*\(/i', 'Ledger movements must go through Warden::execute, not a direct Kobo call.'],
     ['/(\$\w+(?:->\w+)*_minor\w*|\b\w+_minor)\s*(?:\+|-|\*|\/)(?!=)\s*[\$\w(]/', 'Arithmetic on a *_minor value outside Money. Use Money::add, sub or mul.'],
 ];

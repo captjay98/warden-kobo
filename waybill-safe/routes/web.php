@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 use App\Livewire\DealsPage;
 use App\Livewire\DriversPage;
 use App\Livewire\MessagesPage;
+use WardenKobo\Http\Middleware\RefuseBearerOnApproval;
 use WardenKobo\Http\Middleware\RequireSignedIn;
 use WardenKobo\Livewire\Console;
 use WardenKobo\Http\Middleware\SweepOnRead;
@@ -38,7 +39,7 @@ Route::get('/', function (Request $request) {
 })->middleware('web')->name('home');
 
 // The buyer link: a member claims it, a judge opens it in the sandbox (R23). It handles its own sign-in redirect.
-Route::get('/d/{token}', DealApproval::class)->middleware([BuyerLink::class, WorkspaceFromSession::class, SweepOnRead::class])->name('deals.show');
+Route::get('/d/{token}', DealApproval::class)->middleware([RefuseBearerOnApproval::class, BuyerLink::class, WorkspaceFromSession::class, SweepOnRead::class])->name('deals.show');
 
 // Deadlines that passed are applied before any of these renders (sweep-on-read, R27.1). Every deal screen belongs to the signed-in judge's workspace (R16.1).
 // A member's own pages send a signed-out visitor to member sign-in.
@@ -48,7 +49,8 @@ Route::middleware([RequireSignedIn::class, WorkspaceFromSession::class, SweepOnR
     Route::get('/drivers', DriversPage::class)->name('drivers');
 });
 
-Route::middleware([WorkspaceFromSession::class, SweepOnRead::class])->group(function () {
+// A bearer token (an AI's) on top of a session is refused on every deal screen and, as persistent middleware, on the Livewire action (R20.25).
+Route::middleware([RefuseBearerOnApproval::class, WorkspaceFromSession::class, SweepOnRead::class])->group(function () {
 
     Route::get('/console', Console::class)->name('console');
     Route::get('/deals/new', CreateDeal::class)->name('deals.create');

@@ -20,6 +20,9 @@ require __DIR__ . '/lib.php';
 const MDO_HOOK = 'mcp-draft-only';
 const MDO_DENIED_SEGMENTS = ['approve', 'execute', 'pay', 'payment', 'release', 'reject', 'dispute', 'resolve', 'dispatch', 'arrive', 'arrival', 'code', 'codes', 'account', 'payout', 'time', 'clock', 'advance', 'break', 'naive', 'demo'];
 const MDO_DENIED_METHODS = 'approve|execute|apply|placeHold|capture|refund|freeze|releaseFrozen|advance|issue|enter';
+/** The only files that may reach Warden (the draft door) and the only file that may name `issue` (a connection token, not a code). */
+const MDO_GATEWAY_FILES = ['packages/warden-kobo/src/Mcp/Gateway/DraftGateway.php', 'packages/warden-kobo/src/Mcp/DraftGateway.php'];
+const MDO_TOKEN_ISSUER_FILE = 'packages/warden-kobo/src/Mcp/Auth/ConnectionTokens.php';
 const MDO_DRAFT_GATEWAY_ALLOWED = ['draft', 'previewPayload', 'cancelDraft'];
 
 $input = hook_tool_input(hook_read_payload());
@@ -31,7 +34,9 @@ $inScope = preg_match('#^packages/warden-kobo/src/Mcp/#', $rel) === 1
 if (hook_exempt($rel) || !$inScope || !str_ends_with($rel, '.php')) {
     exit(0);
 }
-$isGateway = basename($rel) === 'DraftGateway.php';
+$isGateway = in_array($rel, MDO_GATEWAY_FILES, true);
+$deniedMethods = $rel === MDO_TOKEN_ISSUER_FILE ? str_replace('|issue|', '|', '|' . MDO_DENIED_METHODS . '|') : MDO_DENIED_METHODS;
+$deniedMethods = trim($deniedMethods, '|');
 $text = hook_added_text($input);
 
 /** @return list<string> */
@@ -54,7 +59,10 @@ foreach (hook_code_lines($text) as [$n, $line]) {
         hook_block(MDO_HOOK, 'R20.4', $rel, 'MCP code must not reference Warden, Escrow, Kobo, CodeIssuer, CodeEntry or Workspace::advance. Use DraftGateway.', $n);
     }
 
-    if (preg_match('/(?:->|::)\s*(' . MDO_DENIED_METHODS . ')\s*\(/', $line, $m) === 1) {
+    if (preg_match('/(?<![\w$])(Invites|CarrierLinks|Grants|Parties|PartyGate)(?![\w\\\\])/', $line, $pm) === 1) {
+        hook_block(MDO_HOOK, 'R22', $rel, "MCP code must not reference {$pm[1]}: claiming an invite, adding a party, creating a grant or acting as a party is a person's action, not an AI's.", $n);
+    }
+    if (preg_match('/(?:->|::)\s*(' . $deniedMethods . ')\s*\(/', $line, $m) === 1) {
         hook_block(MDO_HOOK, 'R20.4', $rel, "MCP code must not call '{$m[1]}'. Tools may only read, explain, preview, and draft, revise or cancel open drafts.", $n);
     }
     if (preg_match('/call_user_func(_array)?\s*\(|->\{|::\{|\$\w+\s*\(\s*\)\s*;\s*\/\/\s*dynamic/', $line) === 1) {

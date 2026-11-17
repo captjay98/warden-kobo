@@ -76,20 +76,24 @@ trait FindsDeal
     }
 
     /**
-     * The places a load moves between: each mill's depot and the farm gate, keyed by the refs stored in the payload.
+     * The places a load moves between: each mill's depot and the farm gate the deal names, keyed by the refs stored in the payload.
+     * Only the farm gate of this deal is looked up, never every farm of the workspace.
      *
+     * @param  array{origin?: string, destination?: string}  $locations  the payload's `locations`
      * @return array<string, array{name: string, short: string, city: string}>
      */
-    protected function parks(): array
+    protected function parks(array $locations = []): array
     {
         $ws = app(Engine::class)->workspaceId();
         $places = [];
         foreach (DB::table('suppliers')->where('workspace_id', $ws)->get() as $s) {
             $places['depot:'.$s->id] = ['name' => "{$s->name} depot", 'short' => "{$s->name} depot", 'city' => (string) $s->city];
         }
-        // The map is only read by the refs inside a deal the member is a party to, so it can list every farm of the workspace.
-        foreach (DB::table('farm_profiles')->where('workspace_id', $ws)->get() as $farm) {
-            $places[(string) $farm->farm_gate_ref] = ['name' => 'Farm gate', 'short' => 'Farm gate', 'city' => (string) $farm->farm_name];
+        $gates = array_values(array_filter([$locations['origin'] ?? null, $locations['destination'] ?? null], static fn ($ref): bool => is_string($ref) && ! str_starts_with($ref, 'depot:')));
+        if ($gates !== []) {
+            foreach (DB::table('farm_profiles')->where('workspace_id', $ws)->whereIn('farm_gate_ref', $gates)->get() as $farm) {
+                $places[(string) $farm->farm_gate_ref] = ['name' => 'Farm gate', 'short' => 'Farm gate', 'city' => (string) $farm->farm_name];
+            }
         }
 
         return $places;

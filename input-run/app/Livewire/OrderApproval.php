@@ -84,7 +84,7 @@ final class OrderApproval extends Component implements NextStep
             'payload' => $payload,
             'cancelled' => $status !== null && $status['state'] === 'cancelled',
             'funded' => $status !== null && ! in_array($status['state'], ['drafted', 'cancelled'], true),
-            'parks' => $this->parks(),
+            'parks' => $this->parks($payload['locations'] ?? []),
             'rejectRefund' => PlainWords::legsFor(PayoutPlanner::projectDraft($payload, 'reject_returned'), 'buyer')[0] ?? 0,
             'aiLabel' => $draft->origin === 'mcp' ? (string) $draft->originLabel : null,
             'step' => $this->nextStep(),
