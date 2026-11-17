@@ -72,3 +72,20 @@ it('keeps a New order link on the empty console too', function () {
 
     $this->actingAs($judge)->get('/console')->assertOk()->assertSee('No deal yet')->assertSee('href="'.route('chat').'"', false);
 });
+
+// Gate 12A.4 / walkthrough 14.3 defect: "Start here" step 1 lists the tabs to play; it named a tab that does not exist or
+// left one out. Every console tab label appears in it, and no other role label does.
+it('names exactly the console tabs in the first Start here step', function () {
+    $step = (string) trans('console.start.steps')[0];
+    $tabs = array_column((array) config('warden-kobo.console.roles'), 'label');
+
+    foreach ($tabs as $label) {
+        expect($step)->toContain($label);
+    }
+    foreach (array_column((array) config('roles'), 'label') as $label) {
+        if (! in_array($label, $tabs, true)) {
+            expect($step)->not->toContain((string) $label);
+        }
+    }
+    expect($step)->not->toContain('two parks');
+});

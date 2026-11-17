@@ -86,12 +86,7 @@ final class OrderTracking extends Component
         $deal = $this->dealOrFail($engine);
         $ws = $engine->workspaceId();
         $state = $deal->state;
-        $paid = [];
-        foreach (LedgerTapeQuery::forDeal($ws, $deal->id) as $row) {
-            if ($row['direction'] === 'credit' && ! str_starts_with($row['account'], 'hold:')) {
-                $paid[] = $row;
-            }
-        }
+        $paid = \WardenKobo\Queries\PayoutRows::from(LedgerTapeQuery::forDeal($ws, $deal->id), (array) ($draft->payload['parties'] ?? []), Warden::payerReference($ws, $draft->id));
 
         return view('livewire.order-tracking', [
             'draft' => $draft,

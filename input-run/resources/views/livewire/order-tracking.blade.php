@@ -14,7 +14,8 @@
             <h2>Where {{ $naira($draft->payload['total_minor']) }} went</h2>
             <div class="ir-stack">
                 @foreach ($paid as $row)
-                    @php($who = $row['account'] === 'party:'.$payer ? 'You (refund)' : (str_starts_with($row['account'], 'party:seller') ? \App\Support\RoleLabel::for('seller') : (str_starts_with($row['account'], 'party:carrier') ? \App\Support\RoleLabel::for('carrier') : 'Platform fee')))
+                    @php($who = in_array($row['role'], ['seller', 'carrier'], true) ? \App\Support\RoleLabel::for($row['role']) : __('outcomes.went.'.$row['role']))
+                    @php($who = $row['leg'] === null ? $who : __('outcomes.went.leg.'.$row['leg'], ['role' => $who]))
                     <p class="ir-money"><span>{{ $who }}</span><span class="wk-mono">{{ $naira($row['amount_minor']) }}</span></p>
                 @endforeach
             </div>
@@ -53,8 +54,10 @@
     @endif
     @if ($error !== null) <p class="ir-error" role="alert">{{ $error }}</p> @endif
 
-    <section class="ir-card" aria-label="Timeline">
-        <h2>Timeline</h2>
-        <x-wk::deal-timeline :events="$events" />
-    </section>
+    @if (count($events) > 0)
+        <section class="ir-card" aria-label="Timeline">
+            <h2>Timeline</h2>
+            <x-wk::deal-timeline :events="$events" />
+        </section>
+    @endif
 </div>

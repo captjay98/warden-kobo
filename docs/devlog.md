@@ -215,6 +215,9 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 17 Nov 09:59 UTC.** 1 commit, tasks ticked 169 of 179.
 - feat(marketing): landing page per app from the mocks; Kiro workflow deploy-and-verify with its first run; power A/B test results
 
+**[auto] 17 Nov 12:10 UTC.** 1 commit, tasks ticked 171 of 181 (+2).
+- feat(member-ai): members connect their own AI, draft-only and scoped to their own deals; R29 re-included; tick 19.1, 19.2
+
 ## Next
 
 Counted from `tasks.md` on 17 Nov 2026: 169 of 181 task lines ticked; 12 open, two of them optional and deferred (19.1, 19.2). What is left:

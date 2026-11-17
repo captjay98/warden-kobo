@@ -8,7 +8,7 @@ return [
         'title' => 'Start here',
         'new_deal' => 'New order',
         'steps' => [
-            'Play each role from the tabs: AI Buying Agent, Farmer, Feed Mill, Haulage Truck Driver and the Platform Arbiter.',
+            'Play each role from the tabs: AI Buying Agent, Farmer, Feed Mill, Feed Mill Depot, Haulage Truck Driver and the Platform Arbiter.',
             'Move the order along: the Farmer approves the exact order, the Mill dispatches, the Driver marks arrival, then the Farmer\'s code decides the money.',
             'Then try the Time Machine and Break It in the bar below to see Warden and Kobo hold when things go wrong.',
         ],

@@ -33,9 +33,6 @@ final class OrderApproval extends Component implements NextStep
 
     /** The sandbox link `/o/{token}` opens it by token; a member opens it by ref (their own order only). */
     #[Locked]
-    public string $token = '';
-
-    #[Locked]
     public string $ref = '';
 
     #[Locked]
@@ -48,7 +45,6 @@ final class OrderApproval extends Component implements NextStep
         $draft = $token !== null ? $engine->warden()->draftByToken($token) : ($ref !== null ? $engine->warden()->draftByRef($ref) : null);
         abort_if($draft === null, 404);
         $this->ref = (string) $draft->ref;
-        $this->token = (string) $draft->token;
         $this->draftOrFail($engine);
         $this->shownHash = $draft->payloadHash;
     }

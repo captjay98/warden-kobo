@@ -251,3 +251,39 @@ it('B3 says "open the carton" once, has no cut sentence and no small print, and 
     $after = Livewire::actingAs($this->judge)->test(\WardenKobo\Livewire\CodeReveal::class, ['dealId' => (int) DB::table('escrow_deals')->value('id')])->call('reveal');
     $after->assertSeeHtml('wk-button--secondary');
 });
+
+// Gate 10A.7 defect: "Where the money went" named each row by a hard-coded account prefix instead of the deal's own parties,
+// and the two driver legs of a returned parcel read the same. Each row is named by its payee.
+function wkWent(string $html): string
+{
+    preg_match('/aria-label="Where the money went".*?<\/section>/s', $html, $m);
+
+    return trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/<[^>]*>/', ' ', $m[0] ?? '')));
+}
+
+it('names each payout row of a release by its payee', function () {
+    $ref = wkE2eFund();
+    wkE2eArrive($ref);
+    wkE2eCode($ref, 'release');
+
+    $went = wkWent(Livewire::actingAs($this->judge)->test(DealTracking::class, ['ref' => $ref])->html());
+    expect($went)->toContain('Chat vendor ₦147,750')->toContain('Motor Park Driver ₦5,000')->toContain('Platform fee ₦2,250');
+});
+
+it('names the two driver legs of a returned parcel apart', function () {
+    $ref = wkE2eFund();
+    wkE2eArrive($ref);
+    wkE2eCode($ref, 'reject');
+    Livewire::actingAs($this->judge)->test(OriginReturn::class, ['ref' => $ref])->call('logReturn');
+    Livewire::actingAs($this->judge)->test(SellerCollection::class, ['ref' => $ref])->call('confirm');
+
+    $went = wkWent(Livewire::actingAs($this->judge)->test(DealTracking::class, ['ref' => $ref])->html());
+    expect($went)->toContain('You (refund) ₦145,000')->toContain('Motor Park Driver, outbound ₦5,000')->toContain('Motor Park Driver, return trip ₦5,000');
+});
+
+// Gate 10A.7 defect (B2): a just-funded deal has no escrow events yet, and the tracking page drew an empty "Timeline" card.
+it('draws no empty timeline card before the first event', function () {
+    $ref = wkE2eFund();
+
+    expect(Livewire::actingAs($this->judge)->test(DealTracking::class, ['ref' => $ref])->html())->not->toContain('aria-label="Timeline"');
+});

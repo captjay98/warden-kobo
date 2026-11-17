@@ -33,7 +33,7 @@
             <p class="wk-code-card__label"><x-wk::icon name="x" /><span>Reject code</span></p>
             <p class="ir-muted">Short, wrong or spoiled</p>
             <p class="wk-code-card__digits" aria-hidden="true"><span class="wk-code-card__cell" x-text="codes ? codes.reject : '····'">····</span></p>
-            <p>The driver takes it back to {{ $from['short'] ?? 'the origin' }} Depot. @foreach ($rejectBuyer as $s){{ $s->text }}.@endforeach</p>
+            <p>The driver takes it back to {{ $from['short'] ?? 'the depot' }}. @foreach ($rejectBuyer as $s){{ $s->text }}.@endforeach</p>
         </div>
     </div>
 

@@ -60,7 +60,7 @@ final class HaulageCode extends Component
         } catch (CodeLockedException) {
             $this->notice = 'Too many wrong codes. Try again in 15 minutes.';
         } catch (CodesNotOpenException|IllegalTransitionException) {
-            $this->notice = 'Codes only work while the load is waiting at the depot.';
+            $this->notice = 'Codes only work while the load is waiting at the farm gate.';
         } catch (WardenTamperException) {
             $this->notice = 'The payment was stopped and a person will review it. Nothing was paid out.';
         }

@@ -26,9 +26,10 @@ final class ConnectAi extends Component
     /** A plain sentence for the person: a refusal (phone not verified) or "revoked". Never a token. */
     public ?string $notice = null;
 
+    /** One live token per person: a second Generate replaces the first, as Regenerate does (review finding, 17 Nov 2026). */
     public function generate(): void
     {
-        $this->issue(false);
+        $this->issue(true);
     }
 
     public function regenerate(): void

@@ -43,7 +43,7 @@ final class FarmGate extends Component
             $this->gate()->apply($this->actor(), $deal, \WardenKobo\Escrow\EscrowEvent::Dispute, "dispute:{$deal->id}");
             $this->disputed = 'A person will decide. The clocks are stopped and the money stays held.';
         } catch (\WardenKobo\Escrow\IllegalTransitionException) {
-            $this->disputed = 'A dispute can only be opened while the load waits at the depot.';
+            $this->disputed = 'A dispute can only be opened while the load waits at the farm gate.';
         } catch (\WardenKobo\Warden\WardenTamperException) {
             $this->disputed = 'A person will decide. The payment was stopped and nothing was paid out.';
         }

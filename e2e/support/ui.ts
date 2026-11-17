@@ -27,20 +27,31 @@ export async function checkScreen(page: Page, app: string, screen: string, width
         const overflow = document.documentElement.scrollWidth - window.innerWidth;
         const small: string[] = [];
         const controls = document.querySelectorAll<HTMLElement>('a[href], button, input:not([type=hidden]), select, textarea, [role=button], summary');
+        const clipped: string[] = [];
         controls.forEach((el) => {
             const r = el.getBoundingClientRect();
             const style = getComputedStyle(el);
             if (r.width === 0 || r.height === 0 || style.visibility === 'hidden' || style.display === 'none') return;
+            // A control cut off by a sideways-scrolling container (a top bar that scrolls inside itself) hides from the page check.
+            for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+                const ox = getComputedStyle(p).overflowX;
+                if (ox === 'auto' || ox === 'scroll' || ox === 'hidden') {
+                    const b = p.getBoundingClientRect();
+                    if (r.right > b.right + 1 || r.left < b.left - 1) clipped.push(`${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 24)}" cut off by its container`);
+                    break;
+                }
+            }
             // An inline link inside running text is exempt (WCAG 2.5.8 inline exception); labelled checkboxes count by their label.
             const inline = el.tagName === 'A' && el.closest('p, li') && style.display === 'inline';
             const label = el.closest('label');
             const box = label ? label.getBoundingClientRect() : r;
             if (!inline && (box.height < 44 || box.width < 44)) small.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''} "${(el.textContent ?? '').trim().slice(0, 24)}" ${Math.round(box.width)}x${Math.round(box.height)}`);
         });
-        return { overflow, small };
+        return { overflow, small, clipped };
     });
     if (layout.overflow > 0) found.push({ screen, width, kind: 'overflow', detail: `${layout.overflow}px of horizontal scroll` });
     for (const s of layout.small) found.push({ screen, width, kind: 'target', detail: s });
+    for (const s of layout.clipped) found.push({ screen, width, kind: 'clipped', detail: s });
 
     // Gate checks (10A.7, 11A.7, 12A.4), once per screen at 390px.
     if (width === 390) found.push(...(await gateChecks(page, app, screen, width)));

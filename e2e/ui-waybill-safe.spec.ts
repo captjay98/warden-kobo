@@ -154,7 +154,7 @@ test('every WaybillSafe role screen passes the UI checks at 390px and 360px', as
     await page.goto(`/deals/${d3.ref}/collect`);
     await checkBoth(page, app, 'V5-collect-or-contest', findings);
     await page.getByRole('button', { name: /I collected it/ }).click();
-    await expect(page.getByText('Collected')).toBeVisible();
+    await expect(page.getByText('The refund and the return fee have been paid')).toBeVisible(); // not 'Collected', which also matches the button
     await page.goto(`/deals/${d3.ref}`);
     await checkBoth(page, app, 'B5-outcome-refunded', findings);
 

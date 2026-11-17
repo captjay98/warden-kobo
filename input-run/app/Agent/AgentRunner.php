@@ -14,8 +14,12 @@ use App\Mcp\Tools\ReviseOrder;
 use App\Mcp\Tools\SearchCatalog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use WardenKobo\Auth\WkUser;
 use WardenKobo\Mcp\Context\ToolContext;
 use WardenKobo\Mcp\Tools\GuardedTool;
+use WardenKobo\Mcp\Tools\ToolResult;
+use WardenKobo\Members\MemberLimitException;
+use WardenKobo\Members\MemberLimits;
 use WardenKobo\Workspace\CurrentWorkspace;
 
 /**
@@ -72,23 +76,27 @@ final class AgentRunner
             throw new AgentUnavailableException('No AI model is available on this server, so the agent is off.');
         }
         // A member has an hourly allowance of their own (R26.6); a judge's sandbox keeps the workspace limit below.
-        $member = $userId === null ? null : \WardenKobo\Auth\WkUser::query()->where('kind', 'member')->find($userId);
+        $member = $userId === null ? null : WkUser::query()->where('kind', 'member')->find($userId);
         if ($member !== null) {
             try {
-                app(\WardenKobo\Members\MemberLimits::class)->assertAiCall($member);
-            } catch (\WardenKobo\Members\MemberLimitException) {
+                app(MemberLimits::class)->assertAiCall($member);
+            } catch (MemberLimitException) {
                 throw new AgentUnavailableException('You have reached your hourly limit of AI requests. Try again in a while.');
             }
         }
+        // The workspace limit is a judge sandbox's limit only: every member shares the one live workspace, so applying it to
+        // members would put all farmers in one bucket. The app-wide daily ceiling (R15.5) applies to everyone.
         $perHour = (int) config('inputrun.agent.per_workspace_per_hour');
         $ceiling = (int) config('inputrun.agent.daily_ceiling');
-        if (RateLimiter::tooManyAttempts("agent:ws{$workspaceId}", $perHour)) {
+        if ($member === null && RateLimiter::tooManyAttempts("agent:ws{$workspaceId}", $perHour)) {
             throw new AgentUnavailableException('You have reached the hourly limit of agent requests for this workspace. Try again in a while.');
         }
         if (RateLimiter::tooManyAttempts('agent:global', $ceiling)) {
             throw new AgentUnavailableException('The agent is off for today: the app-wide daily limit of agent requests was reached.');
         }
-        RateLimiter::hit("agent:ws{$workspaceId}", 3600);
+        if ($member === null) {
+            RateLimiter::hit("agent:ws{$workspaceId}", 3600);
+        }
         RateLimiter::hit('agent:global', 86400);
     }
 
@@ -121,7 +129,7 @@ final class AgentRunner
             foreach ($calls as $call) {
                 $tool = $byName[$call['name']] ?? null;
                 $result = $tool === null
-                    ? \WardenKobo\Mcp\Tools\ToolResult::error("There is no tool named '{$call['name']}'.")
+                    ? ToolResult::error("There is no tool named '{$call['name']}'.")
                     : $tool->invoke($context, $call['arguments']);
                 $content = $result->isError ? $result->message : (string) json_encode($result->data, JSON_UNESCAPED_UNICODE);
                 if (! $result->isError && isset($result->data['order_ref']) && in_array($call['name'], ['draft_order', 'revise_order'], true)) {

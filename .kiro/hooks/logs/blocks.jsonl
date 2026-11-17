@@ -20,3 +20,4 @@
 {"at":"2026-11-16T02:10:51+00:00","hook":"mcp-draft-only","rule":"R20.5","file":"input-run/app/Mcp/Tools/Concerns/OrderShape.php:48","message":"InputRun tool field 'supplier' would let the agent set a price. Prices come from the catalog."}
 {"at":"2026-11-16T02:12:23+00:00","hook":"mcp-draft-only","rule":"R20.5","file":"input-run/app/Mcp/Tools/CompareOffers.php:43","message":"InputRun tool field 'unit_price' would let the agent set a price. Prices come from the catalog."}
 {"at":"2026-11-16T02:12:24+00:00","hook":"mcp-draft-only","rule":"R20.5","file":"input-run/app/Mcp/Tools/SearchCatalog.php:35","message":"InputRun tool field 'unit_price' would let the agent set a price. Prices come from the catalog."}
+{"at":"2026-11-17T13:39:15+00:00","hook":"no-float-money","rule":"R12.1","file":"/Users/captjay98/projects/kira/packages/kira/src/Drafts/ProbeHookFiresTmp.php:9","message":"float or double used on a money value. Use the Money value object (integer kobo)."}

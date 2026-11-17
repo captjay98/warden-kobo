@@ -64,3 +64,16 @@ it('shows the endpoint, the three copy blocks with the WK_MCP_TOKEN variable, an
         ->assertSee('Your AI cannot approve, even with the link.')->assertSee('Your AI can draft. Only you can approve. Only Warden can pay.');
     expect($c->html())->not->toContain($plain)->and($c->html())->not->toContain(explode('|', $plain, 2)[1]);
 });
+
+// Review finding (steering, 17 Nov 2026): pressing "Generate token" twice left two live tokens; the drawer keeps one live
+// token per person, so a second Generate replaces the first exactly as Regenerate does.
+it('keeps one live token when Generate is pressed twice', function () {
+    $user = wkConnectUser();
+
+    $c = Livewire::actingAs($user)->test(ConnectAi::class)->set('name', 'My Kiro')->call('generate');
+    $first = (int) DB::table('personal_access_tokens')->value('id');
+    $c->call('generate');
+
+    expect(DB::table('personal_access_tokens')->where('tokenable_id', $user->id)->count())->toBe(1)
+        ->and(DB::table('personal_access_tokens')->where('id', $first)->exists())->toBeFalse();
+});

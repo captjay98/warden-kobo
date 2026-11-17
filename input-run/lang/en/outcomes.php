@@ -43,4 +43,11 @@ return [
         'platform' => 'Platform fee − :amount',
         'you_get' => 'You receive :amount',
     ],
+    // "Where the money went" (B5, F3): each paid-out row, named by its payee (WardenKobo\Queries\PayoutRows). Display only.
+    'went' => [
+        'refund' => 'You (refund)',
+        'platform' => 'Platform fee',
+        'other' => 'Other account',
+        'leg' => ['outbound' => ':role, outbound', 'return' => ':role, return trip'],
+    ],
 ];

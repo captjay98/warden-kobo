@@ -60,3 +60,22 @@ it('limits each member\'s AI calls an hour on their own, not the workspace\'s', 
     Livewire::actingAs($b)->test(AgentChat::class)->set('request', 'mine')->call('send')->assertSet('notice', null);
     expect(DB::table('agent_messages')->where('user_id', $a->id)->count())->toBe(4);
 });
+
+// Review finding (steering, 17 Nov 2026): the per-workspace hourly limit is the judge sandbox's limit. Every member lives in the
+// one live workspace, so applying it to members made all farmers share one bucket; members have their own limit (R26.6).
+it('does not put the members of the live workspace in one shared workspace bucket', function () {
+    Members::mill();
+    $a = Members::farmer('Ada');
+    $b = Members::farmer('Bola');
+    config()->set('inputrun.agent.per_workspace_per_hour', 1);
+    config()->set('warden-kobo.members.max_ai_calls_per_hour', 5);
+    foreach ([$a, $b] as $m) {
+        RateLimiter::clear('member:ai:'.$m->id);
+        RateLimiter::clear('agent:ws'.$m->workspace_id);
+    }
+    app()->instance(App\Agent\AgentClient::class, new ScriptedAgent(array_fill(0, 10, fn () => ['content' => 'Ok.'])));
+
+    Livewire::actingAs($a)->test(AgentChat::class)->set('request', 'one')->call('send')->assertSet('notice', null);
+    Livewire::actingAs($a)->test(AgentChat::class)->set('request', 'two')->call('send')->assertSet('notice', null);
+    Livewire::actingAs($b)->test(AgentChat::class)->set('request', 'mine')->call('send')->assertSet('notice', null);
+});

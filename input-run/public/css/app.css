@@ -202,7 +202,8 @@ a { color: var(--wk-brand); }
 .wk-note { font-size: var(--ir-t-sm); color: var(--wk-muted); }
 
 /* Member navigation, landing, tabs (18A.1): the clean and quiet look, drawn with this app's tokens. */
-.ir-nav { display: flex; gap: var(--ir-s1); padding: 0 var(--ir-s3); background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); overflow-x: auto; }
+/* Wraps to a second row on narrow phones rather than scrolling sideways, so no item is cut off (gate 10A.7 / 11A.7). */
+.ir-nav { display: flex; flex-wrap: wrap; gap: 0 var(--ir-s1); padding: 0 var(--ir-s3); background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); }
 .ir-nav a { display: inline-flex; align-items: center; gap: var(--ir-s1); min-height: var(--ir-tap); padding: 0 var(--ir-s3); color: var(--wk-ink); text-decoration: none; font-size: var(--ir-t-sm); font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; }
 .ir-nav a[aria-current="page"] { border-bottom-color: var(--wk-brand); color: var(--wk-brand); }
 .ir-nav .wk-icon, .ir-nav svg { width: 18px; height: 18px; }
@@ -243,6 +244,12 @@ a { color: var(--wk-brand); }
   /* Closed: the three side cards share the height the board has, each scrolls inside itself, so nothing is cut off by the window. */
   .wk-console__side { grid-template-rows: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.2fr); }
   .wk-console__panel--scroll { min-height: 0; }
+}
+/* Closed, on a laptop (1024px and wider): the Deal state and the Warden inspector sit side by side above the ledger tape, so at
+   1366x768 neither card cuts a line in half (gate 12A.4 review finding). Open drawers keep the stacked layout above. */
+@media (min-width: 1024px) {
+  .wk-console:not(.wk-console--open) .wk-console__side { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .wk-console:not(.wk-console--open) #wk-ledger-tape { grid-column: 1 / -1; }
 }
 
 /* Break It: two columns, one big balance each. Wrong is red with the word "wrong"; correct is green with the word "correct". */

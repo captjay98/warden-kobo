@@ -78,3 +78,29 @@ it('keeps a New deal link on the empty console too', function () {
 
     $this->actingAs($judge)->get('/console')->assertOk()->assertSee('No deal yet')->assertSee('href="'.route('deals.create').'"', false);
 });
+
+// Gate 12A.4 / walkthrough 14.3 defect: the "Start here" steps told the judge the driver dispatches, but dispatch is the
+// seller's event (TransitionTable: dispatch => seller; V4 sits on the vendor tab). The step must name the role that acts.
+it('names the seller as the one who dispatches in the console steps', function () {
+    $step = (string) trans('console.start.steps')[1];
+
+    expect($step)->not->toMatch('/'.preg_quote(\App\Support\RoleLabel::for('carrier'), '/').' dispatches|Driver dispatches/i')
+        ->and($step)->toContain('Vendor');
+});
+
+// Gate 12A.4 / walkthrough 14.3 defect: "Start here" step 1 lists the tabs to play; it named a tab that does not exist or
+// left one out. Every console tab label appears in it, and no other role label does.
+it('names exactly the console tabs in the first Start here step', function () {
+    $step = (string) trans('console.start.steps')[0];
+    $tabs = array_column((array) config('warden-kobo.console.roles'), 'label');
+
+    foreach ($tabs as $label) {
+        expect($step)->toContain($label);
+    }
+    foreach (array_column((array) config('roles'), 'label') as $label) {
+        if (! in_array($label, $tabs, true)) {
+            expect($step)->not->toContain((string) $label);
+        }
+    }
+    expect($step)->not->toContain('two parks');
+});

@@ -156,7 +156,7 @@ test('every InputRun role screen passes the UI checks at 390px and 360px', async
     await page.goto(`/orders/${ref3}/collect`);
     await checkBoth(page, app, 'M2-mill-collects-or-contests', findings);
     await page.getByRole('button', { name: /I collected it/ }).click();
-    await expect(page.getByText('Collected')).toBeVisible();
+    await expect(page.getByText('The refund and the return fee have been paid')).toBeVisible(); // not 'Collected', which also matches the button
     await page.goto(`/orders/${ref3}`);
     await checkBoth(page, app, 'F3-outcome-refunded', findings);
 

@@ -254,3 +254,68 @@ it('the approval card gives the return fee as one computed line; the explanation
     $rule = trim((string) preg_replace('/\s+/', ' ', strip_tags((string) preg_replace('/\{\{--.*?--\}\}/s', '', (string) file_get_contents(resource_path('views/partials/return-fee-rule.blade.php'))))));
     expect($code)->toBe(0, implode("\n", $out))->and((string) file_get_contents($root.'/README.md'))->toContain('INPUTRUN-RETURN-FEE:START')->toContain(html_entity_decode($rule));
 });
+
+function irWent(string $html): string
+{
+    preg_match('/aria-label="Where the money went".*?<\/section>/s', $html, $m);
+
+    return trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/<[^>]*>/', ' ', $m[0] ?? '')));
+}
+
+// Gate 11A.7 defect: "Where the money went" named the payee by a hard-coded account prefix, so the mill's ₦182,000 (ref from
+// the payload, not "seller…") was shown as "Platform fee". Each row is named by the deal's own parties; InputRun has no fee.
+it('names each payout row by its payee: the mill and the driver, never a platform fee', function () {
+    $ref = irE2eFund();
+    irE2eArrive($ref);
+    irE2eCode($ref, 'release');
+
+    $went = irWent(Livewire::actingAs($this->judge)->test(OrderTracking::class, ['ref' => $ref])->html());
+    expect($went)->toContain('Feed Mill ₦182,000')->toContain('Haulage Truck Driver ₦5,000')->not->toContain('Platform fee');
+});
+
+it('names the two driver legs of a returned order apart, and the farmer\'s refund', function () {
+    $ref = irE2eFund();
+    irE2eArrive($ref);
+    irE2eCode($ref, 'reject');
+    Livewire::actingAs($this->judge)->test(DepotReturn::class, ['ref' => $ref])->call('logReturn');
+    Livewire::actingAs($this->judge)->test(MillCollection::class, ['ref' => $ref])->call('confirm');
+
+    $went = irWent(Livewire::actingAs($this->judge)->test(OrderTracking::class, ['ref' => $ref])->html());
+    expect($went)->toContain('You (refund) ₦177,000')->toContain('Haulage Truck Driver, outbound')->toContain('Haulage Truck Driver, return trip')
+        ->not->toContain('Platform fee');
+});
+
+// Gate 11A.7 defect (F3): a just-funded order has no escrow events yet, and the tracking page drew an empty "Timeline" card.
+it('draws no empty timeline card before the first event', function () {
+    $ref = irE2eFund();
+
+    expect(Livewire::actingAs($this->judge)->test(OrderTracking::class, ['ref' => $ref])->html())->not->toContain('aria-label="Timeline"');
+});
+
+// Gate 11A.7 defects (F4, H1): the reject card read "back to Kano Feed Mill depot Depot", and a dispute or a code tried outside
+// "arrived" said the load "waits at the depot", where in "arrived" it waits at the farm gate.
+it('names the depot once on the reject card', function () {
+    $ref = irE2eFund();
+    irE2eArrive($ref);
+
+    $html = Livewire::actingAs($this->judge)->test(FarmGate::class, ['ref' => $ref])->html();
+    expect($html)->toContain('back to Kano Feed Mill depot.')->not->toMatch('/depot\s+Depot/i');
+});
+
+it('says the load waits at the farm gate when a dispute or a code comes at the wrong time', function () {
+    $ref = irE2eFund();
+
+    Livewire::actingAs($this->judge)->test(FarmGate::class, ['ref' => $ref])->call('dispute')
+        ->assertSee('while the load waits at the farm gate')->assertDontSee('waits at the depot');
+    Livewire::actingAs($this->judge)->test(HaulageCode::class, ['ref' => $ref])->set('code', '1234')->call('submit')
+        ->assertSee('while the load is waiting at the farm gate')->assertDontSee('waiting at the depot');
+});
+
+// Review finding (steering, 17 Nov 2026), boundary.md: no buyer link appears in a Livewire snapshot. OrderApproval kept the
+// approval-link token as a public property; it identifies the order by ref only, as WaybillSafe's DealApproval does.
+it('keeps the approval link token out of the order card snapshot', function () {
+    $token = irE2eCreate();
+
+    $c = Livewire::actingAs($this->judge)->test(OrderApproval::class, ['token' => $token]);
+    expect(json_encode($c->snapshot))->not->toContain($token);
+});

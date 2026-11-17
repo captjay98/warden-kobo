@@ -209,7 +209,8 @@ p { margin: 0; }
 .wk-note { font-size: var(--wb-t-sm); color: var(--wk-muted); }
 
 /* Member navigation, landing, tabs (17A.1): the mock's nav, tabs3 and steps, drawn with this app's tokens. */
-.wb-nav { display: flex; gap: var(--wb-s1); padding: 0 var(--wb-s3); background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); overflow-x: auto; }
+/* Wraps to a second row on narrow phones rather than scrolling sideways, so no item is cut off (gate 10A.7 / 11A.7). */
+.wb-nav { display: flex; flex-wrap: wrap; gap: 0 var(--wb-s1); padding: 0 var(--wb-s3); background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); }
 .wb-nav a { display: inline-flex; align-items: center; gap: var(--wb-s1); min-height: var(--wb-tap); padding: 0 var(--wb-s3); color: var(--wk-ink); text-decoration: none; font-size: var(--wb-t-sm); font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; }
 .wb-nav a[aria-current="page"] { border-bottom-color: var(--wk-brand); }
 .wb-nav .wk-icon, .wb-nav svg { width: 18px; height: 18px; }
@@ -217,8 +218,8 @@ p { margin: 0; }
 .wb-tab { min-height: var(--wb-tap); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); background: var(--wk-surface); color: var(--wk-ink); font: inherit; font-weight: 600; }
 .wb-tab[aria-current="true"] { background: var(--wk-ink); color: var(--wk-surface); }
 .wb-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: var(--wb-s2); }
-.wb-steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: var(--wb-s3); align-items: start; padding: var(--wb-s3); background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); }
-.wb-steps li::before { content: counter(step); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px; background: var(--wk-brand); color: var(--wk-ink); font-weight: 700; font-family: var(--wk-font-mono); }
+.wb-steps li { counter-increment: step; position: relative; min-height: 32px; padding: var(--wb-s3) var(--wb-s3) var(--wb-s3) calc(var(--wb-s3) + 32px + var(--wb-s3)); background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); }
+.wb-steps li::before { content: counter(step); position: absolute; left: var(--wb-s3); top: var(--wb-s3); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px; background: var(--wk-brand); color: var(--wk-ink); font-weight: 700; font-family: var(--wk-font-mono); }
 .wb-actions { display: grid; gap: var(--wb-s2); }
 .wb-center { text-align: center; }
 .wb-ticket__stub { display: flex; justify-content: space-between; gap: var(--wb-s3); padding: var(--wb-s2) var(--wb-s4); border-top: 2px dashed var(--wk-line); font-size: var(--wb-t-xs); color: var(--wk-muted); text-transform: uppercase; letter-spacing: .04em; }
@@ -253,6 +254,12 @@ p { margin: 0; }
   /* Closed: the three side cards share the height the board has, each scrolls inside itself, so nothing is cut off by the window. */
   .wk-console__side { grid-template-rows: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.2fr); }
   .wk-console__panel--scroll { min-height: 0; }
+}
+/* Closed, on a laptop (1024px and wider): the Deal state and the Warden inspector sit side by side above the ledger tape, so at
+   1366x768 neither card cuts a line in half (gate 12A.4 review finding). Open drawers keep the stacked layout above. */
+@media (min-width: 1024px) {
+  .wk-console:not(.wk-console--open) .wk-console__side { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .wk-console:not(.wk-console--open) #wk-ledger-tape { grid-column: 1 / -1; }
 }
 
 /* Break It: two columns, one big balance each. Wrong is red with the word "wrong"; correct is green with the word "correct". */
