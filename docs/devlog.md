@@ -218,6 +218,13 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 17 Nov 12:10 UTC.** 1 commit, tasks ticked 171 of 181 (+2).
 - feat(member-ai): members connect their own AI, draft-only and scoped to their own deals; R29 re-included; tick 19.1, 19.2
 
+**[auto] 17 Nov 14:45 UTC.** 2 commits, tasks ticked 173 of 181 (+2).
+- fix(ui): gate and walkthrough fixes (B1 steps, member nav, payout rows, console fit, double Generate); member agent limit per member; walkthrough 14.3 evidence and gate reports
+- fix: bearer refused on Livewire approval in both apps, parks lookup, masked bank label, fingerprint test; stricter hooks for the account tables; 11.7 live order evidence; traceability; devpost testing notes; tick 14.4, 15.7
+
+**[auto] 17 Nov 14:54 UTC.** 1 commit, tasks ticked 174 of 181 (+1).
+- docs: 15.2 production config confirmed on both live stacks; tick 15.2
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:

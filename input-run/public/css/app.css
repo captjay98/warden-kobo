@@ -385,3 +385,34 @@ a { color: var(--wk-brand); }
 @media (min-width: 960px) {
   .ir-m-hero__in { grid-template-columns: 1.1fr 1fr; gap: 72px; }
 }
+
+/* Gate 12A.4 first screen at 1366x768: the inspector leads with its verdict and three pills; the full hash opens on "Show hash". */
+.wk-inspector__toggle { justify-self: start; min-height: 44px; padding: 0 var(--ir-s3); border-radius: var(--wk-radius); border: 1px solid var(--wk-brand); background: var(--wk-surface); color: var(--wk-brand); font: inherit; font-size: var(--ir-t-xs); font-weight: 600; cursor: pointer; }
+.wk-inspector__toggle[aria-expanded="true"] { background: var(--wk-brand-soft); }
+.wk-inspector__verdict { margin: 0 0 var(--ir-s2); }
+.wk-inspector > div { display: grid; gap: var(--ir-s2); }
+
+/* Laptop first screen (1024px and wider, no drawer open): the role pane gets the height. The role column is wider so every tab sits on one
+   row, the dollar-rate note sits in the drawer bar, and the gaps are tighter, so the role's primary button is on screen without scrolling. */
+@media (min-width: 1024px) {
+  .wk-console:not(.wk-console--open) { gap: var(--ir-s2); }
+  .wk-console:not(.wk-console--open) .wk-console__mode { margin: 0; line-height: 1.2; }
+  .wk-console:not(.wk-console--open) .wk-console__grid { grid-template-columns: 11fr 9fr; gap: var(--ir-s2); }
+  .wk-console:not(.wk-console--open) .wk-console__side { gap: var(--ir-s2); }
+  .wk-console:not(.wk-console--open) .wk-console__role { gap: var(--ir-s2); padding: var(--ir-s2) var(--ir-s3); }
+  .wk-console:not(.wk-console--open) .wk-console__tabs { flex-wrap: nowrap; gap: var(--ir-s1); }
+  .wk-console:not(.wk-console--open) .wk-console__tab { padding: 0 var(--ir-s2); white-space: nowrap; }
+  .wk-console:not(.wk-console--open) .wk-console__bar { padding: 0; align-items: center; }
+  .wk-console:not(.wk-console--open) .wk-console__bar .wk-console__fx { margin-left: auto; }
+  .wk-console:not(.wk-console--open) .wk-console__pane .wb-stack, .wk-console:not(.wk-console--open) .wk-console__pane .ir-stack { gap: var(--ir-s2); }
+  .wk-console:not(.wk-console--open) .wk-console__pane h1 { font-size: var(--ir-t-lg); }
+  .wk-console:not(.wk-console--open) .wk-console__pane .ir-form, .wk-console:not(.wk-console--open) .wk-console__pane .wk-form { gap: var(--ir-s2); }
+  .wk-console:not(.wk-console--open) .wk-console__pane .ir-field input, .wk-console:not(.wk-console--open) .wk-console__pane .ir-field select { min-height: 44px; }
+  .wk-console:not(.wk-console--open) .wk-console__pane .ir-banner { padding: var(--ir-s2) var(--ir-s3); }
+  .wk-console:not(.wk-console--open) .wk-console__start-bar .wk-console__mode { margin: 0 var(--ir-s3) 0 0; }
+}
+/* Six role tabs: a wider role column and slimmer tabs keep them on one row, so no tab or line is cut at the pane edge. */
+@media (min-width: 1024px) {
+  .wk-console:not(.wk-console--open) .wk-console__grid { grid-template-columns: 13fr 9fr; }
+  .wk-console:not(.wk-console--open) .wk-console__tab { padding: 0 var(--ir-s2); font-size: var(--ir-t-sm); }
+}

@@ -1,19 +1,23 @@
 {{-- The judge console (design 12). Structure only: every look comes from the app's CSS. Region ids are the same in both apps. --}}
 <div class="wk-console" wire:poll.2s x-data="{ drawer: null, aiCalls: 0 }" x-bind:class="{ 'wk-console--open': drawer !== null }" x-on:wk-ai-activity.window="aiCalls = $event.detail.recent">
-    <p class="wk-console__mode" role="note">Judge mode</p>
     @php($newRoute = config('warden-kobo.console.new_deal_route'))
     @php($newUrl = $newRoute !== null && \Illuminate\Support\Facades\Route::has($newRoute) ? route($newRoute) : null)
-    @if ($newUrl !== null && is_array($steps = trans('console.start.steps')))
+    @php($hasStart = $newUrl !== null && is_array($steps = trans('console.start.steps')))
+    @unless ($hasStart)
+        <p class="wk-console__mode" role="note">Judge mode</p>
+    @endunless
+    @if ($hasStart)
         {{-- Judge first run: three plain steps and a link to the app's create screen. Wording and route come from the app. --}}
-        <section class="wk-console__start" aria-label="{{ trans('console.start.title') }}" x-data="{ open: true }">
+        <section class="wk-console__start" aria-label="{{ trans('console.start.title') }}" x-data="{ open: {{ $dealId === null ? 'true' : 'false' }} }">
             <div class="wk-console__start-bar">
                 <h2>{{ trans('console.start.title') }}</h2>
+                <p class="wk-console__mode" role="note">Judge mode</p>
                 <a class="wk-console__new" href="{{ $newUrl }}">{{ trans('console.start.new_deal') }}</a>
                 <button type="button" class="wk-console__drawer-button" x-on:click="open = ! open" x-bind:aria-expanded="open">
-                    <span x-text="open ? 'Hide steps' : 'Show steps'">Hide steps</span>
+                    <span x-text="open ? 'Hide steps' : 'Show steps'">{{ $dealId === null ? 'Hide steps' : 'Show steps' }}</span>
                 </button>
             </div>
-            <ol class="wk-console__start-list" x-show="open">
+            <ol class="wk-console__start-list" x-show="open" @if ($dealId !== null) x-cloak @endif>
                 @foreach ($steps as $step)
                     <li class="wk-console__start-step">{{ $step }}</li>
                 @endforeach
@@ -100,6 +104,7 @@
         @if (app()->bound(\WardenKobo\Demo\BreakItAdapter::class))
             <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'breakit'" x-on:click="drawer = drawer === 'breakit' ? null : 'breakit'">Break It</button>
         @endif
+        <p class="wk-console__fx">{{ \WardenKobo\Money\Fx::LABEL }}</p>
     </nav>
 
     <section id="wk-drawer-sms" class="wk-console__drawer" x-show="drawer === 'sms'" x-cloak aria-label="SMS inbox">
@@ -130,7 +135,6 @@
             <livewire:wk-break-it key="breakit" />
         </section>
     @endif
-    <p class="wk-console__fx">{{ \WardenKobo\Money\Fx::LABEL }}</p>
     @if ($dealId !== null)
         <livewire:wk-console-state :deal-id="$dealId" :key="'state-'.$dealId" />
     @endif

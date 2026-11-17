@@ -415,3 +415,29 @@ p { margin: 0; }
 @media (min-width: 960px) {
   .wb-m-hero__in { grid-template-columns: 1.1fr 1fr; gap: 72px; }
 }
+
+/* Gate 12A.4 first screen at 1366x768: the inspector leads with its verdict and three pills; the full hash opens on "Show hash". */
+.wk-inspector__toggle { justify-self: start; min-height: 44px; padding: 0 var(--wb-s3); border-radius: var(--wk-radius); border: 1px solid var(--wb-board-line); background: transparent; color: var(--wb-board-text); font: inherit; font-size: var(--wb-t-xs); font-weight: 600; cursor: pointer; }
+.wk-inspector__toggle[aria-expanded="true"] { border-color: var(--wk-brand); }
+.wk-inspector__verdict { margin: 0 0 var(--wb-s2); }
+.wk-inspector > div { display: grid; gap: var(--wb-s2); }
+
+/* Laptop first screen (1024px and wider, no drawer open): the role pane gets the height. The role column is wider so every tab sits on one
+   row, the dollar-rate note sits in the drawer bar, and the gaps are tighter, so the role's primary button is on screen without scrolling. */
+@media (min-width: 1024px) {
+  .wk-console:not(.wk-console--open) { gap: var(--wb-s2); }
+  .wk-console:not(.wk-console--open) .wk-console__mode { margin: 0; line-height: 1.2; }
+  .wk-console:not(.wk-console--open) .wk-console__grid { grid-template-columns: 11fr 9fr; gap: var(--wb-s2); }
+  .wk-console:not(.wk-console--open) .wk-console__side { gap: var(--wb-s2); }
+  .wk-console:not(.wk-console--open) .wk-console__role { gap: var(--wb-s2); padding: var(--wb-s2) var(--wb-s3); }
+  .wk-console:not(.wk-console--open) .wk-console__tabs { flex-wrap: nowrap; gap: var(--wb-s1); }
+  .wk-console:not(.wk-console--open) .wk-console__tab { padding: 0 var(--wb-s2); white-space: nowrap; }
+  .wk-console:not(.wk-console--open) .wk-console__bar { padding: 0; align-items: center; }
+  .wk-console:not(.wk-console--open) .wk-console__bar .wk-console__fx { margin-left: auto; }
+  .wk-console:not(.wk-console--open) .wk-console__pane .wb-stack, .wk-console:not(.wk-console--open) .wk-console__pane .ir-stack { gap: var(--wb-s2); }
+  .wk-console:not(.wk-console--open) .wk-console__pane h1 { font-size: var(--wb-t-lg); }
+  .wk-console:not(.wk-console--open) .wk-console__pane .wb-form, .wk-console:not(.wk-console--open) .wk-console__pane .wk-form { gap: var(--wb-s2); }
+  .wk-console:not(.wk-console--open) .wk-console__pane .wb-field input, .wk-console:not(.wk-console--open) .wk-console__pane .wb-field select { min-height: 44px; }
+  .wk-console:not(.wk-console--open) .wk-console__pane .wb-banner { padding: var(--wb-s2) var(--wb-s3); }
+  .wk-console:not(.wk-console--open) .wk-console__start-bar .wk-console__mode { margin: 0 var(--wb-s3) 0 0; }
+}
