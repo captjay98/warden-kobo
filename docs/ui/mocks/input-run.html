@@ -788,7 +788,7 @@
         </div>
         <div class="footer">Sandbox: no real money moves.</div>
       </div></div>
-    <div id="M0"><p class="label">M0 · Marketing landing (replaces L1 at <code>/</code>; redesigned 19 Nov 2026: the conversation is the hero, then the rule, the farm gate, one package line) · <span class="newtag">NEW LAYOUT, owner review</span></p>
+    <div id="M0"><p class="label">M0 · Marketing landing (replaces L1 at <code>/</code>; rebuilt 20 Nov 2026 as a full product page: the conversation is the hero, then twelve sections) · <span class="newtag">NEW LAYOUT, owner review</span></p>
       <div class="phone">
         <div class="status"><span>9:30</span><span>3G</span></div>
         <div class="appbar"><div class="logo"><svg class="ic"><use href="#leaf"/></svg></div><b>InputRun</b><span class=who>Sign in</span></div>
@@ -805,23 +805,50 @@
           <div class="card"><div class="line"><span>10 × Layer mash, 25 kg</span><span class="mono">₦182,000</span></div><div class="line"><span>Delivery to your farm gate</span><span class="mono">₦5,000</span></div><div class="line"><b>Total</b><span class="mono">₦187,000</span></div>
             <p class="small">Prices from the Sample Feed Mill Catalog · Pays Kano Feed Mill · Sample Bank ••••4417</p>
             <p class="fp">Deal fingerprint 3f9a 71c0 … 0b2e c21e</p><button class="btn primary" type="button">Approve this exact order</button><p class="small">Only the farmer can press this. The agent has no button.</p></div>
-          <!-- #rule: one statement, type only; the three guards as quiet text -->
-          <h2 style="font-size:var(--t-xl);margin:var(--s6) 0 0">The AI drafts. It cannot pay.</h2>
-          <p>The fingerprint of the exact order is checked again at the moment money moves. If the price, the mill or the account changed, nothing is paid and a person looks at it.</p>
-          <p><b>Your AI can draft. Only you can approve. Only Warden can pay.</b></p>
-          <p class="small"><b>The limit is enforced, not promised.</b> A write-time hook, an architecture test and the tool registry each keep an AI tool from approving or paying.</p>
-          <!-- #gate: one short sequence -->
-          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Count the bags, then give a code</h2>
+          <!-- #distance: three plain columns (a rule on top, no cards) -->
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Buying feed from far away goes wrong in three quiet ways</h2>
+          <p class="small"><b>The price moves.</b> · <b>The payee changes.</b> · <b>The load is not the order.</b></p>
+          <p><b>InputRun holds the money until the load is counted, and pays only the exact order you approved.</b></p>
+          <!-- #flow: six numbered steps down the page -->
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">How an order works</h2>
           <div class="steps3">
-            <div><i>1</i><span><b>Count.</b> 10 bags ordered, 10 bags counted.</span></div>
-            <div><i>2</i><span><b>Give a code.</b> Release pays the mill ₦182,000 and the haulage truck driver ₦5,000. Reject refunds ₦177,000.</span></div>
+            <div><i>1</i><span><b>Ask.</b> "10 bags of layer feed, under ₦190,000, to Zaria".</span></div>
+            <div><i>2</i><span><b>The agent drafts.</b> A draft cannot move money; it expires after 24 hours.</span></div>
+            <div><i>3</i><span><b>You approve the exact order.</b> The money moves into a hold.</span></div>
+            <div><i>4</i><span><b>The mill sends the load</b> within 24 hours, or you get everything back.</span></div>
+            <div><i>5</i><span><b>You count at your gate.</b></span></div>
+            <div><i>6</i><span><b>The code decides.</b> Release pays; reject sends it back.</span></div>
           </div>
-          <!-- #package: one unlinked line -->
+          <!-- #drafts-only: the lead idea, three layers, then the re-check table -->
+          <h2 style="font-size:var(--t-xl);margin:var(--s6) 0 0">An AI that can draft but cannot pay</h2>
+          <p class="small"><b>Write-time hook</b> · <b>Architecture test</b> · <b>Tool registry</b></p>
+          <p class="small">Checked again when money moves: the fingerprint, the payee's account, the limit, the approved mill, the hold. Any failure: nothing is paid, a person decides.</p>
+          <p><b>Your AI can draft. Only you can approve. Only Warden can pay.</b></p>
+          <!-- #own-ai: can / cannot, the Kiro mcp.json shape, the tool names -->
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Bring your own AI</h2>
+          <p class="small">Can: search, compare, draft, change or cancel a draft, explain. Cannot: approve, move money, see a code, add a payee.</p>
+          <p class="fp">{ "mcpServers": { "input-run": { "url": ".../mcp/input-run", "headers": { "Authorization": "Bearer ${WK_MCP_TOKEN}" } } } }</p>
+          <!-- #people, #break-it: plain tables (stacked rows at phone width) -->
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">What each person sees</h2>
+          <p class="small">Farmer · Feed Mill · Haulage Truck Driver · Feed Mill Depot · Platform Arbiter: sees, can do, cannot do.</p>
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">What can go wrong, and what happens</h2>
+          <p class="small">Seven rows, attempt → result (Break It and the hostile agent).</p>
+          <!-- #numbers -->
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">The money, in plain numbers</h2>
+          <div class="card"><div class="line"><span>Platform fee</span><span class="mono">₦0</span></div><div class="line"><span>Held</span><span class="mono">₦187,000</span></div><div class="line"><span>Release: mill / driver</span><span class="mono">₦182,000 / ₦5,000</span></div><div class="line"><span>Reject: back to the farmer</span><span class="mono">₦177,000</span></div></div>
+          <!-- #honest, #questions (native details, 8 questions), #begin (the call to action), #package -->
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">What this is, and what it is not</h2>
+          <p class="small">A sandbox · made-up catalog · needs a licensed partner in production · disputes decided by a person · <a href="#">About this demo</a></p>
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Questions</h2>
+          <p class="small">+ Can the AI buying agent spend my money? (8 questions)</p>
+          <h2 style="font-size:var(--t-xl);margin:var(--s6) 0 0">See an order that waits for the load</h2>
+          <button class="btn primary">Sign up</button><button class="btn ghost">Sign in</button>
+          <p class="small" style="text-align:center"><a href="#">Judges: try the sandbox</a></p>
           <p class="small"><b>Built on Warden + Kobo.</b> InputRun is built on Warden + Kobo, an open-source package.</p>
         </div>
         <div class="footer">Sandbox: no real money moves. · About this demo</div>
       </div>
-      <p class="small" style="max-width:390px;margin-top:var(--s2)">Mock content: the phone width, light theme (the dark theme follows the toggle). The built page also has a 1366px layout; see <code>docs/ui/shots/input-run/M0-landing-1366.png</code>.</p></div>
+      <p class="small" style="max-width:390px;margin-top:var(--s2)">Mock content: the phone width, light theme (the dark theme follows the toggle). The built page also has a 1440px layout (hero beside the conversation, split sections, tables, sitemap footer); see <code>docs/ui/shots/input-run/M0-landing-1440.png</code> and the dark variants.</p></div>
     <div id="S2"><p class="label">S2 · Sign up (from S1 of WaybillSafe, re-skinned)</p>
       <div class="phone">
         <div class="status"><span>9:30</span><span>3G</span></div>

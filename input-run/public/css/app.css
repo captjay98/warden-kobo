@@ -12,8 +12,8 @@ a { color: var(--wk-brand); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .wk-mono { font-family: var(--wk-font-mono); }
 
-.ir-app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: var(--wk-bg); }
-.ir-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--ir-s3); padding: var(--ir-s3) var(--ir-s4); background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); }
+.ir-app { --ir-gutter: max(var(--ir-s4), calc((100% - 1200px) / 2)); width: 100%; min-height: 100vh; display: flex; flex-direction: column; background: var(--wk-bg); }
+.ir-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--ir-s3); padding: var(--ir-s3) var(--ir-gutter, var(--ir-s4)); background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); }
 .ir-bar__brand { min-height: 44px; display: flex; align-items: center; gap: var(--ir-s2); font-weight: 700; font-size: var(--ir-t-lg); color: var(--wk-ink); text-decoration: none; }
 .ir-bar__logo { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--ir-radius-sm); background: var(--wk-brand-soft); color: var(--wk-brand); border: 1px solid var(--wk-brand); }
 .ir-bar__tools { display: flex; align-items: center; gap: var(--ir-s2); }
@@ -23,12 +23,12 @@ a { color: var(--wk-brand); }
 .ir-theme[data-choice="system"] .ir-theme__i--system, .ir-theme[data-choice="light"] .ir-theme__i--light, .ir-theme[data-choice="dark"] .ir-theme__i--dark { display: inline-flex; }
 .ir-theme .wk-icon { width: 20px; height: 20px; }
 .ir-theme:hover { background: var(--wk-brand-soft); }
-.ir-main { flex: 1; padding: var(--ir-s4); display: grid; gap: var(--ir-s4); align-content: start; }
+.ir-main { flex: 1; padding: var(--ir-s4) var(--ir-gutter, var(--ir-s4)); display: grid; gap: var(--ir-s4); align-content: start; }
 .ir-stack { display: grid; gap: var(--ir-s3); }
 .ir-muted { color: var(--wk-muted); font-size: var(--ir-t-sm); }
 .ir-card { background: var(--wk-surface); border: 1px solid var(--ir-card-line); border-radius: var(--wk-radius); padding: var(--ir-s4); display: grid; gap: var(--ir-s3); }
 .ir-card--stop { border-color: var(--wk-danger); }
-.ir-footer { font-size: var(--ir-t-xs); color: var(--wk-muted); text-align: center; padding: var(--ir-s3) var(--ir-s4); border-top: 1px solid var(--wk-line); background: var(--wk-surface); display: grid; gap: 2px; }
+.ir-footer { font-size: var(--ir-t-xs); color: var(--wk-muted); text-align: center; padding: var(--ir-s3) var(--ir-gutter, var(--ir-s4)); border-top: 1px solid var(--wk-line); background: var(--wk-surface); display: grid; gap: 2px; }
 .ir-label { font-size: var(--ir-t-xs); font-weight: 600; color: var(--wk-muted); text-transform: uppercase; letter-spacing: .04em; }
 .ir-money { display: flex; justify-content: space-between; gap: var(--ir-s3); }
 .ir-money--total { font-weight: 700; font-size: var(--ir-t-lg); border-top: 1px solid var(--wk-line); padding-top: var(--ir-s2); }
@@ -206,7 +206,7 @@ a { color: var(--wk-brand); }
 
 /* Member navigation, landing, tabs (18A.1): the clean and quiet look, drawn with this app's tokens. */
 /* Wraps to a second row on narrow phones rather than scrolling sideways, so no item is cut off (gate 10A.7 / 11A.7). */
-.ir-nav { display: flex; flex-wrap: wrap; gap: 0 var(--ir-s1); padding: 0 var(--ir-s3); background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); }
+.ir-nav { display: flex; flex-wrap: wrap; gap: 0 var(--ir-s1); padding: 0 max(var(--ir-s1), calc(var(--ir-gutter, var(--ir-s4)) - var(--ir-s3))); background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); }
 .ir-nav a { display: inline-flex; align-items: center; gap: var(--ir-s1); min-height: var(--ir-tap); padding: 0 var(--ir-s3); color: var(--wk-ink); text-decoration: none; font-size: var(--ir-t-sm); font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; }
 .ir-nav a[aria-current="page"] { border-bottom-color: var(--wk-brand); color: var(--wk-brand); }
 .ir-nav .wk-icon, .ir-nav svg { width: 18px; height: 18px; }
@@ -406,3 +406,194 @@ a { color: var(--wk-brand); }
   .wk-console:not(.wk-console--open) .wk-console__grid { grid-template-columns: 13fr 9fr; }
   .wk-console:not(.wk-console--open) .wk-console__tab { padding: 0 var(--ir-s2); font-size: var(--ir-t-sm); }
 }
+
+
+/* ================= Desktop layouts (owner review, 20 Nov 2026): 390px first, real layouts from 1024px ================= */
+/* The shell is full width: header, nav and footer reach both edges and their content lines up with the 1200px content column. */
+.ir-site { --ir-gutter: max(var(--ir-s4), calc((100% - 1120px) / 2 + var(--ir-s8))); }
+.ir-app > .ir-main > * { min-width: 0; }
+
+/* Account and judge forms: the form card beside a short product panel (the exact-order approval card). */
+.ir-account-grid { display: grid; gap: var(--ir-s4); align-items: start; }
+.ir-product { display: none; }
+.ir-product h2 { font-size: var(--ir-t-lg); }
+.ir-product .ir-approve { margin: 0; padding: 0; border: 0; background: transparent; grid-template-columns: 1fr; gap: var(--ir-s4); }
+.ir-product .ir-approve__button { background: var(--wk-brand-soft); color: var(--wk-brand); border: 1px solid var(--ir-brand-line); }
+
+/* Role screens: the main action column plus a side column (the order, timeline, where the money went). */
+.ir-page { display: grid; gap: var(--ir-s4); align-items: start; }
+.ir-page__main, .ir-page__side { display: grid; gap: var(--ir-s3); align-content: start; min-width: 0; }
+.ir-page__title { grid-column: 1 / -1; }
+.ir-page__wide { grid-column: 1 / -1; }
+
+/* My orders: a header row and one row per order. On a phone each order stays a stacked card. */
+.ir-table-head { display: none; }
+
+@media (min-width: 768px) {
+  .ir-main { padding-top: var(--ir-s6); padding-bottom: var(--ir-s8); }
+  .ir-form, .wk-form { max-width: 560px; }
+  .ir-page__main .ir-button, .ir-page__main .ir-actions .ir-button { width: auto; justify-self: start; min-width: 220px; }
+}
+
+@media (min-width: 1024px) {
+  .ir-main { gap: var(--ir-s6); }
+  .ir-bar { padding-top: var(--ir-s3); padding-bottom: var(--ir-s3); }
+
+  .ir-account-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--ir-s8); }
+  .ir-account-grid > .ir-card { padding: var(--ir-s8); }
+  .ir-product { display: grid; gap: var(--ir-s4); align-content: start; padding: var(--ir-s6); background: var(--wk-surface); border: 1px solid var(--ir-card-line); border-radius: var(--wk-radius); }
+
+  .ir-page { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: var(--ir-s8); row-gap: var(--ir-s4); }
+  .ir-page--single { grid-template-columns: minmax(0, 1fr); }
+
+  /* Orders as a table: order | role | state | amount | next step. */
+  .ir-table-head { display: grid; grid-template-columns: var(--ir-order-cols); gap: var(--ir-s4); padding: 0 var(--ir-s4); font-size: var(--ir-t-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--wk-muted); }
+  .ir-orders { --ir-order-cols: minmax(0, 2.2fr) minmax(0, 1.2fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 2.6fr); }
+  .ir-orders .wk-deal-list { gap: var(--ir-s2); }
+  .ir-orders .wk-deal-row:has(.wk-chip) { grid-template-columns: var(--ir-order-cols); gap: var(--ir-s4); align-items: center; }
+  .ir-orders .wk-deal-row:has(.wk-chip) > * { min-width: 0; margin: 0; }
+  .ir-orders .wk-deal-row:has(.wk-chip):not(:has(.wk-deal-row__amount)) .wk-next-step { grid-column: 5; }
+  .ir-orders .wk-deal-row:has(.wk-chip):not(:has(.wk-deal-row__amount)) .wk-chip { grid-column: 3; }
+  .ir-orders .wk-deal-row .wk-chip { justify-self: start; }
+  .ir-orders .wk-next-step { border: 0; padding: 0; background: transparent; border-left: 0; }
+  .ir-orders .wk-deal-row__title { font-size: var(--ir-t-md); }
+
+  /* Inbox: time on the left, message on the right. */
+  .wk-inbox__message { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--ir-s4); align-items: start; padding: var(--ir-s4) var(--ir-s5); }
+  .wk-inbox__meta { flex-direction: column; align-items: flex-start; gap: var(--ir-s1); margin: 0; }
+
+  /* Drivers: the list and the invite form side by side. */
+  .ir-drivers { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: var(--ir-s8); align-items: start; }
+  .ir-drivers > h1, .ir-drivers > p { grid-column: 1 / -1; }
+  .ir-drivers .wk-deal-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) auto auto; align-items: center; gap: var(--ir-s4); }
+
+  /* The chat: a wide conversation, the drafted order card beside it. */
+  .ir-chat-cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: var(--ir-s8); align-items: start; }
+  .ir-chat-cols > .ir-chat-head { grid-column: 1 / -1; }
+  .ir-chat-cols > .ir-chat-side { position: sticky; top: var(--ir-s4); }
+  .ir-bubble { max-width: 70%; }
+  .ir-field textarea { min-height: 120px; }
+}
+
+@media (min-width: 1280px) {
+  .ir-page, .ir-chat-cols, .ir-account-grid { column-gap: 56px; }
+}
+
+/* ================= Landing: a full product page (M0) ================= */
+.ir-sec { padding: 64px 0; border-top: 1px solid var(--wk-line); }
+.ir-sec--tint { background: var(--wk-surface); }
+.ir-sec__head { display: grid; gap: var(--ir-s3); align-content: start; margin-bottom: var(--ir-s6); }
+.ir-sec__title { font-size: clamp(26px, 5vw, 40px); line-height: 1.12; letter-spacing: -.015em; }
+.ir-sec__head .ir-m-lede { max-width: 36em; }
+.ir-cols { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ir-s5); }
+.ir-cols li { display: grid; gap: var(--ir-s2); border-top: 2px solid var(--wk-ink); padding-top: var(--ir-s3); align-content: start; }
+.ir-cols h3 { font-size: var(--ir-t-lg); }
+.ir-cols p { color: var(--wk-muted); }
+.ir-answer { margin-top: var(--ir-s6); font-size: var(--ir-t-lg); font-weight: 600; max-width: 34em; color: var(--wk-brand); }
+.ir-line { list-style: none; margin: 0; padding: 0; counter-reset: line; display: grid; gap: 0; }
+.ir-line li { counter-increment: line; display: grid; gap: var(--ir-s1); padding: var(--ir-s4) 0 var(--ir-s4) 56px; position: relative; border-top: 1px solid var(--wk-line); }
+.ir-line li:first-child { border-top: 0; }
+.ir-line li::before { content: counter(line); position: absolute; left: 0; top: var(--ir-s4); width: 36px; height: 36px; display: grid; place-items: center; border-radius: 99px; background: var(--wk-brand-soft); color: var(--wk-brand); font-family: var(--wk-font-mono); font-weight: 600; }
+.ir-line h3 { font-size: var(--ir-t-lg); }
+.ir-line p { color: var(--wk-muted); max-width: 40em; }
+.ir-layers { list-style: none; margin: var(--ir-s3) 0 0; padding: 0; display: grid; gap: var(--ir-s4); }
+.ir-layers li { display: grid; gap: var(--ir-s1); border-left: 2px solid var(--ir-brand-line); padding-left: var(--ir-s4); }
+.ir-layers b { display: flex; align-items: center; gap: var(--ir-s2); }
+.ir-layers span { color: var(--wk-muted); }
+.ir-recheck { margin-top: 64px; display: grid; gap: var(--ir-s5); }
+.ir-recheck h3 { font-size: var(--ir-t-xl); line-height: 1.15; margin-bottom: var(--ir-s2); }
+.ir-recheck p + p { margin-top: var(--ir-s2); }
+.ir-table { width: 100%; border-collapse: collapse; font-size: var(--ir-t-md); }
+.ir-table th, .ir-table td { text-align: left; padding: var(--ir-s3) var(--ir-s3) var(--ir-s3) 0; border-bottom: 1px solid var(--wk-line); vertical-align: top; }
+.ir-table thead th { font-size: var(--ir-t-xs); text-transform: uppercase; letter-spacing: .04em; color: var(--wk-muted); }
+.ir-table tbody th { font-weight: 600; }
+.ir-mcp { display: grid; gap: var(--ir-s3); align-content: start; min-width: 0; }
+.ir-mcp__lists { display: grid; gap: var(--ir-s5); }
+.ir-mcp__lists h3 { display: flex; align-items: center; gap: var(--ir-s2); margin-bottom: var(--ir-s2); font-size: var(--ir-t-md); }
+.ir-mcp__lists ul { margin: 0; padding-left: var(--ir-s5); display: grid; gap: var(--ir-s1); }
+.ir-mcp__h { font-size: var(--ir-t-md); margin-top: var(--ir-s3); }
+.ir-code { margin: 0; padding: var(--ir-s4); background: var(--ir-overlay); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); overflow-x: auto; font-family: var(--wk-font-mono); font-size: var(--ir-t-sm); line-height: 1.5; color: var(--wk-ink); }
+.ir-tools { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--ir-s2); }
+.ir-tools li { padding: var(--ir-s1) var(--ir-s3); border: 1px solid var(--wk-line); border-radius: 99px; font-size: var(--ir-t-sm); }
+.ir-fee { display: flex; align-items: baseline; gap: var(--ir-s3); font-size: var(--ir-t-lg); }
+.ir-fee b { font-size: var(--ir-t-xl); }
+.ir-ledger3 { display: grid; gap: var(--ir-s6); }
+.ir-ledger3 > div { display: grid; gap: var(--ir-s2); align-content: start; border-top: 2px solid var(--wk-ink); padding-top: var(--ir-s3); }
+.ir-ledger3 h3 { font-size: var(--ir-t-md); }
+.ir-money__note { margin-top: var(--ir-s5); max-width: 48em; }
+.ir-facts { margin: 0; display: grid; gap: var(--ir-s4); }
+.ir-facts > div { display: grid; gap: var(--ir-s1); border-top: 1px solid var(--wk-line); padding-top: var(--ir-s3); }
+.ir-facts dt { font-weight: 700; }
+.ir-facts dd { margin: 0; color: var(--wk-muted); }
+.ir-m-quiet-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--wk-ink); text-decoration: underline; text-underline-offset: 4px; }
+.ir-faq { display: grid; gap: 0; }
+.ir-faq details { border-top: 1px solid var(--wk-line); }
+.ir-faq details:last-child { border-bottom: 1px solid var(--wk-line); }
+.ir-faq summary { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: var(--ir-s4); cursor: pointer; font-weight: 600; list-style: none; padding: var(--ir-s2) 0; }
+.ir-faq summary::-webkit-details-marker { display: none; }
+.ir-faq summary::after { content: "+"; font-family: var(--wk-font-mono); font-size: var(--ir-t-lg); color: var(--wk-brand); }
+.ir-faq details[open] summary::after { content: "\2212"; }
+.ir-faq details p { padding: 0 0 var(--ir-s4); color: var(--wk-muted); max-width: 44em; }
+.ir-start { padding: 96px 0; border-top: 1px solid var(--wk-line); }
+.ir-start .ir-m-lede { margin: var(--ir-s3) 0 var(--ir-s5); }
+.ir-m-sitemap { border-top: 1px solid var(--wk-line); background: var(--wk-surface); padding: var(--ir-s8) 0; }
+.ir-m-sitemap__in { display: grid; gap: var(--ir-s6); }
+.ir-m-sitemap ul { list-style: none; margin: var(--ir-s2) 0 0; padding: 0; display: grid; }
+.ir-m-sitemap li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--wk-ink); }
+.ir-m-sitemap h2 { font-size: var(--ir-t-xs); }
+.ir-m-sitemap .ir-bar__brand { color: var(--wk-ink); }
+
+/* Phone: the three data tables become stacked rows with their column names as labels */
+@media (max-width: 767px) {
+  .ir-table--people thead, .ir-table--people .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ir-table--people, .ir-table--people tbody, .ir-table--people tr, .ir-table--people th, .ir-table--people td { display: block; width: 100%; }
+  .ir-table--people tr { padding: var(--ir-s3) 0; border-bottom: 1px solid var(--wk-line); }
+  .ir-table--people th, .ir-table--people td { border: 0; padding: var(--ir-s1) 0; }
+  .ir-table--people td::before { content: attr(data-label) ": "; font-weight: 600; color: var(--wk-muted); }
+  .ir-table--breaks th, .ir-table--breaks td { display: block; border: 0; padding: var(--ir-s1) 0; }
+  .ir-table--breaks tr { display: block; padding: var(--ir-s3) 0; border-bottom: 1px solid var(--wk-line); }
+  .ir-table--breaks thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+
+@media (min-width: 768px) {
+  .ir-sec { padding: 96px 0; }
+  .ir-cols { grid-template-columns: repeat(3, 1fr); gap: var(--ir-s8); }
+  .ir-ledger3 { grid-template-columns: repeat(3, 1fr); gap: var(--ir-s8); }
+  .ir-mcp__lists { grid-template-columns: 1fr 1fr; }
+  .ir-recheck { grid-template-columns: 1fr 1.4fr; gap: 96px; align-items: start; }
+  .ir-m-sitemap__in { grid-template-columns: 2fr 1fr 1fr; gap: var(--ir-s8); }
+  .ir-table--breaks tbody th { width: 42%; }
+}
+@media (min-width: 1024px) {
+  .ir-split-sec { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 96px; align-items: start; }
+  .ir-split-sec .ir-sec__head { margin-bottom: 0; }
+  /* hero: the conversation and the approval card sit beside the headline */
+  .ir-o .ir-m-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 80px; align-items: start; }
+  .ir-o .ir-thread { margin: 0; border-top: 0; padding-top: 0; }
+  .ir-o h1 { font-size: clamp(44px, 4.4vw, 64px); }
+}
+
+@media (min-width: 1024px) {
+  .ir-page { grid-auto-flow: row dense; }
+  .ir-page > .ir-page__main { grid-column: 1; }
+  .ir-page > .ir-page__side { grid-column: 2; }
+  .ir-o .ir-approve { grid-template-columns: 1fr; }
+  .ir-ticket { max-width: none; }
+}
+@media (max-width: 1023px) {
+  .ir-page { grid-template-columns: minmax(0, 1fr); }
+  .ir-chat-cols { display: grid; gap: var(--ir-s4); }
+}
+
+/* Inside the judge console the role pane is one column of a larger board: the desktop page layouts stay single-column there, and
+   the order summary is not repeated (the console's Deal state panel already shows the order). */
+.wk-console .ir-page, .wk-console .ir-chat-cols, .wk-console .ir-account-grid, .wk-console .ir-drivers { grid-template-columns: minmax(0, 1fr); }
+.wk-console .ir-page > .ir-page__main, .wk-console .ir-page > .ir-page__side { grid-column: auto; }
+.wk-console .ir-order-summary, .wk-console .ir-table-head { display: none; }
+.wk-console .ir-chat-cols > .ir-chat-side { position: static; }
+@media (min-width: 768px) {
+  .ir-orders .ir-tabs { grid-template-columns: repeat(2, minmax(160px, auto)); justify-content: start; }
+  .ir-orders > .ir-button, .ir-drivers .ir-form .ir-button, .ir-chat-cols .ir-form .ir-button { width: auto; justify-self: start; min-width: 220px; }
+}
+.ir-card > .wk-chip, .ir-stack > .wk-chip, .ir-chat-side .wk-chip { justify-self: start; }
+@media (min-width: 768px) { .ir-agent .ir-button { width: auto; justify-self: start; min-width: 220px; } }

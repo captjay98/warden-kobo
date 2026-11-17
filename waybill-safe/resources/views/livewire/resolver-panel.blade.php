@@ -1,4 +1,5 @@
-<div class="wb-stack">
+<div class="wb-split">
+    <div class="wb-split__main">
     <h1>{{ \App\Support\RoleLabel::for('resolver') }}</h1>
     <p class="wb-muted">Waybill <span class="wk-mono">WS-{{ $draft->ref }}</span>: {{ $draft->payload['item']['description'] }}</p>
 
@@ -14,8 +15,7 @@
     @elseif ($state !== 'disputed_pending_resolution')
         <p class="wb-card">This deal is not waiting for a decision.</p>
     @else
-        <p class="wb-amount">{{ $naira($remaining) }} held</p>
-        <form class="wb-form" wire:submit="resolve">
+        <form id="resolve-form" class="wb-form" wire:submit="resolve">
             @foreach (['buyer' => 'buyer', 'seller' => 'seller', 'carrier' => 'carrier', 'platform' => null] as $party => $role)
                 <div class="wb-field">
                     <label for="r-{{ $party }}">{{ $role === null ? 'Platform fee' : \App\Support\RoleLabel::for($role) }} (₦)</label>
@@ -31,6 +31,13 @@
                 @endif
             @endforeach
 
+        </form>
+    @endif
+    </div>
+    @if ($done === null && $state === 'disputed_pending_resolution')
+    <div class="wb-split__side">
+        <section class="wb-card" aria-label="Allocation">
+            <p class="wb-amount">{{ $naira($remaining) }} held</p>
             <p class="wb-difference" aria-live="polite">
                 @if ($difference === null)
                     Enter naira, like 150000 or 150000.50.
@@ -43,8 +50,9 @@
                 @endif
             </p>
             @if ($error !== null) <p class="wb-error" role="alert">{{ $error }}</p> @endif
-            <button type="submit" class="wb-button" @disabled(! $balanced)>Pay out this split</button>
+            <button type="submit" form="resolve-form" class="wb-button" @disabled(! $balanced)>Pay out this split</button>
             <x-wk::waking-up target="resolve" class="wb-muted" />
-        </form>
+        </section>
+    </div>
     @endif
 </div>

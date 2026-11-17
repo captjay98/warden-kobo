@@ -1,3 +1,4 @@
+<div class="wb-top">
 <header class="wb-bar">
     <a class="wb-bar__brand" href="/">
         <span class="wb-bar__logo"><x-wk::icon name="truck" /></span>
@@ -13,3 +14,4 @@
         <a href="/profile" @if (request()->is('profile')) aria-current="page" @endif><x-wk::icon name="user" />{{ __('accounts.nav.account') }}</a>
     </nav>
 @endif
+</div>

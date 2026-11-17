@@ -35,7 +35,7 @@ it('has Sign up as the one primary action and Sign in as the secondary one', fun
 // plain statement of the rule with its three guards as quiet text, then the farm-gate moment as one short sequence. Mostly type.
 it('opens with the conversation: the farmer\'s request, the agent\'s draft, and the exact-order approval card with its fingerprint', function () use ($page, $text) {
     $html = $page();
-    $hero = substr($html, strpos($html, 'id="order"'), strpos($html, 'id="rule"') - strpos($html, 'id="order"'));
+    $hero = substr($html, strpos($html, 'id="order"'), strpos($html, 'id="distance"') - strpos($html, 'id="order"'));
 
     expect($html)->toContain('<section id="order"')
         ->and($hero)->toContain('ir-thread')->toContain('ir-bubble')->toContain('ir-approve')
@@ -48,31 +48,120 @@ it('opens with the conversation: the farmer\'s request, the agent\'s draft, and 
         ->and($text($html))->toContain('Sample Bank');
 });
 
-it('states the rule once in plain words, with the three guards as quiet text and not as cards', function () use ($page, $text) {
-    $html = $page();
-    $rule = substr($html, strpos($html, 'id="rule"'), strpos($html, 'id="gate"') - strpos($html, 'id="rule"'));
-    $words = $text($rule);
+$section = function (string $html, string $id): string {
+    $start = strpos($html, 'id="'.$id.'"');
+    expect($start)->not->toBeFalse("section {$id} exists");
+    $rest = substr($html, $start);
 
-    expect(strpos($html, 'id="order"'))->toBeLessThan(strpos($html, 'id="rule"'))
-        ->and(strpos($html, 'id="rule"'))->toBeLessThan(strpos($html, 'id="gate"'))
-        ->and($words)->toContain('The AI drafts. It cannot pay.')
-        ->and($words)->toContain('checked again at the moment money moves')
-        ->and($words)->toContain('If the price, the mill or the account changed, nothing is paid')
-        ->and($words)->toContain('The limit is enforced, not promised')
-        ->and($words)->toContain('write-time hook')->toContain('architecture test')->toContain('tool registry')
-        ->and($words)->toContain('Your AI can draft. Only you can approve. Only Warden can pay.')
-        ->and($rule)->not->toContain('<article')->not->toContain('ir-card')->not->toContain('ir-m-card');
+    return substr($rest, 0, strpos($rest, '</section>'));
+};
+
+it('is a full product page: twelve sections in the planned order', function () use ($page) {
+    $html = $page();
+    preg_match_all('/<section[^>]*\bid="([^"]+)"/', $html, $m);
+
+    expect($m[1])->toBe(['order', 'distance', 'flow', 'drafts-only', 'own-ai', 'people', 'break-it', 'numbers', 'honest', 'questions', 'begin', 'package'])
+        ->and(substr_count($html, '<h1'))->toBe(1);
 });
 
-it('draws the farm-gate moment as one short sequence: count the bags, then give a code', function () use ($page, $text) {
-    $html = $page();
-    $gate = substr($html, strpos($html, 'id="gate"'), strpos($html, 'id="package"') - strpos($html, 'id="gate"'));
-    $words = $text($gate);
+it('names the problem in three plain columns, not cards', function () use ($page, $text, $section) {
+    $s = $section($page(), 'distance');
 
-    expect($words)->toContain('Count the bags, then give a code')->toContain('Release code')->toContain('Reject code')
-        ->and($words)->toContain('₦182,000')->toContain('₦5,000')->toContain('₦177,000')
-        ->and(substr_count($gate, '<li'))->toBe(2)
-        ->and($gate)->toContain('<ol');
+    expect($text($s))->toContain('The price moves')->toContain('The payee changes')->toContain('The load is not the order')
+        ->and(substr_count($s, '<li'))->toBe(3)->and($s)->not->toContain('<article')->not->toContain('ir-card');
+});
+
+it('explains how an order works in six numbered steps with the deadlines', function () use ($page, $text, $section) {
+    $s = $section($page(), 'flow');
+
+    expect($s)->toContain('<ol')->and(substr_count($s, '<li'))->toBe(6)
+        ->and($text($s))->toContain('within 24 hours')->toContain('Sample Feed Mill Catalog')->toContain('five wrong tries lock entry for 15 minutes')
+        ->and($text($s))->toContain('feed mill')->toContain('haulage truck driver');
+});
+
+it('leads with an AI that can draft but cannot pay, its three layers and the re-check at the moment money moves', function () use ($page, $text, $section) {
+    $s = $section($page(), 'drafts-only');
+    $words = $text($s);
+
+    expect($words)->toContain('An AI that can draft but cannot pay')
+        ->and($words)->toContain('Write-time hook')->toContain('Architecture test')->toContain('Tool registry')
+        ->and($words)->toContain('checked again at the moment money moves')
+        ->and($words)->toContain('The payee\'s account is the one you approved')
+        ->and($words)->toContain('Your AI can draft. Only you can approve. Only Warden can pay.')
+        ->and($s)->toContain('<table');
+});
+
+it('shows how to bring your own AI over MCP with the Kiro snippet shape and what the AI can and cannot do', function () use ($page, $text, $section) {
+    $s = $section($page(), 'own-ai');
+    $words = $text($s);
+
+    expect($words)->toContain('Your AI can')->toContain('Your AI cannot')->toContain('Approve an order')->toContain('Move or release money')
+        ->and($words)->toContain('See, enter or reveal a release or reject code')
+        ->and($s)->toContain('mcpServers')->toContain('WK_MCP_TOKEN')->toContain('/mcp/input-run')->toContain('.kiro/settings/mcp.json')
+        ->and($s)->toContain('draft_order')->toContain('search_catalog')
+        ->and($s)->not->toContain('approve_order')->not->toContain('execute');
+});
+
+it('says what each person sees, with role labels from config/roles.php', function () use ($page, $text, $section) {
+    $s = $section($page(), 'people');
+    $words = $text($s);
+
+    foreach (['approver', 'seller', 'carrier', 'origin', 'resolver'] as $role) {
+        expect($words)->toContain(RoleLabel::for($role));
+    }
+    expect(substr_count($s, '<tr'))->toBe(6);
+});
+
+it('lists what can go wrong as a plain attempt-to-result table', function () use ($page, $text, $section) {
+    $s = $section($page(), 'break-it');
+    $words = $text($s);
+
+    expect($s)->toContain('<table')->and(substr_count($s, '<tr'))->toBe(8)
+        ->and($words)->toContain('Attempt')->toContain('Result')
+        ->and($words)->toContain('refused by name')->toContain('The money moves once')->toContain('freezes the money');
+});
+
+it('states the money in plain numbers that match the reference order: fee 0, ₦187,000 held, ₦177,000 refunded', function () use ($page, $text, $section) {
+    $s = $section($page(), 'numbers');
+    $words = $text($s);
+
+    expect($words)->toContain('Platform fee ₦0')->toContain('₦187,000')->toContain('₦182,000')->toContain('₦177,000')->toContain('₦5,000')
+        ->and($words)->toContain('all ₦187,000 back')
+        ->and(config('escrow.fee_bps'))->toBe(0)
+        ->and(config('escrow.sample.item_minor') + config('escrow.sample.carrier_fee_minor'))->toBe(18_700_000);
+});
+
+it('is honest: sandbox, made-up catalog, licensed partner, a person decides disputes, with a link to About', function () use ($page, $text, $section) {
+    $s = $section($page(), 'honest');
+    $words = $text($s);
+
+    expect($words)->toContain('A sandbox')->toContain('Sample Feed Mill Catalog')->toContain('licensed escrow or trustee partner')
+        ->and($words)->toContain('Disputes are decided by a person')
+        ->and($s)->toContain('href="'.url('/about').'"');
+});
+
+it('answers six to eight questions with native disclosures and no script', function () use ($page) {
+    $s = $section = (string) $page();
+    preg_match('/id="questions".*?<\/section>/s', $s, $m);
+
+    expect(substr_count($m[0], '<details'))->toBeGreaterThanOrEqual(6)->toBeLessThanOrEqual(8)->and($m[0])->not->toContain('<script');
+});
+
+it('closes with Sign up, Sign in and the judges link, then a full footer with no other app named', function () use ($page, $text, $section) {
+    $html = $page();
+    $s = $section($html, 'begin');
+
+    expect($s)->toContain('href="'.route('warden-kobo.member.signup').'"')->toContain('href="'.route('warden-kobo.member.signin').'"')
+        ->and($s)->toContain('href="'.route('warden-kobo.judge.signup').'"')
+        ->and($html)->toContain('class="ir-m-sitemap"')
+        ->and(substr_count($html, '<footer'))->toBe(1)
+        ->and($html)->not->toMatch('/WaybillSafe|waybill-safe|waybillsafe/i');
+});
+
+it('invents no statistic, testimonial, logo or press quote', function () use ($page, $text) {
+    $words = $text($page());
+
+    expect($words)->not->toMatch('/testimonial|as seen in|trusted by|\d+\s?%|\d+\+ (farmers|mills)|million|thousand/i');
 });
 
 it('does not share the section structure of the other app\'s landing page: different ids, no card grid, no step grid', function () use ($page) {
@@ -85,7 +174,7 @@ it('does not share the section structure of the other app\'s landing page: diffe
     $mine = $ids($html);
     $theirs = $ids((string) file_get_contents(base_path('../waybill-safe/resources/views/home.blade.php')));
 
-    expect($mine)->toBe(['order', 'rule', 'gate', 'package'])
+    expect($mine)->toBe(['order', 'distance', 'flow', 'drafts-only', 'own-ai', 'people', 'break-it', 'numbers', 'honest', 'questions', 'begin', 'package'])
         ->and($theirs)->not->toBe([])
         ->and(array_values(array_intersect($mine, $theirs)))->toBe([])
         ->and($html)->not->toContain('ir-m-steps')->not->toContain('ir-m-two')->not->toContain('ir-m-card')->not->toContain('<article')

@@ -1,5 +1,6 @@
 @php($fee = \WardenKobo\Money\NairaFormatter::forRole($fee))
-<div class="ir-stack">
+<div class="ir-page">
+    <div class="ir-page__main ir-primary">
     <section class="ir-card" aria-label="Driver's copy">
         <div class="ir-money">
             <span class="ir-label">{{ \App\Support\RoleLabel::for('carrier') }}'s copy</span>
@@ -38,4 +39,8 @@
             <p class="ir-muted">The farmer's codes are in the drawer bar.</p>
         </form>
     @endif
+    </div>
+    <div class="ir-page__side">
+        @include('partials.order-summary', ['draft' => $draft])
+    </div>
 </div>

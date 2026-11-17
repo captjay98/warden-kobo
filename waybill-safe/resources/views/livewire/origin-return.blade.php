@@ -1,4 +1,5 @@
-<div class="wb-stack">
+<div class="wb-split">
+    <div class="wb-split__main">
     <h1>{{ \App\Support\RoleLabel::for('origin') }}</h1>
     <section class="wb-card">
         <p class="wb-muted">Waybill <span class="wk-mono">WS-{{ $draft->ref }}</span></p>
@@ -10,4 +11,5 @@
         <button type="button" class="wb-button" wire:click="logReturn">The parcel is back at {{ $park['short'] }}</button>
     @endif
     @if ($error !== null) <p class="wb-error" role="alert">{{ $error }}</p> @endif
+    </div>
 </div>

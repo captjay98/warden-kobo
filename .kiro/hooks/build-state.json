@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "build-state",
+      "description": "At session start, print durable state so the agent does not trust memory: last 5 commits, uncommitted file count, open tasks of every spec, the last devlog entry, whether tick-gate would allow a tick, and other kiro-cli processes running in this repo. Never blocks.",
+      "trigger": "SessionStart",
+      "action": { "type": "command", "command": "php .kiro/hooks/scripts/build-state.php" },
+      "timeout": 15
+    }
+  ]
+}

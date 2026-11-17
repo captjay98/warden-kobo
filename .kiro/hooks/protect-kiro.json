@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "protect-kiro",
+      "description": "Self-protection: blocks agent edits to .kiro/hooks/** (hooks, scripts, fixtures, tests, logs) and .kiroignore, by write tools and by shell (redirects, sed -i, mv, cp, rm, tee, git checkout/restore, inline interpreters). A blocked agent fixes its code, never the hook; only the owner edits hooks. Shell edits to a spec's tasks.md are blocked too, so tick-gate cannot be walked around.",
+      "trigger": "PreToolUse",
+      "matcher": "write|fs_write|fsWrite|create_file|str_replace|strReplace|fs_append|fsAppend|edit_file|apply_patch|shell|execute_bash|executeBash|bash",
+      "action": { "type": "command", "command": "php .kiro/hooks/scripts/protect-kiro.php || exit 2" },
+      "timeout": 10
+    }
+  ]
+}

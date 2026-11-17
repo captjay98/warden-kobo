@@ -10,14 +10,16 @@
         'list_my_orders' => 'Listed your orders',
     ];
 @endphp
-<div class="ir-stack">
-    <h1>Buy feed</h1>
-    <p class="ir-muted">Tell the buying agent what you need. It drafts an order from the {{ config('inputrun.catalog_label') }}. You approve it; the agent cannot.</p>
+<div class="ir-chat-cols">
+    <div class="ir-chat-head ir-stack">
+        <h1>Buy feed</h1>
+        <p class="ir-muted">Tell the buying agent what you need. It drafts an order from the {{ config('inputrun.catalog_label') }}. You approve it; the agent cannot.</p>
+        @if ($off !== null)
+            <p class="ir-card ir-card--stop" role="status"><x-wk::status-chip kind="blocked" label="Agent off" /> {{ $off }}</p>
+        @endif
+    </div>
 
-    @if ($off !== null)
-        <p class="ir-card ir-card--stop" role="status"><x-wk::status-chip kind="blocked" label="Agent off" /> {{ $off }}</p>
-    @endif
-
+    <div class="ir-stack ir-primary">
     <div class="ir-chat" aria-live="polite">
         @foreach ($messages as $m)
             @if ($m['role'] === 'user')
@@ -49,4 +51,24 @@
         <button type="submit" class="ir-button" @disabled($off !== null)>Ask the agent</button>
         <x-wk::waking-up target="send" class="ir-muted" />
     </form>
+    </div>
+
+    <aside class="ir-chat-side ir-stack" aria-label="Your drafted order">
+        <section class="ir-card">
+            <p class="ir-label">Latest drafted order</p>
+            @if ($latest === null)
+                <p class="ir-muted">When the agent drafts an order, it appears here. Nothing is paid until you approve it.</p>
+            @else
+                <h2>{{ $latest['mill'] }}</h2>
+                <ul class="ir-list">
+                    @foreach ($latest['lines'] as $line)<li>{{ $line }}</li>@endforeach
+                </ul>
+                <p class="ir-money"><span>Feed</span><span class="wk-mono">{{ $latest['item'] }}</span></p>
+                <p class="ir-money"><span>Delivery</span><span class="wk-mono">{{ $latest['delivery'] }}</span></p>
+                <p class="ir-money ir-money--total"><span>You pay</span><span class="wk-mono">{{ $latest['total'] }}</span></p>
+                <x-wk::status-chip kind="waiting" label="Draft only: not paid" />
+                <a class="ir-button ir-button--secondary" href="{{ $latest['link'] }}">Review this order</a>
+            @endif
+        </section>
+    </aside>
 </div>

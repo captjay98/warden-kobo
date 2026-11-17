@@ -16,9 +16,12 @@
     <div class="ir-app">
         @include('partials.topbar')
         <main id="main" class="ir-main">
-            <section class="ir-card ir-account-card" aria-label="@yield('title', 'InputRun')">
-                @yield('content')
-            </section>
+            <div class="ir-account-grid">
+                <section class="ir-card ir-account-card ir-primary" aria-label="@yield('title', 'InputRun')">
+                    @yield('content')
+                </section>
+                @include('partials.product-panel')
+            </div>
         </main>
         <x-wk::sandbox-footer class="ir-footer" />
     </div>

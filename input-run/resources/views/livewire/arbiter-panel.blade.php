@@ -1,4 +1,5 @@
-<div class="ir-stack">
+<div class="ir-page">
+    <div class="ir-page__main ir-primary">
     <h1>{{ \App\Support\RoleLabel::for('resolver') }}</h1>
     <p class="ir-muted">Order <span class="wk-mono">IR-{{ $draft->ref }}</span>: {{ $draft->payload['item']['description'] }}</p>
 
@@ -47,4 +48,8 @@
             <x-wk::waking-up target="resolve" class="ir-muted" />
         </form>
     @endif
+    </div>
+    <div class="ir-page__side">
+        @include('partials.order-summary', ['draft' => $draft])
+    </div>
 </div>

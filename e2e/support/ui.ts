@@ -146,3 +146,32 @@ export async function checkBoth(page: Page, app: string, screen: string, into: F
     for (const w of [390, 360]) into.push(...(await checkScreen(page, app, screen, w)));
     await page.setViewportSize({ width: 390, height: 844 });
 }
+
+/**
+ * Desktop pass at 1440x900 (S23: "very narrow on PC"). Everything checkScreen checks (axe AA, no horizontal scroll, 44px targets,
+ * header on one row) plus: the page content must use the width. The widest block directly inside `main` (or `.wb-main`) must be at
+ * least 640px wide, and the header must span the full window, not a phone-sized column. The screenshot is `<screen>-1440.png`.
+ */
+export async function checkDesktop(page: Page, app: string, screen: string, into: Finding[], opts: { minColumn?: number } = {}): Promise<void> {
+    const min = opts.minColumn ?? 640;
+    into.push(...(await checkScreen(page, app, screen, 1440, 900)));
+    const wide = await page.evaluate(() => {
+        const main = document.querySelector<HTMLElement>('main');
+        if (!main) return { column: 0, bar: 0, footer: 0 };
+        const kids = [...main.children].map((c) => c.getBoundingClientRect().width);
+        const h = document.querySelector<HTMLElement>('header');
+        const header = h?.closest<HTMLElement>('.wb-top') ?? h;
+        const footer = document.querySelector<HTMLElement>('footer');
+        return { column: Math.max(0, ...kids), bar: header?.getBoundingClientRect().width ?? 0, footer: footer?.getBoundingClientRect().width ?? 0 };
+    });
+    if (wide.column < min) into.push({ screen, width: 1440, kind: 'narrow', detail: `the widest content column is ${Math.round(wide.column)}px (needs ${min}px)` });
+    if (wide.bar < 1400) into.push({ screen, width: 1440, kind: 'narrow', detail: `the header is ${Math.round(wide.bar)}px wide, not the full window` });
+    if (wide.footer < 1400) into.push({ screen, width: 1440, kind: 'narrow', detail: `the footer is ${Math.round(wide.footer)}px wide, not the full window` });
+    await page.setViewportSize({ width: 390, height: 844 });
+}
+
+/** Mobile pair plus the desktop pass: 390px, 360px and 1440px. */
+export async function checkAll(page: Page, app: string, screen: string, into: Finding[]): Promise<void> {
+    await checkBoth(page, app, screen, into);
+    await checkDesktop(page, app, screen, into);
+}

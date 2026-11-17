@@ -1,4 +1,5 @@
-<div class="wb-stack">
+<div class="wb-split">
+    <div class="wb-split__main">
     <h1>Your parcel came back</h1>
     <section class="wb-card">
         <p>{{ $draft->payload['item']['description'] }} is at {{ $park['name'] }}.</p>
@@ -15,4 +16,5 @@
         <button type="button" class="wb-button wb-button--secondary" wire:click="contest">Something is wrong: contest</button>
     @endif
     @if ($error !== null) <p class="wb-error" role="alert">{{ $error }}</p> @endif
+    </div>
 </div>

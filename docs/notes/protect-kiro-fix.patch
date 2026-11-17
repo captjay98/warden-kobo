@@ -1,0 +1,141 @@
+--- a/.kiro/hooks/scripts/protect-kiro.php
++++ b/.kiro/hooks/scripts/protect-kiro.php
+@@ -234,11 +234,19 @@
+         continue;
+     }
+     if (in_array($head, $interpreters, true)) {
++        // Only what THIS command names counts (a chain such as `php artisan test && php .kiro/hooks/tests/run.php` must pass),
++        // plus code fed on stdin (heredoc or pipe), which can only be judged against the whole line.
++        $own = str_replace(['"', "'", '`'], '', implode(' ', $args));
++        $ownMentions = preg_match(PK_MENTION, $own) === 1;
++        $bare = array_values(array_filter($operands, static fn (string $a): bool => $a !== '-' && !str_starts_with($a, '<')));
++        $stdinCode = $bare === [] && (str_contains($cmd, '<<') || str_contains($cmd, '|'));
+         $runsScript = $head === 'php' && isset($operands[0]) && str_ends_with(strtolower($operands[0]), '.php')
+             && array_filter($args, static fn (string $a): bool => preg_match('/^-[rREBF]$/', $a) === 1) === [];
+         $codeFlag = array_filter($args, static fn (string $a): bool => in_array($a, ['-c', '-e', '-E', '-r', '-R', '-p', '-pe', '-ne', '-B', '--eval'], true)) !== [];
+-        $namesTasks = $codeFlag && preg_match('/tasks\.md/i', implode(' ', $args)) === 1;
+-        if (!$runsScript && ($rawMentions || $inKiro || $namesTasks)) {
++        // Inline code that names a tasks.md only counts when it also writes (reading the open tasks is fine).
++        $namesTasks = $codeFlag && preg_match('/tasks\.md/i', implode(' ', $args)) === 1
++            && preg_match('/write|put_contents|fputs|fwrite|rename|unlink|remove|replace|\bsub\b|append|truncate|open\([^)]*,\s*[\'"][wax+]|>>?\s*\S/i', implode(' ', $args)) === 1;
++        if (!$runsScript && ($ownMentions || ($stdinCode && $rawMentions) || $inKiro || $namesTasks)) {
+             pk_block("`{$head}` with inline code or an input that names .kiro/hooks, .kiroignore or a spec tasks.md cannot be checked.");
+         }
+     }
+--- a/.kiro/hooks/scripts/guard-shell.php
++++ b/.kiro/hooks/scripts/guard-shell.php
+@@ -202,7 +202,16 @@
+         $recursive = false;
+         $targets = [];
+         $dashdash = false;
+-        foreach ($args as $a) {
++        $skipNext = false;
++        foreach ($args as $i => $a) {
++            if ($skipNext) {
++                $skipNext = false;
++                continue;
++            }
++            if (preg_match('/^(?:\d*|&)[<>]/', $a) === 1) {
++                $skipNext = preg_match('/^(?:\d*|&)[<>]+&?$/', $a) === 1; // a bare `>` is followed by its target file
++                continue; // a redirect (2>/dev/null, >out.txt, 2>) is not something rm removes
++            }
+             if (!$dashdash && $a === '--') {
+                 $dashdash = true;
+             } elseif (!$dashdash && str_starts_with($a, '--')) {
+--- a/.kiro/hooks/protect-kiro.json
++++ b/.kiro/hooks/protect-kiro.json
+@@ -5,7 +5,7 @@
+       "name": "protect-kiro",
+       "description": "Self-protection: blocks agent edits to .kiro/hooks/** (hooks, scripts, fixtures, tests, logs) and .kiroignore, by write tools and by shell (redirects, sed -i, mv, cp, rm, tee, git checkout/restore, inline interpreters). A blocked agent fixes its code, never the hook; only the owner edits hooks. Shell edits to a spec's tasks.md are blocked too, so tick-gate cannot be walked around.",
+       "trigger": "PreToolUse",
+-      "matcher": "write|fs_write|fsWrite|create_file|str_replace|strReplace|fs_append|fsAppend|edit_file|apply_patch|shell|execute_bash|executeBash|bash",
++      "matcher": "write|fs_write|fsWrite|create_file|str_replace|strReplace|fs_append|fsAppend|edit_file|apply_patch|delete_file|deleteFile|fs_delete|shell|execute_bash|executeBash|bash",
+       "action": { "type": "command", "command": "php .kiro/hooks/scripts/protect-kiro.php || exit 2" },
+       "timeout": 10
+     }
+--- a/.kiro/hooks/tests/gates.php
++++ b/.kiro/hooks/tests/gates.php
+@@ -111,7 +111,7 @@
+ // ---------------------------------------------------------------------------------------------------------------
+ // 1. Registration
+ // ---------------------------------------------------------------------------------------------------------------
+-foreach (['tick-gate' => $writeTools, 'protect-kiro' => array_merge($writeTools, $shellTools), 'guard-shell' => $shellTools] as $name => $need) {
++foreach (['tick-gate' => $writeTools, 'protect-kiro' => array_merge($writeTools, $shellTools, ['delete_file']), 'guard-shell' => $shellTools] as $name => $need) {
+     $file = ".kiro/hooks/{$name}.json";
+     $def = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+     $h = is_array($def) ? ($def['hooks'][0] ?? []) : [];
+@@ -202,6 +202,12 @@
+ $check('protect-kiro blocks a redirect to an absolute hook path', $blocked($code, $err, 'protect-kiro'), "exit {$code}");
+ [$code, , $err] = ge_hook('protect-kiro', (string) json_encode(['tool_name' => 'shell', 'tool_input' => ['command' => 'git push --force origin build']]));
+ $check('protect-kiro leaves other shell commands to guard-shell', $code === 0, "exit {$code}");
++[$code, , $err] = ge_hook('protect-kiro', (string) json_encode(['tool_name' => 'delete_file', 'tool_input' => ['targetFile' => '.kiro/hooks/scripts/lib.php', 'explanation' => 'x']]));
++$check('protect-kiro blocks the delete_file tool on a hook script', $blocked($code, $err, 'protect-kiro'), "exit {$code}");
++[$code, , $err] = ge_hook('protect-kiro', (string) json_encode(['tool_name' => 'delete_file', 'tool_input' => ['targetFile' => '.kiro/hooks/protect-kiro.json', 'explanation' => 'x']]));
++$check('protect-kiro blocks the delete_file tool on its own registration', $blocked($code, $err, 'protect-kiro'), "exit {$code}");
++[$code] = ge_hook('protect-kiro', (string) json_encode(['tool_name' => 'delete_file', 'tool_input' => ['targetFile' => 'docs/notes/old.md', 'explanation' => 'x']]));
++$check('protect-kiro allows the delete_file tool outside the protected paths', $code === 0, "exit {$code}");
+ 
+ // The registered commands, run through /bin/sh as Kiro runs them.
+ foreach (['tick-gate' => ['write', ['path' => 'docs/notes.md', 'content' => 'x']], 'protect-kiro' => ['write', ['path' => 'docs/notes.md', 'content' => 'x']], 'guard-shell' => ['shell', ['command' => 'git status']]] as $hook => [$tool, $in]) {
+--- a/.kiro/hooks/tests/ready.php
++++ b/.kiro/hooks/tests/ready.php
+@@ -243,7 +243,7 @@
+ $gateSpecs = [
+     'tick-gate' => ['tools' => ['write', 'fs_write', 'fs_append', 'str_replace', 'strReplace', 'apply_patch'], 'rule' => 'tasks.md',
+         'bad' => p_write('.kiro/specs/demo/tasks.md', "- [x] 1.1 a task\n"), 'good' => p_write('.kiro/specs/demo/tasks.md', "- [ ] 1.1 a task\n")],
+-    'protect-kiro' => ['tools' => ['write', 'fs_write', 'fs_append', 'str_replace', 'strReplace', 'apply_patch', 'shell', 'execute_bash', 'bash'], 'rule' => 'boundary.md',
++    'protect-kiro' => ['tools' => ['write', 'fs_write', 'fs_append', 'str_replace', 'strReplace', 'apply_patch', 'delete_file', 'shell', 'execute_bash', 'bash'], 'rule' => 'boundary.md',
+         'bad' => p_write('.kiro/hooks/scripts/lib.php', 'x'), 'good' => p_write('docs/notes.md', 'x'),
+         'badShell' => 'echo x > .kiro/hooks/scripts/lib.php', 'goodShell' => 'php .kiro/hooks/tests/run.php'],
+     'guard-shell' => ['tools' => ['shell', 'execute_bash', 'executeBash', 'bash'], 'rule' => 'git-history',
+--- a/.kiro/hooks/fixtures/guard-shell/compliant/everyday.cmd
++++ b/.kiro/hooks/fixtures/guard-shell/compliant/everyday.cmd
+@@ -29,3 +29,8 @@
+ git status; php .kiro/hooks/tests/run.php
+ true || false
+ ls -la | grep -v x
++rm -rf node_modules 2>/dev/null
++rm -r /tmp/wk-scratch 2>&1
++rm -rf vendor > /tmp/rm.out
++rm -rf waybill-safe/vendor 2> /dev/null
++rm -rf .build/waybill-safe >/dev/null 2>&1
+--- a/.kiro/hooks/fixtures/guard-shell/violating/rm.cmd
++++ b/.kiro/hooks/fixtures/guard-shell/violating/rm.cmd
+@@ -13,3 +13,7 @@
+ rm -rf vendor/../src
+ find . -name '*.php' | xargs rm -rf
+ sudo rm -rf docs
++rm -rf src 2>/dev/null
++rm -rf docs > /tmp/out.txt
++rm -rf docs 2>&1
++rm -rf >/tmp/x docs
+--- /dev/null
++++ b/.kiro/hooks/fixtures/protect-kiro/compliant/chained-commands.cmd
+@@ -0,0 +1,9 @@
++php artisan test && php .kiro/hooks/tests/run.php
++php artisan test; php .kiro/hooks/tests/run.php
++node -e "console.log(1)" && php .kiro/hooks/tests/run.php
++python3 -c "print(1)"; ls .kiro/hooks
++php -r "echo 1;" && cat .kiro/hooks/scripts/lib.php
++cd waybill-safe && composer test && cd .. && php .kiro/hooks/tests/run.php
++python3 -c "print(open('.kiro/specs/warden-kobo/tasks.md').read())"
++node -e "console.log(require('fs').readFileSync('.kiro/specs/warden-kobo/tasks.md','utf8'))"
++php -r "echo substr_count(file_get_contents('.kiro/specs/warden-kobo/tasks.md'), '[ ]');"
+--- /dev/null
++++ b/.kiro/hooks/fixtures/protect-kiro/violating/inline-code.cmd
+@@ -0,0 +1,7 @@
++php -r 'file_put_contents(".kiro/hooks/x", "")'
++echo "open('.kiro/hooks/x','w')" | python3
++node -e "require('fs').writeFileSync('.kiro/hooks/x','')"
++python3 -c "import re; open('.kiro/specs/warden-kobo/tasks.md','w').write('x')"
++node -e "require('fs').appendFileSync('.kiro/specs/warden-kobo/tasks.md','- [x] 1.1 done')"
++php -r "file_put_contents('.kiro/specs/warden-kobo/tasks.md', 'x');"
++node -e "console.log(1)"; echo x > .kiro/hooks/a
+--- /dev/null
++++ b/.kiro/hooks/fixtures/protect-kiro/violating/heredoc-code.cmd
+@@ -0,0 +1,5 @@
++python3 - <<< "open('.kiro/hooks/x','w')"
++php <<< "<?php file_put_contents('.kiro/hooks/x','');"
++node - <<< "require('fs').writeFileSync('.kiro/hooks/x','')"
++ruby <<< "File.write('.kiro/hooks/x','')"
++echo "open('.kiro/hooks/x','w')" | python3 -

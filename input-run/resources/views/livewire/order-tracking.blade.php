@@ -1,5 +1,6 @@
 @php($naira = fn (int $kobo): string => \WardenKobo\Money\NairaFormatter::forRole($kobo))
-<div class="ir-stack">
+<div class="ir-page">
+    <div class="ir-page__main ir-primary">
     <p class="ir-muted">Order <span class="wk-mono">IR-{{ $draft->ref }}</span>: {{ $draft->payload['item']['description'] }}</p>
 
     @if ($outcome !== null)
@@ -9,16 +10,6 @@
             @if ($state === 'completed_auto_released')
                 <p>{{ __('outcomes.pickup_expired.buyer_none') }}.</p>
             @endif
-        </section>
-        <section class="ir-card" aria-label="Where the money went">
-            <h2>Where {{ $naira($draft->payload['total_minor']) }} went</h2>
-            <div class="ir-stack">
-                @foreach ($paid as $row)
-                    @php($who = in_array($row['role'], ['seller', 'carrier'], true) ? \App\Support\RoleLabel::for($row['role']) : __('outcomes.went.'.$row['role']))
-                    @php($who = $row['leg'] === null ? $who : __('outcomes.went.leg.'.$row['leg'], ['role' => $who]))
-                    <p class="ir-money"><span>{{ $who }}</span><span class="wk-mono">{{ $naira($row['amount_minor']) }}</span></p>
-                @endforeach
-            </div>
         </section>
         @if (in_array($state, ['completed_returned_refunded'], true))
             @include('partials.return-fee-rule')
@@ -54,10 +45,26 @@
     @endif
     @if ($error !== null) <p class="ir-error" role="alert">{{ $error }}</p> @endif
 
+    </div>
+
+    <div class="ir-page__side">
+        @if ($outcome !== null)
+        <section class="ir-card" aria-label="Where the money went">
+            <h2>Where {{ $naira($draft->payload['total_minor']) }} went</h2>
+            <div class="ir-stack">
+                @foreach ($paid as $row)
+                    @php($who = in_array($row['role'], ['seller', 'carrier'], true) ? \App\Support\RoleLabel::for($row['role']) : __('outcomes.went.'.$row['role']))
+                    @php($who = $row['leg'] === null ? $who : __('outcomes.went.leg.'.$row['leg'], ['role' => $who]))
+                    <p class="ir-money"><span>{{ $who }}</span><span class="wk-mono">{{ $naira($row['amount_minor']) }}</span></p>
+                @endforeach
+            </div>
+        </section>
+        @endif
     @if (count($events) > 0)
         <section class="ir-card" aria-label="Timeline">
             <h2>Timeline</h2>
             <x-wk::deal-timeline :events="$events" />
         </section>
     @endif
+    </div>
 </div>

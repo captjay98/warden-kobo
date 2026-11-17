@@ -1,17 +1,6 @@
 @php($fee = \WardenKobo\Money\NairaFormatter::forRole($fee))
-<div class="wb-stack">
-    <section class="wb-ticket" aria-label="Driver's copy">
-        <div class="wb-ticket__head">
-            <span class="wb-ticket__title">{{ \App\Support\RoleLabel::for('carrier') }}'s copy</span>
-            <span class="wb-ticket__serial">WS-{{ $draft->ref }}</span>
-        </div>
-        <div class="wb-ticket__body">
-            <p class="wb-muted">Your fee</p>
-            <p class="wb-amount">{{ $fee }}</p>
-            <p>Enter the buyer's code: you're paid {{ $fee }} whichever code they give.</p>
-        </div>
-    </section>
-
+<div class="wb-split">
+    <div class="wb-split__main">
     @if ($outcome !== null)
         <section class="wb-card" aria-live="polite">
             <x-wk::status-chip :kind="$outcome === 'Released' ? 'release' : 'reject'" :label="$outcome" />
@@ -38,4 +27,18 @@
             <p class="wb-muted">The buyer's codes are in the drawer bar.</p>
         </form>
     @endif
+    </div>
+    <div class="wb-split__side wb-split__side--lead">
+    <section class="wb-ticket" aria-label="Driver's copy">
+        <div class="wb-ticket__head">
+            <span class="wb-ticket__title">{{ \App\Support\RoleLabel::for('carrier') }}'s copy</span>
+            <span class="wb-ticket__serial">WS-{{ $draft->ref }}</span>
+        </div>
+        <div class="wb-ticket__body">
+            <p class="wb-muted">Your fee</p>
+            <p class="wb-amount">{{ $fee }}</p>
+            <p>Enter the buyer's code: you're paid {{ $fee }} whichever code they give.</p>
+        </div>
+    </section>
+    </div>
 </div>

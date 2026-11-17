@@ -22,9 +22,12 @@
             </div>
         </header>
         <main id="main" class="ir-main wk-judge">
-            <section class="ir-card" aria-label="Judge access">
-                @yield('content')
-            </section>
+            <div class="ir-account-grid">
+                <section class="ir-card ir-primary" aria-label="Judge access">
+                    @yield('content')
+                </section>
+                @include('partials.product-panel')
+            </div>
         </main>
         <x-wk::sandbox-footer class="ir-footer" />
     </div>

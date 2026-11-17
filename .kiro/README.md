@@ -14,12 +14,16 @@ Check everything with `php .kiro/hooks/tests/run.php` (hooks) and `php .kiro/hoo
 | Hook: migration check | `hooks/migration-check.json` | Money columns are `bigInteger` ending `_minor` (R12.3) | `hooks/logs/blocks.jsonl` |
 | Hook: MCP draft only | `hooks/mcp-draft-only.json` | MCP code can draft, never approve, execute or reveal a code (R12.5) | `hooks/logs/blocks.jsonl` |
 | Hook: package vocabulary | `hooks/package-vocabulary.json` | No app words in `packages/` (roles.md) | `hooks/logs/blocks.jsonl` |
+| Hook: tick gate | `hooks/tick-gate.json` | A task is ticked in `tasks.md` only when the tests were green on this exact tree: `post-task-verify.php` (which `stop-gate` runs) writes a fingerprint of the tree to `hooks/logs/green.json`, and a tick is refused when it differs or is missing. The tree is every file git sees except `.kiro/specs/`, `.kiro/hooks/logs/`, `docs/` and `.agents/`, so editing `tasks.md` itself never invalidates it. Un-ticking is always allowed | `hooks/logs/live-session-2026-11-17.txt`, `tests/gates.php` |
+| Hook: protect kiro | `hooks/protect-kiro.json` | Agents cannot edit `.kiro/hooks/**` or `.kiroignore`, by file tool or by shell; "fix the code, never the hook; only the owner edits hooks". Also refuses shell edits to a spec's `tasks.md`, so the tick gate cannot be walked around. Known defect and pending fix: see below | `hooks/logs/live-session-2026-11-17.txt`, `tests/gates.php` |
+| Hook: guard shell | `hooks/guard-shell.json` | Refuses force pushes in every spelling, any push to main or master, `--no-verify`, `gh pr merge`, `git reset --hard`, `git clean -f`, recursive `rm` outside temp and build output, SQL `DROP`/`TRUNCATE`, and `aws ... delete-*`, `s3 rb`, `s3 rm --recursive`, `bref remove`, `osls`/`serverless remove`. Every command in a chain (semicolon, `&&`, or-or, pipe) is checked. `bin/deploy`, `bref deploy`, `osls deploy` and `aws` get/describe/list pass | `hooks/logs/live-session-2026-11-17.txt`, `tests/gates.php` |
+| Hook: build state | `hooks/build-state.json` | At session start prints the last 5 commits, the uncommitted file count, the open tasks of every spec, the last devlog entry, whether a tick is allowed now, and other kiro-cli processes whose working directory is this repo, so an agent does not trust memory | `hooks/logs/live-session-2026-11-17.txt` |
 | Hook: after a spec task | `hooks/post-task-verify.json` | Runs the hook suite and `composer test` in each changed project (IDE and interactive; not seen firing headless) | |
 | Hook: session start | `hooks/session-rules.json` | Agent hook: the rules, restated when a session starts (seen reaching the model) | live probe, see usage log |
 | Hook: before a spec task | `hooks/pre-task-reminder.json` | Agent hook: red first, integer kobo, Clock only, never edit hooks | task output |
 | Hook: new test file | `hooks/red-first-reminder.json` | Agent hook: show the new test failing before implementing | |
 | Hook: format on save | `hooks/pint-on-save.json` | Pint on saved PHP in the two apps | |
-| Hook: end of turn | `hooks/stop-gate.json` | Runs the hook suite and the tests of every changed project at the end of every turn, without asking; the verified carrier of post-task-verify | `hooks/logs/live-session-2026-11-15.txt` |
+| Hook: end of turn | `hooks/stop-gate.json` | Runs the hook suite and the tests of every changed project at the end of every turn, without asking; the verified carrier of post-task-verify. When every step passes and the tree did not change while it ran, it records `hooks/logs/green.json` for the tick gate | `hooks/logs/live-session-2026-11-15.txt`, `hooks/logs/live-session-2026-11-17.txt` |
 | Custom agent: builder | `agents/builder.json` | Red-first implementer with scoped shell and write permissions | |
 | Custom agent: reviewer | `agents/reviewer.json` | Read-only review of a diff against the boundary, money and MCP rules | |
 | Custom agent: auditor | `agents/auditor.json` | Read-only check that a ticked task or a devlog claim is backed by a test run | |
@@ -32,9 +36,23 @@ Check everything with `php .kiro/hooks/tests/run.php` (hooks) and `php .kiro/hoo
 | MCP (the product) | `packages/warden-kobo/src/Mcp/` | "Your AI can draft. Only you can approve. Only Warden can pay." | tests in the package |
 
 The hooks fail closed: an unreadable payload, a script crash or a missing `php` blocks the write.
-They guard Kiro's file tools only; a write through the shell skips them, so the Pest arch tests in CI
-(`packages/warden-kobo/tests/Arch/`) are the final gate. `docs/kiro-usage-log.md` records, per task group,
+The write guards check Kiro's file tools only; a write through the shell skips them, so the Pest arch tests in CI
+(`packages/warden-kobo/tests/Arch/`) are the final gate. `protect-kiro` and `guard-shell` also read shell commands, but they
+are guardrails, not a sandbox: a command built from a variable or a script file cannot be read.
+`docs/kiro-usage-log.md` records, per task group,
 what was done with Kiro and what was done outside it.
+
+### Known defects in `protect-kiro` and `guard-shell` (found 17 Nov 2026, after registration)
+
+1. `protect-kiro.php` treats the whole command line as one unit when an interpreter is present, so
+   `php artisan test && php .kiro/hooks/tests/run.php` (and `node -e ... && php .kiro/hooks/tests/run.php`) is refused.
+2. Its tool matcher does not list the `delete_file` tool.
+3. `guard-shell.php` reads a redirect next to an `rm` as an `rm` target, so `rm -rf node_modules 2>/dev/null` and
+   `rm -r /tmp/x 2>&1` are refused.
+
+The fix for all three is written, passes 738 checks in a scratch copy, and applies cleanly (`git apply --check`):
+`docs/notes/protect-kiro-fix.patch`. The guard now blocks the agent from editing hooks, so only the owner can apply it
+(`git apply docs/notes/protect-kiro-fix.patch`, then `php .kiro/hooks/tests/run.php`).
 
 ## Permissions (set these on your machine)
 

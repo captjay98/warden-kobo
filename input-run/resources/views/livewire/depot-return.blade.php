@@ -1,4 +1,5 @@
-<div class="ir-stack">
+<div class="ir-page">
+    <div class="ir-page__main ir-primary">
     <h1>{{ \App\Support\RoleLabel::for('origin') }}</h1>
     <section class="ir-card">
         <p class="ir-muted">Order <span class="wk-mono">IR-{{ $draft->ref }}</span></p>
@@ -10,4 +11,8 @@
         <button type="button" class="ir-button" wire:click="logReturn">The load is back at {{ $park['short'] }}</button>
     @endif
     @if ($error !== null) <p class="ir-error" role="alert">{{ $error }}</p> @endif
+    </div>
+    <div class="ir-page__side">
+        @include('partials.order-summary', ['draft' => $draft])
+    </div>
 </div>

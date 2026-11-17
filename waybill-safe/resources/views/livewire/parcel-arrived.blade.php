@@ -2,7 +2,8 @@
     $from = $parks[$draft->payload['locations']['origin']] ?? null;
     $naira = fn (int $kobo): string => \WardenKobo\Money\NairaFormatter::forRole($kobo);
 @endphp
-<div class="wb-stack">
+<div class="wb-split">
+    <div class="wb-split__main">
     <h1>Your parcel is here</h1>
     <div class="wb-banner">
         <p><b>Open the carton first</b></p>
@@ -10,7 +11,7 @@
     </div>
 
     {{-- Codes arrive once in the codes-revealed event and live only in this browser tab's memory. --}}
-    <div class="wb-stack" x-data="{ codes: null }" x-on:codes-revealed.window="if ($event.detail.dealId === {{ $deal->id }}) codes = $event.detail">
+    <div class="wb-codes" x-data="{ codes: null }" x-on:codes-revealed.window="if ($event.detail.dealId === {{ $deal->id }}) codes = $event.detail">
         <div class="wk-code-card wk-code-card--release" role="group" x-bind:aria-label="codes ? 'Release code: ' + codes.release.split('').join(', ') : 'Release code'">
             <p class="wk-code-card__label"><x-wk::icon name="check" /><span>Release code</span></p>
             <p class="wb-muted">It's right</p>
@@ -25,6 +26,8 @@
         </div>
     </div>
 
+    </div>
+    <div class="wb-split__side">
     @if ($deal->deadlineAt !== null)
         <p class="wb-card">If you do nothing, the vendor is paid in <x-wk::countdown :until="$deal->deadlineAt" :now="$now" /></p>
     @endif
@@ -34,4 +37,5 @@
     @else
         <button type="button" class="wb-button wb-button--secondary" wire:click="dispute">Something's wrong: open a dispute</button>
     @endif
+    </div>
 </div>

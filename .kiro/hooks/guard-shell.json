@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "guard-shell",
+      "description": "Blocks force pushes in every spelling, any push to main or master, --no-verify, gh pr merge, git reset --hard, git clean -f, rm -rf (outside temp and build output), SQL DROP/TRUNCATE, and destructive AWS and stack-removal commands (aws ... delete-*, s3 rb, s3 rm --recursive, bref remove, osls/serverless remove). Every command in a chain is checked. Deploys, aws get/describe/list and a feature-branch push are allowed.",
+      "trigger": "PreToolUse",
+      "matcher": "shell|execute_bash|executeBash|bash",
+      "action": { "type": "command", "command": "php .kiro/hooks/scripts/guard-shell.php || exit 2" },
+      "timeout": 10
+    }
+  ]
+}

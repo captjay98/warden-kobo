@@ -1,4 +1,5 @@
-<div class="wb-stack">
+<div class="wb-split">
+    <div class="wb-split__main">
     <h1>Hand it to the driver</h1>
     @if ($sent)
         <section class="wb-card" aria-live="polite">
@@ -7,7 +8,6 @@
         </section>
     @else
         <form class="wb-form" wire:submit="submit">
-            <p class="wb-banner">{{ $label }}</p>
             <div class="wb-field">
                 <x-wk::file-picker id="photo" model="photo" label="Photo of the waybill ticket (JPEG or PNG, up to 5 MB)" />
                 @error('photo') <p class="wb-error" role="alert">{{ $message }}</p> @enderror
@@ -27,4 +27,10 @@
             <x-wk::waking-up target="submit" class="wb-muted" />
         </form>
     @endif
+    </div>
+    @unless ($sent)
+        <div class="wb-split__side wb-split__side--lead">
+            <p class="wb-banner">{{ $label }}</p>
+        </div>
+    @endunless
 </div>

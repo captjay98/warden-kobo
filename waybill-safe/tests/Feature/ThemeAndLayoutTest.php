@@ -42,7 +42,8 @@ it('serves the built CSS that equals its sources', function () {
 });
 
 it('renders the layout with no third-party font host, only the font-src header, and the sandbox footer', function () {
-    $response = $this->get('/');
+    // A page layout, not the landing page: the landing page has its own honesty section that names Paystack (S23).
+    $response = $this->get(route('warden-kobo.member.signin', [], false));
 
     $response->assertOk()->assertHeader('Content-Security-Policy', "font-src 'self'");
     $html = (string) $response->getContent();

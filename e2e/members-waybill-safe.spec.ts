@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { apps } from './playwright.config';
-import { checkBoth, type Finding } from './support/ui';
+import { checkAll, type Finding } from './support/ui';
 
 // 17.4 and 17A.1 (R21 to R26, R19.10, R19.11): three people in three browsers, vendor, driver and buyer. Sign up, verify through the
 // inbox, save a payout account, add and accept a driver, make a deal, claim the link, pay, dispatch, arrive and release. A second
@@ -19,13 +19,13 @@ async function person(browser: Browser) {
 
 async function signUp(page: Page, name: string, number: string, findings?: Finding[]) {
     await page.goto('/sign-up');
-    if (findings) await checkBoth(page, app, 'S2-sign-up', findings);
+    if (findings) await checkAll(page, app, 'S2-sign-up', findings);
     await page.getByLabel('Your name').fill(name);
     await page.getByLabel('Phone number').fill(number);
     await page.getByLabel(/^Password/).fill('password-one-e2e');
     await page.getByRole('button', { name: 'Sign up' }).click();
     await page.waitForURL(/verify-phone/);
-    if (findings) await checkBoth(page, app, 'S4-verify-phone', findings);
+    if (findings) await checkAll(page, app, 'S4-verify-phone', findings);
     // the code is read in the member's own inbox (simulated SMS)
     await page.goto('/inbox');
     const text = await page.locator('.wk-inbox__body').first().innerText();
@@ -51,10 +51,10 @@ test('three members run a deal from sign-up to release, and a second buyer is re
 
     // L1, the landing page, before anyone signs in
     await signedOut.goto('/');
-    await expect(signedOut.getByRole('link', { name: 'Sign up' })).toBeVisible();
-    await checkBoth(signedOut, app, 'L1-landing', findings);
+    await expect(signedOut.getByRole('link', { name: 'Sign up' }).first()).toBeVisible();
+    await checkAll(signedOut, app, 'L1-landing', findings);
     await signedOut.goto('/sign-in');
-    await checkBoth(signedOut, app, 'S3-sign-in', findings);
+    await checkAll(signedOut, app, 'S3-sign-in', findings);
 
     const vendorPhone = phone();
     const driverPhone = phone();
@@ -64,7 +64,7 @@ test('three members run a deal from sign-up to release, and a second buyer is re
 
     await signUp(vendor, 'Ada Okoro', vendorPhone, findings);
     await savePayout(vendor, '0123456789');
-    await checkBoth(vendor, app, 'S5-profile', findings);
+    await checkAll(vendor, app, 'S5-profile', findings);
     await signUp(driver, 'Musa Sani', driverPhone);
     await savePayout(driver, '0987654321');
     await signUp(buyer, 'Bola Ade', phone());
@@ -74,12 +74,12 @@ test('three members run a deal from sign-up to release, and a second buyer is re
     await vendor.getByLabel('Driver phone number').fill(driverPhone);
     await vendor.getByRole('button', { name: 'Send invite' }).click();
     await expect(vendor.getByText('Invited')).toBeVisible();
-    await checkBoth(vendor, app, 'V7-my-drivers', findings);
+    await checkAll(vendor, app, 'V7-my-drivers', findings);
     await driver.goto('/inbox');
     await expect(driver.getByText(/invites you to carry parcels/)).toBeVisible();
-    await checkBoth(driver, app, 'I1-inbox', findings);
+    await checkAll(driver, app, 'I1-inbox', findings);
     await driver.goto('/deals');
-    await checkBoth(driver, app, 'D5-driver-invite', findings);
+    await checkAll(driver, app, 'D5-driver-invite', findings);
     await driver.getByRole('button', { name: 'Accept' }).click();
     await expect(driver.getByText('Ada Okoro')).toHaveCount(0);
 
@@ -107,13 +107,13 @@ test('three members run a deal from sign-up to release, and a second buyer is re
     await late.goto(link);
     await expect(late.getByRole('heading', { name: 'This link cannot be used' })).toBeVisible();
     await expect(late.getByText('HP EliteBook')).toHaveCount(0);
-    await checkBoth(late, app, 'B6-link-used', findings);
+    await checkAll(late, app, 'B6-link-used', findings);
 
     // V6: My deals, with the vendor's role
     await vendor.goto('/deals');
     await expect(vendor.getByText('HP EliteBook 840 G8')).toBeVisible();
     await expect(vendor.getByText('Chat vendor')).toBeVisible();
-    await checkBoth(vendor, app, 'V6-my-deals', findings);
+    await checkAll(vendor, app, 'V6-my-deals', findings);
 
     // V4: dispatch; D2: arrival
     await vendor.goto(`/deals/${ref}`);

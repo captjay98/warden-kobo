@@ -50,10 +50,36 @@ final class AgentChat extends Component
             'link' => $m->draft_ref === null ? null : $this->linkFor((string) $m->draft_ref),
         ])->all();
 
+        $latestRef = DB::table('agent_messages')->where('workspace_id', $ws)
+            ->when(auth()->user()?->kind === 'member', fn ($q) => $q->where('user_id', auth()->id()), fn ($q) => $q->whereNull('user_id'))
+            ->whereNotNull('draft_ref')->orderByDesc('id')->value('draft_ref');
+
         return view('livewire.agent-chat', [
+            'latest' => $latestRef === null ? null : $this->summaryFor((string) $latestRef),
             'messages' => $messages,
             'off' => ! $runner->available() ? 'No AI model is available on this server, so the agent is off.' : null,
         ]);
+    }
+
+    /** The newest drafted order, as words for the card beside the conversation. Money is formatted for display only. */
+    private function summaryFor(string $ref): ?array
+    {
+        $draft = app(Engine::class)->warden()->draftByRef($ref);
+        if ($draft === null) {
+            return null;
+        }
+        $p = $draft->payload;
+        $naira = fn (int $kobo): string => \WardenKobo\Money\NairaFormatter::forRole($kobo);
+
+        return [
+            'ref' => $ref,
+            'mill' => (string) ($p['extras']['mill'] ?? ''),
+            'lines' => array_map(fn (array $l): string => $l['qty'].' × '.$l['name'], $p['extras']['lines'] ?? []),
+            'item' => $naira((int) $p['item']['amount_minor']),
+            'delivery' => $naira((int) $p['carrier_fee_minor']),
+            'total' => $naira((int) $p['total_minor']),
+            'link' => url('/o/'.$draft->token),
+        ];
     }
 
     private function linkFor(string $ref): ?string

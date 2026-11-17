@@ -1,7 +1,8 @@
-<div class="wb-stack">
+<div class="wb-split">
     @if ($link === null)
+        <div class="wb-split__main">
         <h1>New deal</h1>
-        <form class="wb-form" wire:submit="create">
+        <form id="create-deal-form" class="wb-form" wire:submit="create">
             <div class="wb-field">
                 <label for="item">What are you selling?</label>
                 <input id="item" type="text" wire:model.live.debounce.300ms="item" maxlength="120" required autocomplete="off">
@@ -55,6 +56,9 @@
                 </fieldset>
             @endif
 
+        </form>
+        </div>
+        <div class="wb-split__side">
             @if ($plan !== null)
                 <section class="wb-ticket" aria-label="Where the money goes">
                     <div class="wb-ticket__head"><span class="wb-ticket__title">Where the money goes</span></div>
@@ -73,9 +77,10 @@
             @if ($error !== null)
                 <p class="wb-error" role="alert">{{ $error }}</p>
             @endif
-            <button type="submit" class="wb-button">Create deal link</button>
-        </form>
+            <button type="submit" form="create-deal-form" class="wb-button">Create deal link</button>
+        </div>
     @else
+        <div class="wb-split__main">
         <h1>Share the deal link</h1>
         <section class="wb-card">
             <p>Send this link to the buyer in your chat. They see the exact terms and pay into the hold.</p>
@@ -85,5 +90,16 @@
             </a>
             <p class="wb-muted">Deal <span class="wk-mono">WS-{{ $ref }}</span>. The link works once the buyer signs in to this sandbox.</p>
         </section>
+        </div>
+        <div class="wb-split__side">
+            <section class="wb-card" aria-label="What happens next">
+                <h2>What happens next</h2>
+                <ol class="wb-steps">
+                    <li>The buyer opens the link, signs in and sees the exact terms.</li>
+                    <li>They pay into the hold. You cannot touch it yet.</li>
+                    <li>You hand the parcel to the driver within 24 hours, or the buyer gets everything back.</li>
+                </ol>
+            </section>
+        </div>
     @endif
 </div>

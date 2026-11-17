@@ -1,4 +1,5 @@
-<div class="ir-stack">
+<div class="ir-page">
+    <div class="ir-page__main ir-primary">
     <h1>Hand it to the driver</h1>
     @if ($sent)
         <section class="ir-card" aria-live="polite">
@@ -27,4 +28,8 @@
             <x-wk::waking-up target="submit" class="ir-muted" />
         </form>
     @endif
+    </div>
+    <div class="ir-page__side">
+        @include('partials.order-summary', ['draft' => $draft])
+    </div>
 </div>

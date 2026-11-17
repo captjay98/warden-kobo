@@ -3,11 +3,12 @@
     $naira = fn (int $kobo): string => \WardenKobo\Money\NairaFormatter::forRole($kobo);
     $percent = $limit > 0 ? min(100, intdiv($payload['total_minor'] * 100, $limit)) : 100;
 @endphp
-<div class="ir-stack">
+<div class="ir-page">
     @if ($aiLabel !== null)
-        <p class="ir-banner">{{ __('outcomes.origin.mcp', ['client' => $aiLabel]) }}</p>
+        <p class="ir-banner ir-page__wide">{{ __('outcomes.origin.mcp', ['client' => $aiLabel]) }}</p>
     @endif
 
+    <div class="ir-page__side">
     <section class="ir-card" aria-label="Order">
         <p class="ir-label">{{ $payload['extras']['catalog'] ?? config('inputrun.catalog_label') }}</p>
         <h1>{{ $payload['extras']['mill'] ?? '' }}</h1>
@@ -29,6 +30,9 @@
         @endif
         <p class="ir-muted">Delivered to the {{ $to['short'] ?? 'farm gate' }}.</p>
     </section>
+    </div>
+
+    <div class="ir-page__main ir-primary">
 
     @if ($cancelled)
         <p class="ir-card ir-card--stop" role="status"><x-wk::status-chip kind="blocked" label="Cancelled" /> This order was cancelled or replaced, so nothing can be paid on this link. Ask your agent for the new link.</p>
@@ -56,4 +60,5 @@
         <button type="button" class="ir-button" wire:click="approve">Approve this exact order</button>
         <x-wk::waking-up target="approve" class="ir-muted" />
     @endif
+    </div>
 </div>

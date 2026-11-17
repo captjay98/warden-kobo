@@ -125,5 +125,8 @@ $edit = (string) json_encode(['tool_name' => 'str_replace', 'tool_input' => [
 [$code] = run_hook('.kiro/hooks/scripts/no-float-money.php', $edit);
 $check('no-float-money allows an edit that fixes a violation', $code === 0, "exit {$code}");
 
+// tick-gate, protect-kiro, guard-shell, build-state (ported from Kira, 18 Nov 2026): see gates.php.
+require __DIR__ . '/gates.php';
+
 echo $failures === 0 ? "\nAll hook checks passed.\n" : "\n{$failures} hook check(s) failed.\n";
 exit($failures === 0 ? 0 : 1);

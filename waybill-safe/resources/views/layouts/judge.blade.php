@@ -18,12 +18,17 @@
             </a>
         </header>
         <main id="main" class="wb-main wk-judge">
-            <section class="wb-ticket" aria-label="Judge access">
-                <div class="wb-ticket__head"><span class="wb-ticket__title">Judge access</span></div>
-                <div class="wb-ticket__body wb-stack">
-                    @yield('content')
-                </div>
-            </section>
+            <div class="wb-split wb-split--account">
+                <section class="wb-ticket" aria-label="Judge access">
+                    <div class="wb-ticket__head"><span class="wb-ticket__title">Judge access</span></div>
+                    <div class="wb-ticket__body wb-stack">
+                        @yield('content')
+                    </div>
+                </section>
+                <aside class="wb-split__aside" aria-hidden="true">
+                    @include('partials.account-aside', ['kind' => 'judge'])
+                </aside>
+            </div>
         </main>
         <x-wk::sandbox-footer class="wb-footer" />
     </div>

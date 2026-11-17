@@ -237,6 +237,92 @@ $realLogAfter = is_file($realLog) ? filesize($realLog) : -1;
 add('behaviour', 'this gate did not write to the real blocks.jsonl', ...ok($realLogBefore === $realLogAfter, 'real log changed'));
 rrmdir($tmp);
 
+// ---------------------------------------------------------------- hooks: gates (tick-gate, protect-kiro, guard-shell, build-state)
+// Ported from the sibling project Kira at the owner's request (18 Nov 2026). Checked in a throwaway copy, in real mode
+// (no HOOK_TEST), so the log lines are the ones a real session would write; the real blocks.jsonl is never touched.
+$gateSpecs = [
+    'tick-gate' => ['tools' => ['write', 'fs_write', 'fs_append', 'str_replace', 'strReplace', 'apply_patch'], 'rule' => 'tasks.md',
+        'bad' => p_write('.kiro/specs/demo/tasks.md', "- [x] 1.1 a task\n"), 'good' => p_write('.kiro/specs/demo/tasks.md', "- [ ] 1.1 a task\n")],
+    'protect-kiro' => ['tools' => ['write', 'fs_write', 'fs_append', 'str_replace', 'strReplace', 'apply_patch', 'shell', 'execute_bash', 'bash'], 'rule' => 'boundary.md',
+        'bad' => p_write('.kiro/hooks/scripts/lib.php', 'x'), 'good' => p_write('docs/notes.md', 'x'),
+        'badShell' => 'echo x > .kiro/hooks/scripts/lib.php', 'goodShell' => 'php .kiro/hooks/tests/run.php'],
+    'guard-shell' => ['tools' => ['shell', 'execute_bash', 'executeBash', 'bash'], 'rule' => 'git-history',
+        'badShell' => 'git push --force origin build', 'goodShell' => 'git push origin build'],
+];
+$shellPayload = static fn (string $c): string => (string) json_encode(['tool_name' => 'execute_bash', 'tool_input' => ['command' => $c]]);
+$gtmp = (string) realpath($scratch) . '/warden-gates-' . bin2hex(random_bytes(4));
+mkdir($gtmp . '/.kiro', 0775, true);
+run(['cp', '-R', '.kiro/hooks', $gtmp . '/.kiro/hooks'], '', $root, ['PATH' => (string) getenv('PATH')]);
+rrmdir($gtmp . '/.kiro/hooks/logs');
+$realLogBefore2 = is_file($realLog) ? filesize($realLog) : -1;
+foreach ($gateSpecs as $h => $g) {
+    $a = "gates:{$h}";
+    $def = is_file(".kiro/hooks/{$h}.json") ? json_decode((string) file_get_contents(".kiro/hooks/{$h}.json"), true) : null;
+    $e = is_array($def['hooks'][0] ?? null) ? $def['hooks'][0] : [];
+    add($a, 'registered: valid v1 PreToolUse command hook', ...ok(is_array($def) && ($def['version'] ?? '') === 'v1' && ($e['trigger'] ?? '') === 'PreToolUse' && ($e['action']['type'] ?? '') === 'command' && count($def['hooks']) === 1, 'missing or not a single v1 PreToolUse command hook'));
+    $matcher = (string) ($e['matcher'] ?? '');
+    $miss = array_values(array_filter($g['tools'], static fn (string $t): bool => $matcher === '' || @preg_match('/^(?:' . $matcher . ')$/', $t) !== 1));
+    add($a, 'matcher covers every tool it guards', ...ok($miss === [], 'misses: ' . implode(', ', $miss)));
+    add($a, 'command fails closed (|| exit 2)', ...ok(preg_match('/\|\|\s*exit 2\s*$/', (string) ($e['action']['command'] ?? '')) === 1, (string) ($e['action']['command'] ?? '')));
+    add($a, 'timeout 10 s or less', ...ok(isset($e['timeout']) && $e['timeout'] > 0 && $e['timeout'] <= 10, 'timeout=' . json_encode($e['timeout'] ?? null)));
+    $sp = ".kiro/hooks/scripts/{$h}.php";
+    add($a, 'script exists and has no syntax errors', ...ok(is_file($sp) && str_contains(shell_exec('php -l ' . escapeshellarg($sp) . ' 2>&1') ?? '', 'No syntax errors'), 'missing script or syntax error'));
+    $src = (string) @file_get_contents($sp);
+    add($a, 'logs real blocks (hook_block with a rule id)', ...ok(str_contains($src, 'hook_block(') && (str_contains($src, "'" . $g['rule'] . "'")), 'no hook_block with rule ' . $g['rule']));
+    add($a, 'has violating and compliant fixtures', ...ok(first_file(".kiro/hooks/fixtures/{$h}/violating") !== null && first_file(".kiro/hooks/fixtures/{$h}/compliant") !== null, 'fixtures missing'));
+    if (!is_file($gtmp . "/.kiro/hooks/scripts/{$h}.php")) {
+        continue;
+    }
+    $run = static fn (string $payload, ?string $path = null): array => run(['php', $gtmp . "/.kiro/hooks/scripts/{$h}.php"], $payload, $gtmp, ['PATH' => $path ?? (string) getenv('PATH')]);
+    $cases = [];
+    if (isset($g['bad'])) {
+        $cases[] = ['write', $g['bad'], $g['good']];
+    }
+    if (isset($g['badShell'])) {
+        $cases[] = ['shell', $shellPayload($g['badShell']), $shellPayload($g['goodShell'])];
+    }
+    foreach ($cases as [$kind, $bad, $good]) {
+        $r = $run($bad);
+        add($a, "{$kind}: violating call -> blocked with the hook name on stderr", ...ok($r[0] === 2 && str_contains($r[2], "[{$h}] blocked"), "exit {$r[0]} {$r[2]}"));
+        $r = $run($good);
+        add($a, "{$kind}: compliant call -> allowed", ...ok($r[0] === 0, "exit {$r[0]} {$r[2]}"));
+    }
+    $r = $run((string) json_encode(['tool_name' => 'write', 'tool_input' => ['foo' => 'bar']]));
+    add($a, 'unrecognisable payload -> blocked (fail closed)', ...ok($r[0] === 2 && str_contains($r[2], 'fail closed'), "exit {$r[0]} {$r[2]}"));
+    $r = $run('not json');
+    add($a, 'payload that is not JSON -> blocked (fail closed)', ...ok($r[0] === 2 && str_contains($r[2], 'fail closed'), "exit {$r[0]} {$r[2]}"));
+    $r = run(['/bin/sh', '-c', (string) ($e['action']['command'] ?? 'false')], $cases[0][1], $gtmp, ['PATH' => '/nonexistent']);
+    add($a, 'hook command blocks when php is missing', ...ok($r[0] === 2, "exit {$r[0]}"));
+    $log = (string) @file_get_contents($gtmp . '/.kiro/hooks/logs/blocks.jsonl');
+    $mine = array_values(array_filter(explode("\n", trim($log)), static fn (string $l): bool => str_contains($l, '"hook":"' . $h . '"')));
+    $good = $mine !== [];
+    foreach ($mine as $l) {
+        $j = json_decode($l, true);
+        $good = $good && is_array($j) && isset($j['at'], $j['hook'], $j['rule'], $j['file'], $j['message']) && $j['rule'] !== '';
+    }
+    add($a, 'every block is logged to blocks.jsonl with a rule id (at, hook, rule, file, message)', ...ok($good, count($mine) . ' lines'));
+}
+$bsDef = is_file('.kiro/hooks/build-state.json') ? json_decode((string) file_get_contents('.kiro/hooks/build-state.json'), true) : null;
+$bsE = is_array($bsDef['hooks'][0] ?? null) ? $bsDef['hooks'][0] : [];
+add('gates:build-state', 'registered on SessionStart as a command', ...ok(($bsE['trigger'] ?? '') === 'SessionStart' && ($bsE['action']['type'] ?? '') === 'command' && str_contains((string) ($bsE['action']['command'] ?? ''), 'build-state.php'), 'not registered on SessionStart'));
+$r = run(['php', $gtmp . '/.kiro/hooks/scripts/build-state.php'], '', $gtmp, ['PATH' => (string) getenv('PATH')]);
+add('gates:build-state', 'exits 0 and prints under 40 lines (here: a folder with no git, no specs, no devlog)', ...ok($r[0] === 0 && substr_count(trim($r[1]), "\n") < 40 && str_contains($r[1], 'Build state'), "exit {$r[0]} {$r[2]}"));
+$r = run(['php', '.kiro/hooks/scripts/build-state.php'], '', $root, ['PATH' => (string) getenv('PATH')]);
+add('gates:build-state', 'real run in this repo: under 40 lines, has commits, open tasks, devlog, gate and sessions sections', ...ok($r[0] === 0 && substr_count(trim($r[1]), "\n") < 40 && str_contains($r[1], 'last 5 commits') && str_contains($r[1], 'open tasks') && str_contains($r[1], 'last devlog entry') && str_contains($r[1], 'tick-gate:') && str_contains($r[1], 'other kiro-cli sessions'), 'exit ' . $r[0] . ' ' . substr(trim($r[1]), 0, 120)));
+$stopDef = is_file('.kiro/hooks/stop-gate.json') ? (string) file_get_contents('.kiro/hooks/stop-gate.json') : '';
+$postDef = is_file('.kiro/hooks/post-task-verify.json') ? (string) file_get_contents('.kiro/hooks/post-task-verify.json') : '';
+add('gates:green-run', 'stop-gate and post-task-verify both run post-task-verify.php, which records green.json', ...ok(str_contains($stopDef, 'post-task-verify.php') && str_contains($postDef, 'post-task-verify.php') && str_contains((string) @file_get_contents('.kiro/hooks/scripts/post-task-verify.php'), 'gate_record_green('), 'stop-gate or post-task-verify does not point at the script that records green'));
+$realLogAfter2 = is_file($realLog) ? filesize($realLog) : -1;
+add('gates', 'this section did not write to the real blocks.jsonl', ...ok($realLogBefore2 === $realLogAfter2, 'real log changed'));
+rrmdir($gtmp);
+$liveFiles = glob('.kiro/hooks/logs/live-session-*.txt') ?: [];
+$liveText = implode("\n", array_map(static fn (string $f): string => (string) file_get_contents($f), $liveFiles));
+$liveDone = true;
+foreach (['tick-gate', 'protect-kiro', 'guard-shell', 'build-state'] as $h) {
+    $liveDone = $liveDone && str_contains($liveText, $h);
+}
+add('gates', 'tick-gate, protect-kiro, guard-shell and build-state were seen through a real kiro-cli V3 session (transcript in hooks/logs/live-session-*.txt)', $liveDone ? 'PASS' : 'MANUAL', $liveDone ? '' : 'run the scratch live check and record it');
+
 // ---------------------------------------------------------------- steering (task 0A.3)
 $steering = ['product', 'tech', 'structure', 'money', 'roles', 'boundary', 'ui'];
 if (!is_dir('.kiro/steering')) {

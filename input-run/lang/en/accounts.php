@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 // InputRun's words for the account screens (R21, R23, R26). Neutral keys; labels of roles come from config/roles.php.
 return [
+    'panel' => [
+        'label' => 'What you approve',
+        'kicker' => 'What you approve',
+        'title' => 'The exact order, nothing else',
+        'body' => 'Your AI buying agent drafts the order. You read it and approve it here. Warden pays only what you approved.',
+        'note' => 'An example card. The Sample Feed Mill Catalog has made-up prices and suppliers, and no real money moves.',
+    ],
     'link' => [
         'title' => 'This link cannot be used',
         'help' => 'Ask the buying agent for a new order link. Nothing was paid.',

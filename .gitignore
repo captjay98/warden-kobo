@@ -5,6 +5,9 @@ docs/ui/shots/**/*.png
 # kirocrew
 .kiro/settings/.kirocrew-cli-settings.lock
 
+# per-machine record of the last green test run (tick-gate reads it; post-task-verify writes it)
+.kiro/hooks/logs/green.json
+
 # env
 .env
 .env.*

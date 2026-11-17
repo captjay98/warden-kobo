@@ -7,7 +7,12 @@
         <button type="button" class="wb-tab" wire:click="show('open')" @if ($tab === 'open') aria-current="true" @endif>{{ __('accounts.deals.open') }} · {{ count($open) }}</button>
         <button type="button" class="wb-tab" wire:click="show('finished')" @if ($tab === 'finished') aria-current="true" @endif>{{ __('accounts.deals.finished') }} · {{ count($done) }}</button>
     </div>
-    <x-wk::deal-list :rows="$rows" :now="$now">
+    @if (count($rows) > 0)
+        <div class="wb-table-head wb-table-head--deals" aria-hidden="true">
+            <span>{{ __('accounts.cols.deal') }}</span><span>{{ __('accounts.cols.role') }}</span><span>{{ __('accounts.cols.state') }}</span><span>{{ __('accounts.cols.amount') }}</span><span>{{ __('accounts.cols.next') }}</span>
+        </div>
+    @endif
+    <x-wk::deal-list :rows="$rows" :now="$now" class="wb-deal-table">
         <x-slot:empty>
             <p>{{ __('accounts.deals.empty') }}</p>
             <a class="wb-button" href="{{ route('deals.create') }}">{{ __('accounts.deals.create') }}</a>

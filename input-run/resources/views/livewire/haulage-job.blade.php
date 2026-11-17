@@ -2,7 +2,8 @@
     $from = $parks[$draft->payload['locations']['origin']] ?? null;
     $to = $parks[$draft->payload['locations']['destination']] ?? null;
 @endphp
-<div class="ir-stack">
+<div class="ir-page">
+    <div class="ir-page__main ir-primary">
     <section class="ir-card" aria-label="Job card">
         <div class="ir-money">
             <span class="ir-label">{{ \App\Support\RoleLabel::for('carrier') }}'s copy</span>
@@ -21,4 +22,8 @@
         <button type="button" class="ir-button" wire:click="logArrival">Log arrival at {{ $to['short'] ?? 'the farm gate' }}</button>
     @endif
     @if ($error !== null) <p class="ir-error" role="alert">{{ $error }}</p> @endif
+    </div>
+    <div class="ir-page__side">
+        @include('partials.order-summary', ['draft' => $draft])
+    </div>
 </div>

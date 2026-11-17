@@ -78,6 +78,7 @@ final class MillDispatch extends Component
     public function render(Engine $engine): View
     {
         return view('livewire.mill-dispatch', [
+            'draft' => $this->draftOrFail($engine),
             'status' => DealStatusQuery::forRef($engine->workspaceId(), $this->ref, 'seller'),
             'label' => self::LABEL,
         ])->title('Dispatch IR-'.$this->ref);

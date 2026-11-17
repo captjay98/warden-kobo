@@ -2,7 +2,8 @@
     $from = $parks[$draft->payload['locations']['origin']] ?? null;
     $naira = fn (int $kobo): string => \WardenKobo\Money\NairaFormatter::forRole($kobo);
 @endphp
-<div class="ir-stack">
+<div class="ir-page">
+    <div class="ir-page__main ir-primary">
     <h1>Your load is here</h1>
     <div class="ir-banner">
         <p><b>Count the bags first</b></p>
@@ -46,4 +47,8 @@
     @else
         <button type="button" class="ir-button ir-button--secondary" wire:click="dispute">Something's wrong: open a dispute</button>
     @endif
+    </div>
+    <div class="ir-page__side">
+        @include('partials.order-summary', ['draft' => $draft])
+    </div>
 </div>

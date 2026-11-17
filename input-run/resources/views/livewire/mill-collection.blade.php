@@ -1,4 +1,5 @@
-<div class="ir-stack">
+<div class="ir-page">
+    <div class="ir-page__main ir-primary">
     <h1>Your load came back</h1>
     <section class="ir-card">
         <p>{{ $draft->payload['item']['description'] }} is at {{ $park['name'] }}.</p>
@@ -15,4 +16,8 @@
         <button type="button" class="ir-button ir-button--secondary" wire:click="contest">Something is wrong: contest</button>
     @endif
     @if ($error !== null) <p class="ir-error" role="alert">{{ $error }}</p> @endif
+    </div>
+    <div class="ir-page__side">
+        @include('partials.order-summary', ['draft' => $draft])
+    </div>
 </div>

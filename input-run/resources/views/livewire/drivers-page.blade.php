@@ -1,4 +1,4 @@
-<div class="ir-stack">
+<div class="ir-stack ir-drivers ir-primary">
     <h1>{{ __('accounts.drivers.title') }}</h1>
     <p class="ir-muted">{{ __('accounts.drivers.intro') }}</p>
     <ul class="wk-deal-list">

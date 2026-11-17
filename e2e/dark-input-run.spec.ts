@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { apps } from './playwright.config';
 import { signUp as judgeSignUp } from './support/app';
 import { checkScreen, type Finding } from './support/ui';
+import { DESKTOP, desktopLayout } from './support/ui-input-run';
 
 // Dark theme for InputRun (18A.1 fix, docs/ui/screens.md "Dark mode"): the system setting turns it on with no stored choice,
 // every screen passes axe AA with zero violations and has no horizontal scroll at 390px, and the manual System / Light / Dark
@@ -13,8 +14,13 @@ const password = 'password-one-e2e';
 const theme = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
 
 async function check(page: Page, screen: string, into: Finding[]) {
+    await page.waitForLoadState('load');
     expect(await theme(page), `${screen} is drawn dark`).toBe('dark');
     into.push(...(await checkScreen(page, app, `dark-${screen}`, 390)));
+    // The desktop layout (1440x900) is drawn dark too: axe AA, no horizontal scroll, full-width shell, wide content column.
+    into.push(...(await checkScreen(page, app, `dark-${screen}`, DESKTOP.width, DESKTOP.height)));
+    into.push(...(await desktopLayout(page, `dark-${screen}`, { primary: !['landing', 'console'].includes(screen) })));
+    await page.setViewportSize({ width: 390, height: 844 });
 }
 
 const report = (findings: Finding[]) => findings.map((f) => `${f.screen}@${f.width} ${f.kind}: ${f.detail}`).join('\n');

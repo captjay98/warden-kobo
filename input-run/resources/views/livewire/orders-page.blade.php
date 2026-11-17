@@ -1,4 +1,4 @@
-<div class="ir-stack">
+<div class="ir-stack ir-orders ir-primary">
     <h1>{{ __('accounts.orders.title') }}</h1>
     @if ($notice !== null)
         <p class="ir-error" role="alert">{{ $notice }}</p>
@@ -7,6 +7,9 @@
         <button type="button" class="ir-tab" wire:click="show('open')" @if ($tab === 'open') aria-current="true" @endif>{{ __('accounts.orders.open') }} · {{ count($open) }}</button>
         <button type="button" class="ir-tab" wire:click="show('finished')" @if ($tab === 'finished') aria-current="true" @endif>{{ __('accounts.orders.finished') }} · {{ count($done) }}</button>
     </div>
+    @if (count($rows) > 0)
+        <div class="ir-table-head" aria-hidden="true"><span>Order</span><span>Your role</span><span>State</span><span>Amount</span><span>Next step</span></div>
+    @endif
     <x-wk::deal-list :rows="$rows" :now="$now">
         <x-slot:empty>
             <p>{{ __('accounts.orders.empty') }}</p>

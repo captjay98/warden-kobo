@@ -2,6 +2,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { apps } from './playwright.config';
 import { artisan } from './support/app';
 import { checkBoth, type Finding } from './support/ui';
+import { desktopPass } from './support/ui-input-run';
 
 // 18.4 and 18A.1 (R21 to R26, R19.10, R19.11): farmer, mill and driver in three browsers. The farmer signs up, verifies through the
 // inbox, chats with the agent, approves; the mill (made by the owner command) dispatches; the driver, who accepted the mill's invite,
@@ -21,13 +22,13 @@ async function person(browser: Browser) {
 
 async function signUp(page: Page, name: string, number: string, findings?: Finding[]) {
     await page.goto('/sign-up');
-    if (findings) await checkBoth(page, app, 'S2-sign-up', findings);
+    if (findings) { await checkBoth(page, app, 'S2-sign-up', findings); await desktopPass(page, app, 'S2-sign-up', findings); }
     await page.getByLabel('Your name').fill(name);
     await page.getByLabel('Phone number').fill(number);
     await page.getByLabel(/^Password/).fill(password);
     await page.getByRole('button', { name: 'Sign up' }).click();
     await page.waitForURL(/verify-phone/);
-    if (findings) await checkBoth(page, app, 'S4-verify-phone', findings);
+    if (findings) { await checkBoth(page, app, 'S4-verify-phone', findings); await desktopPass(page, app, 'S4-verify-phone', findings); }
     await page.goto('/inbox');
     const code = /(\d{6})/.exec(await page.locator('.wk-inbox__body').first().innerText())?.[1];
     expect(code, 'a verification code is in the inbox').toBeTruthy();
@@ -58,7 +59,7 @@ test('a farmer, a mill and a driver run an order from sign-up to release, and a 
     const findings: Finding[] = [];
 
     await signedOut.goto('/');
-    await expect(signedOut.getByRole('link', { name: 'Sign up' })).toBeVisible();
+    await expect(signedOut.getByRole('link', { name: 'Sign up' }).first()).toBeVisible();
     await checkBoth(signedOut, app, 'L1-landing', findings);
     await signedOut.goto('/sign-in');
     await checkBoth(signedOut, app, 'S3-sign-in', findings);
@@ -95,6 +96,7 @@ test('a farmer, a mill and a driver run an order from sign-up to release, and a 
     await signIn(mill, millPhone);
     await savePayout(mill, '0123456789');
     await checkBoth(mill, app, 'S5-profile', findings);
+    await desktopPass(mill, app, 'S5-profile', findings);
     await signUp(driver, 'Musa Sani', driverPhone);
     await savePayout(driver, '0987654321');
 
@@ -108,9 +110,11 @@ test('a farmer, a mill and a driver run an order from sign-up to release, and a 
     await mill.getByRole('button', { name: 'Send invite' }).click();
     await expect(mill.getByText('Invited')).toBeVisible();
     await checkBoth(mill, app, 'O3-my-drivers', findings);
+    await desktopPass(mill, app, 'O3-my-drivers', findings);
     await driver.goto('/inbox');
     await expect(driver.getByText(/invites you to haul feed/)).toBeVisible();
     await checkBoth(driver, app, 'I1-inbox', findings);
+    await desktopPass(driver, app, 'I1-inbox', findings);
     await driver.goto('/orders');
     await driver.getByRole('button', { name: 'Accept' }).click();
 
@@ -126,6 +130,7 @@ test('a farmer, a mill and a driver run an order from sign-up to release, and a 
 
     await farmer.goto('/orders');
     await checkBoth(farmer, app, 'O1-my-orders', findings);
+    await desktopPass(farmer, app, 'O1-my-orders', findings);
     const href = (await farmer.locator('a[href*="/orders/"]').first().getAttribute('href')) as string;
     const ref = href.split('/').pop()!;
 

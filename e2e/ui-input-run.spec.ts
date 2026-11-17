@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { artisan, mcp, signUp, tokenFor } from './support/app';
 import { checkBoth, type Finding } from './support/ui';
+import { desktopPass } from './support/ui-input-run';
 
 // 11A.3 to 11A.7 (R19.1, R19.10, R19.11): every InputRun role screen at 390px and 360px: screenshot, axe AA, no
 // horizontal scroll, 44px targets. Findings are collected and reported together; the test fails if there are any.
@@ -81,24 +82,29 @@ test('every InputRun role screen passes the UI checks at 390px and 360px', async
     await expect(page.getByText('Searched the Sample Feed Mill Catalog')).toBeVisible();
     await expect(page.getByText(/I drafted 10 bags of layer feed from Kano Feed Mill for ₦187,000/)).toBeVisible();
     await checkBoth(page, app, 'F1-chat-with-order', findings);
+    await desktopPass(page, app, 'F1-chat-with-order', findings);
     const order1 = await openLatestOrder(page);
 
     // F2: the order card, then held.
     await checkBoth(page, app, 'F2-order-approve', findings);
+    await desktopPass(page, app, 'F2-order-approve', findings);
     await page.getByRole('button', { name: 'Approve this exact order' }).click();
     await expect(page.getByRole('heading', { name: 'Your ₦187,000 is held' })).toBeVisible();
     await checkBoth(page, app, 'F2-order-held', findings);
     const ref1 = await refOf(page, judge, order1.link);
     await page.goto(`/orders/${ref1}`);
     await checkBoth(page, app, 'F3-tracking', findings);
+    await desktopPass(page, app, 'F3-tracking', findings);
 
     // M1 mill dispatch, H1 job card and arrival.
     await dispatch(page, ref1);
     await checkBoth(page, app, 'M1-mill-dispatch', findings);
+    await desktopPass(page, app, 'M1-mill-dispatch', findings);
     await page.getByRole('button', { name: 'Record dispatch' }).click();
     await expect(page.getByText('The load is on its way')).toBeVisible();
     await page.goto(`/orders/${ref1}/job`);
     await checkBoth(page, app, 'H1-job-card', findings);
+    await desktopPass(page, app, 'H1-job-card', findings);
     await page.getByRole('button', { name: /Log arrival/ }).click();
     await expect(page.getByText('Arrival logged')).toBeVisible();
     await checkBoth(page, app, 'H1-arrival-logged', findings);
@@ -106,6 +112,7 @@ test('every InputRun role screen passes the UI checks at 390px and 360px', async
     // F4: count the bags, codes shown once, after a reload, then the driver's keypad.
     await page.goto(`/orders/${ref1}/gate`);
     await checkBoth(page, app, 'F4-count-the-bags', findings);
+    await desktopPass(page, app, 'F4-count-the-bags', findings);
     const codes = await reveal(page, ref1);
     await checkBoth(page, app, 'F4-codes-shown', findings);
     await page.reload();
@@ -118,6 +125,7 @@ test('every InputRun role screen passes the UI checks at 390px and 360px', async
     await expect(page.getByText('Released')).toBeVisible();
     await page.goto(`/orders/${ref1}`);
     await checkBoth(page, app, 'F3-outcome-released', findings);
+    await desktopPass(page, app, 'F3-outcome-released', findings);
 
     // F5: payment blocked after the mill's account is swapped.
     await chat(page, 'another 10 bags');
@@ -170,10 +178,19 @@ test('every InputRun role screen passes the UI checks at 390px and 360px', async
     expect(findings.length, report).toBe(0);
 });
 
-test('S1 judge access in the farm look at 390px and 360px', async ({ page }) => {
+test('S1 judge access in the farm look at 390px and 360px, and judge sign-in, sign-in and About at 1440 (light and dark)', async ({ page }) => {
     const findings: Finding[] = [];
     await page.goto('/judge/signup');
     await checkBoth(page, app, 'S1-judge-access', findings);
+    await desktopPass(page, app, 'S1-judge-access', findings);
+    for (const scheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme: scheme });
+        const tag = scheme === 'dark' ? '-dark' : '';
+        for (const [screen, path] of [['S1-judge-access', '/judge/signup'], ['S1-judge-sign-in', '/judge/login'], ['S3-sign-in', '/sign-in'], ['A0-about', '/about']] as const) {
+            await page.goto(path);
+            await desktopPass(page, app, `${screen}${tag}`, findings);
+        }
+    }
     const report = findings.map((f) => `${f.screen} @${f.width} [${f.kind}] ${f.detail}`).join('\n');
     console.log(report || 'no findings');
     expect(findings.length, report).toBe(0);

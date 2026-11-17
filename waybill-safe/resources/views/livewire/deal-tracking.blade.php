@@ -1,5 +1,6 @@
 @php($naira = fn (int $kobo): string => \WardenKobo\Money\NairaFormatter::forRole($kobo))
-<div class="wb-stack">
+<div class="wb-split">
+    <div class="wb-split__main">
     <p class="wb-muted">Waybill <span class="wk-mono">WS-{{ $draft->ref }}</span>: {{ $draft->payload['item']['description'] }}</p>
 
     @if ($outcome !== null)
@@ -10,6 +11,20 @@
                 <p>{{ __('outcomes.pickup_expired.buyer_none') }}.</p>
             @endif
         </section>
+    @else
+        <h1>Tracking</h1>
+        @if ($status['payment_blocked'] ?? false)
+            <p class="wb-card wb-card--stop"><x-wk::status-chip kind="blocked" label="Payment stopped" /> Nothing was paid. A person will decide.</p>
+        @endif
+        <x-wk::next-step :step="$step" :now="$now" />
+        @if ($state === 'funded')
+            <button type="button" class="wb-button wb-button--secondary" wire:click="cancel">Cancel and get {{ $naira($draft->payload['total_minor']) }} back</button>
+        @endif
+    @endif
+    @if ($error !== null) <p class="wb-error" role="alert">{{ $error }}</p> @endif
+    </div>
+    <div class="wb-split__side">
+    @if ($outcome !== null)
         <section class="wb-ticket" aria-label="Where the money went">
             <div class="wb-ticket__head"><span class="wb-ticket__title">Where {{ $naira($draft->payload['total_minor']) }} went</span></div>
             <div class="wb-ticket__body">
@@ -23,22 +38,12 @@
         @if (in_array($state, ['completed_returned_refunded'], true))
             @include('partials.return-fee-rule')
         @endif
-    @else
-        <h1>Tracking</h1>
-        @if ($status['payment_blocked'] ?? false)
-            <p class="wb-card wb-card--stop"><x-wk::status-chip kind="blocked" label="Payment stopped" /> Nothing was paid. A person will decide.</p>
-        @endif
-        <x-wk::next-step :step="$step" :now="$now" />
-        @if ($state === 'funded')
-            <button type="button" class="wb-button wb-button--secondary" wire:click="cancel">Cancel and get {{ $naira($draft->payload['total_minor']) }} back</button>
-        @endif
     @endif
-    @if ($error !== null) <p class="wb-error" role="alert">{{ $error }}</p> @endif
-
     @if (count($events) > 0)
         <section class="wb-card" aria-label="Timeline">
             <h2>Timeline</h2>
             <x-wk::deal-timeline :events="$events" />
         </section>
     @endif
+    </div>
 </div>

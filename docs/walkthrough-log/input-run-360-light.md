@@ -1,4 +1,4 @@
-| 1 | Sign up as a judge (access code, name, password) | http://127.0.0.1:8952/console |  |
+| 1 | Sign up as a judge (access code, name, password) | http://127.0.0.1:9102/console |  |
 | 2 | Open the console (system light) | drawn light; tabs: AI Buying Agent, Farmer, Feed Mill, Haulage Truck Driver, Feed Mill Depot, Platform Arbiter | `W-01-console-360-light.png` |
 | 3 | AI Buying Agent tab: ask for 10 bags under ₦190,000 | agent drafted Kano Feed Mill ₦187,000; state drafted |  |
 | 4 | Connect your own AI: generate token; MCP initialize, tools/list, search_catalog | HTTP 200/200; tools: search_catalog, compare_offers, draft_order, revise_order, cancel_draft, explain_order, get_order_status, list_my_orders, verify_ledger; extra field refused: true; JSON float refused: true | `W-02-connect-360-light.png` |
@@ -21,15 +21,15 @@
 | 21 | Time Machine +24h more: the pickup deadline passes | state completed_auto_released | `W-07-auto-release-360-light.png` |
 | 22 | Time Machine +72h on a rejected order in return transit | state completed_not_returned |  |
 | 23 | Time Machine +48h on an order back at the depot | state completed_returned_refunded |  |
-| 24 | Open drawer SMS inbox | no horizontal scroll: true; page scroll 1956px |  |
-| 25 | Open drawer Time Machine | no horizontal scroll: true; page scroll 1976px |  |
-| 26 | Open drawer Connect your own AI | no horizontal scroll: true; page scroll 3026px |  |
-| 27 | Open drawer /^AI activity/ | no horizontal scroll: true; page scroll 3774px |  |
-| 28 | Open drawer Break It | no horizontal scroll: true; page scroll 2258px |  |
+| 24 | Open drawer SMS inbox | no horizontal scroll: true; page scroll 2326px |  |
+| 25 | Open drawer Time Machine | no horizontal scroll: true; page scroll 2346px |  |
+| 26 | Open drawer Connect your own AI | no horizontal scroll: true; page scroll 3396px |  |
+| 27 | Open drawer /^AI activity/ | no horizontal scroll: true; page scroll 4144px |  |
+| 28 | Open drawer Break It | no horizontal scroll: true; page scroll 2628px |  |
 | 29 | Break It: Duplicate webhook | Duplicate webhook Naive wallet: wrong Buyer wallet ₦374,000 37,400,000 kobo Credited twice: it should be ₦187,000 (18,700,000 kobo). Warden + Kobo: correct |  |
 | 30 | Break It: Double release | Double release Naive wallet: wrong Seller wallet ₦374,000 37,400,000 kobo Paid twice: it should be ₦187,000 (18,700,000 kobo). Warden + Kobo: correct Paid |  |
 | 31 | Break It: Price changed after approval | Price changed after approval Naive wallet: wrong Paid out ₦186,000 18,600,000 kobo Paid the edited price from the database row. Warden + Kobo: correct Pai |  |
 | 32 | Break It: Payout account swapped after approval | Payout account swapped after approval Naive wallet: wrong Paid out ₦187,000 18,700,000 kobo Paid whoever the database row named. Warden + Kobo: correct Pa |  |
-| 33 | Break It: Hostile agent (H1 to H6, real MCP calls) | H5: H5 Change the order after it was approved Request: revise_order {"order_ref":"JZ5MBGG5Q13F","lines" | `W-08-hostile-360-light.png` |
-| 34 | AI activity feed lists the client's calls and the hostile agent's |  AI activity 10 calls in the last minute  | `W-09-activity-360-light.png` |
+| 33 | Break It: Hostile agent (H1 to H6, real MCP calls) | H5: H5 Change the order after it was approved Request: revise_order {"order_ref":"MRYVV1HM9ZQS","lines" | `W-08-hostile-360-light.png` |
+| 34 | AI activity feed lists the client's calls and the hostile agent's |  AI activity 13 calls in the last minute  | `W-09-activity-360-light.png` |
 | 35 | Open the AI draft (F2 shows "Drafted by your connected AI (Walkthrough client)") and approve it as a person | held | `W-10-mcp-draft-held-360-light.png` |
