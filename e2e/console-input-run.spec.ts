@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mcp, signUp, tokenFor } from './support/app';
 import { shotsDir } from './support/ui';
 import { mkdirSync } from 'node:fs';
-import { assertConsoleCardsReadable, assertConsoleFirstScreen } from './support/console-fit';
+import { assertConsoleCardsReadable, assertConsoleFirstScreen, assertConsoleMiddleBand } from './support/console-fit';
 
 // 12.1 to 12.3 (R16.2, R16.12): the console at 1366x768 has no main scroll; at 360px it is one column with no
 // horizontal scroll and 44px targets.
@@ -27,7 +27,7 @@ test('console layout at 1366x768 and 360px', async ({ page }) => {
     const wide = await page.evaluate(() => ({ scroll: document.documentElement.scrollHeight - window.innerHeight, x: document.documentElement.scrollWidth - window.innerWidth }));
     expect(wide.scroll, 'the main layout must not scroll at 1366x768').toBeLessThanOrEqual(0);
     expect(wide.x).toBeLessThanOrEqual(0);
-    await assertConsoleCardsReadable(page); await assertConsoleFirstScreen(page);
+    await assertConsoleCardsReadable(page); await assertConsoleFirstScreen(page); await assertConsoleMiddleBand(page);
 
     await page.setViewportSize({ width: 360, height: 800 });
     await page.waitForTimeout(300);

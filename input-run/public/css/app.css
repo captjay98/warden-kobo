@@ -141,7 +141,7 @@ a { color: var(--wk-brand); }
 .wk-console__drawer { background: var(--wk-surface); border: 1px solid var(--ir-card-line); border-radius: 16px 16px 0 0; padding: var(--ir-s4); max-height: 40vh; overflow: auto; }
 .wk-console__notice { color: var(--wk-danger); }
 .wk-console__fx, .wk-console__empty { font-size: var(--ir-t-xs); color: var(--wk-muted); margin: 0; }
-@media (min-width: 768px) {
+@media (min-width: 1200px) {
   .ir-console-page { height: 100vh; overflow: hidden; }
   .ir-console-page .ir-footer { padding: var(--ir-s1) var(--ir-s4); }
   .ir-console-page .ir-footer p { margin: 0; }
@@ -240,14 +240,14 @@ a { color: var(--wk-brand); }
   .wk-console--open .wk-console__panel { max-height: 18rem; }
   .wk-console--open .wk-console__role { overflow: visible; }
 }
-@media (min-width: 768px) {
+@media (min-width: 1200px) {
   /* Closed: the three side cards share the height the board has, each scrolls inside itself, so nothing is cut off by the window. */
   .wk-console__side { grid-template-rows: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.2fr); }
   .wk-console__panel--scroll { min-height: 0; }
 }
 /* Closed, on a laptop (1024px and wider): the Deal state and the Warden inspector sit side by side above the ledger tape, so at
    1366x768 neither card cuts a line in half (gate 12A.4 review finding). Open drawers keep the stacked layout above. */
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .wk-console:not(.wk-console--open) .wk-console__side { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); }
   .wk-console:not(.wk-console--open) #wk-ledger-tape { grid-column: 1 / -1; }
 }
@@ -394,7 +394,7 @@ a { color: var(--wk-brand); }
 
 /* Laptop first screen (1024px and wider, no drawer open): the role pane gets the height. The role column is wider so every tab sits on one
    row, the dollar-rate note sits in the drawer bar, and the gaps are tighter, so the role's primary button is on screen without scrolling. */
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .wk-console:not(.wk-console--open) { gap: var(--ir-s2); }
   .wk-console:not(.wk-console--open) .wk-console__mode { margin: 0; line-height: 1.2; }
   .wk-console:not(.wk-console--open) .wk-console__grid { grid-template-columns: 11fr 9fr; gap: var(--ir-s2); }
@@ -412,7 +412,7 @@ a { color: var(--wk-brand); }
   .wk-console:not(.wk-console--open) .wk-console__start-bar .wk-console__mode { margin: 0 var(--ir-s3) 0 0; }
 }
 /* Six role tabs: a wider role column and slimmer tabs keep them on one row, so no tab or line is cut at the pane edge. */
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .wk-console:not(.wk-console--open) .wk-console__grid { grid-template-columns: 13fr 9fr; }
   .wk-console:not(.wk-console--open) .wk-console__tab { padding: 0 var(--ir-s2); font-size: var(--ir-t-sm); }
 }

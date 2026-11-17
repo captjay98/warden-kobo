@@ -156,7 +156,7 @@ p { margin: 0; }
   .wk-console__side { grid-template-rows: none; }
   .wb-console-main { padding: var(--wb-s2); }
 }
-@media (min-width: 768px) {
+@media (min-width: 1200px) {
   .wb-console-page { height: 100vh; overflow: hidden; }
   .wb-console-page .wb-footer { padding: var(--wb-s1) var(--wb-s4); }
   .wb-console-page .wb-footer p { margin: 0; }
@@ -250,14 +250,14 @@ p { margin: 0; }
   .wk-console--open .wk-console__panel { max-height: 18rem; }
   .wk-console--open .wk-console__role { overflow: visible; }
 }
-@media (min-width: 768px) {
+@media (min-width: 1200px) {
   /* Closed: the three side cards share the height the board has, each scrolls inside itself, so nothing is cut off by the window. */
   .wk-console__side { grid-template-rows: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.2fr); }
   .wk-console__panel--scroll { min-height: 0; }
 }
 /* Closed, on a laptop (1024px and wider): the Deal state and the Warden inspector sit side by side above the ledger tape, so at
    1366x768 neither card cuts a line in half (gate 12A.4 review finding). Open drawers keep the stacked layout above. */
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .wk-console:not(.wk-console--open) .wk-console__side { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); }
   .wk-console:not(.wk-console--open) #wk-ledger-tape { grid-column: 1 / -1; }
 }
@@ -424,7 +424,7 @@ p { margin: 0; }
 
 /* Laptop first screen (1024px and wider, no drawer open): the role pane gets the height. The role column is wider so every tab sits on one
    row, the dollar-rate note sits in the drawer bar, and the gaps are tighter, so the role's primary button is on screen without scrolling. */
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .wk-console:not(.wk-console--open) { gap: var(--wb-s2); }
   .wk-console:not(.wk-console--open) .wk-console__mode { margin: 0; line-height: 1.2; }
   .wk-console:not(.wk-console--open) .wk-console__grid { grid-template-columns: 11fr 9fr; gap: var(--wb-s2); }

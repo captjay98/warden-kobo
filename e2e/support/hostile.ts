@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { signUp, type AppName } from './app';
+import { assertBigBalancesInView } from './breakit';
 
 // 13.7 (R20.21, R19.11, R16.6): the "Hostile agent" scenario in the Break It drawer, run for real: the app calls its own MCP door
 // over HTTP with an ephemeral token, then the naive server. Each step shows the request, the real response and the rows.
@@ -12,6 +13,9 @@ export function hostileSpec(app: AppName, wallet: string) {
         await page.getByRole('button', { name: 'Hostile agent', exact: true }).click();
         const result = page.getByRole('region', { name: 'Hostile agent result' });
         await expect(result.getByText('The token was revoked afterwards (0 left)')).toBeVisible({ timeout: 40_000 });
+
+        // The page brings the result into view itself: the two big balances are on the first screen (review finding, Nov 2026).
+        await assertBigBalancesInView(page, 'Hostile agent: where the money ended up result', 'Hostile agent');
 
         for (const id of ['H1', 'H2', 'H3', 'H4', 'H5', 'H6']) {
             await expect(result.getByRole('article', { name: id })).toBeVisible();

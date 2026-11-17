@@ -1,6 +1,11 @@
 {{-- Break It (design 9). Structure only. Every value below was read back from a database row after the scenario ran. --}}
 @php($n = fn ($kobo) => \WardenKobo\Money\NairaFormatter::forConsole((int) $kobo))
-<div class="wk-breakit" x-data="{
+<div class="wk-breakit" x-on:wk-breakit-result.window="$nextTick(() => requestAnimationFrame(() => showResult($event.detail.label)))" x-data="{
+    // After a scenario runs, bring its result (both balances) into view; no smooth motion when the visitor asks for less.
+    showResult(label) {
+        const el = [...document.querySelectorAll('.wk-breakit [aria-label]')].find((e) => e.getAttribute('aria-label') === label);
+        el?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    },
     async race() {
         await $wire.prepareRace();
         const token = document.querySelector('meta[name=csrf-token]').content;

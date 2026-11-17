@@ -127,10 +127,9 @@ return [
     |
     */
 
-    'cookie' => env(
-        'SESSION_COOKIE',
-        Str::slug((string) env('APP_NAME', 'laravel')).'-session'
-    ),
+    // Each app has its own default name: locally both apps run on 127.0.0.1 and cookies are not port-isolated, so a shared
+    // name would sign you out of one app when you sign in to the other. SESSION_COOKIE still overrides it.
+    'cookie' => env('SESSION_COOKIE', 'waybill_safe_session'),
 
     /*
     |--------------------------------------------------------------------------

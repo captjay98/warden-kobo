@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WardenKobo\Livewire;
 
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use Livewire\Component;
 use Throwable;
@@ -13,6 +14,13 @@ use WardenKobo\Demo\BreakIt;
 final class BreakItDrawer extends Component
 {
     use \WardenKobo\Workspace\RequiresJudgeMode;
+
+    /** The region name of each scenario's result, so the browser can bring it into view. */
+    private const LABELS = [
+        'duplicate_webhook' => 'Duplicate webhook result',
+        'price_changed' => 'Price changed after approval result',
+        'account_swapped' => 'Payout account swapped after approval result',
+    ];
 
     /** @var array<string, array<string, mixed>> */
     public array $results = [];
@@ -50,6 +58,7 @@ final class BreakItDrawer extends Component
         $rig = session('wk.break_it.race');
         if (is_array($rig)) {
             $this->results['double_release'] = $breakIt->raceReadback((int) $rig['deal'], (int) $rig['naive_buyer'], (int) $rig['naive_seller'], (int) ($rig['total_minor'] ?? 0));
+            $this->dispatch('wk-breakit-result', label: 'Double release result');
         }
     }
 
@@ -62,8 +71,9 @@ final class BreakItDrawer extends Component
         $this->error = null;
         try {
             $this->hostile = $scenario->run(\WardenKobo\Auth\WkUser::query()->findOrFail(auth()->id()));
+            $this->dispatch('wk-breakit-result', label: 'Hostile agent result');
         } catch (Throwable $e) {
-            $this->error = 'That scenario could not run: '.$e->getMessage();
+            $this->fail($e);
         }
     }
 
@@ -72,14 +82,24 @@ final class BreakItDrawer extends Component
         return view('wk::livewire.break-it-drawer');
     }
 
+    /** A judge reads plain words; the detail (an error class and message, never a request body or a code) goes to the log. */
+    private function fail(Throwable $e): void
+    {
+        $this->error = 'That scenario could not run. Nothing was paid. Try again.';
+        Log::warning('Break It scenario failed', ['exception' => $e::class, 'message' => $e->getMessage()]);
+    }
+
     /** @param callable(): array<string, mixed> $scenario */
     private function run(string $key, callable $scenario): void
     {
         $this->error = null;
         try {
             $this->results[$key] = $scenario();
+            if (isset(self::LABELS[$key])) {
+                $this->dispatch('wk-breakit-result', label: self::LABELS[$key]);
+            }
         } catch (Throwable $e) {
-            $this->error = 'That scenario could not run: '.$e->getMessage();
+            $this->fail($e);
         }
     }
 }

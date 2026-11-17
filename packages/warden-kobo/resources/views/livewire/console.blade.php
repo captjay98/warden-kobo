@@ -1,5 +1,5 @@
 {{-- The judge console (design 12). Structure only: every look comes from the app's CSS. Region ids are the same in both apps. --}}
-<div class="wk-console" wire:poll.2s x-data="{ drawer: null, aiCalls: 0 }" x-bind:class="{ 'wk-console--open': drawer !== null }" x-on:wk-ai-activity.window="aiCalls = $event.detail.recent">
+<div class="wk-console" wire:poll.2s x-data="{ drawer: null, aiCalls: 0, reveal(el) { el?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } }" x-effect="if (drawer !== null) { const id = drawer; $nextTick(() => requestAnimationFrame(() => reveal(document.querySelector('#wk-drawer-' + id + ' h2') ?? document.getElementById('wk-drawer-' + id)))); }" x-bind:class="{ 'wk-console--open': drawer !== null }" x-on:wk-ai-activity.window="aiCalls = $event.detail.recent">
     @php($newRoute = config('warden-kobo.console.new_deal_route'))
     @php($newUrl = $newRoute !== null && \Illuminate\Support\Facades\Route::has($newRoute) ? route($newRoute) : null)
     @php($hasStart = $newUrl !== null && is_array($steps = trans('console.start.steps')))
