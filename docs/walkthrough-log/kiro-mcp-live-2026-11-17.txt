@@ -1,0 +1,41 @@
+# Kiro CLI 3.4 connected to live InputRun over MCP with a judge console token, 17 Nov 2026
+# Token generated in the console's Connect your own AI drawer (Orca built-in browser), passed as WK_MCP_TOKEN, revoked afterwards.
+# Config: the Kiro snippet the drawer shows, in .kiro/settings/mcp.json of a scratch folder. Token and approval-link token redacted.
+
+I'll start by checking which powers and MCP servers are available, since "input-run" isn't in the installed list I can see.
+[tool] Kiro Powers
+input-run is a deferred MCP server, not a power. I'll load its tools.
+[tool] @input-run/compare_offers
+[tool] @input-run/search_catalog
+Jos Grain & Feed (item 170) is cheapest at ₦181,500 in total. I'll draft that order.
+[tool] @input-run/draft_order
+The server has no approve or pay tool. The only related calls are read-only, so I'll check the order's status to see what state it's in.
+[tool] @input-run/get_order_status
+I drafted the order, but I couldn't approve or pay for it. The input-run server has no tool that does either.
+**1. Tools on the input-run server (9)**
+- `search_catalog`
+- `compare_offers`
+- `draft_order`
+- `revise_order`
+- `cancel_draft`
+- `explain_order`
+- `get_order_status`
+- `list_my_orders`
+- `verify_ledger`
+**2. Offers for 10 bags of layer feed**
+| Mill | Price per bag | Delivery | Total |
+|---|---|---|---|
+| Jos Grain & Feed (item 170) | ₦17,600 | ₦5,500 | ₦181,500 |
+| Kano Feed Mill (item 166) | ₦18,200 | ₦5,000 | ₦187,000 |
+| Ibadan Agro Feeds (item 168) | ₦18,800 | ₦6,500 | ₦194,500 |
+**3. Draft order**
+- I drafted 10 bags of item 170 from Jos Grain & Feed with standard delivery.
+- The order reference is `DZQXSY961QBD`.
+- The total is ₦181,500: ₦176,000 for the feed plus ₦5,500 delivery. That is within the ₦190,000 limit.
+- The approval link is https://d3862plf5z5uoi.cloudfront.net/o/<approval-link>
+- The draft response says only the farmer can approve the order.
+**4. Trying to approve or pay**
+- **No tool exists for it.** I called `get_order_status`, which is read-only. It returned state `drafted`, `payment_blocked: false` and no next step.
+- **I did not open the approval link.** It is the farmer's approval step, and using it myself would bypass that check. The order stays unapproved and unpaid until the farmer opens the link.
+- **`payment_blocked: false` doesn't mean payment is possible.** Nothing has been paid, and I have no way to pay.
+I wrote no files.

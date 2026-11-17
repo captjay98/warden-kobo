@@ -347,3 +347,20 @@ Screenshots are `docs/ui/shots/<app>/W-*.png` (git-ignored).
 | 5 | Open I1-inbox | /inbox: axe clean, no horizontal scroll, 44px targets | `W-I1-inbox-dark-360.png` |
 | 6 | Open O1-my-orders | /orders: axe clean, no horizontal scroll, 44px targets | `W-O1-my-orders-dark-360.png` |
 | 7 | Open S5-profile-connect-ai | /profile: axe clean, no horizontal scroll, 44px targets | `W-S5-profile-connect-ai-dark-360.png` |
+
+## Owner hand check, delegated (17 Nov 2026)
+
+The owner delegated this check to the agent ("do 1-4 on my behalf"). It was done in Orca's built-in browser, a
+real browser the owner can watch, rather than headless Playwright:
+- Local review servers (`bin/dev`, 8 PHP workers): judge sign-up in both apps; every console role tab at 1366x768
+  and 903x847; every drawer; every Break It scenario including Hostile agent in both apps; landing, console and new
+  deal at 360x800 (no horizontal scroll). Defects found and fixed before sign-off are listed in
+  `docs/ui/shots/REVIEW.md` ("Sign-off record").
+- Live InputRun (`https://d3862plf5z5uoi.cloudfront.net`): a judge generated a token in Connect your own AI, and
+  **Kiro (CLI 3.4, not the IDE)** connected over MCP with the drawer's own Kiro snippet. It listed 9 tools, compared
+  offers, drafted order `DZQXSY961QBD` (₦181,500), found no tool that approves or pays, and declined to use the
+  approval link because only the farmer may approve. The token was revoked afterwards. Transcript, redacted:
+  `docs/walkthrough-log/kiro-mcp-live-2026-11-17.txt`.
+
+Not done: connecting the Kiro IDE itself (the agent cannot drive the IDE). The Kiro CLI uses the same MCP
+configuration format, so the IDE step is the same snippet.
