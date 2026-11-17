@@ -236,6 +236,9 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - deploy: final redeploy of both apps with live re-checks; build excludes test and cache storage; tick 15.1
 - docs: delegated owner walkthrough in Orca's browser and a live Kiro MCP session on InputRun; tick 14.3
 
+**[auto] 17 Nov 17:41 UTC.** 1 commit, tasks ticked 179 of 181.
+- feat: apps are independent (no cross-links); InputRun landing redesigned around the order itself; icon-only theme toggle
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:

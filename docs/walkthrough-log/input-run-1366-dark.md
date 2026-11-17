@@ -1,4 +1,4 @@
-| 1 | Sign up as a judge (access code, name, password) | http://127.0.0.1:8802/console |  |
+| 1 | Sign up as a judge (access code, name, password) | http://127.0.0.1:8952/console |  |
 | 2 | Open the console (system dark) | drawn dark; tabs: AI Buying Agent, Farmer, Feed Mill, Haulage Truck Driver, Feed Mill Depot, Platform Arbiter | `W-01-console-1366-dark.png` |
 | 3 | AI Buying Agent tab: ask for 10 bags under ₦190,000 | agent drafted Kano Feed Mill ₦187,000; state drafted |  |
 | 4 | Connect your own AI: generate token; MCP initialize, tools/list, search_catalog | HTTP 200/200; tools: search_catalog, compare_offers, draft_order, revise_order, cancel_draft, explain_order, get_order_status, list_my_orders, verify_ledger; extra field refused: true; JSON float refused: true | `W-02-connect-1366-dark.png` |
@@ -30,6 +30,6 @@
 | 30 | Break It: Double release | Double release Naive wallet: wrong Seller wallet ₦374,000 37,400,000 kobo Paid twice: it should be ₦187,000 (18,700,000 kobo). Warden + Kobo: correct Paid |  |
 | 31 | Break It: Price changed after approval | Price changed after approval Naive wallet: wrong Paid out ₦186,000 18,600,000 kobo Paid the edited price from the database row. Warden + Kobo: correct Pai |  |
 | 32 | Break It: Payout account swapped after approval | Payout account swapped after approval Naive wallet: wrong Paid out ₦187,000 18,700,000 kobo Paid whoever the database row named. Warden + Kobo: correct Pa |  |
-| 33 | Break It: Hostile agent (H1 to H6, real MCP calls) | H5: H5 Change the order after it was approved Request: revise_order {"order_ref":"12QTS9414C9N","lines" | `W-08-hostile-1366-dark.png` |
+| 33 | Break It: Hostile agent (H1 to H6, real MCP calls) | H5: H5 Change the order after it was approved Request: revise_order {"order_ref":"2P1NP8DQKAFS","lines" | `W-08-hostile-1366-dark.png` |
 | 34 | AI activity feed lists the client's calls and the hostile agent's |  AI activity 10 calls in the last minute  | `W-09-activity-1366-dark.png` |
 | 35 | Open the AI draft (F2 shows "Drafted by your connected AI (Walkthrough client)") and approve it as a person | held | `W-10-mcp-draft-held-1366-dark.png` |
