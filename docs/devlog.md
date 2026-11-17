@@ -209,6 +209,9 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 16 Nov 22:27 UTC.** 1 commit, tasks ticked 168 of 179 (+2).
 - feat(deploy): both apps live on AWS (Bref Cloud, Aurora Serverless v2, CloudFront); build fixes; live checks; deploy-to-aws power skill; tick 10.6, 10B.7
 
+**[auto] 16 Nov 23:40 UTC.** 1 commit, tasks ticked 169 of 179 (+1).
+- fix(ui): Break It side by side, console overlap, codes screen copy, one-line footer and About page, fictional banks, Chat vendor, plain labels; infra: aligned hourly sweep, reserved concurrency, budgets; docs fixes; tick 11.7
+
 ## Next
 
 Counted from `tasks.md` on 17 Nov 2026: 169 of 181 task lines ticked; 12 open, two of them optional and deferred (19.1, 19.2). What is left:

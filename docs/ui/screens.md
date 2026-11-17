@@ -132,7 +132,8 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 - ● C5 AI activity feed: each call from the judge's connected AI as it happens, with outcome icon and label.
 
 **Accounts, inbox and landing** (R21 to R26; drawn in the `Accounts, inbox and landing (new)` group of the mock, each from the screen named)
-- ● L1 Landing (**new layout, owner review at 10A.7**): ticket-style hero from V2/S1, "How a deal works" in three steps, Sign up, Sign in, "Judges: try the sandbox".
+- ● M0 Marketing landing (**new layout, flagged for owner review, R19.1**; replaces L1 at `/`; built to the mock's phone width and a 1366px layout): hero (one sentence, Sign up, Sign in, "Judges: try the sandbox" as a quiet third link, the waybill ticket), the two new things first (the driver is paid either way, drawn with the driver keypad; a rejected parcel goes back before any refund), "How a deal works" in three steps (deal link and fingerprint, hold, the two code slips), and a "Built on Warden + Kobo" band linking to InputRun. Copy in `lang/en/landing.php`, roles from `config/roles.php`; no photographs, no third-party request; the stamp lands once on load.
+- ● L1 Landing (**new layout, owner review at 10A.7**; superseded by M0 for the page at `/`): ticket-style hero from V2/S1, "How a deal works" in three steps, Sign up, Sign in, "Judges: try the sandbox".
 - ● S2 Sign up, S3 Sign in, S4 Verify phone (from S1): name, phone number, password, no email; the code is read in the inbox; label "Simulated SMS: no real message is sent."
 - ● S5 Profile and payout account (from S1 and the B1 card): saved account, phone verified tick.
 - ● V6 My deals (**new layout, owner review at 10A.7**; from V3): Open / Finished, one row per deal with the member's role on it, an icon-and-text status chip, the next step with its deadline, and "Open deal".
@@ -166,7 +167,8 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 - ● C1 Same layout as WaybillSafe, plus an agent panel listing the tool calls.
 
 **Accounts, inbox and landing** (InputRun has no S1 or C3 in its mock: structure from `waybill-safe.html`, re-skinned with InputRun tokens)
-- ● L1 Landing (**new layout, owner review at 11A.7**), S2 Sign up, S3 Sign in, S4 Verify phone, S5 Profile and payout account.
+- ● M0 Marketing landing (**new layout, flagged for owner review, R19.1**; replaces L1 at `/`; light and dark; phone width and 1366px): hero (one sentence, Sign up, Sign in, "Judges: try the sandbox", the agent chat), the new things first (an AI that drafts and cannot pay, with the fingerprint re-check; the three guards: write-time hook, architecture test, tool registry), "How an order works" in three steps (agent chat, the exact-order card with its fingerprint, the farm-gate count), and a "Built on Warden + Kobo" band linking to WaybillSafe. The "Sample Feed Mill Catalog" label appears wherever prices or suppliers do. Copy in `lang/en/landing.php`; no third-party request.
+- ● L1 Landing (**new layout, owner review at 11A.7**; superseded by M0 for the page at `/`), S2 Sign up, S3 Sign in, S4 Verify phone, S5 Profile and payout account.
 - ● F7 My orders (**new layout, owner review at 11A.7**; from F3): order rows with an icon-and-text status chip and the next step.
 - ● I1 Inbox page (re-skinned C3 of WaybillSafe), M3 Haulage drivers and invite (from H1), H2 Driver accepts a job (from H1), F8 Order link: claim, already claimed, expired (from F2).
 - Top bar: My orders, Inbox (unread badge), Account.
@@ -182,7 +184,7 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 
 ## Changed after 16A.1
 - The two mocks no longer link Google Fonts: they load the apps' own WOFF2 files by relative path, so a mock makes no third-party request.
-- New layouts waiting for owner review: the landing page (L1) and My deals (V6) / My orders (F7). Everything else in the accounts group is built from a mocked screen.
+- New layouts waiting for owner review: the marketing landing page (M0, replaces L1) and the landing page (L1) and My deals (V6) / My orders (F7). Everything else in the accounts group is built from a mocked screen.
 
 ## 17 Nov 2026: review fixes (owner review at 10A.7, 11A.7, 12A.4)
 

@@ -18,4 +18,13 @@ final class RoleLabel
 
         return $label;
     }
+
+    /** The label for use inside a sentence: words are lower-cased, acronyms (all capitals) stay as they are. */
+    public static function inSentence(string $role): string
+    {
+        return implode(' ', array_map(
+            fn (string $word): string => $word === strtoupper($word) ? $word : strtolower($word),
+            explode(' ', self::for($role)),
+        ));
+    }
 }

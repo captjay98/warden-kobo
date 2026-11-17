@@ -22,7 +22,7 @@ afterEach(fn () => CurrentWorkspace::clear());
 
 it('shows a signed-out visitor the landing page: what it is, three steps, sign up, sign in, judges and the honesty footer', function () {
     $this->get('/')->assertOk()
-        ->assertSee(__('landing.title'))->assertSee(__('landing.step1'))->assertSee(__('landing.step2'))->assertSee(__('landing.step3'))
+        ->assertSee(__('landing.title'))->assertSee(__('landing.steps.1.title'))->assertSee(__('landing.steps.2.title'))->assertSee(__('landing.steps.3.title'))
         ->assertSee('href="'.route('warden-kobo.member.signup').'"', false)->assertSee('href="'.route('warden-kobo.member.signin').'"', false)
         ->assertSee('Judges: try the sandbox')->assertSee('href="'.route('warden-kobo.judge.signup').'"', false)
         ->assertSee('No real money moves');
