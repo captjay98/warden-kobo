@@ -119,7 +119,8 @@ p { margin: 0; }
 /* Judge console (design 12): a dispatch board. Near-black panels, lamps with labels, role view on a light sheet. */
 .wb-console-page { margin: 0; background: var(--wb-board); color: var(--wb-board-text); font-family: var(--wk-font-body); min-height: 100vh; display: flex; flex-direction: column; }
 .wb-console-page .wb-bar { background: var(--wb-board-2); border-bottom-color: var(--wb-board-line); }
-.wb-console-page .wb-bar__brand, .wb-console-page .wb-console-main { flex: 1; min-height: 0; padding: var(--wb-s3) var(--wb-s4); display: flex; }
+.wb-console-page .wb-bar__brand { color: var(--wb-board-text); }
+.wb-console-main { flex: 1; min-height: 0; padding: var(--wb-s3) var(--wb-s4); display: flex; }
 .wb-console-page .wb-footer { background: var(--wb-board-2); color: var(--wb-board-muted); border-top-color: var(--wb-board-line); }
 .wk-console { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--wb-s3); width: 100%; }
 .wk-console__grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 40fr 60fr; gap: var(--wb-s3); }
@@ -394,6 +395,7 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .wb-m-enter, .wb-m-ticket__stamp { animation: none; }
   .wb-m-card, .wb-site .wb-button { transition: none; }
+}
 
 @media (min-width: 768px) {
   .wb-m-wrap { padding: 0 var(--wb-s8); }
