@@ -27,7 +27,7 @@ mkdir -p "$OUT" "$PKG_OUT"
 echo "==> copying $APP and the shared package into .build/"
 rsync -a --delete \
   --exclude='/vendor' --exclude='/node_modules' --exclude='/tests' --exclude='/.env*' --exclude='/.serverless' --exclude='/storage/logs/*' \
-  --exclude='/storage/framework/views/*' --exclude='/bootstrap/cache/*.php' "$ROOT/$APP/" "$OUT/"
+  --exclude='/storage/framework/views/*' --exclude='/storage/framework/testing' --exclude='/storage/framework/cache/*' --exclude='/storage/framework/sessions/*' --exclude='/bootstrap/cache/*.php' "$ROOT/$APP/" "$OUT/"
 rsync -a --delete --exclude='/vendor' --exclude='/node_modules' --exclude='/tests' --exclude='/.env*' "$ROOT/packages/warden-kobo/" "$PKG_OUT/"
 mkdir -p "$OUT/storage/framework/views" "$OUT/storage/framework/cache" "$OUT/storage/framework/sessions" "$OUT/storage/logs" "$OUT/bootstrap/cache"
 

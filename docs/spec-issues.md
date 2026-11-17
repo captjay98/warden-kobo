@@ -393,3 +393,25 @@ Observed on both live stacks (`warden-kobo-<app>-prod`, us-east-1):
 - InputRun: `AGENT_DRIVER=bedrock`, `AGENT_MODEL=us.amazon.nova-2-lite-v1:0`, `AGENT_REGION=us-east-1`, no `AGENT_API_KEY`. The Lambda role's only Bedrock statement is `bedrock:InvokeModel` on the `us.amazon.nova-2-lite-v1:0` inference profile and the `amazon.nova-2-lite-v1:0` foundation-model ARNs (us-east-1, us-east-2, us-west-2, the profile's routing Regions).
 - Budgets: `warden-kobo-bedrock-monthly` USD 10 and `warden-kobo-account-monthly` USD 25, emailing the owner (a warning; it does not stop calls).
 - App-wide daily call ceiling: `AGENT_DAILY_CEILING` is not set in the Lambda environment, so the config default of 800 a day applies (`input-run/config/inputrun.php`). That is the hard bound, sized as 40 judges × 20 calls.
+
+## 15.1 final redeploy and live re-checks, 17 Nov 2026
+
+Redeployed both apps with `bin/deploy --app all --with bref` from commit 9fa61a0 plus one build fix: `bin/build-lambda`
+now excludes `storage/framework/testing`, `storage/framework/cache/*` and `storage/framework/sessions/*` (the first
+attempt failed because a test run was writing files under `storage/framework/testing` while rsync copied it; those
+files must never ship anyway). Migrations, `warden:live`, `inputrun:live` and `warden:staff` ran cleanly.
+
+Live checks observed (Playwright, `e2e/playwright.live.config.ts`, against the CloudFront URLs; secrets from SSM in the
+environment only):
+- Both apps: plain HTTP refused with 403; two simultaneous requests overlapped (WaybillSafe: three requests, 0 to 967 ms).
+- WaybillSafe: judge sign-up, MCP draft, approve, dispatch with the photo PUT straight to the app's own bucket (200),
+  arrive, release; final state `completed_released`. Three members (vendor, driver, buyer) from sign-up to release,
+  a second buyer refused on the claimed link. Sample staff (origin, destination, resolver) sign in.
+- InputRun: a real agent draft through Nova 2 Lite, approve, S3 photo, arrive, release, then the MCP door; a new farmer
+  with the owner-created mill and haulage accounts ran an order to release; sample staff (mill, haulage, arbiter) sign in.
+- Aurora resume: after 9 idle minutes the first agent action showed the waking-up line at 1.4 s and answered at 15.8 s.
+
+Not re-run on this deploy, with the earlier evidence kept: the proof photo read-back through the signed route (needs a
+known proof id; observed 16 Nov), and the sweep-on-read phases (they move a deadline in the database between phases;
+observed 16 Nov, and pinned by the P6 property tests). The security fix that refuses a bearer token on the approval
+action (commit e7ae5d2) is live with this deploy.
