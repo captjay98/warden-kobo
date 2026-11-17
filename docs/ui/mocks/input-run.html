@@ -497,7 +497,6 @@
         <span class="chip">Sim clock: Wed 18 Nov 15:33 (+72h)</span>
         <span class="sp"></span>
         <span style="font-size:var(--t-xs);color:var(--muted)">Fixed display rate: ₦1,400 = $1</span>
-        <a href="#">Open WaybillSafe →</a>
       </div>
       <div class="roles" role="tablist" aria-label="Role">
         <button role="tab" aria-selected="true">Farmer</button><button role="tab" aria-selected="false">AI Buying Agent</button><button role="tab" aria-selected="false">Feed Mill</button><button role="tab" aria-selected="false">Haulage Truck Driver</button><button role="tab" aria-selected="false">Platform Arbiter</button>
@@ -566,7 +565,7 @@
   <p class="label" id="C2">C2 · Break It drawer (all five scenarios run) · <span class="newtag">NEW LAYOUT, owner review</span></p>
   <div class="row">
     <div class="console" style="height:auto">
-      <div class="ctop"><div class="logo"><svg class="ic"><use href="#leaf"/></svg></div><b>InputRun</b><span class="chip">Judge: tunde · demo workspace</span><span class="sp"></span><a href="#">Open WaybillSafe →</a></div>
+      <div class="ctop"><div class="logo"><svg class="ic"><use href="#leaf"/></svg></div><b>InputRun</b><span class="chip">Judge: tunde · demo workspace</span><span class="sp"></span></div>
       <div style="padding:var(--s4) var(--s5);background:var(--card)">
         <h3 style="margin:0">Break It</h3>
         <p style="margin:var(--s1) 0 0;color:var(--muted);font-size:var(--t-sm)">Each scenario runs on a deliberately wrong wallet and on Warden + Kobo. The numbers come from the database rows.</p>
@@ -729,7 +728,7 @@
   <div class="row" style="flex-direction:column">
     <div id="C4"><p class="label">C4 · Connect your own AI drawer</p>
       <div class="console dr">
-        <div class="ctop"><div class="logo"><svg class="ic"><use href="#leaf"/></svg></div><b>InputRun</b><span class="chip">Judge: tunde · demo workspace</span><span class="sp"></span><a href="#">Open WaybillSafe →</a></div>
+        <div class="ctop"><div class="logo"><svg class="ic"><use href="#leaf"/></svg></div><b>InputRun</b><span class="chip">Judge: tunde · demo workspace</span><span class="sp"></span></div>
         <div class="dim">console behind the drawer</div>
         <div class="overlay"><div class="sheetx">
           <h2>Connect your own AI <small>Your AI can draft. Only you can approve. Only Warden can pay.</small></h2>
@@ -750,7 +749,7 @@
 
     <div id="C5"><p class="label">C5 · AI activity feed drawer</p>
       <div class="console dr">
-        <div class="ctop"><div class="logo"><svg class="ic"><use href="#leaf"/></svg></div><b>InputRun</b><span class="chip">Judge: tunde · demo workspace</span><span class="sp"></span><a href="#">Open WaybillSafe →</a></div>
+        <div class="ctop"><div class="logo"><svg class="ic"><use href="#leaf"/></svg></div><b>InputRun</b><span class="chip">Judge: tunde · demo workspace</span><span class="sp"></span></div>
         <div class="dim">console behind the drawer</div>
         <div class="overlay"><div class="sheetx">
           <h2>AI activity <span class="chip">My Claude Code</span><small>Each call from your connected AI, as it happens. <span class="mockc">Rows are mock content.</span></small></h2>
@@ -789,7 +788,7 @@
         </div>
         <div class="footer">Sandbox: no real money moves.</div>
       </div></div>
-    <div id="M0"><p class="label">M0 · Marketing landing (replaces L1 at <code>/</code>) · <span class="newtag">NEW LAYOUT, owner review</span></p>
+    <div id="M0"><p class="label">M0 · Marketing landing (replaces L1 at <code>/</code>; redesigned 19 Nov 2026: the conversation is the hero, then the rule, the farm gate, one package line) · <span class="newtag">NEW LAYOUT, owner review</span></p>
       <div class="phone">
         <div class="status"><span>9:30</span><span>3G</span></div>
         <div class="appbar"><div class="logo"><svg class="ic"><use href="#leaf"/></svg></div><b>InputRun</b><span class=who>Sign in</span></div>
@@ -799,23 +798,26 @@
           <p>Tell the buying agent what you need. It drafts an order from the Sample Feed Mill Catalog. Only you approve it, and only Warden pays.</p>
           <button class="btn primary">Sign up</button><button class="btn ghost">Sign in</button>
           <p class="small" style="text-align:center"><a href="#">Judges: try the sandbox</a></p>
+          <!-- #order: the hero is the product, one conversation ending in the exact-order approval card -->
           <p class="me">I need 10 bags of layer feed, under ₦190,000, brought to my farm in Zaria.</p>
           <div class="note"><svg class="ic"><use href="#search"/></svg>Searched Sample Feed Mill Catalog · 3 mills deliver to Zaria</div>
-          <p class="ai"><small>Buying agent</small>The cheapest that delivers to Zaria is Kano Feed Mill. Nothing is paid until you approve it.</p>
-          <div class="card"><h2>The AI drafts. It cannot pay.</h2>
-            <p>The approved fingerprint is checked again at the moment money moves. If the price, the mill or the account changed, nothing is paid and a person looks at it.</p>
-            <p class="fp">Approved 3f9a 71c0 … 0b2e c21e<br>At payout 3f9a 71c0 … 0b2e c21e</p>
-            <div class="verdict"><svg class="ic"><use href="#check"/></svg><span>Same: the payment goes ahead</span></div></div>
-          <div class="card"><h2>The limit is enforced, not promised</h2>
-            <p>A write-time hook, an architecture test and the tool registry each keep an AI tool from approving or paying.</p></div>
-          <p class="kicker" style="font-size:var(--t-xs);font-weight:600;color:var(--muted)">How an order works</p>
+          <p class="ai"><small>AI buying agent</small>The cheapest that delivers to Zaria is Kano Feed Mill. Here's the order. Nothing is paid until you approve it.</p>
+          <div class="card"><div class="line"><span>10 × Layer mash, 25 kg</span><span class="mono">₦182,000</span></div><div class="line"><span>Delivery to your farm gate</span><span class="mono">₦5,000</span></div><div class="line"><b>Total</b><span class="mono">₦187,000</span></div>
+            <p class="small">Prices from the Sample Feed Mill Catalog · Pays Kano Feed Mill · Sample Bank ••••4417</p>
+            <p class="fp">Deal fingerprint 3f9a 71c0 … 0b2e c21e</p><button class="btn primary" type="button">Approve this exact order</button><p class="small">Only the farmer can press this. The agent has no button.</p></div>
+          <!-- #rule: one statement, type only; the three guards as quiet text -->
+          <h2 style="font-size:var(--t-xl);margin:var(--s6) 0 0">The AI drafts. It cannot pay.</h2>
+          <p>The fingerprint of the exact order is checked again at the moment money moves. If the price, the mill or the account changed, nothing is paid and a person looks at it.</p>
+          <p><b>Your AI can draft. Only you can approve. Only Warden can pay.</b></p>
+          <p class="small"><b>The limit is enforced, not promised.</b> A write-time hook, an architecture test and the tool registry each keep an AI tool from approving or paying.</p>
+          <!-- #gate: one short sequence -->
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Count the bags, then give a code</h2>
           <div class="steps3">
-            <div><i>1</i><span><b>Ask the agent.</b> It searches the Sample Feed Mill Catalog and drafts one order.</span></div>
-            <div><i>2</i><span><b>Approve the exact order.</b> The money is held.</span></div>
-            <div><i>3</i><span><b>Count the bags, then give a code.</b> Release pays the mill ₦182,000 and the driver ₦5,000. Reject refunds ₦177,000.</span></div>
+            <div><i>1</i><span><b>Count.</b> 10 bags ordered, 10 bags counted.</span></div>
+            <div><i>2</i><span><b>Give a code.</b> Release pays the mill ₦182,000 and the haulage truck driver ₦5,000. Reject refunds ₦177,000.</span></div>
           </div>
-          <div class="card"><div class="line"><span>Total</span><span class="mono">₦187,000</span></div><p class="fp">Deal fingerprint 3f9a 71c0 … 0b2e c21e</p><button class="btn primary" type="button">Approve this exact order</button></div>
-          <div class="card"><h2>Built on Warden + Kobo</h2><p>Two apps on one skeleton. WaybillSafe is the other app.</p></div>
+          <!-- #package: one unlinked line -->
+          <p class="small"><b>Built on Warden + Kobo.</b> InputRun is built on Warden + Kobo, an open-source package.</p>
         </div>
         <div class="footer">Sandbox: no real money moves. · About this demo</div>
       </div>

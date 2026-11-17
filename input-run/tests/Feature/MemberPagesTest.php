@@ -19,9 +19,9 @@ uses(DatabaseMigrations::class);
 beforeEach(fn () => config()->set('app.key', 'base64:'.base64_encode(str_repeat('k', 32))));
 afterEach(fn () => CurrentWorkspace::clear());
 
-it('shows a signed-out visitor the landing page: what it is, three steps, sign up, sign in, judges and the honesty footer', function () {
+it('shows a signed-out visitor the landing page: what it is, the rule, the farm gate, sign up, sign in, judges and the honesty footer', function () {
     $this->get('/')->assertOk()
-        ->assertSee(__('landing.title'))->assertSee(__('landing.steps.1.title'))->assertSee(__('landing.steps.2.title'))->assertSee(__('landing.steps.3.title'))
+        ->assertSee(__('landing.title'))->assertSee(__('landing.rule.title'))->assertSee(__('landing.gate.title'))
         ->assertSee('Sample Feed Mill Catalog')
         ->assertSee('href="'.route('warden-kobo.member.signup').'"', false)->assertSee('href="'.route('warden-kobo.member.signin').'"', false)
         ->assertSee('Judges: try the sandbox')->assertSee('href="'.route('warden-kobo.judge.signup').'"', false)

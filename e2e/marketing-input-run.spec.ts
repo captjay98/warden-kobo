@@ -32,24 +32,31 @@ test('the actions are reachable by keyboard, skip link first', async ({ page }) 
     await expect(page).toHaveURL(/sign-up/);
 });
 
-test('the two new things come before how an order works, and the band links out', async ({ page }) => {
+test('the order comes first, then the rule, the farm gate and the package line; no other app is named or linked', async ({ page }) => {
     await page.goto('/');
-    const order = await page.evaluate(() => ['new', 'how', 'built'].map((id) => document.getElementById(id)!.getBoundingClientRect().top));
+    const order = await page.evaluate(() => ['order', 'rule', 'gate', 'package'].map((id) => document.getElementById(id)!.getBoundingClientRect().top));
     expect(order[0]).toBeLessThan(order[1]);
     expect(order[1]).toBeLessThan(order[2]);
-    await expect(page.locator('#built').getByRole('link', { name: 'Open WaybillSafe' })).toBeVisible();
+    expect(order[2]).toBeLessThan(order[3]);
+    await expect(page.locator('#package').getByRole('link')).toHaveCount(0);
+    await expect(page.locator('a', { hasText: 'WaybillSafe' })).toHaveCount(0);
+    // The hero is the product: the thread and the approval card are in the first screen at 1366 wide, no cards grid follows.
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await expect(page.locator('#order .ir-thread')).toBeVisible();
+    await expect(page.locator('#order .ir-approve')).toContainText('Approve this exact order');
+    await expect(page.locator('.ir-m-card, article')).toHaveCount(0);
 });
 
 // Dark, from the system setting with no stored choice (docs/ui/screens.md "Dark mode"): axe AA clean and no horizontal scroll.
 test.describe('system dark', () => {
     test.use({ colorScheme: 'dark' });
 
-    test('the InputRun landing is drawn dark and passes the UI checks at 390px and 1366px', async ({ page }) => {
+    test('the InputRun landing is drawn dark and passes the UI checks at 390px, 360px and 1366px', async ({ page }) => {
         await page.goto('/');
         expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('dark');
         await page.waitForTimeout(1200);
         const findings: Finding[] = [];
-        for (const [w, h] of [[390, 844], [1366, 768]] as const) findings.push(...(await checkScreen(page, app, 'M0-landing-dark', w, h)));
+        for (const [w, h] of [[390, 844], [360, 800], [1366, 768]] as const) findings.push(...(await checkScreen(page, app, 'M0-landing-dark', w, h)));
         expect(report(findings), report(findings)).toBe('');
     });
 });

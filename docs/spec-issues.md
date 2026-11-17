@@ -415,3 +415,20 @@ Not re-run on this deploy, with the earlier evidence kept: the proof photo read-
 known proof id; observed 16 Nov), and the sweep-on-read phases (they move a deadline in the database between phases;
 observed 16 Nov, and pinned by the P6 property tests). The security fix that refuses a bearer token on the approval
 action (commit e7ae5d2) is live with this deploy.
+
+## 19 Nov 2026: owner feedback after testing the live apps (three changes)
+
+1. Independent entries (owner decision, overrides R1.3, structure.md and tasks 12.4). The two apps no longer link to or name
+   each other: top-bar links removed from every layout (app, account, marketing, judge, console, About via the shared top bar),
+   the "Built on Warden + Kobo" band now an unlinked line ("built on Warden + Kobo, an open-source package") in both landing
+   pages, `config('app.other_app_url')`, `OTHER_APP_URL`, the `otherAppUrl` serverless parameter, `bin/deploy --other-url` and its
+   last "link the top bars" pass all removed. The mocks and `docs/ui/screens.md` are updated. Tests that asserted the cross-link now
+   assert there is no link to, and no mention of, the other app (both apps: `ThemeAndLayoutTest`, `MarketingLandingTest`, and the
+   marketing e2e specs). The code rule "neither app imports the other" is unchanged. Not touched: the owner's already-deployed
+   stacks still have `OTHER_APP_URL` set until the next deploy; nothing reads it any more.
+2. InputRun landing M0 redesigned so it is not WaybillSafe's shape (ids `order`, `rule`, `gate`, `package`; no card or step grids).
+   Flagged for owner review; screenshots in `docs/ui/shots/input-run/M0-landing-*.png`. A feature test asserts the two pages do not
+   share section ids.
+3. InputRun theme control is an icon-only 44 x 44 button (monitor, sun, moon; icons added to `third_party/lucide/icons`, same
+   lucide-static 1.73.0 source, and to the app sprite). Accessible name and tooltip: "Theme: system. Switch to light" and so on.
+   The e2e header check (`e2e/support/ui.ts`) now fails when a header wraps or a control is cut off.

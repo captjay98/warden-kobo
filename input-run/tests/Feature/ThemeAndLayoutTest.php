@@ -70,10 +70,36 @@ it('carries no Vite or bunny font pipeline', function () {
         ->and(file_get_contents(resource_path('css/app.css')))->not->toContain('tailwind');
 });
 
-it('links to the other app from the top bar, and only there (R1.3)', function () {
-    config()->set('app.other_app_url', 'https://waybillsafe.example/');
+// Owner decision (19 Nov 2026, overrides R1.3): the two apps are independent entries. No link to, and no mention of, the other app.
+it('links to no other app and names none, in any page or layout view', function () {
+    foreach (['/', '/about', '/sign-in', '/judge/login'] as $path) {
+        $html = (string) $this->get($path)->getContent();
 
-    $this->get('/')->assertSee('href="https://waybillsafe.example/"', false);
+        expect($html)->not->toMatch('/WaybillSafe|waybill-safe|waybillsafe/i')->and($html)->not->toContain('other_app');
+    }
+
+    $views = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views'), FilesystemIterator::SKIP_DOTS));
+    foreach ($views as $file) {
+        expect((string) file_get_contents($file->getPathname()))->not->toMatch('/WaybillSafe|waybill-safe|waybillsafe|other_app/i');
+    }
+
+    expect(config('app.other_app_url'))->toBeNull()
+        ->and((string) file_get_contents(base_path('lang/en/landing.php')))->not->toMatch('/WaybillSafe/i');
+});
+
+// The theme control is icon-only: three sprite icons, an accessible name that states the current setting and the next, a 44px target.
+it('renders the theme control as an icon-only button with a stateful name and tooltip', function () {
+    $html = (string) $this->get('/sign-in')->assertOk()->getContent();
+    preg_match('/<button[^>]*data-ir-theme-toggle[^>]*>(.*?)<\/button>/s', $html, $m);
+
+    expect($m)->not->toBe([])
+        ->and(trim(strip_tags($m[1])))->toBe('')
+        ->and($m[0])->toContain('aria-label="Theme: system. Switch to light"')->toContain('title="Theme: system. Switch to light"')
+        ->and($m[0])->toContain('#i-monitor')->toContain('#i-sun')->toContain('#i-moon')
+        ->and($m[0])->toContain('data-label-light="Theme: light. Switch to dark"')->toContain('data-label-dark="Theme: dark. Switch to system"');
+
+    $css = (string) file_get_contents(resource_path('css/app.css'));
+    expect($css)->toMatch('/\.ir-theme \{[^}]*width: 44px[^}]*height: 44px/')->and($css)->toContain('.ir-theme:focus-visible');
 });
 
 // Dark theme (18A.1 fix; docs/ui/screens.md "Dark mode", the :root[data-theme="dark"] block of the InputRun mock).
@@ -117,7 +143,7 @@ it('puts the theme script and a remembered System / Light / Dark toggle on the a
     $html = (string) $this->get($path)->assertOk()->getContent();
 
     expect($html)->toContain('<script src="/js/ir-theme.js"></script>')
-        ->and($html)->toContain('data-ir-theme-toggle')->toContain('Theme: System')
+        ->and($html)->toContain('data-ir-theme-toggle')->toContain('aria-label="Theme: system. Switch to light"')->toContain('title="Theme: system. Switch to light"')->not->toContain('>Theme:')
         ->and(strpos($html, '/js/ir-theme.js'))->toBeLessThan(strpos($html, '</head>'));
 })->with([
     'landing (app layout)' => ['/', false],

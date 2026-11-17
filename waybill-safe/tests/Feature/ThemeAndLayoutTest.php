@@ -63,10 +63,22 @@ it('carries no Vite or bunny font pipeline', function () {
         ->and(file_get_contents(resource_path('css/app.css')))->not->toContain('tailwind');
 });
 
-it('links to the other app from the top bar, and only there (R1.3)', function () {
-    config()->set('app.other_app_url', 'https://inputrun.example/');
+// Owner decision (19 Nov 2026, overrides R1.3): the two apps are independent entries. No link to, and no mention of, the other app.
+it('links to no other app and names none, in any page or layout view', function () {
+    foreach (['/', '/about', route('warden-kobo.member.signin', [], false), route('warden-kobo.judge.signup', [], false)] as $path) {
+        $html = (string) $this->get($path)->getContent();
 
-    $this->get('/')->assertSee('href="https://inputrun.example/"', false);
+        expect($html)->not->toMatch('/InputRun|input-run|inputrun/i')->and($html)->not->toContain('other_app');
+    }
+
+    $views = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views'), FilesystemIterator::SKIP_DOTS));
+    foreach ($views as $file) {
+        $src = (string) file_get_contents($file->getPathname());
+        expect($src)->not->toMatch('/InputRun|input-run|inputrun|other_app/i');
+    }
+
+    expect(config('app.other_app_url'))->toBeNull()
+        ->and((string) file_get_contents(base_path('lang/en/landing.php')))->not->toMatch('/InputRun/i');
 });
 
 it('keeps the honesty notes verbatim on the About this demo page', function () {

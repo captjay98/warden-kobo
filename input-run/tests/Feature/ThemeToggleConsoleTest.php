@@ -17,6 +17,6 @@ it('puts the theme script and the toggle on the judge console', function () {
 
     $html = (string) $this->actingAs($judge)->get('/console')->assertOk()->getContent();
 
-    expect($html)->toContain('<script src="/js/ir-theme.js"></script>')->toContain('data-ir-theme-toggle')->toContain('Theme: System')
+    expect($html)->toContain('<script src="/js/ir-theme.js"></script>')->toContain('data-ir-theme-toggle')->toContain('aria-label="Theme: system. Switch to light"')->toContain('title="Theme: system. Switch to light"')->not->toContain('>Theme:')
         ->and(strpos($html, '/js/ir-theme.js'))->toBeLessThan(strpos($html, '</head>'));
 });

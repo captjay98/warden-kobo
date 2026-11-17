@@ -6,7 +6,6 @@
             'vendor' => \App\Support\RoleLabel::inSentence('seller'),
             'driver' => \App\Support\RoleLabel::inSentence('carrier'),
         ];
-        $other = config('app.other_app_url', '#');
     @endphp
 
     {{-- Hero: one sentence, the three actions, and the real waybill ticket. --}}
@@ -138,9 +137,7 @@
             <div>
                 <h2 id="built-title" class="wb-m-h2">{{ __('landing.built.title') }}</h2>
                 <p>{{ __('landing.built.body') }}</p>
-                <p>{{ __('landing.built.other') }}</p>
             </div>
-            <a class="wb-m-built__link" href="{{ $other }}">{{ __('landing.built.link') }}<x-wk::icon name="arrow-right" /></a>
         </div>
     </section>
 @endsection

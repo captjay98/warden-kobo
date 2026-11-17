@@ -31,7 +31,7 @@ warden-kobo/
   input-run/              App 2 (standalone Laravel app, requires the package)
 ```
 
-Each app links to the other in its top bar.
+(Superseded 19 Nov 2026 by the owner: the apps are independent entries and do not link to or name each other.)
 
 ## Stack
 Laravel 12, PHP 8.4, PostgreSQL (row locks with `SELECT ... FOR UPDATE` are part of the

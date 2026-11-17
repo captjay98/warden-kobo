@@ -228,6 +228,14 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 17 Nov 16:03 UTC.** 1 commit, tasks ticked 174 of 181.
 - fix(console): no clipped lines at 1366x768, pills and primary action on the first screen, hash behind Show hash
 
+**[auto] 17 Nov 16:22 UTC.** 2 commits, tasks ticked 177 of 181 (+3).
+- fix: bin/dev runs 8 workers, plain Break It error, punchline scrolled into view, console flows below 1200px, per-app session cookies
+- docs(ui): delegated owner sign-off of the UI gates after a browser review; tick 10A.7, 11A.7, 12A.4
+
+**[auto] 17 Nov 16:46 UTC.** 2 commits, tasks ticked 179 of 181 (+2).
+- deploy: final redeploy of both apps with live re-checks; build excludes test and cache storage; tick 15.1
+- docs: delegated owner walkthrough in Orca's browser and a live Kiro MCP session on InputRun; tick 14.3
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:

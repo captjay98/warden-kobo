@@ -13,7 +13,6 @@ body { margin: 0; background: var(--wk-bg); color: var(--wk-ink); font-family: v
 .wb-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--wb-s3); padding: var(--wb-s3) var(--wb-s4); background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); }
 .wb-bar__brand { min-height: 44px; display: flex; align-items: center; gap: var(--wb-s2); font-family: var(--wk-font-display); font-weight: 700; font-size: var(--wb-t-lg); text-transform: uppercase; letter-spacing: .02em; color: var(--wk-ink); text-decoration: none; }
 .wb-bar__logo { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--wb-radius-sm); background: var(--wk-brand); color: var(--wk-ink); }
-.wb-bar__link { color: var(--wk-ink); font-size: var(--wb-t-sm); min-height: 44px; display: inline-flex; align-items: center; }
 .wb-main { flex: 1; padding: var(--wb-s4); display: grid; gap: var(--wb-s4); align-content: start; }
 
 h1, h2, h3 { font-family: var(--wk-font-display); text-transform: uppercase; letter-spacing: .01em; margin: 0; line-height: 1.1; }
@@ -120,8 +119,7 @@ p { margin: 0; }
 /* Judge console (design 12): a dispatch board. Near-black panels, lamps with labels, role view on a light sheet. */
 .wb-console-page { margin: 0; background: var(--wb-board); color: var(--wb-board-text); font-family: var(--wk-font-body); min-height: 100vh; display: flex; flex-direction: column; }
 .wb-console-page .wb-bar { background: var(--wb-board-2); border-bottom-color: var(--wb-board-line); }
-.wb-console-page .wb-bar__brand, .wb-console-page .wb-bar__link { color: var(--wb-board-text); }
-.wb-console-main { flex: 1; min-height: 0; padding: var(--wb-s3) var(--wb-s4); display: flex; }
+.wb-console-page .wb-bar__brand, .wb-console-page .wb-console-main { flex: 1; min-height: 0; padding: var(--wb-s3) var(--wb-s4); display: flex; }
 .wb-console-page .wb-footer { background: var(--wb-board-2); color: var(--wb-board-muted); border-top-color: var(--wb-board-line); }
 .wk-console { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--wb-s3); width: 100%; }
 .wk-console__grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 40fr 60fr; gap: var(--wb-s3); }
@@ -385,9 +383,6 @@ p { margin: 0; }
 .wb-m-built__in { display: grid; gap: var(--wb-s6); align-items: center; }
 .wb-m-built p { margin: 0 0 var(--wb-s3); max-width: 40em; color: var(--wb-board-text); }
 .wb-m-built .wb-m-h2 { margin-bottom: var(--wb-s3); }
-.wb-m-built__link { justify-self: start; min-height: var(--wb-tap); display: inline-flex; align-items: center; gap: var(--wb-s2); padding: 0 var(--wb-s5); background: var(--wk-brand); color: var(--wk-ink); border-radius: var(--wk-radius); font-weight: 700; text-decoration: none; transition: transform .12s; }
-.wb-m-built__link:hover { transform: translateY(-1px); }
-.wb-m-built__link:active { transform: translateY(1px); }
 .wb-m-footer { max-width: none; }
 
 /* the hero enters once on load; transform only, so contrast never changes mid-animation; the stamp lands */
@@ -398,8 +393,7 @@ p { margin: 0; }
 .wb-m-ticket__stamp { animation: wb-m-land .3s ease-in .7s both; }
 @media (prefers-reduced-motion: reduce) {
   .wb-m-enter, .wb-m-ticket__stamp { animation: none; }
-  .wb-m-card, .wb-site .wb-button, .wb-m-built__link { transition: none; }
-}
+  .wb-m-card, .wb-site .wb-button { transition: none; }
 
 @media (min-width: 768px) {
   .wb-m-wrap { padding: 0 var(--wb-s8); }

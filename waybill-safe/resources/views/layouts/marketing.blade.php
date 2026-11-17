@@ -20,7 +20,6 @@
             <nav class="wb-m-nav" aria-label="{{ __('landing.nav_label') }}">
                 <a class="wb-m-nav__anchor" href="#how">{{ __('landing.nav_how') }}</a>
                 <a class="wb-m-nav__anchor" href="#built">{{ __('landing.nav_built') }}</a>
-                <a href="{{ config('app.other_app_url', '#') }}">InputRun</a>
                 <a class="wb-m-nav__signin" href="{{ route('warden-kobo.member.signin') }}">{{ __('landing.sign_in') }}</a>
             </nav>
         </div>

@@ -23,7 +23,11 @@
     }
 
     function label(button, choice) {
-        button.textContent = button.getAttribute('data-label') + ': ' + button.getAttribute('data-' + choice);
+        // Icon-only button: the icon follows data-choice (CSS); the name and tooltip state the current setting and the next one.
+        var text = button.getAttribute('data-label-' + choice);
+        button.setAttribute('data-choice', choice);
+        button.setAttribute('aria-label', text);
+        button.setAttribute('title', text);
     }
 
     apply(stored());

@@ -20,7 +20,6 @@
             <span>InputRun</span>
         </a>
         <div class="ir-bar__tools">
-            <a class="ir-bar__link" href="{{ config('app.other_app_url', '#') }}">WaybillSafe</a>
             @include('partials.theme-toggle')
         </div>
     </header>

@@ -18,7 +18,6 @@
             <span class="wb-bar__logo"><x-wk::icon name="truck" /></span>
             <span>WaybillSafe</span>
         </a>
-        <a class="wb-bar__link" href="{{ config('app.other_app_url', '#') }}">InputRun</a>
     </header>
     <main id="main" class="wb-console-main">
         {{ $slot ?? '' }}

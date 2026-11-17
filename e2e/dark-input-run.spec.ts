@@ -83,26 +83,30 @@ test('the toggle cycles System, Light, Dark, is remembered across a reload, and 
     const context = await browser.newContext({ baseURL: `http://127.0.0.1:${apps['input-run'].port}`, colorScheme: 'dark', viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.goto('/');
-    const toggle = () => page.getByRole('button', { name: /^Theme:/ });
-    await expect(toggle()).toHaveText('Theme: System');
-    expect((await toggle().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const toggle = () => page.locator('[data-ir-theme-toggle]').first();
+    await expect(toggle()).toHaveAttribute('aria-label', 'Theme: system. Switch to light');
+    await expect(toggle()).toHaveAttribute('title', 'Theme: system. Switch to light');
+    const box = (await toggle().boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    await expect(toggle()).toHaveText('');
 
     await toggle().click();
-    await expect(toggle()).toHaveText('Theme: Light');
+    await expect(toggle()).toHaveAttribute('aria-label', 'Theme: light. Switch to dark');
     expect(await theme(page)).toBe('light');
     await page.reload();
     expect(await theme(page)).toBe('light');
-    await expect(toggle()).toHaveText('Theme: Light');
+    await expect(toggle()).toHaveAttribute('aria-label', 'Theme: light. Switch to dark');
     await page.goto('/sign-in');
     expect(await theme(page)).toBe('light');
 
     await toggle().click();
-    await expect(toggle()).toHaveText('Theme: Dark');
+    await expect(toggle()).toHaveAttribute('aria-label', 'Theme: dark. Switch to system');
     await page.reload();
     expect(await theme(page)).toBe('dark');
 
     await toggle().click();
-    await expect(toggle()).toHaveText('Theme: System');
+    await expect(toggle()).toHaveAttribute('aria-label', 'Theme: system. Switch to light');
     await page.reload();
     expect(await page.evaluate(() => localStorage.getItem('ir-theme'))).toBeNull();
     await context.close();

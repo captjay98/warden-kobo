@@ -8,8 +8,6 @@ use WardenKobo\Ui\IconLint;
 
 // M0 (docs/ui/screens.md, R19.1): the marketing landing page at `/`. Copy and links; the look, light and dark, is checked in e2e/marketing-input-run.spec.ts.
 
-beforeEach(fn () => config()->set('app.other_app_url', 'https://waybillsafe.example/'));
-
 $page = fn (): string => (string) test()->get('/')->assertOk()->getContent();
 $text = fn (string $html): string => trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5)) ?? '');
 
@@ -33,31 +31,65 @@ it('has Sign up as the one primary action and Sign in as the secondary one', fun
         ->and($html)->toMatch('/<a class="ir-button ir-button--secondary" href="[^"]*sign-in[^"]*">\s*Sign in\s*<\/a>/');
 });
 
-it('puts the two new things before the three steps: an AI that drafts but cannot pay, and the three guards that enforce it', function () use ($page, $text) {
+// M0 redesign (19 Nov 2026, owner review): the hero IS the product (the conversation and the exact-order approval card), then one
+// plain statement of the rule with its three guards as quiet text, then the farm-gate moment as one short sequence. Mostly type.
+it('opens with the conversation: the farmer\'s request, the agent\'s draft, and the exact-order approval card with its fingerprint', function () use ($page, $text) {
     $html = $page();
-    $words = $text($html);
+    $hero = substr($html, strpos($html, 'id="order"'), strpos($html, 'id="rule"') - strpos($html, 'id="order"'));
 
-    expect(strpos($html, 'id="new"'))->toBeLessThan(strpos($html, 'id="how"'))
+    expect($html)->toContain('<section id="order"')
+        ->and($hero)->toContain('ir-thread')->toContain('ir-bubble')->toContain('ir-approve')
+        ->and($text($hero))->toContain('I need 10 bags of layer feed')
+        ->and($text($hero))->toContain('Nothing is paid until you approve it')
+        ->and($text($hero))->toContain('Deal fingerprint')->toContain('3f9a 71c0 … 0b2e c21e')
+        ->and($text($hero))->toContain('₦187,000')->toContain('Approve this exact order')
+        ->and($text($hero))->toContain('Only the farmer can press this')
+        ->and($text($hero))->toContain('Sample Feed Mill Catalog')
+        ->and($text($html))->toContain('Sample Bank');
+});
+
+it('states the rule once in plain words, with the three guards as quiet text and not as cards', function () use ($page, $text) {
+    $html = $page();
+    $rule = substr($html, strpos($html, 'id="rule"'), strpos($html, 'id="gate"') - strpos($html, 'id="rule"'));
+    $words = $text($rule);
+
+    expect(strpos($html, 'id="order"'))->toBeLessThan(strpos($html, 'id="rule"'))
+        ->and(strpos($html, 'id="rule"'))->toBeLessThan(strpos($html, 'id="gate"'))
         ->and($words)->toContain('The AI drafts. It cannot pay.')
         ->and($words)->toContain('checked again at the moment money moves')
         ->and($words)->toContain('If the price, the mill or the account changed, nothing is paid')
         ->and($words)->toContain('The limit is enforced, not promised')
-        ->and($words)->toContain('write-time hook')
-        ->and($words)->toContain('architecture test')
-        ->and($words)->toContain('tool registry')
-        ->and($words)->toContain('Your AI can draft. Only you can approve. Only Warden can pay.');
+        ->and($words)->toContain('write-time hook')->toContain('architecture test')->toContain('tool registry')
+        ->and($words)->toContain('Your AI can draft. Only you can approve. Only Warden can pay.')
+        ->and($rule)->not->toContain('<article')->not->toContain('ir-card')->not->toContain('ir-m-card');
 });
 
-it('draws how an order works in three steps with the chat, the exact-order card with its fingerprint and the farm-gate count', function () use ($page, $text) {
+it('draws the farm-gate moment as one short sequence: count the bags, then give a code', function () use ($page, $text) {
     $html = $page();
-    $words = $text($html);
+    $gate = substr($html, strpos($html, 'id="gate"'), strpos($html, 'id="package"') - strpos($html, 'id="gate"'));
+    $words = $text($gate);
 
-    foreach (['Ask the agent', 'Approve the exact order', 'Count the bags, then give a code'] as $title) {
-        expect($words)->toContain($title);
-    }
-    expect($html)->toContain('ir-m-bubble')->and($html)->toContain('ir-m-order')->and($html)->toContain('ir-m-count')
-        ->and($words)->toContain('Deal fingerprint')
-        ->and($words)->toContain('₦187,000')->and($words)->toContain('₦177,000');
+    expect($words)->toContain('Count the bags, then give a code')->toContain('Release code')->toContain('Reject code')
+        ->and($words)->toContain('₦182,000')->toContain('₦5,000')->toContain('₦177,000')
+        ->and(substr_count($gate, '<li'))->toBe(2)
+        ->and($gate)->toContain('<ol');
+});
+
+it('does not share the section structure of the other app\'s landing page: different ids, no card grid, no step grid', function () use ($page) {
+    $ids = function (string $html): array {
+        preg_match_all('/<section[^>]*\bid="([^"]+)"/', $html, $m);
+
+        return $m[1];
+    };
+    $html = $page();
+    $mine = $ids($html);
+    $theirs = $ids((string) file_get_contents(base_path('../waybill-safe/resources/views/home.blade.php')));
+
+    expect($mine)->toBe(['order', 'rule', 'gate', 'package'])
+        ->and($theirs)->not->toBe([])
+        ->and(array_values(array_intersect($mine, $theirs)))->toBe([])
+        ->and($html)->not->toContain('ir-m-steps')->not->toContain('ir-m-two')->not->toContain('ir-m-card')->not->toContain('<article')
+        ->and(substr_count($html, 'ir-m-num'))->toBe(0);
 });
 
 it('labels the catalog wherever prices or suppliers appear, and names no real bank or company', function () use ($page, $text) {
@@ -78,12 +110,14 @@ it('names roles from config/roles.php', function () use ($page, $text) {
         ->and(RoleLabel::inSentence('carrier'))->toBe('haulage truck driver');
 });
 
-it('has the Built on Warden + Kobo band linking to the other app, and the other app only there and in the top bar', function () use ($page, $text) {
+it('has an unlinked Built on Warden + Kobo line that names no other app', function () use ($page, $text) {
     $html = $page();
+    $band = substr($html, strpos($html, 'id="package"'));
+    $band = substr($band, 0, strpos($band, '</section>'));
 
-    expect($text($html))->toContain('Built on Warden + Kobo')->and($text($html))->toContain('one skeleton')
-        ->and($html)->toContain('id="built"')
-        ->and(substr_count($html, 'href="https://waybillsafe.example/"'))->toBe(2);
+    expect($text($band))->toContain('Built on Warden + Kobo')->toContain('open-source package')
+        ->and($band)->not->toContain('<a ')
+        ->and($html)->not->toMatch('/WaybillSafe|waybill-safe|waybillsafe/i');
 });
 
 it('keeps one footer line with About this demo and the theme toggle', function () use ($page) {
@@ -96,7 +130,7 @@ it('keeps one footer line with About this demo and the theme toggle', function (
 it('makes no third-party request: no external src, link, script, font or image, and no emoji', function () use ($page) {
     $html = $page();
     preg_match_all('/(?:src|href|action)="(https?:)?\/\/([^"\/]+)/', $html, $m);
-    $own = [parse_url(url('/'), PHP_URL_HOST), 'waybillsafe.example'];
+    $own = [parse_url(url('/'), PHP_URL_HOST)];
     $hosts = array_values(array_unique(array_filter($m[2], fn (string $h): bool => ! in_array($h, $own, true))));
 
     expect($hosts)->toBe([])
@@ -110,7 +144,7 @@ it('draws status with a word and an icon, not colour alone, and keeps every icon
     $sprite = (string) file_get_contents(resource_path('views/partials/icons.blade.php'));
 
     expect(IconLint::missing([resource_path('views')], $sprite))->toBe([])
-        ->and($html)->toContain('wk-chip')->and($html)->toContain('ir-m-can')->and($html)->toContain('ir-m-cannot');
+        ->and($html)->toContain('wk-chip');
 });
 
 it('shows no raw translation key', function () use ($page) {

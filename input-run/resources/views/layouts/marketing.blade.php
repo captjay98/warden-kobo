@@ -19,9 +19,8 @@
                 <span>InputRun</span>
             </a>
             <nav class="ir-m-nav" aria-label="{{ __('landing.nav_label') }}">
-                <a class="ir-m-nav__anchor" href="#how">{{ __('landing.nav_how') }}</a>
-                <a class="ir-m-nav__anchor" href="#built">{{ __('landing.nav_built') }}</a>
-                <a href="{{ config('app.other_app_url', '#') }}">WaybillSafe</a>
+                <a class="ir-m-nav__anchor" href="#rule">{{ __('landing.nav_rule') }}</a>
+                <a class="ir-m-nav__anchor" href="#gate">{{ __('landing.nav_gate') }}</a>
                 <a class="ir-m-nav__signin" href="{{ route('warden-kobo.member.signin') }}">{{ __('landing.sign_in') }}</a>
                 @include('partials.theme-toggle')
             </nav>

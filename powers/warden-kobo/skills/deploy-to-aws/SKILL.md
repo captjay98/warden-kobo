@@ -37,7 +37,7 @@ Use `bin/deploy --app waybill-safe|input-run|all --with bref|osls --region us-ea
 
 ## First deploy: two passes
 
-The public address is the CloudFront one, known only after the first deploy, and `APP_URL` cannot reference its own distribution (a circular reference). `bin/deploy` therefore: creates missing secrets; builds; deploys with `appUrl=https://pending.invalid`; reads the `CdnDomain` stack output; deploys again with `appUrl=https://<domain>` (this also sets the files bucket CORS origin and `MCP_SELF_URL`); syncs `public/` to the assets bucket; runs `migrate --force`, `warden:live` (InputRun also `inputrun:live`) and `warden:staff` on the console function. When both apps exist a last pass gives each top bar the other's address. Every step is safe to repeat.
+The public address is the CloudFront one, known only after the first deploy, and `APP_URL` cannot reference its own distribution (a circular reference). `bin/deploy` therefore: creates missing secrets; builds; deploys with `appUrl=https://pending.invalid`; reads the `CdnDomain` stack output; deploys again with `appUrl=https://<domain>` (this also sets the files bucket CORS origin and `MCP_SELF_URL`); syncs `public/` to the assets bucket; runs `migrate --force`, `warden:live` (InputRun also `inputrun:live`) and `warden:staff` on the console function. The apps are independent entries: no pass links one to the other. Every step is safe to repeat.
 
 Timing seen: the first pass takes 20 to 25 minutes (the CloudFront distribution; the spike took 5), later deploys about 2 to 3 minutes each. The web function's first request after a deploy is slow (cold start about 1.5 s init plus the config cache).
 

@@ -81,8 +81,6 @@ return [
 
     'built' => [
         'title' => 'Built on Warden + Kobo',
-        'body' => 'WaybillSafe and InputRun are two apps on one skeleton. Kobo keeps the ledger in whole kobo. Warden approves only the exact deal that was agreed. One deal state machine decides every payout.',
-        'other' => 'InputRun is the other app: an AI buys farm inputs for a farmer and cannot pay for them.',
-        'link' => 'Open InputRun',
+        'body' => 'WaybillSafe is built on Warden + Kobo, an open-source package. Kobo keeps the ledger in whole kobo. Warden approves only the exact deal that was agreed. One deal state machine decides every payout.',
     ],
 ];

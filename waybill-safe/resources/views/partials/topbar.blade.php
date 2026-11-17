@@ -3,7 +3,6 @@
         <span class="wb-bar__logo"><x-wk::icon name="truck" /></span>
         <span>WaybillSafe</span>
     </a>
-    <a class="wb-bar__link" href="{{ config('app.other_app_url', '#') }}">InputRun</a>
 </header>
 @php($member = auth()->user() instanceof \WardenKobo\Auth\WkUser && auth()->user()->kind === 'member' ? auth()->user() : null)
 @if ($member !== null)

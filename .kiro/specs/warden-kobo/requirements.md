@@ -52,7 +52,7 @@ Stack: current stable Laravel, PHP and Livewire (versions pinned at scaffold tim
 
 1.1 The repo SHALL contain `.kiro/`, `LICENSE` (MIT), `README.md`, `packages/warden-kobo/`, `waybill-safe/` and `input-run/` at its root.
 1.2 `waybill-safe/` and `input-run/` SHALL each be a standalone Laravel app that installs the package through a Composer path repository, and neither SHALL import code from the other.
-1.3 Each app's top bar SHALL link to the other app.
+1.3 ~~Each app's top bar SHALL link to the other app.~~ Superseded 19 Nov 2026 (owner decision): each app is an independent entry and SHALL NOT link to, or name, the other app in any layout, landing page or copy. An unlinked line that it is built on the open-source Warden + Kobo package is allowed.
 1.4 The README SHALL describe the architecture and include the honesty notes in R17.
 1.5 All project code (everything except framework and vendored third-party code) SHALL be authored after 30 Oct 2026.
 
@@ -609,3 +609,11 @@ Nothing below renumbers an existing requirement. Criteria that are replaced keep
 | Design 16.8 open questions 2, 3 and 5 | closed | R28.1, R28.3 and R28.4, R27.3 |
 | Design 20.14 questions 1, 4, 7 and 8 | decided 17 Nov 2026 | R23.9, R28.7 and R26.7, R29 (re-included), tasks 16A.1 |
 | R29 member's own AI (first marked deferred, after submission) | re-included in the first release by the owner on 17 Nov 2026 | R29, design 20.12, tasks 19.1 and 19.2 |
+
+## Change record (19 Nov 2026): independent entries, InputRun landing, theme button
+
+| existing criterion | status | where it now lives |
+|---|---|---|
+| R1.3 each top bar links to the other app | superseded by the owner: no link and no mention of the other app anywhere (layouts, landing band, copy, mocks, deploy parameters) | R1.3 text; `docs/spec-issues.md` 19 Nov 2026 |
+| R26 landing page M0 for InputRun (same shape as WaybillSafe's) | amended: InputRun's M0 is redesigned (conversation hero, the rule, the farm gate, one package line; no card or step grids) | `docs/ui/screens.md` M0, `docs/ui/mocks/input-run.html` |
+| InputRun theme control as a text button | amended: icon-only button, 44 x 44, stateful accessible name and tooltip | `docs/ui/screens.md` dark-mode note |

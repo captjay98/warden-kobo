@@ -47,8 +47,24 @@ export async function checkScreen(page: Page, app: string, screen: string, width
             const box = label ? label.getBoundingClientRect() : r;
             if (!inline && (box.height < 44 || box.width < 44)) small.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''} "${(el.textContent ?? '').trim().slice(0, 24)}" ${Math.round(box.width)}x${Math.round(box.height)}`);
         });
-        return { overflow, small, clipped };
+        // A header (app bar, landing bar) must sit on one row and show every control whole: nothing wraps, nothing is cut off.
+        const header: string[] = [];
+        document.querySelectorAll<HTMLElement>('header').forEach((h) => {
+            const hr = h.getBoundingClientRect();
+            if (hr.width === 0) return;
+            const mids: number[] = [];
+            h.querySelectorAll<HTMLElement>('a, button').forEach((c) => {
+                const r = c.getBoundingClientRect();
+                if (r.width === 0 || getComputedStyle(c).display === 'none') return;
+                mids.push((r.top + r.bottom) / 2);
+                if (r.right > window.innerWidth + 0.5 || r.left < -0.5) header.push(`"${(c.getAttribute('aria-label') ?? c.textContent ?? '').trim().slice(0, 24)}" is cut off by the viewport`);
+            });
+            if (mids.length > 0 && Math.max(...mids) - Math.min(...mids) > 20) header.push('the header wraps onto more than one row');
+            if (hr.height > 80) header.push(`the header is ${Math.round(hr.height)}px tall (more than one row)`);
+        });
+        return { overflow, small, clipped, header };
     });
+    for (const s of layout.header) found.push({ screen, width, kind: 'header', detail: s });
     if (layout.overflow > 0) found.push({ screen, width, kind: 'overflow', detail: `${layout.overflow}px of horizontal scroll` });
     for (const s of layout.small) found.push({ screen, width, kind: 'target', detail: s });
     for (const s of layout.clipped) found.push({ screen, width, kind: 'clipped', detail: s });

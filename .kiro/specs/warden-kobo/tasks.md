@@ -211,7 +211,7 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
 - [x] 12.1 Console page in each app: grid layout, role switcher (app labels), ledger tape, Warden inspector, deal state with deadlines, `wire:poll.2s`. (R16.2, R16.3)
 - [x] 12.2 SMS inbox drawer, Time Machine drawer (+24h/+48h/+72h), currency toggle label. (R16.4, R16.5, R16.7) The drawer bar's MCP entries (Connect your own AI, AI activity) are added by 12A.5 and 12A.6.
 - [x] 12.3 Responsive layout: single column below 768px, 44px tap targets; Playwright checks at 1366×768 (no main scroll) and 360px (no horizontal overflow, all role actions reachable) for the login and every role view. Add Playwright to CI. (R16.2, R16.12) The per-screen 360px checks for UI screens live in 10A.7, 11A.7 and 12A.4; this task keeps the login and console-layout checks.
-- [x] 12.4 Top-bar link to the other app in each app. (R1.3)
+- [x] 12.4 ~~Top-bar link to the other app in each app. (R1.3)~~ Superseded 19 Nov 2026 by the owner: the apps do not link to or name each other; tests assert there is no such link.
 - [x] 12.5 Honesty notes in a shared footer partial and README (all four notes, verbatim). (R17.1–R17.4, R1.4)
 
 ## 13. Break It (§9)

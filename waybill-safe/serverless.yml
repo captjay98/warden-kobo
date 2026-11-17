@@ -30,7 +30,6 @@ provider:
         # The public address is the CloudFront one, known only after the first deploy (bin/deploy does the second pass).
         APP_URL: ${param:appUrl}
         MCP_SELF_URL: ${param:appUrl}
-        OTHER_APP_URL: ${param:otherAppUrl}
         JUDGE_ACCESS_UNTIL: ${param:judgeUntil}
         JUDGE_MAX_ACCOUNTS: '40'
         # Logs go to CloudWatch through stderr.
@@ -142,7 +141,6 @@ params:
     default:
         # First pass: a placeholder, replaced on the second pass with https://<distribution>.cloudfront.net
         appUrl: https://pending.invalid
-        otherAppUrl: '#'
         judgeUntil: '2027-01-30T00:00:00Z'
         # The Aurora cluster endpoint; bin/deploy passes it with --param="dbHost=...".
         dbHost: ''

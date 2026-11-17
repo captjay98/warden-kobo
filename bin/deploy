@@ -13,7 +13,7 @@ declare(strict_types=1);
  *   bin/deploy --budgets <email> [--profile name]   creates the two AWS Budgets (Bedrock USD 10, account USD 25) if missing;
  *                                        also works together with --app: the budgets are checked after a real deploy
  *
- * Options: --skip-assets  --skip-migrate  --other-url <url>  --help
+ * Options: --skip-assets  --skip-migrate  --help
  *
  * What a real deploy does, per app:
  *   1. creates every secret serverless.yml reads with `bref-ssm:` that is missing (APP_KEY, JUDGE_ACCESS_CODE, DB_PASSWORD and
@@ -33,7 +33,7 @@ $apps = [
     'input-run' => ['commands' => ['migrate --force', 'warden:live', 'inputrun:live', 'warden:staff']],
 ];
 
-$o = getopt('', ['app:', 'stage:', 'with:', 'region:', 'profile:', 'db-host:', 'other-url:', 'budgets:', 'render', 'secrets-only', 'skip-assets', 'skip-migrate', 'help']);
+$o = getopt('', ['app:', 'stage:', 'with:', 'region:', 'profile:', 'db-host:', 'budgets:', 'render', 'secrets-only', 'skip-assets', 'skip-migrate', 'help']);
 if ($o === false || isset($o['help']) || (! isset($o['app']) && ! isset($o['budgets']))) {
     fwrite(STDERR, <<<'USAGE'
 Usage:
@@ -41,7 +41,7 @@ Usage:
   bin/deploy --app all --render         render CloudFormation locally and lint it (no AWS call)
   bin/deploy --app all --secrets-only   create and print the secrets, then stop
   bin/deploy --budgets <email>          create the two AWS Budgets if missing (add --app to do it after a deploy)
-Options: --skip-assets  --skip-migrate  --other-url <url>  --help
+Options: --skip-assets  --skip-migrate  --help
 USAGE
     ."\n");
     exit(isset($o['help']) ? 0 : 64);
@@ -185,7 +185,6 @@ $dbHost = (string) ($o['db-host'] ?? '');
 if ($dbHost === '' && ! isset($o['secrets-only'])) {
     fail('Pass --db-host <Aurora endpoint> (the cluster of design 16.2).');
 }
-$used = [];
 foreach ($selected as $app) {
     $config = Symfony\Component\Yaml\Yaml::parseFile("{$root}/{$app}/serverless.yml");
     $stack = "warden-kobo-{$app}-{$stage}";
@@ -225,11 +224,7 @@ foreach ($selected as $app) {
     $dir = "{$root}/.build/{$app}";
 
     // 3. deploy: one pass when the address is known, two on the first run
-    $other = $app === 'waybill-safe' ? 'input-run' : 'waybill-safe';
-    $otherOut = stackOutputs("warden-kobo-{$other}-{$stage}", $region, $awsEnv, $root);
-    $otherUrl = (string) ($o['other-url'] ?? ($otherOut['CdnDomain'] ?? false ? 'https://'.$otherOut['CdnDomain'] : '#'));
-    $used[$app] = $otherUrl;
-    $params = ['dbHost' => $dbHost, 'otherAppUrl' => $otherUrl];
+    $params = ['dbHost' => $dbHost];
     $outputs = stackOutputs($stack, $region, $awsEnv, $root);
     if ($outputs === null || ! isset($outputs['CdnDomain'])) {
         say("== {$app}: first deploy, pass 1 (creates the distribution)");
@@ -262,18 +257,6 @@ foreach ($selected as $app) {
     say("== {$app} is up: {$appUrl}");
 }
 
-// 6. when both apps are deployed, each top bar links to the other
-if (count($selected) === 2 && ! isset($o['secrets-only'])) {
-    foreach ($selected as $app) {
-        $other = $app === 'waybill-safe' ? 'input-run' : 'waybill-safe';
-        $otherOut = stackOutputs("warden-kobo-{$other}-{$stage}", $region, $awsEnv, $root);
-        if (($used[$app] ?? '#') === '#' && isset($otherOut['CdnDomain'])) {
-            $mine = stackOutputs("warden-kobo-{$app}-{$stage}", $region, $awsEnv, $root) ?? [];
-            say("== {$app}: one more pass so the top bar links to {$other}");
-            run($tool->deploy($stage, ['dbHost' => $dbHost, 'otherAppUrl' => 'https://'.$otherOut['CdnDomain'], 'appUrl' => 'https://'.($mine['CdnDomain'] ?? '')]), "{$root}/.build/{$app}", $awsEnv);
-        }
-    }
-}
 if (isset($o['budgets']) && ! isset($o['secrets-only'])) {
     ensureBudgets((string) $o['budgets'], $root, $awsEnv);
 }

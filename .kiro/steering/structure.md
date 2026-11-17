@@ -19,7 +19,7 @@ Where code goes:
 
 - Ledger, gate, state machine, clock, codes, sweeper, MCP kit, shared UI components: the package.
 - Roles config, fee bps, payout resolver, conditions, screens, app-specific MCP servers and tools, lang files: the app.
-- Each app installs the package through a Composer path repository. Neither app imports the other. Each links to the other only in its top bar.
+- Each app installs the package through a Composer path repository. Neither app imports the other, links to the other, or names the other (owner decision 19 Nov 2026: they are independent entries). A short unlinked line that an app is built on the open-source Warden + Kobo package is fine.
 
 ## Accounts, parties, invites, inbox (R21-R27)
 

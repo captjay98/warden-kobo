@@ -32,10 +32,11 @@ test('the actions are reachable by keyboard, skip link first', async ({ page }) 
     await expect(page).toHaveURL(/sign-up/);
 });
 
-test('the two new things come before how a deal works, and the band links out', async ({ page }) => {
+test('the two new things come before how a deal works, and the band names no other app and links nowhere', async ({ page }) => {
     await page.goto('/');
     const order = await page.evaluate(() => ['new', 'how', 'built'].map((id) => document.getElementById(id)!.getBoundingClientRect().top));
     expect(order[0]).toBeLessThan(order[1]);
     expect(order[1]).toBeLessThan(order[2]);
-    await expect(page.locator('#built').getByRole('link', { name: 'Open InputRun' })).toBeVisible();
+    await expect(page.locator('#built').getByRole('link')).toHaveCount(0);
+    await expect(page.locator('a', { hasText: 'InputRun' })).toHaveCount(0);
 });

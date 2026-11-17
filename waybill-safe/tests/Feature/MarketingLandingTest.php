@@ -8,8 +8,6 @@ use WardenKobo\Ui\IconLint;
 
 // M0 (docs/ui/screens.md, R19.1): the marketing landing page at `/`. Copy and links; the look is checked in e2e/marketing-waybill-safe.spec.ts.
 
-beforeEach(fn () => config()->set('app.other_app_url', 'https://inputrun.example/'));
-
 $page = fn (): string => (string) test()->get('/')->assertOk()->getContent();
 $text = fn (string $html): string => trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5)) ?? '');
 
@@ -70,12 +68,15 @@ it('names roles from config/roles.php and never names a chat app', function () u
         ->and(RoleLabel::inSentence('carrier'))->toBe('motor park driver');
 });
 
-it('has the Built on Warden + Kobo band linking to the other app, and the other app only there and in the top bar', function () use ($page, $text) {
+it('has an unlinked Built on Warden + Kobo band that names no other app', function () use ($page, $text) {
     $html = $page();
+    $band = substr($html, strpos($html, 'id="built"'));
+    $band = substr($band, 0, strpos($band, '</section>'));
 
-    expect($text($html))->toContain('Built on Warden + Kobo')->and($text($html))->toContain('one skeleton')
+    expect($text($html))->toContain('Built on Warden + Kobo')->and($text($band))->toContain('open-source package')
         ->and($html)->toContain('id="built"')
-        ->and(substr_count($html, 'href="https://inputrun.example/"'))->toBe(2);
+        ->and($band)->not->toContain('<a ')
+        ->and($html)->not->toMatch('/InputRun/i');
 });
 
 it('keeps one footer line with About this demo', function () use ($page) {
@@ -87,7 +88,7 @@ it('keeps one footer line with About this demo', function () use ($page) {
 it('makes no third-party request: no external src, link, script, font or image, and no emoji', function () use ($page) {
     $html = $page();
     preg_match_all('/(?:src|href|action)="(https?:)?\/\/([^"\/]+)/', $html, $m);
-    $own = [parse_url(url('/'), PHP_URL_HOST), 'inputrun.example'];
+    $own = [parse_url(url('/'), PHP_URL_HOST)];
     $hosts = array_values(array_unique(array_filter($m[2], fn (string $h): bool => ! in_array($h, $own, true))));
 
     expect($hosts)->toBe([])
