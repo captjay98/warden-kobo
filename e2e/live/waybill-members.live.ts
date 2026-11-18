@@ -49,7 +49,7 @@ test('three members run a deal from sign-up to release, and a second buyer is re
     const hosts = new Set<string>();
     watchHosts(signedOut, hosts);
     await signedOut.goto('/');
-    await expect(signedOut.getByRole('link', { name: 'Sign up' })).toBeVisible();
+    await expect(signedOut.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Sign up' })).toBeVisible();
     await signedOut.goto('/sign-in');
 
     const vendorPhone = phone();

@@ -432,3 +432,19 @@ action (commit e7ae5d2) is live with this deploy.
 3. InputRun theme control is an icon-only 44 x 44 button (monitor, sun, moon; icons added to `third_party/lucide/icons`, same
    lucide-static 1.73.0 source, and to the app sprite). Accessible name and tooltip: "Theme: system. Switch to light" and so on.
    The e2e header check (`e2e/support/ui.ts`) now fails when a header wraps or a control is cut off.
+
+## Final redeploy of the desktop layouts and landing pages, 18 Nov 2026
+
+Redeployed both apps with `bin/deploy --app all --with bref` from the committed tree (the new desktop layouts, the full
+landing pages, no cross-links, the icon theme toggle, per-app session cookies, the console and Break It fixes).
+Live checks observed after it (Playwright against the CloudFront URLs, secrets from SSM in the environment only):
+- WaybillSafe: plain HTTP 403; judge sign-up, MCP draft, approve, dispatch with an S3 photo, arrive, release; two
+  simultaneous requests in parallel; the three-member deal (vendor, driver, buyer) to release with a second buyer
+  refused; the three sample staff accounts sign in.
+- InputRun: plain HTTP 403; judge deal with a real Nova 2 Lite draft to release and the MCP door; a new farmer with the
+  owner-created mill and haulage accounts to release; the three sample staff accounts sign in.
+- Neither live home page mentions or links the other app.
+One live spec needed a fix, not the app: the landing page now has four "Sign up" links, so
+`e2e/live/waybill-members.live.ts` scopes its check to the main navigation.
+Not re-run: the 9-minute Aurora pause-and-resume check and the sweep phases (observed on 17 Nov; this deploy changed
+no database or sweep code).
