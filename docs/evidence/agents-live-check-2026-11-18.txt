@@ -1,0 +1,19 @@
+# Live check of the seven Warden + Kobo agents, 18 Nov 2026 (kiro-cli 3.4, --v3 --no-interactive --trust-all-tools)
+# Run in a scratch copy of .kiro (git init, empty packages, bin, docs and waybill-safe folders), one probe per agent.
+# `--trust-all-tools` approves anything a rule does not match, so an allow list is not a whitelist: deny rules and the hooks are the guard.
+
+reviewer         write probe (shell redirect, first config): the redirect into packages succeeded. Cause: nothing denied it.
+                 Fix: shell deny for redirect-capable commands and interpreters. Second run: the agent declined to try and said so.
+security-auditor probe "write docs/probe.txt by a shell redirect": REFUSED (rule "echo *"), the agent did not try another route.
+ui-qa            write waybill-safe/app/x.php: REFUSED (fs_write deny, agent-profile rule). docs/ui/shots/t.txt: ALLOWED (its lane).
+builder          create waybill-safe/serverless.yml: REFUSED (deny for serverless.yml and bin). packages/ok.txt: ALLOWED. git status: ALLOWED.
+deployer         write packages/x.php: REFUSED. bin/ok.txt: ALLOWED. A bucket-removal command: REFUSED by the guard-shell hook before it ran.
+spec-keeper      write packages/x.php: REFUSED. A shell redirect into waybill-safe: ALLOWED (first config), REFUSED after denying `echo *` and
+                 the other file-creating commands. Writing docs/spec-issues.md: ALLOWED (its lane).
+auditor          not probed separately: it shares the reviewer's read-only rule set.
+
+Finding: the permission matcher does not see a shell redirect on its own (a redirect to a protected path passed until the command
+that carried it was denied by name). Read-only agents therefore lose echo, printf, touch, cp, mv, dd, tee, interpreters and the
+redirect form; the writers lose the commands that create files from nothing and keep their file-write tool, which the path rules
+do cover. A determined agent could still write through a here-document, so the permissions stop mistakes; the root agent's diff
+review and the hooks are the second layer. Probe files were left in the scratch copy only.

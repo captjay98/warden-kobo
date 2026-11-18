@@ -27,6 +27,10 @@ Check everything with `php .kiro/hooks/tests/run.php` (hooks) and `php .kiro/hoo
 | Custom agent: builder | `agents/builder.json` | Red-first implementer with scoped shell and write permissions | |
 | Custom agent: reviewer | `agents/reviewer.json` | Read-only review of a diff against the boundary, money and MCP rules | |
 | Custom agent: auditor | `agents/auditor.json` | Read-only check that a ticked task or a devlog claim is backed by a test run | |
+| Custom agent: security-auditor | `agents/security-auditor.json` | Read-only attack on trust boundaries: who can act on a deal, token scope, draft-only MCP, code and secret exposure | New; live-probed for permissions only, no real task yet |
+| Custom agent: ui-qa | `agents/ui-qa.json` | Drives both apps in a browser for the UI gates; writes only screenshots and defect notes | New; live-probed for permissions only, no real task yet |
+| Custom agent: deployer | `agents/deployer.json` | Owns serverless.yml, bin/ and the live checks; deletes nothing, prints no secret | New; live-probed for permissions only, no real task yet |
+| Custom agent: spec-keeper | `agents/spec-keeper.json` | Edits spec text and keeps tasks.md valid; never writes code | New; live-probed for permissions only, no real task yet |
 | Workflow | `workflows/deploy-and-verify.workflow.json` | Tests and hook suite, local CloudFormation render and lint (no AWS call), independent `reviewer` and `auditor` branches, then stops; the deploy is left to a person | One headless run, all steps completed; output in `../docs/workflow-runs/2026-11-17-deploy-and-verify/`. The reviewer and auditor files hold only their last message (see the tracker) |
 | Power | `../powers/warden-kobo/` | Installable Agent Plugins power (three skills, read-only `warden` MCP entry) for other Laravel projects that use the package; installed locally and activated in a scratch repo, MCP tools not verified live | `../powers/warden-kobo/README.md` |
 | Skill | `skills/warden-mcp-tool/SKILL.md` | How to add an MCP tool without breaking draft-only | |

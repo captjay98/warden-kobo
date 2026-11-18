@@ -1,6 +1,6 @@
 {
   "name": "deploy-and-verify",
-  "description": "Verify Warden + Kobo before a deploy: hook suite and tests, local CloudFormation render and lint (no AWS call), two independent read-only reviews, then stop. The real deploy is never run here; it is a human-approved step.",
+  "description": "Verify Warden + Kobo before a deploy: hook suite and tests, local CloudFormation render and lint (no AWS call), two independent read-only reviews, then stop. The real deploy is never run here; it is a human-approved step. Gates run under auditor, the CloudFormation render under deployer, and three independent read-only reviews (reviewer, auditor, security-auditor) run side by side. The real deploy stays a human-approved step.",
   "inputs": {
     "run_id": "string, folder name under docs/workflow-runs/, for example 2026-11-17-deploy-and-verify",
     "db_prefix": "string, prefix of the throwaway PostgreSQL databases, for example wk_s20w; the databases <prefix>_pkg, <prefix>_ws and <prefix>_ir must already exist"
@@ -9,13 +9,13 @@
     {
       "type": "step",
       "id": "gates",
-      "agent": "builder",
+      "agent": "auditor",
       "prompt": "You are the test gate of the deploy-and-verify workflow for the repo in the current workspace. You only run checks and write one evidence file. Do not edit source, tests, hooks, agents, specs or settings. Do not commit. Do not run bin/deploy here. Do not read .env files, and never print a secret, token or password.\n\nDatabases: use ONLY the databases {{db_prefix}}_pkg (package), {{db_prefix}}_ws (waybill-safe) and {{db_prefix}}_ir (input-run), on 127.0.0.1:5432. Never use any database whose name starts with wk_dev. Pass the database on every command line as an environment prefix, for example `DB_DATABASE={{db_prefix}}_pkg composer test`.\n\nRun, in this order, from the repo root unless a directory is given, and record the exact command and the exact pass, fail and skip counts from each run's own summary line:\n1. `php .kiro/hooks/tests/run.php`\n2. in packages/warden-kobo: `DB_DATABASE={{db_prefix}}_pkg composer test`\n3. in waybill-safe: `DB_DATABASE={{db_prefix}}_ws composer test`\n4. in input-run: `DB_DATABASE={{db_prefix}}_ir composer test`\nIf a command fails, do not fix anything: record the failing tests by name and the first error line, then continue with the remaining commands.\n\nWrite docs/workflow-runs/{{run_id}}/01-gates.md with a table (command, database used, passed, failed, skipped, exit code) and, for every failure, its name and first error line. Make the final response a short statement: GATES PASS or GATES FAIL, then the table. Finish with send_message severity success once the file is written, even when GATES FAIL (the failure is the result, not a workflow error)."
     },
     {
       "type": "step",
       "id": "render",
-      "agent": "builder",
+      "agent": "deployer",
       "prompt": "You are the CloudFormation gate of the deploy-and-verify workflow. This step makes NO AWS change and no AWS call. Run exactly `php bin/deploy --app all --render` from the repo root, and no other bin/deploy form: never run bin/deploy without --render, never pass --db-host, --profile, --secrets-only or --budgets, and never run aws, osls deploy, serverless deploy or bref deploy. Set DB_DATABASE={{db_prefix}}_ws in the environment of the command (never a database starting with wk_dev). Do not edit source files; do not commit; do not read .env files; never print a secret.\n\nRecord the exit code, the resource-type counts and package-zip size printed for each app, and the exact lint line for each app (`Lint of the rendered template: clean.` or the problem list). Write docs/workflow-runs/{{run_id}}/02-render.md with those facts only (no absolute temp paths needed). Make the final response: RENDER CLEAN or RENDER PROBLEMS, then the per-app facts. Finish with send_message severity success once the file is written."
     },
     {
@@ -34,6 +34,12 @@
           "id": "audit-ticks",
           "agent": "auditor",
           "prompt": "Audit whether the ticked deploy-and-verify tasks in .kiro/specs/warden-kobo/tasks.md are backed by test runs: 10.6b, 10.6c, 10.6d, 10.6e, 10.6f, 10.6g, 10.6, 10B.7 and 11.7 (read each task's text). For each, find the implementation and the test files that cover it, and check that those tests exist and are not stubs or todo. The test run of this workflow was done by an earlier step; its evidence is the file docs/workflow-runs/{{run_id}}/01-gates.md (read it, and use its exact counts; do not re-run composer test, because the databases are set per command by that step). You may run only the read-only commands your permissions allow, plus `php .kiro/hooks/tests/run.php`. You are independent: you have not seen the reviewer's output and must not ask for it. Report one line per task: DONE, NOT DONE or UNVERIFIED with the evidence (file and counts). Tasks that need a live AWS check (10.6, 10B.7, 11.7) are DONE only if the repo holds recorded evidence of that check (read the README, docs/devlog.md or docs/spec-issues.md); otherwise UNVERIFIED, and say so plainly. End with the list that may stay ticked and the list that must be unticked. Do not edit any file."
+        },
+        {
+          "type": "step",
+          "id": "security-pass",
+          "agent": "security-auditor",
+          "prompt": "Audit the trust boundaries of this repo as your role describes (party gate, approval, tokens, MCP draft-only, codes and secrets, tenancy, composer audit, and the live stack configuration read-only). Do not read any secret value. Put the whole report in your final message and end with your verdict line."
         }
       ]
     },
