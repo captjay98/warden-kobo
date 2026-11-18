@@ -60,4 +60,4 @@ cat .kiro/hooks/logs/blocks.jsonl      # real refused writes
 
 ## Landing redesign, outside Kiro (S25)
 
-Landing page design drafted by the agy CLI, Gemini 4 Hydrogen (medium), outside Kiro, on the owner's instruction; Kiro agents reconciled tests, truthfulness and layout; the diff is in commit <to be filled by the owner or root agent>.
+Landing page design drafted by the agy CLI, Gemini 4 Hydrogen (medium), outside Kiro, on the owner's instruction; Kiro agents reconciled tests, truthfulness and layout; the diff is in commit 92685d8.
