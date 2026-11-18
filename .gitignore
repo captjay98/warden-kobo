@@ -30,3 +30,13 @@ blob-report/
 
 # owner secrets (judge access codes, staff logins); never committed
 /.secrets/
+
+# other agents' scratch work and browser-tool output (never part of the entry)
+/.agents/
+/.playwright-mcp/
+
+# internal planning, not part of the public repo
+/docs/next-apps-plan.md
+
+# machine state that the devlog hook rewrites on every commit (the evidence is docs/devlog.md)
+.kiro/hooks/logs/devlog.state

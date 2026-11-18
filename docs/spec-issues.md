@@ -243,7 +243,7 @@ The Chromium headless shell was missing from this machine's cache (the earlier d
 
 ## 10.6a spike
 
-Run on 16 Nov 2026, account 000000000000, us-east-1, minimum-cost setup (Lambda, Function URL, CloudFront, one CloudFront Function; no VPC, no database, no S3 assets bucket, no queue). Deployed with Bref Cloud (`bref deploy`, team `jay`, osls 3.81.0), a throwaway Laravel 13.42.0 app with Livewire 4.4.8, laravel/mcp 1.2.0, bref/bref 3.0.16, bref/laravel-bridge 3.1.8. Everything was removed afterwards with `bref remove`. Stack `wk-spike-dev`, distribution `d3kvjd3lqhy3kf.cloudfront.net`.
+Run on 16 Nov 2026, us-east-1, minimum-cost setup (Lambda, Function URL, CloudFront, one CloudFront Function; no VPC, no database, no S3 assets bucket, no queue). Deployed with Bref Cloud (`bref deploy`, team `jay`, osls 3.81.0), a throwaway Laravel 13.42.0 app with Livewire 4.4.8, laravel/mcp 1.2.0, bref/bref 3.0.16, bref/laravel-bridge 3.1.8. Everything was removed afterwards with `bref remove`. Stack `wk-spike-dev`, distribution `d3kvjd3lqhy3kf.cloudfront.net`.
 
 ### Proofs observed (all through the CloudFront address)
 
@@ -297,7 +297,7 @@ Nothing here was deployed or sent to AWS. Evidence is local: `bin/deploy --app a
 
 ## 10.6, 10B.7, 11.7 (16 Nov 2026): the first live deploy
 
-Both apps were deployed for real to AWS `us-east-1`, account 000000000000, with Bref Cloud (`bin/deploy --with bref`, free Personal plan, two applications). One shared Aurora PostgreSQL Serverless v2 cluster `warden-kobo` (engine 17.5, min 0 ACU / max 2 ACU, auto-pause 300 s, `rds.force_ssl=1`, 7-day backups, encrypted, deletion protection), databases `waybill_safe` and `input_run`. Live URLs: WaybillSafe `https://dxbgjfmwujnbl.cloudfront.net`, InputRun `https://d3862plf5z5uoi.cloudfront.net`. Everything is tagged `Project=warden-kobo`; the `bref-cloud-connect` role was left untouched.
+Both apps were deployed for real to AWS `us-east-1`, with Bref Cloud (`bin/deploy --with bref`, free Personal plan, two applications). One shared Aurora PostgreSQL Serverless v2 cluster `warden-kobo` (engine 17.5, min 0 ACU / max 2 ACU, auto-pause 300 s, `rds.force_ssl=1`, 7-day backups, encrypted, deletion protection), databases `waybill_safe` and `input_run`. Live URLs: WaybillSafe `https://dxbgjfmwujnbl.cloudfront.net`, InputRun `https://d3862plf5z5uoi.cloudfront.net`. Everything is tagged `Project=warden-kobo`; the `bref-cloud-connect` role was left untouched.
 
 Five things broke on the first real deploy that the local `--render` and the build tests could not catch, because they are runtime-only (read-only file system, the real `APP_KEY`, Livewire's full-page render). Each was fixed red-first with a new test, not worked around.
 
