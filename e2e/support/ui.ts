@@ -18,6 +18,7 @@ export async function checkScreen(page: Page, app: string, screen: string, width
     await page.setViewportSize({ width, height });
     await page.waitForLoadState('networkidle');
     mkdirSync(shotsDir(app), { recursive: true });
+    await page.evaluate(() => window.scrollTo(0, 0)); // a sticky header is drawn where the page is scrolled to
     await page.screenshot({ path: `${shotsDir(app)}/${screen}-${width}.png`, fullPage: true });
 
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();

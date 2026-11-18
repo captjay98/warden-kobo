@@ -84,3 +84,26 @@ test.describe('system dark', () => {
         expect(report(findings), report(findings)).toBe('');
     });
 });
+
+// Width (owner feedback "too much padding left and right"): up to 1360px with 32px gutters from 1280px, 24px at 768px, 16px on phones.
+test('the content container is wide: 1360px at 1440, 32px gutters at 1280, 24px at 768, 16px at 390, and nothing scrolls sideways', async ({ page }) => {
+    await page.goto('/');
+    for (const [w, content, gutter] of [[1920, 1360, 32], [1440, 1360, 32], [1280, 1216, 32], [768, 720, 24], [390, 358, 16]] as const) {
+        await page.setViewportSize({ width: w, height: 900 });
+        const m = await page.locator('main .ir-m-wrap').first().evaluate((e) => ({ w: e.getBoundingClientRect().width, p: parseFloat(getComputedStyle(e).paddingLeft), o: document.documentElement.scrollWidth - innerWidth }));
+        expect(m.p, `gutter at ${w}`).toBe(gutter);
+        expect(Math.round(m.w - 2 * m.p), `content at ${w}`).toBe(content);
+        expect(m.o, `overflow at ${w}`).toBeLessThanOrEqual(0);
+    }
+});
+
+test('the hero left column carries the three facts under the buttons, and the tool calls use the real tool names', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await expect(page.locator('#order .ir-why li')).toHaveCount(3);
+    const calls = await page.locator('#order .ir-step code').allTextContents();
+    expect(calls.map((c) => c.split('(')[0])).toEqual(['search_catalog', 'compare_offers', 'draft_order']);
+    const head = await page.locator('.ir-o__head').boundingBox();
+    const win = await page.locator('#order .ir-window').boundingBox();
+    expect(Math.abs((head!.y + head!.height) - (win!.y + win!.height)), 'hero columns end within 100px of each other').toBeLessThan(100);
+});

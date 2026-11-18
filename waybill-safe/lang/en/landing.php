@@ -2,17 +2,48 @@
 
 declare(strict_types=1);
 
+/*
+ * Design note (M0 Marketing Landing — WaybillSafe):
+ * 1. Concept: One continuous motor-park waybill being stamped and routed from dispatch to payout.
+ * 2. Header: Sticky dispatch-board top bar with a dark route-ticker strip (WS-4821 · JIBOWU -> KAWO),
+ *    yellow logo tile, 5 section anchors, Sign in, and primary yellow Sign up; subtle scroll shadow.
+ * 3. Section device: Stamped waybill serials (WS-01..WS-09), dashed tear lines, rotated stamps, route arrows.
+ * 4. Grid: Full-bleed section grounds, up to 1360px container, 32px gutters from 1280px (24px tablet, 16px phone).
+ * 5. Order: Hero (overlapping buyer phone + driver keypad) -> Dispatch proof strip -> #rule (park rule) ->
+ *    #how (4-step waybill) -> #problem (3 buyer questions + rule tickets) -> #roles (5 mini screens) ->
+ *    #fees (tear-off ticket + payout slips) -> #risks (1/3 + 2/3 incident table) -> #honesty -> #faq -> #start.
+ */
+
 // The marketing landing page M0 (R26.1 to R26.3, design 20.8, docs/ui/screens.md). Words only; the layout uses theme tokens.
 // :buyer, :vendor, :driver, :origin, :destination and :resolver are role labels from config/roles.php (RoleLabel::inSentence), never typed here.
 // Every number on the page is true of this app: item ₦150,000 + driver fee ₦5,000 = ₦155,000; fee 1.5% of the item price = ₦2,250.
 return [
     'meta_description' => 'WaybillSafe holds a buyer\'s money until the parcel is opened at the destination motor park. A sandbox demo: no real money moves.',
     'skip' => 'Skip to the page',
+    'ticker' => [
+        'serial' => 'WAYBILL NO. WS-4821',
+        'route' => 'JIBOWU -> KAWO',
+        'mode' => 'SANDBOX DISPATCH',
+        'fee' => 'FEE 1.5% · HELD IN WHOLE KOBO',
+    ],
+    'serials' => [
+        'hero' => 'DISPATCH WS-4821',
+        'rule' => 'WS-01 · PARK RULE',
+        'how' => 'WS-02 · ROUTE SEQUENCE',
+        'problem' => 'WS-03 · WHY CHAT DEALS FAIL',
+        'roles' => 'WS-04 · FIVE SCREENS',
+        'fees' => 'WS-05 · MONEY & SPLIT',
+        'risks' => 'WS-06 · INCIDENT LOG',
+        'honesty' => 'WS-07 · SANDBOX LIMITS',
+        'faq' => 'WS-08 · QUESTIONS',
+        'cta' => 'WS-09 · DISPATCH',
+    ],
     'nav_label' => 'Main',
     'nav_how' => 'How it works',
     'nav_rule' => 'The park rule',
     'nav_roles' => 'Who sees what',
     'nav_fees' => 'Fees',
+    'nav_risks' => 'What can go wrong',
     'nav_faq' => 'FAQ',
     'nav_built' => 'Built on Warden + Kobo',
 
@@ -36,6 +67,7 @@ return [
         'enter' => 'Buyer\'s code',
         'paid_either' => 'You are paid ₦5,000 whichever code they give.',
     ],
+    'proof_label' => 'In short',
     'proof' => [
         ['icon' => 'lock', 'title' => 'Held until the carton is opened', 'body' => 'The :vendor cannot touch the money while the parcel is on the road.'],
         ['icon' => 'truck', 'title' => 'The driver is paid either way', 'body' => 'So the :driver has no reason to rush the :buyer.'],
@@ -62,9 +94,27 @@ return [
         'title' => 'Paying a stranger in a chat is a leap of faith',
         'intro' => 'The :vendor shows a photo in a chat and sends an account number. The :buyer is asked to pay first, for a parcel that has not left the park. These are the questions every :buyer asks.',
         'q' => [
-            ['title' => '"If I pay first, will the parcel ever come?"', 'body' => 'Here the money goes into a hold, not to the :vendor. If no driver takes the parcel within 24 hours, all ₦155,000 goes back to the :buyer.'],
-            ['title' => '"What if the box is empty or wrong?"', 'body' => 'The :buyer opens the carton at the destination park with the driver watching. Only then does the :buyer choose a code: release if it is right, reject if it is not.'],
-            ['title' => '"And if I send it back, who pays?"', 'body' => 'The parcel must be logged back at the origin park before the :buyer is refunded. Nobody is left holding both the parcel and the money.'],
+            [
+                'tag' => '24H HOLD',
+                'stamp' => 'Auto-refund',
+                'metric' => '₦155,000',
+                'title' => '"If I pay first, will the parcel ever come?"',
+                'body' => 'Here the money goes into a hold, not to the :vendor. If no driver takes the parcel within 24 hours, all ₦155,000 goes back to the :buyer.',
+            ],
+            [
+                'tag' => 'OPEN FIRST',
+                'stamp' => 'Two codes',
+                'metric' => '4-digit code',
+                'title' => '"What if the box is empty or wrong?"',
+                'body' => 'The :buyer opens the carton at the destination park with the driver watching. Only then does the :buyer choose a code: release if it is right, reject if it is not.',
+            ],
+            [
+                'tag' => 'ORIGIN LOG',
+                'stamp' => 'Sealed return',
+                'metric' => '₦145,000',
+                'title' => '"And if I send it back, who pays?"',
+                'body' => 'The parcel must be logged back at the origin park before the :buyer is refunded. Nobody is left holding both the parcel and the money.',
+            ],
         ],
     ],
 
@@ -138,6 +188,8 @@ return [
         'kicker' => 'What can go wrong',
         'title' => 'What happens when something goes wrong',
         'intro' => 'The first five are the attacks in the sandbox\'s Break It drawer, run against a deliberately naive wallet and against this one. The rest are the ordinary ways a deal goes off the road.',
+        'summary_label' => 'In the Break It drawer',
+        'summary_value' => 'Five of these you can run yourself',
         'attempt' => 'What goes wrong',
         'result' => 'What happens',
         'rows' => [

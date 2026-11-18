@@ -7,7 +7,7 @@ import { checkScreen, type Finding } from './support/ui';
 
 const app = 'waybill-safe';
 const report = (f: Finding[]) => f.map((x) => `${x.screen}@${x.width} ${x.kind}: ${x.detail}`).join('\n');
-const sections = ['problem', 'rule', 'how', 'roles', 'risks', 'fees', 'honesty', 'faq', 'start'];
+const sections = ['rule', 'how', 'problem', 'roles', 'fees', 'risks', 'honesty', 'faq', 'start'];
 
 test('the WaybillSafe landing passes the UI checks at 390px, 360px and 1440px', async ({ page, baseURL }) => {
     const hosts = new Set<string>();
@@ -68,4 +68,27 @@ test('the entrance motion stops when the visitor asks for reduced motion', async
     const names = await page.evaluate(() => [...document.querySelectorAll('.wb-m-enter, .wb-m-ticket__stamp')].map((e) => getComputedStyle(e).animationName));
     expect(names.length).toBeGreaterThan(0);
     expect(names.every((n) => n === 'none')).toBe(true);
+});
+
+// Width (owner feedback "too much padding left and right"): the container is up to 1360px with 32px gutters from 1280px, 24px at 768px, 16px on phones.
+test('the content container is wide: 1360px at 1440, 32px gutters at 1280, 24px at 768, 16px at 390, and nothing scrolls sideways', async ({ page }) => {
+    await page.goto('/');
+    for (const [w, content, gutter] of [[1920, 1360, 32], [1440, 1360, 32], [1280, 1216, 32], [768, 720, 24], [390, 358, 16]] as const) {
+        await page.setViewportSize({ width: w, height: 900 });
+        const m = await page.locator('main .wb-m-wrap').first().evaluate((e) => ({ w: e.getBoundingClientRect().width, p: parseFloat(getComputedStyle(e).paddingLeft), o: document.documentElement.scrollWidth - innerWidth }));
+        expect(m.p, `gutter at ${w}`).toBe(gutter);
+        expect(Math.round(m.w - 2 * m.p), `content at ${w}`).toBe(content);
+        expect(m.o, `overflow at ${w}`).toBeLessThanOrEqual(0);
+    }
+});
+
+test('the hero left column is filled: the three facts sit under the buttons, and paragraphs keep a readable measure', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await expect(page.locator('.wb-m-hero .wb-m-why li')).toHaveCount(3);
+    const copy = await page.locator('.wb-m-hero__copy').boundingBox();
+    const art = await page.locator('.wb-m-hero__art').boundingBox();
+    expect(Math.abs((copy!.y + copy!.height) - (art!.y + art!.height)), 'hero columns end within 80px of each other').toBeLessThan(80);
+    const longest = await page.evaluate(() => Math.max(...[...document.querySelectorAll<HTMLElement>('main p')].filter((p) => (p.textContent ?? '').length > 80).map((p) => { const cs = getComputedStyle(p); return p.getBoundingClientRect().width / (parseFloat(cs.fontSize) * 0.5); })));
+    expect(longest, 'measure in characters (estimated at half an em)').toBeLessThan(140);
 });

@@ -246,6 +246,12 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 17 Nov 21:34 UTC.** 1 commit, tasks ticked 179 of 181.
 - feat: desktop layouts and full product landing pages for both apps; kiro hooks tick-gate, protect-kiro, guard-shell, build-state ported from Kira
 
+**[auto] 18 Nov 00:29 UTC.** 1 commit, tasks ticked 179 of 181.
+- chore(kiro): owner-applied fix for protect-kiro chained commands, delete_file and guard-shell redirects
+
+**[auto] 18 Nov 13:28 UTC.** 1 commit, tasks ticked 179 of 181.
+- deploy: redeploy both apps with desktop layouts and landing pages; live checks pass; scope the live sign-up check
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:
@@ -264,3 +270,5 @@ Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10
 
 
 **[live] 18 Nov.** A review-and-evidence batch. Surprise: `RefuseBearerOnApproval` did not protect the Livewire `approve` action in either app. It returned a 403 response, and Livewire's persistent-middleware runner throws away any returned response that is not a redirect; WaybillSafe also lacked the middleware on its routes, and Livewire only re-applies persistent middleware that the original route carries. A test that posts a real Livewire update with a bearer showed 200 and a funded deal; the middleware now throws, both apps carry it on the route, and the same test shows 403 with no money moved. Also: InputRun's place map reads one farm profile instead of every farm in the workspace (`ParksLookupTest`); a member's account label matches a sandbox account's shape; the 9A.5 todo is a real test, so the package has zero todos; the pending hook changes were applied at the owner's request, each scoped tighter (exact gateway paths, `issue` only in the one token file, party and grant tables and calls named) with violating and compliant fixtures. `docs/traceability.md` maps all 223 criteria of R1 to R29 to tests or recorded checks (no gap that is not owner-only; six small repo-fact tests were added for R1, R2 and R17). A live farmer, mill and haulage-driver order ran to release on InputRun (ref Q2WXG6BPBFFE, 59.9 s) and is recorded under 11.7. 15.2 was not confirmed: the AWS session had expired. Databases for this batch: `wk_s15f_*`.
+
+**[live] 18 Nov.** Landing page design drafted by the agy CLI, Gemini 4 Hydrogen (medium), outside Kiro, on the owner's instruction; Kiro agents reconciled tests, truthfulness and layout; the diff is in commit <to be filled by the owner or root agent>. The Kiro agents' reconciliation: the new pages passed 308 InputRun tests but failed two WaybillSafe tests (an inline script, a changed section order); the e2e header check caught `<header>` used for section heads and a 91px two-row header. Untrue lines removed: "3 mills deliver to Zaria" and "the cheapest that delivers is Kano Feed Mill" (Jos Grain & Feed is cheaper per bag, so the farmer now asks for Kano by name), "Layer mash" (the item is "Layer feed, 25 kg bag"), tool arguments `max_ngn` and `town` that no tool has, and WaybillSafe's "10 failure modes · 0 silent payouts". Databases for this batch: `wk_s25_*`.

@@ -57,3 +57,7 @@ php .kiro/hooks/tests/ready.php        # the whole .kiro: spec, hooks, agents, s
 kiro-cli agent list                    # builder and reviewer appear as workspace agents (v3 format)
 cat .kiro/hooks/logs/blocks.jsonl      # real refused writes
 ```
+
+## Landing redesign, outside Kiro (S25)
+
+Landing page design drafted by the agy CLI, Gemini 4 Hydrogen (medium), outside Kiro, on the owner's instruction; Kiro agents reconciled tests, truthfulness and layout; the diff is in commit <to be filled by the owner or root agent>.

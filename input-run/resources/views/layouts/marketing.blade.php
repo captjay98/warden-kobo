@@ -12,7 +12,7 @@
 <body class="ir-site">
     @include('partials.icons')
     <a class="ir-m-skip" href="#main">{{ __('landing.skip') }}</a>
-    <header class="ir-m-bar">
+    <header class="ir-m-bar" data-ir-topbar>
         <div class="ir-m-wrap ir-m-bar__in">
             <a class="ir-bar__brand" href="/">
                 <span class="ir-bar__logo"><x-wk::icon name="truck" /></span>
@@ -22,8 +22,10 @@
                 <a class="ir-m-nav__anchor" href="#flow">{{ __('landing.nav_flow') }}</a>
                 <a class="ir-m-nav__anchor" href="#drafts-only">{{ __('landing.nav_rule') }}</a>
                 <a class="ir-m-nav__anchor" href="#own-ai">{{ __('landing.nav_ai') }}</a>
+                <a class="ir-m-nav__anchor" href="#people">{{ __('landing.nav_people') }}</a>
                 <a class="ir-m-nav__anchor" href="#questions">{{ __('landing.nav_faq') }}</a>
                 <a class="ir-m-nav__signin" href="{{ route('warden-kobo.member.signin') }}">{{ __('landing.sign_in') }}</a>
+                <a class="ir-m-nav__signup" href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a>
                 @include('partials.theme-toggle')
             </nav>
         </div>
@@ -33,7 +35,7 @@
     </main>
     <section class="ir-m-sitemap" aria-label="{{ __('landing.footer.label') }}">
         <div class="ir-m-wrap ir-m-sitemap__in">
-            <div>
+            <div class="ir-m-sitemap__brand">
                 <a class="ir-bar__brand" href="/"><span class="ir-bar__logo"><x-wk::icon name="truck" /></span><span>InputRun</span></a>
                 <p class="ir-muted">{{ __('landing.kicker') }}</p>
             </div>
@@ -59,5 +61,16 @@
     <x-wk::sandbox-footer class="ir-footer ir-m-footer">
         {{ config('inputrun.catalog_label') }}: prices and suppliers are made up.
     </x-wk::sandbox-footer>
+    <script>
+        (function () {
+            var bar = document.querySelector('[data-ir-topbar]');
+            if (!bar) return;
+            var onScroll = function () {
+                bar.setAttribute('data-scrolled', window.scrollY > 12 ? 'true' : 'false');
+            };
+            onScroll();
+            window.addEventListener('scroll', onScroll, { passive: true });
+        })();
+    </script>
 </body>
 </html>

@@ -2,10 +2,14 @@
 
 declare(strict_types=1);
 
-// The marketing landing page M0 (R26.1 to R26.3, design 20.8, docs/ui/screens.md). Words only; the layout uses theme tokens.
+// Design note (M0 editorial redesign):
+// Concept: Clean, quiet, utilitarian editorial page for farmers with ten seconds and developers building draft-only AI.
+// Layout: Full-bleed alternating surfaces, up to 1360px container (32px gutters from 1280px, 24px at tablet, 16px mobile), slim 88px left chapter rail (01-08) on desktop.
+// Header: Sticky compact top bar with wordmark, 5 section anchors, Sign in, primary Sign up, and 44px theme toggle; subtle border/elevation on scroll.
+// Chapter headers: Monospace chapter index (01-08), uppercase eyebrow, large Hanken Grotesk headline, 1px hairline, one-line standfirst.
+// Hero (#order): 5fr/7fr split with a real HTML/CSS app window (phone frame on mobile) showing farmer message, search_catalog & draft_order tool calls, agent reply, and drafted order card.
+// Section order: order -> distance (01) -> flow (02, with gate code slips) -> drafts-only (03, with F5 blocked-account visual) -> own-ai (04, MCP terminal) -> people (05) -> break-it (06) -> numbers (07, 3-col kobo ledger) -> honest (08) -> questions -> begin -> package.
 // :farmer, :mill, :driver and :agent are role labels from config/roles.php (RoleLabel::inSentence); :catalog is the sample catalog label.
-// Structure (M0, 20 Nov 2026): order (the product itself), distance, flow, drafts-only, own-ai, people, break-it, numbers, honest,
-// questions, begin, package. Different ids and shapes from the other app's page; tables and lists, not a grid of cards.
 return [
     'meta_description' => 'InputRun: an AI buying agent drafts a farm-input order from a sample catalog. Only the farmer approves it, and only Warden pays. A sandbox demo.',
     'skip' => 'Skip to the page',
@@ -13,6 +17,7 @@ return [
     'nav_rule' => 'The rule',
     'nav_flow' => 'How it works',
     'nav_ai' => 'Your own AI',
+    'nav_people' => 'Who sees what',
     'nav_faq' => 'Questions',
 
     'kicker' => 'Feed orders that wait for the load',
@@ -24,20 +29,34 @@ return [
     'judges' => 'Judges: try the sandbox',
     'sandbox' => 'Sandbox',
     'no_money' => 'No real money moves',
+    'why' => [
+        ['title' => 'The AI drafts, it never pays', 'body' => 'The buying agent has no approve or pay tool. It can only prepare an order.'],
+        ['title' => 'You approve the exact order', 'body' => 'Approval is tied to a fingerprint of the items, the price, the mill and its account.'],
+        ['title' => 'Money waits for the load', 'body' => 'It stays in a hold until you count the bags at your gate and give a code.'],
+    ],
 
     // The hero: one conversation, ending in the exact-order approval card.
     'thread_label' => 'An example order, from the farmer\'s request to the approval card',
+    'window' => [
+        'title' => 'InputRun · Buying Agent',
+        'session' => 'Draft session · :catalog',
+        'farmer_label' => ':farmer',
+        'tool_search' => 'search_catalog(query: "layer feed")',
+        'tool_compare' => 'compare_offers(item_query: "layer feed", qty: 10)',
+        'tool_draft' => 'draft_order(lines: [{catalog_item_id: …, qty: 10}], delivery_option: "standard")',
+    ],
     'chat' => [
-        'me' => 'I need 10 bags of layer feed, under ₦190,000, brought to my farm in Zaria.',
-        'search' => 'Searched :catalog · 3 mills deliver to Zaria',
+        'me' => 'I need 10 bags of layer feed from Kano Feed Mill, under ₦190,000 in all, delivered to my farm.',
+        'search' => 'Searched :catalog · Kano Feed Mill: 10 bags, ₦187,000 with delivery',
         'agent_label' => ':agent',
-        'agent' => 'The cheapest that delivers to Zaria is Kano Feed Mill. Here\'s the order. Nothing is paid until you approve it.',
+        'agent' => 'Kano Feed Mill can supply 10 bags for ₦187,000, delivery included, which is under your limit. Here\'s the order. Nothing is paid until you approve it.',
     ],
     'approve' => [
         'heading' => 'Order drafted by the :agent',
         'draft_chip' => 'Draft only',
+        'state_note' => 'Drafted by your AI, not approved',
         'prices' => 'Prices from the :catalog',
-        'item' => '10 × Layer mash, 25 kg',
+        'item' => '10 × Layer feed, 25 kg bag',
         'delivery' => 'Delivery to your farm gate',
         'total' => 'Total',
         'limit' => 'Limit ₦190,000 · ₦3,000 under',
@@ -55,6 +74,8 @@ return [
 
     // The problem: three things that go wrong when you buy feed from far away.
     'problem' => [
+        'chapter' => '01',
+        'eyebrow' => 'The problem',
         'title' => 'Buying feed from far away goes wrong in three quiet ways',
         'lede' => 'You send money first and trust that the right thing arrives. These are the places that trust breaks.',
         'items' => [
@@ -67,10 +88,22 @@ return [
 
     // How an order works.
     'flow' => [
+        'chapter' => '02',
+        'eyebrow' => 'The flow',
         'title' => 'How an order works',
         'lede' => 'Six steps. At every step, the screen tells each person what they have to do next and by when.',
+        'gate_preview' => [
+            'title' => 'At the farm gate',
+            'note' => 'Count the bags first, then give one code.',
+            'release_label' => 'Release code',
+            'release_cond' => 'All 10 bags match',
+            'release_digits' => '4 8 1 7',
+            'reject_label' => 'Reject code',
+            'reject_cond' => 'Short or damaged',
+            'reject_digits' => '2 0 9 3',
+        ],
         'steps' => [
-            ['title' => 'Ask', 'body' => 'Tell the buying agent what you need and what you can spend: "10 bags of layer feed, under ₦190,000, to Zaria".'],
+            ['title' => 'Ask', 'body' => 'Tell the buying agent what you need and what you can spend: "10 bags of layer feed from Kano Feed Mill, under ₦190,000".'],
             ['title' => 'The agent drafts', 'body' => 'It searches the :catalog and drafts one order with the mill, the bags, the delivery and the total. A draft cannot move money, and it expires after 24 hours.'],
             ['title' => 'You approve the exact order', 'body' => 'You read the order and its fingerprint, then approve. The money moves into a hold. The :mill cannot touch it yet.'],
             ['title' => 'The mill sends the load', 'body' => 'The :mill hands the load to the :driver within 24 hours with a photo of the ticket. If it does not, you get everything back.'],
@@ -81,6 +114,7 @@ return [
 
     // The lead idea.
     'drafts_only' => [
+        'chapter' => '03',
         'kicker' => 'The idea behind it',
         'title' => 'An AI that can draft but cannot pay',
         'lede' => 'Letting an AI spend money is the risky part of AI shopping. InputRun gives the AI the useful half of the job, finding and drafting, and none of the half that moves money.',
@@ -92,6 +126,19 @@ return [
         ],
         'recheck_title' => 'And one more check, when money moves',
         'recheck_lede' => 'Your approval is a fingerprint of the exact order. Warden checks it again at the moment the money would move.',
+        'blocked_card' => [
+            'kick' => 'Nothing was paid',
+            'title' => 'We stopped this payment',
+            'cause' => 'The mill\'s payout account changed after you approved. Money stays in the hold.',
+            'old_label' => 'You approved',
+            'old_acct' => 'Sample Bank ••••4417',
+            'old_status' => 'Matches fingerprint',
+            'new_label' => 'Now on file',
+            'new_acct' => 'Sample Bank ••••9901',
+            'new_status' => 'Changed after approval',
+            'held_label' => 'Still held for you',
+            'held_amount' => '₦187,000',
+        ],
         'recheck_head' => ['Checked again', 'If it fails'],
         'rechecks' => [
             ['check' => 'The order is exactly what was approved (its fingerprint)', 'fail' => 'Nothing is paid'],
@@ -105,6 +152,8 @@ return [
 
     // Bring your own AI over MCP.
     'mcp' => [
+        'chapter' => '04',
+        'eyebrow' => 'Bring your own AI',
         'title' => 'Bring your own AI',
         'lede' => 'You do not have to use the built-in agent. Connect any AI that speaks MCP, such as Kiro or Claude Code, and it can draft orders for you the same way.',
         'can_title' => 'Your AI can',
@@ -121,6 +170,8 @@ return [
 
     // What each person sees.
     'people' => [
+        'chapter' => '05',
+        'eyebrow' => 'Role isolation',
         'title' => 'What each person sees',
         'lede' => 'Everyone sees only the orders they are part of. A role is decided by the order itself, never by a setting on a page.',
         'head' => ['Who', 'Sees', 'Can do', 'Cannot do'],
@@ -135,6 +186,8 @@ return [
 
     // What can go wrong.
     'breaks' => [
+        'chapter' => '06',
+        'eyebrow' => 'Adversarial tests',
         'title' => 'What can go wrong, and what happens',
         'lede' => 'The judge console has a Break It drawer and a hostile-agent run that try these on a sandbox order. Each row is something it does.',
         'head' => ['Attempt', 'Result'],
@@ -151,12 +204,14 @@ return [
 
     // Fees and money.
     'money' => [
+        'chapter' => '07',
+        'eyebrow' => 'Kobo ledger',
         'title' => 'The money, in plain numbers',
         'lede' => 'InputRun charges no fee. Here is the example order from the top of this page.',
         'fee_label' => 'Platform fee',
         'fee' => '₦0',
         'pay_title' => 'The farmer pays into the hold',
-        'pay' => [['Layer mash, 10 bags at ₦18,200', '₦182,000'], ['Delivery', '₦5,000'], ['Held in total', '₦187,000']],
+        'pay' => [['Layer feed, 10 bags at ₦18,200', '₦182,000'], ['Delivery', '₦5,000'], ['Held in total', '₦187,000']],
         'release_title' => 'If the farmer gives the release code',
         'release' => [['Feed mill', '₦182,000'], ['Haulage truck driver', '₦5,000']],
         'reject_title' => 'If the farmer gives the reject code',
@@ -166,6 +221,8 @@ return [
 
     // Honesty and safety.
     'honest' => [
+        'chapter' => '08',
+        'eyebrow' => 'Scope and limits',
         'title' => 'What this is, and what it is not',
         'items' => [
             ['title' => 'A sandbox', 'body' => 'It runs on a deterministic test payment driver. No real money moves and nothing here is a bank.'],
@@ -179,6 +236,7 @@ return [
 
     // FAQ.
     'faq' => [
+        'eyebrow' => 'Questions & answers',
         'title' => 'Questions',
         'items' => [
             ['q' => 'Can the AI buying agent spend my money?', 'a' => 'No. It can draft an order. Only you can approve it, and only Warden can move money. The approve button is not available to any tool.'],

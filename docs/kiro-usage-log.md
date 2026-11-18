@@ -79,3 +79,7 @@ The write-up is built from this file.
 - Spec: `tasks.md` now passes `validate_spec_format` (heading, overview, dependency graph with 63 waves, notes).
 - Laravel Boost: `laravel/boost` 2.10.4 pinned in both apps; `php waybill-safe/artisan boost:mcp` answers an MCP
   `initialize` when the app runs as `local` (it registers no commands otherwise, so `.env` must come from `.env.example`).
+
+## Landing redesign (S25, 18 Nov 2026)
+
+- Landing page design drafted by the agy CLI, Gemini 4 Hydrogen (medium), outside Kiro, on the owner's instruction; Kiro agents reconciled tests, truthfulness and layout; the diff is in commit <to be filled by the owner or root agent>. Kiro's part: removed the inline script and the section `<header>` elements the UI checks reject, made the container 1360px, replaced untrue mock lines, pinned every naira figure and tool name on both pages to the planner, config, catalog and MCP field lists (`MarketingLandingTest`), and added width and hero-balance e2e checks.

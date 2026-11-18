@@ -40,9 +40,9 @@ it('has Sign up as the one primary action and Sign in as the secondary one in th
         ->and($html)->toMatch('/<a class="wb-button wb-button--secondary" href="[^"]*sign-in[^"]*">\s*Sign in\s*<\/a>/');
 });
 
-it('has every section, in order, each with its own heading', function () use ($page) {
+it('has every section, in the order of the page, each with its own heading', function () use ($page) {
     $html = $page();
-    $ids = ['landing-title', 'problem', 'rule', 'how', 'roles', 'risks', 'fees', 'honesty', 'faq', 'start'];
+    $ids = ['landing-title', 'rule', 'how', 'problem', 'roles', 'fees', 'risks', 'honesty', 'faq', 'start'];
     $at = array_map(fn (string $id): int|false => strpos($html, 'id="'.$id.'"'), $ids);
 
     expect(in_array(false, $at, true))->toBeFalse()
@@ -54,7 +54,7 @@ it('has every section, in order, each with its own heading', function () use ($p
 
 it('shows the product in the hero: the buyer\'s waybill and the driver\'s keypad as HTML, not images', function () use ($page, $text) {
     $html = $page();
-    $hero = substr($html, 0, (int) strpos($html, 'class="wb-m-strip"'));
+    $hero = substr($html, 0, (int) strpos($html, 'id="rule"'));
 
     expect($hero)->toContain('wb-phone--buyer')->and($hero)->toContain('wb-phone--driver')
         ->and($hero)->toContain('wb-ticket wb-m-ticket')->and($hero)->toContain('wb-m-keypad')
@@ -223,4 +223,26 @@ it('has a skip link and a labelled main landmark', function () use ($page) {
 
     expect($html)->toContain('href="#main"')->and($html)->toContain('<main id="main"')->and($html)->toContain('<html lang="en">')
         ->and($html)->toContain('name="description"');
+});
+
+it('pins every naira figure on the page to the planner and the app config, so no number is invented', function () use ($page) {
+    $sample = config('escrow.sample');
+    $payload = \WardenKobo\Warden\Warden::previewPayload(['parties' => ['approver' => 'b', 'seller' => 's', 'carrier' => 'c'], 'item' => ['description' => 'x', 'amount_minor' => $sample['item_minor']], 'carrier_fee_minor' => $sample['carrier_fee_minor'], 'fee_bps' => config('escrow.fee_bps'), 'payout_accounts' => []]);
+    $allowed = [0, $payload['total_minor'], $sample['item_minor'], $sample['carrier_fee_minor']];
+    foreach (['release', 'reject_returned', 'not_returned', 'cancel'] as $outcome) {
+        $plan = \WardenKobo\Escrow\PayoutPlanner::projectDraft($payload, $outcome);
+        $allowed[] = $plan->refundMinor;
+        foreach ($plan->captures as $leg) {
+            $allowed[] = $leg['amount_minor'];
+        }
+    }
+    $reject = \WardenKobo\Escrow\PayoutPlanner::projectDraft($payload, 'reject_returned');
+    $allowed[] = array_sum(array_column($reject->captures, 'amount_minor'));
+    $known = array_map(fn (int $k): string => \WardenKobo\Money\NairaFormatter::forRole($k), array_unique($allowed));
+    preg_match_all('/₦\d{1,3}(?:,\d{3})*(?:\.\d+)?/u', html_entity_decode(strip_tags($page())), $m);
+
+    $known[] = '₦0.00'; // the resolver mock's "left to allocate" line
+
+    expect(config('escrow.fee_bps'))->toBe(150)
+        ->and(array_values(array_diff(array_unique($m[0]), $known)))->toBe([]);
 });

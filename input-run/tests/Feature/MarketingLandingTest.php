@@ -246,3 +246,48 @@ it('has a skip link, a main landmark and a description', function () use ($page)
     expect($html)->toContain('href="#main"')->and($html)->toContain('<main id="main"')->and($html)->toContain('<html lang="en">')
         ->and($html)->toContain('name="description"');
 });
+
+it('draws tool calls with the real MCP tool names and argument names, and no town, count or mill the catalog does not have', function () use ($page, $text) {
+    $words = $text($page());
+    $fields = [
+        'search_catalog' => array_keys(app(App\Mcp\Tools\SearchCatalog::class)->fields()),
+        'compare_offers' => array_keys(app(App\Mcp\Tools\CompareOffers::class)->fields()),
+        'draft_order' => array_keys(app(App\Mcp\Tools\DraftOrder::class)->fields()),
+    ];
+
+    preg_match_all('/\b(search_catalog|compare_offers|draft_order)\(([^)]*)\)/', $words, $calls, PREG_SET_ORDER);
+    expect(array_unique(array_column($calls, 1)))->toEqualCanonicalizing(['search_catalog', 'compare_offers', 'draft_order']);
+    foreach ($calls as [, $tool, $args]) {
+        preg_match_all('/\b([a-z_]+):/', preg_replace('/\{[^}]*\}/', '', $args), $names);
+        expect(array_diff($names[1], $fields[$tool]))->toBe([], $tool);
+    }
+
+    $suppliers = (new ReflectionClassConstant(App\Catalog\SampleSeeder::class, 'SUPPLIERS'))->getValue();
+    $towns = array_column($suppliers, 'city');
+    expect($towns)->toContain('Kano')
+        ->and($words)->not->toContain('Zaria')->not->toContain('mills deliver to')->not->toContain('Layer mash');
+    foreach (['Kano Feed Mill', 'Ibadan Agro Feeds', 'Jos Grain & Feed'] as $mill) {
+        expect(array_column($suppliers, 'name'))->toContain($mill);
+    }
+});
+
+it('pins the order in the hero and the money section to the catalog and the app config, not to typed numbers', function () use ($page, $text) {
+    $words = $text($page());
+    $kano = (new ReflectionClassConstant(App\Catalog\SampleSeeder::class, 'SUPPLIERS'))->getValue()[0];
+    $layer = array_values(array_filter($kano['items'], fn (array $i): bool => $i[1] === 'layer feed'))[0];
+    $items = 10 * $layer[3];
+    $total = $items + $kano['delivery'];
+    $fmt = fn (int $k): string => WardenKobo\Money\NairaFormatter::forRole($k);
+
+    expect($kano['name'])->toBe('Kano Feed Mill')
+        ->and($total)->toBe(config('escrow.sample.item_minor') + config('escrow.sample.carrier_fee_minor'))
+        ->and($words)->toContain($fmt($items))->toContain($fmt($total))->toContain($fmt($kano['delivery']))
+        ->and($words)->toContain('10 × Layer feed, 25 kg bag')->toContain('Limit '.$fmt((int) config('inputrun.default_limit_minor')))
+        ->and($words)->toContain($fmt($items - $kano['delivery']).' Haulage');
+
+    // Every naira figure on the page is one the reference order produces.
+    $limit = (int) config('inputrun.default_limit_minor');
+    $known = array_map($fmt, [0, $items, $total, $kano['delivery'], $items - $kano['delivery'], $layer[3], $limit, $limit - $total]);
+    preg_match_all('/₦\d{1,3}(?:,\d{3})*(?:\.\d+)?/u', $words, $m);
+    expect(array_values(array_diff(array_unique($m[0]), $known)))->toBe([]);
+});

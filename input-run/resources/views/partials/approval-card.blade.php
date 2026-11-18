@@ -10,9 +10,11 @@
 <div class="ir-approve">
     <div class="ir-approve__order">
         <p class="ir-label">{{ __('landing.approve.heading', $p) }} <span class="wk-chip wk-chip--waiting"><x-wk::icon name="hourglass" />{{ __('landing.approve.draft_chip') }}</span></p>
+        <p class="ir-approve__state">{{ __('landing.approve.state_note') }}</p>
         <p class="ir-money"><span>{{ __('landing.approve.item') }}</span><span class="wk-mono">₦182,000</span></p>
         <p class="ir-money"><span>{{ __('landing.approve.delivery') }}</span><span class="wk-mono">₦5,000</span></p>
         <p class="ir-money ir-money--total"><span>{{ __('landing.approve.total') }}</span><span class="wk-mono">₦187,000</span></p>
+        <div class="ir-meter" aria-hidden="true"><span class="ir-approve__meter-fill"></span></div>
         <p class="ir-muted">{{ __('landing.approve.limit') }}</p>
         <p class="ir-muted">{{ __('landing.approve.prices', $p) }}</p>
     </div>
