@@ -27,7 +27,8 @@
           "type": "step",
           "id": "review-diff",
           "agent": "reviewer",
-          "prompt": "Review the current change set of this repo against the skeleton boundary, money and MCP rules in your instructions. The change set is `git diff HEAD` (uncommitted work) plus `git show --stat HEAD` and the diff of the most recent commit that touches .kiro/, bin/, docs/ or serverless.yml (use git log to find it). You may run only the read-only commands your permissions allow. You are independent: you have not seen any other reviewer's output and must not ask for it. Report findings as file:line, the rule broken and the smallest fix, then end with PASS or the blocking findings, and say whether `php .kiro/hooks/tests/run.php` passed and its check count. Do not edit any file."
+          "prompt": "Review the current change set of this repo against the skeleton boundary, money and MCP rules in your instructions. The change set is `git diff HEAD` (uncommitted work) plus `git show --stat HEAD` and the diff of the most recent commit that touches .kiro/, bin/, docs/ or serverless.yml (use git log to find it). You may run only the read-only commands your permissions allow. You are independent: you have not seen any other reviewer's output and must not ask for it. Report findings as file:line, the rule broken and the smallest fix, then end with PASS or the blocking findings, and say whether `php .kiro/hooks/tests/run.php` passed and its check count. Do not edit any file.",
+          "modelId": "claude-opus-5.5"
         },
         {
           "type": "step",
@@ -39,7 +40,8 @@
           "type": "step",
           "id": "security-pass",
           "agent": "security-auditor",
-          "prompt": "Audit the trust boundaries of this repo as your role describes (party gate, approval, tokens, MCP draft-only, codes and secrets, tenancy, composer audit, and the live stack configuration read-only). Do not read any secret value. Put the whole report in your final message and end with your verdict line."
+          "prompt": "Audit the trust boundaries of this repo as your role describes (party gate, approval, tokens, MCP draft-only, codes and secrets, tenancy, composer audit, and the live stack configuration read-only). Do not read any secret value. Put the whole report in your final message and end with your verdict line.",
+          "modelId": "claude-opus-5.5"
         }
       ]
     },

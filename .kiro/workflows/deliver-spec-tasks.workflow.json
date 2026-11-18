@@ -1,0 +1,76 @@
+{
+  "name": "deliver-spec-tasks",
+  "description": "Implement spec tasks with builder, review them on two independent lanes (skeleton and behaviour, plus a security pass on money, party and MCP changes), audit the ticks, and loop until approved (pauses after 3 rounds). The builder never reviews or audits its own work; spec-keeper ticks only what the auditor marks DONE.",
+  "inputs": {
+    "spec": "string",
+    "tasks": "string"
+  },
+  "effortLevel": "high",
+  "steps": [
+    {
+      "type": "repeat",
+      "id": "build-review-loop",
+      "maxIterations": 3,
+      "onMaxIterations": "pause",
+      "stopWhen": "{{aggregate.output}} contains VERDICT: APPROVED",
+      "steps": [
+        {
+          "type": "step",
+          "id": "implement",
+          "agent": "builder",
+          "modelId": "auto",
+          "prompt": "Implement tasks {{tasks}} of .kiro/specs/{{spec}}/tasks.md. Red first: write each task's failing test, run it and show the failure, then implement and show the pass. Follow every steering file. If .kiro/workflow-output/review.md exists and ends with VERDICT: CHANGES REQUESTED, fix every blocker and should-fix in it first. Do NOT tick any task. Final message in the builder report format. Never read or print a secret. Never commit or push. Never edit hooks, their scripts, fixtures or tests, or any agent file; if a hook blocks a write, fix the code. Say `not run` for anything you could not run."
+        },
+        {
+          "type": "parallel",
+          "id": "reviews",
+          "joinPolicy": "allSettled",
+          "branches": [
+            {
+              "type": "step",
+              "id": "skeleton-review",
+              "agent": "reviewer",
+              "modelId": "claude-opus-5.5",
+              "prompt": "Review the uncommitted changes for tasks {{tasks}} of spec {{spec}} against the skeleton boundary, money, MCP, UI and honesty rules and the requirements those tasks cite. Run the hook suite and the tests of every project the diff touches. Write findings to .kiro/workflow-output/review-skeleton.md and return the same text, ending with the VERDICT line."
+            },
+            {
+              "type": "step",
+              "id": "behaviour-review",
+              "agent": "reviewer",
+              "modelId": "claude-opus-5.5",
+              "prompt": "Behaviour lane, read-only. Review the uncommitted changes for tasks {{tasks}} of spec {{spec}} for behavioural bugs: edge cases, off-by-one, rounding and remainder handling in splits and fees, deadline and clock handling, idempotency, concurrent approval, and tests that would pass even if the code were wrong. Write findings to .kiro/workflow-output/review-behaviour.md and return the same text, ending with the VERDICT line."
+            },
+            {
+              "type": "step",
+              "id": "security-review",
+              "agent": "security-auditor",
+              "modelId": "claude-opus-5.5",
+              "prompt": "Security pass on the uncommitted changes for tasks {{tasks}} of spec {{spec}}. If the diff does not touch parties, grants, invites, tokens, codes, MCP, sign-in or the ledger, say `not applicable` and end with VERDICT: APPROVED. Otherwise try to break the trust boundaries on paper and with the repo's own tests. Return the report, ending with the VERDICT line."
+            }
+          ]
+        },
+        {
+          "type": "step",
+          "id": "aggregate",
+          "agent": "reviewer",
+          "modelId": "claude-opus-5.5",
+          "prompt": "Merge these reviews into one list without duplicates, keeping the highest severity for each finding.\n\nSkeleton review:\n{{skeleton-review.output}}\n\nBehaviour review:\n{{behaviour-review.output}}\n\nSecurity review:\n{{security-review.output}}\n\nWrite the merged review to .kiro/workflow-output/review.md. The last line must be exactly `VERDICT: APPROVED` if there are no blockers and no should-fix findings, otherwise `VERDICT: CHANGES REQUESTED`."
+        }
+      ]
+    },
+    {
+      "type": "step",
+      "id": "audit",
+      "agent": "auditor",
+      "modelId": "auto",
+      "prompt": "For tasks {{tasks}} of .kiro/specs/{{spec}}/tasks.md: find the code and the named test for each, run them on this tree, and report one line per task: DONE, NOT DONE or UNVERIFIED with evidence. End with the list of tasks that may be ticked."
+    },
+    {
+      "type": "step",
+      "id": "tick",
+      "agent": "spec-keeper",
+      "modelId": "auto",
+      "prompt": "Tick in .kiro/specs/{{spec}}/tasks.md only the tasks the auditor marked DONE in this run: {{audit.output}}. Tick nothing else; the tick-gate hook must pass. Then report the ticked count and refresh nothing else."
+    }
+  ]
+}
