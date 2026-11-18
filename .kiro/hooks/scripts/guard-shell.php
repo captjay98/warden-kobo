@@ -202,7 +202,16 @@ foreach (hook_shell_commands($cmd) as $t) {
         $recursive = false;
         $targets = [];
         $dashdash = false;
-        foreach ($args as $a) {
+        $skipNext = false;
+        foreach ($args as $i => $a) {
+            if ($skipNext) {
+                $skipNext = false;
+                continue;
+            }
+            if (preg_match('/^(?:\d*|&)[<>]/', $a) === 1) {
+                $skipNext = preg_match('/^(?:\d*|&)[<>]+&?$/', $a) === 1; // a bare `>` is followed by its target file
+                continue; // a redirect (2>/dev/null, >out.txt, 2>) is not something rm removes
+            }
             if (!$dashdash && $a === '--') {
                 $dashdash = true;
             } elseif (!$dashdash && str_starts_with($a, '--')) {

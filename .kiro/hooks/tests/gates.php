@@ -111,7 +111,7 @@ $pkMessage = 'fix the code that was blocked, never the hook; only the owner edit
 // ---------------------------------------------------------------------------------------------------------------
 // 1. Registration
 // ---------------------------------------------------------------------------------------------------------------
-foreach (['tick-gate' => $writeTools, 'protect-kiro' => array_merge($writeTools, $shellTools), 'guard-shell' => $shellTools] as $name => $need) {
+foreach (['tick-gate' => $writeTools, 'protect-kiro' => array_merge($writeTools, $shellTools, ['delete_file']), 'guard-shell' => $shellTools] as $name => $need) {
     $file = ".kiro/hooks/{$name}.json";
     $def = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
     $h = is_array($def) ? ($def['hooks'][0] ?? []) : [];
@@ -202,6 +202,12 @@ $check('protect-kiro blocks an absolute path (real path, other case) to a hook t
 $check('protect-kiro blocks a redirect to an absolute hook path', $blocked($code, $err, 'protect-kiro'), "exit {$code}");
 [$code, , $err] = ge_hook('protect-kiro', (string) json_encode(['tool_name' => 'shell', 'tool_input' => ['command' => 'git push --force origin build']]));
 $check('protect-kiro leaves other shell commands to guard-shell', $code === 0, "exit {$code}");
+[$code, , $err] = ge_hook('protect-kiro', (string) json_encode(['tool_name' => 'delete_file', 'tool_input' => ['targetFile' => '.kiro/hooks/scripts/lib.php', 'explanation' => 'x']]));
+$check('protect-kiro blocks the delete_file tool on a hook script', $blocked($code, $err, 'protect-kiro'), "exit {$code}");
+[$code, , $err] = ge_hook('protect-kiro', (string) json_encode(['tool_name' => 'delete_file', 'tool_input' => ['targetFile' => '.kiro/hooks/protect-kiro.json', 'explanation' => 'x']]));
+$check('protect-kiro blocks the delete_file tool on its own registration', $blocked($code, $err, 'protect-kiro'), "exit {$code}");
+[$code] = ge_hook('protect-kiro', (string) json_encode(['tool_name' => 'delete_file', 'tool_input' => ['targetFile' => 'docs/notes/old.md', 'explanation' => 'x']]));
+$check('protect-kiro allows the delete_file tool outside the protected paths', $code === 0, "exit {$code}");
 
 // The registered commands, run through /bin/sh as Kiro runs them.
 foreach (['tick-gate' => ['write', ['path' => 'docs/notes.md', 'content' => 'x']], 'protect-kiro' => ['write', ['path' => 'docs/notes.md', 'content' => 'x']], 'guard-shell' => ['shell', ['command' => 'git status']]] as $hook => [$tool, $in]) {

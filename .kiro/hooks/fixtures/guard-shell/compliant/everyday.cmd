@@ -29,3 +29,8 @@ git status && git diff --stat | head -5
 git status; php .kiro/hooks/tests/run.php
 true || false
 ls -la | grep -v x
+rm -rf node_modules 2>/dev/null
+rm -r /tmp/wk-scratch 2>&1
+rm -rf vendor > /tmp/rm.out
+rm -rf waybill-safe/vendor 2> /dev/null
+rm -rf .build/waybill-safe >/dev/null 2>&1

@@ -243,7 +243,7 @@ rrmdir($tmp);
 $gateSpecs = [
     'tick-gate' => ['tools' => ['write', 'fs_write', 'fs_append', 'str_replace', 'strReplace', 'apply_patch'], 'rule' => 'tasks.md',
         'bad' => p_write('.kiro/specs/demo/tasks.md', "- [x] 1.1 a task\n"), 'good' => p_write('.kiro/specs/demo/tasks.md', "- [ ] 1.1 a task\n")],
-    'protect-kiro' => ['tools' => ['write', 'fs_write', 'fs_append', 'str_replace', 'strReplace', 'apply_patch', 'shell', 'execute_bash', 'bash'], 'rule' => 'boundary.md',
+    'protect-kiro' => ['tools' => ['write', 'fs_write', 'fs_append', 'str_replace', 'strReplace', 'apply_patch', 'delete_file', 'shell', 'execute_bash', 'bash'], 'rule' => 'boundary.md',
         'bad' => p_write('.kiro/hooks/scripts/lib.php', 'x'), 'good' => p_write('docs/notes.md', 'x'),
         'badShell' => 'echo x > .kiro/hooks/scripts/lib.php', 'goodShell' => 'php .kiro/hooks/tests/run.php'],
     'guard-shell' => ['tools' => ['shell', 'execute_bash', 'executeBash', 'bash'], 'rule' => 'git-history',

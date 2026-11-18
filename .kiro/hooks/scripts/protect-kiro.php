@@ -234,11 +234,19 @@ foreach ($commands as $t) {
         continue;
     }
     if (in_array($head, $interpreters, true)) {
+        // Only what THIS command names counts (a chain such as `php artisan test && php .kiro/hooks/tests/run.php` must pass),
+        // plus code fed on stdin (heredoc or pipe), which can only be judged against the whole line.
+        $own = str_replace(['"', "'", '`'], '', implode(' ', $args));
+        $ownMentions = preg_match(PK_MENTION, $own) === 1;
+        $bare = array_values(array_filter($operands, static fn (string $a): bool => $a !== '-' && !str_starts_with($a, '<')));
+        $stdinCode = $bare === [] && (str_contains($cmd, '<<') || str_contains($cmd, '|'));
         $runsScript = $head === 'php' && isset($operands[0]) && str_ends_with(strtolower($operands[0]), '.php')
             && array_filter($args, static fn (string $a): bool => preg_match('/^-[rREBF]$/', $a) === 1) === [];
         $codeFlag = array_filter($args, static fn (string $a): bool => in_array($a, ['-c', '-e', '-E', '-r', '-R', '-p', '-pe', '-ne', '-B', '--eval'], true)) !== [];
-        $namesTasks = $codeFlag && preg_match('/tasks\.md/i', implode(' ', $args)) === 1;
-        if (!$runsScript && ($rawMentions || $inKiro || $namesTasks)) {
+        // Inline code that names a tasks.md only counts when it also writes (reading the open tasks is fine).
+        $namesTasks = $codeFlag && preg_match('/tasks\.md/i', implode(' ', $args)) === 1
+            && preg_match('/write|put_contents|fputs|fwrite|rename|unlink|remove|replace|\bsub\b|append|truncate|open\([^)]*,\s*[\'"][wax+]|>>?\s*\S/i', implode(' ', $args)) === 1;
+        if (!$runsScript && ($ownMentions || ($stdinCode && $rawMentions) || $inKiro || $namesTasks)) {
             pk_block("`{$head}` with inline code or an input that names .kiro/hooks, .kiroignore or a spec tasks.md cannot be checked.");
         }
     }

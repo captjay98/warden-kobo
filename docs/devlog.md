@@ -243,6 +243,9 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - fix(waybill-safe): restore the console brand colour and top-bar height lost when the cross-link was removed
 - docs: devlog and walkthrough logs
 
+**[auto] 17 Nov 21:34 UTC.** 1 commit, tasks ticked 179 of 181.
+- feat: desktop layouts and full product landing pages for both apps; kiro hooks tick-gate, protect-kiro, guard-shell, build-state ported from Kira
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:
