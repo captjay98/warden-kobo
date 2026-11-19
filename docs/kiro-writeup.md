@@ -11,7 +11,7 @@ One package (`packages/warden-kobo/`: Kobo ledger, Warden approval gate, Escrow 
 
 - `.kiro/specs/warden-kobo/` holds `requirements.md` (R1 to R29), `design.md` and `tasks.md`. On 18 Nov 2026 `tasks.md` has 181 task lines (counted with `grep -cE '^\s*- \[[x ]\]'`): 173 ticked and 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). R29 (members connect their own AI, draft-only) was re-included in the first release on 17 Nov and is built (19.1 and 19.2 ticked). Every open task needs the owner, a host or AWS credentials: the screenshot gates, the hand-run walkthrough, the final redeploy, the production-config check (not done: no AWS login in the last session), the public push and the video.
 - A task is ticked only after its tests are green. Commit subjects carry the check that was run, for example `feat(demo): hostile-agent scenario engine ... Ran: package pest 595 passed, waybill-safe pest 132, input-run pest 128, playwright 21 passed`.
-- Errors found while building are in `docs/spec-issues.md` (14 entries), for example a Pest 4.7.8 and PHPUnit pin conflict and an `.env.testing` file the root `.gitignore` would have hidden. Where tests and spec disagreed, the devlog records that we followed the tests.
+- Errors found while building were logged as spec issues (`git show 86c69fb:docs/spec-issues.md`), for example a Pest 4.7.8 and PHPUnit pin conflict and an `.env.testing` file the root `.gitignore` would have hidden. Where tests and spec disagreed, the devlog records that we followed the tests.
 
 ## Steering
 
@@ -66,10 +66,10 @@ The hostile agent (`packages/warden-kobo/src/Demo/Hostile/`) is the demonstratio
 
 ## What was not done in Kiro, and what did not work
 
-- Writes through the shell skip every PreToolUse hook. The Pest arch tests are the second gate. Several early files were written through the shell for that reason (noted in `docs/kiro-usage-log.md`).
+- Writes through the shell skip every PreToolUse hook. The Pest arch tests are the second gate. Several early files were written through the shell for that reason (noted in the build's usage log, `git show 86c69fb:docs/kiro-usage-log.md`).
 - `pre-task-reminder` and `post-task-verify` were not seen firing under headless `/spec run`; the agent ran the tasks inline. The Stop and SessionStart hooks carry the same checks (tracker, "Hooks: PreTaskExec, PostTaskExec").
 - The SessionStart hook output in this session reported `Module not found ".agents/scripts/kiro-hook-adapter.mjs"`: a hook adapter path from a different tool configuration. It did not affect the work.
 - The power (`powers/warden-kobo/`) was installed and activated live from its local path, and its three skills were listed; its `warden` MCP server showed no tools in the scratch directory (no Laravel project there), so that part is not verified live (`docs/kiro-usage-tracker.md`, "Power").
-- Both apps are deployed (16 Nov) and the live MCP and order checks are recorded (`docs/spec-issues.md`, 11.7). Still open: the owner's UI review (10A.7, 11A.7, 12A.4), the hand-run walkthrough (14.3), the final redeploy and production-config check (15.1, 15.2), the public push (15.4) and the demo video (15.5).
-- Power A/B (`docs/power-ab-test.md`, 17 Nov, six runs): both conditions scored zero on every pre-set rule and all six runs' tests passed, so the test does not show that the power prevents the violations the hooks look for. What differed was how the package was used (the runs without the power hand-built Warden/Escrow/Kobo); that was found after the runs and is a lead, not a pre-registered result.
-- The workflow `deploy-and-verify` has a first run recorded under `docs/workflow-runs/2026-11-17-deploy-and-verify/`; its auditor's open point on 11.7 is answered in `docs/spec-issues.md` (a live order is recorded; the Bedrock-denied path is pinned by a test, not re-run live).
+- Both apps are deployed (16 Nov) and the live MCP and order checks were recorded under task 11.7 (`git show 86c69fb:docs/spec-issues.md`). Still open: the public push (15.4) and the demo video (15.5).
+- Power A/B (17 Nov, six runs): both conditions scored zero on every pre-set rule and all six runs' tests passed, so the test does not show that the power prevents the violations the hooks look for. What differed was how the package was used (the runs without the power hand-built Warden/Escrow/Kobo); that was found after the runs and is a lead, not a pre-registered result.
+- The workflow `deploy-and-verify` completed its first headless run on 17 Nov; its auditor's open point on 11.7 was resolved (a live order is recorded; the Bedrock-denied path is pinned by a test, not re-run live).

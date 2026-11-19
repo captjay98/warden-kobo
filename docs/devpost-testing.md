@@ -10,6 +10,14 @@
 
 ## Judge sandbox (about 5 minutes)
 
+**Start here in 3 steps** (the same three lines sit on the access screen of each app):
+
+1. Enter the access code (`<judge code: see the private field>`).
+2. Create your account with a name and a password. Each app needs its own sign-up, with the same code.
+3. Click **New deal** (WaybillSafe) or **New order** (InputRun), then open **Break It**.
+
+The full walk-through follows.
+
 1. Open an app and choose "Enter the sandbox". Enter the access code, a name and a password. Each app needs its own sign-up; the same code and the same name work in both.
 2. You land on the judge console with your own workspace and a seeded sample deal. Nothing you do touches another judge.
 3. Use the role tabs to walk a deal: create, approve, dispatch, arrive, then the buyer reveals the Release Code and the driver enters it. (WaybillSafe: Chat vendor, Buyer, Motor Park Driver, resolver. InputRun: AI Buying Agent, Farmer, Feed Mill, Haulage Truck Driver, Platform Arbiter.) The buyer's codes note in the drawer bar is for this browser tab only; a reload clears it.

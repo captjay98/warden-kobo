@@ -106,8 +106,6 @@ $noRef = array_values(array_filter($tm, static fn (array $m): bool => preg_match
 add('spec', 'every task cites a requirement or a design section', ...ok($noRef === [], count($noRef) . ' without (R..) or (§..): ' . implode(', ', array_map(static fn (array $m): string => $m[2], array_slice($noRef, 0, 8)))));
 $done = count(array_filter($tm, static fn (array $m): bool => $m[1] === 'x'));
 add('spec', 'task progress', 'PASS', $done . ' of ' . count($tm) . ' tasks done');
-$issues = (string) @file_get_contents('docs/spec-issues.md');
-add('spec', 'docs/spec-issues.md exists', ...ok(is_file('docs/spec-issues.md'), 'missing'));
 
 // ---------------------------------------------------------------- hooks: static
 foreach ($expectedHooks as $h => $rule) {
@@ -385,9 +383,9 @@ foreach (glob('.kiro/skills/*/SKILL.md') ?: [] as $sf) {
 // ---------------------------------------------------------------- repo
 $branch = trim((string) shell_exec('git branch --show-current 2>/dev/null'));
 add('repo', 'on branch build', ...ok($branch === 'build', "on '{$branch}'"));
-$ig = trim((string) shell_exec('git check-ignore -v .kiro/hooks/scripts/lib.php .kiro/hooks/fixtures/mcp-draft-only/violating/ApproveOrderTool.php .kiro/hooks/logs/blocks.jsonl docs/kiro-usage-log.md 2>/dev/null'));
-add('repo', '.kiro hooks, fixtures, block log and usage log are not gitignored', ...ok($ig === '', substr($ig, 0, 100)));
-add('repo', 'docs/kiro-usage-log.md present', ...ok(is_file('docs/kiro-usage-log.md'), 'missing'));
+$ig = trim((string) shell_exec('git check-ignore -v .kiro/hooks/scripts/lib.php .kiro/hooks/fixtures/mcp-draft-only/violating/ApproveOrderTool.php .kiro/hooks/logs/blocks.jsonl docs/kiro-usage-tracker.md 2>/dev/null'));
+add('repo', '.kiro hooks, fixtures, block log and usage tracker are not gitignored', ...ok($ig === '', substr($ig, 0, 100)));
+add('repo', 'docs/kiro-usage-tracker.md present', ...ok(is_file('docs/kiro-usage-tracker.md'), 'missing'));
 $sec = trim((string) shell_exec('grep -rEl "(sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY)" .kiro docs 2>/dev/null'));
 add('repo', 'no key-like strings in .kiro or docs', ...ok($sec === '', substr($sec, 0, 100)));
 $real = is_file($realLog) ? count(array_filter(explode("\n", trim((string) file_get_contents($realLog))))) : 0;

@@ -30,7 +30,7 @@ axe WCAG A and AA with zero violations · no horizontal scroll · every control 
 
 ## Evidence
 
-Screenshots: `docs/ui/shots/<app>/<screen>-<width>[-dark].png` (PNG is gitignored; the table is the evidence). Logs: `docs/walkthrough-log/`. One table row per screen and width: PASS or FAIL, path. Anything you could not run is UNVERIFIED with the reason, never a pass.
+Screenshots: `docs/ui/shots/<app>/<screen>-<width>[-dark].png` (PNG is gitignored; the table is the evidence). Logs: `docs/notes/walkthrough-log/` (local, gitignored). One table row per screen and width: PASS or FAIL, path. Anything you could not run is UNVERIFIED with the reason, never a pass.
 
 ## Never
 

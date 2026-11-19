@@ -1,6 +1,7 @@
 .kiro/settings/.kirocrew-cli-settings.lock
 # regenerable from docs/ui/mocks
 docs/ui/shots/**/*.png
+docs/ui/shots/**/*.jpg
 
 # kirocrew
 .kiro/settings/.kirocrew-cli-settings.lock
@@ -37,6 +38,8 @@ blob-report/
 
 # internal planning, not part of the public repo
 /docs/next-apps-plan.md
+/docs/notes/
 
 # machine state that the devlog hook rewrites on every commit (the evidence is docs/devlog.md)
 .kiro/hooks/logs/devlog.state
+review/

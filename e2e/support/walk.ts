@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url';
 import { shotsDir } from './ui';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const logDir = resolve(here, '../../docs/walkthrough-log');
+const logDir = resolve(here, '../../docs/notes/walkthrough-log');
 
 /**
  * Task 14.3 walkthrough log. Every step the browser performed is appended as one markdown row, in the order it ran, with
- * the page's own text as evidence. The rows are assembled into docs/walkthrough-14.3.md; nothing here is asserted by a
+ * the page's own text as evidence. The rows land in docs/notes/walkthrough-log/ (local, gitignored); nothing here is asserted by a
  * unit test: a step is listed only after the browser did it and the page showed the result.
  */
 export function walkLog(app: string, label: string) {

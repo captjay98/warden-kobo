@@ -1,5 +1,7 @@
 # Implementation Plan: Warden + Kobo (shared package, WaybillSafe, InputRun)
 
+Note (19 Nov 2026): `docs/spec-issues.md`, `docs/ui/shots/REVIEW.md`, `docs/spec-input.md` and `docs/traceability.md`, cited by ticked tasks below, were removed from the tree; read them with `git show 86c69fb:<path>`. New spec issues go to `docs/notes/spec-issues.md` (local, gitignored).
+
 Implements `requirements.md` (R1–R29) per `design.md` (sections cited as §n; properties as P1–P12). Conventions: UI tasks: 0A, 9A, 10A, 11A, 12A, 16A, 17A, 18A (R19). MCP tasks: 9B, 10B, 11B, 12A.5–12A.6, 13.6–13.7 (R20); group 19 (R29) is in the first release (re-included 17 Nov 2026). Accounts, parties, invites, inbox and sweep-on-read: 16, 16A, 16B, 17, 18 (R21–R27). AWS settings: 10.6a–10.6g, 11.7 (R28).
 
 ## Overview
@@ -836,6 +838,6 @@ Files under `input-run/app/Mcp/` (11B.6 under the approval route). The tools are
 
 UI rules for every task below:
 - Screens are built to the mock the first time. The theme, fonts, sprite and wording files (10A.1, 10A.2, 11A.1, 11A.2) come before the first screen of each app, so the plain-then-restyle rework never happens.
-- Owner review does not block the queue. A screen task is marked done when its tests pass and its 390px screenshots are saved to `docs/ui/shots/<app>/<screen-id>.png` (gitignored); it is then listed as "waiting for owner review" in `docs/ui/shots/REVIEW.md`. The owner reviews each app in one sitting at its UI gate (10A.7, 11A.7, 12A.4), and only the gate needs sign-off. A screen the owner rejects goes back as a fix task, named `<task>-fix`, and the gate stays open until it is closed.
+- Owner review does not block the queue. A screen task is marked done when its tests pass and its 390px screenshots are saved to `docs/ui/shots/<app>/<screen-id>.png` (gitignored); it is then listed as "waiting for owner review" in the review record kept during the build (now in git history: `git show 86c69fb:docs/ui/shots/REVIEW.md`). The owner reviews each app in one sitting at its UI gate (10A.7, 11A.7, 12A.4), and only the gate needs sign-off. A screen the owner rejects goes back as a fix task, named `<task>-fix`, and the gate stays open until it is closed.
 - Contrast, keyboard and no-colour-only checks are required, never cut (R19.11).
 - Cut within a group, in this order, if time is short: first the polish of the secondary screens (V2, B5, D1, D4, M2, F3, F6; they must still work and pass the accessibility checks, only the finish is cut), then the extra screenshots beyond the mocked screens, then the USD line on role screens (R19.6b makes it a SHOULD; the console keeps it).

@@ -96,7 +96,7 @@ The mock has a Light / Dark toggle in its top-right corner; it is a review contr
 ## WaybillSafe
 
 **Sign-in**
-- ● S1 Judge access: access code, judge name, password. Same code works in InputRun.
+- ● S1 Judge access: access code, judge name, password. Same code works in InputRun. **Start here in 3 steps** (task D, 19 Nov 2026) sits above the form: enter the code, create the account (each app has its own sign-up, same code), click New deal / New order then Break It. It is copy in `lang/en/judge.php` of each app, rendered by `wk::judge.signup`, drawn with existing tokens (WaybillSafe: the `.banner` block in the S1 mock; InputRun: a `.card`). The InputRun mock had no S1, so one was added to `input-run.html` with the block. Not shown on sign-in; separate from the console's Start here bar.
 
 **Vendor** (chat vendor = proposer + seller)
 - ● V1 Create deal: item, price, driver fee, origin and destination park; live breakdown ("you receive ₦147,750").

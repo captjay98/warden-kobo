@@ -82,7 +82,7 @@ final class SampleSeeder implements SampleDealSeeder
 
     /**
      * One funded reference order: 10 bags of layer feed from Kano Feed Mill plus standard delivery (₦187,000), drafted and
-     * approved through the package's public API only (docs/spec-issues.md, "Sample deal state"), and only when it fits the
+     * approved through the package's public API only (spec issue "Sample deal state", `git show 86c69fb:docs/spec-issues.md`), and only when it fits the
      * judge's live-deal cap.
      */
     private function seedReferenceOrder(int $workspaceId): void

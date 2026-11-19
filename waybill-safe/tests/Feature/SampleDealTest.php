@@ -9,7 +9,7 @@ use WardenKobo\Workspace\CurrentWorkspace;
 use WardenKobo\Workspace\JudgeLimits;
 use WardenKobo\Workspace\JudgeSignup;
 
-// R16.1, R16.11 (docs/spec-issues.md, "Sample deal state"): every judge workspace starts with one funded reference deal,
+// R16.1, R16.11 (spec issue "Sample deal state", `git show 86c69fb:docs/spec-issues.md`): every judge workspace starts with one funded reference deal,
 // ₦150,000 + ₦5,000, Jibowu to Kawo, made only through the package's public API.
 
 uses(DatabaseMigrations::class);

@@ -36,7 +36,7 @@ export const apps = {
 } as const;
 
 export default defineConfig({
-    testDir: '.',
+    testDir: './specs',
     testMatch: '**/*.spec.ts',
     timeout: 60_000,
     workers: 1,

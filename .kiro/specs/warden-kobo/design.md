@@ -423,7 +423,7 @@ Token names and roles. Values are the CSS variables in the `:root` blocks of the
 | mono | IBM Plex Mono | JetBrains Mono |
 | radius | 12px (8px small), 1px rules | 12px, 1px hairlines |
 
-`screens.md` bans cream and beige grounds in both looks. The mocks do not define a `warn` token or every soft status value; the build derives them from the status set, records them in `docs/ui/shots/REVIEW.md` and checks them with the 18.8 contrast test. Neither app's dark theme (nor the review toggle in the mocks) is built by this spec; no requirement or task covers it.
+`screens.md` bans cream and beige grounds in both looks. The mocks do not define a `warn` token or every soft status value; the build derives them from the status set, records them in the review record kept during the build (now in git history: `git show 86c69fb:docs/ui/shots/REVIEW.md`) and checks them with the 18.8 contrast test. Neither app's dark theme (nor the review toggle in the mocks) is built by this spec; no requirement or task covers it.
 
 The mocks' values are the starting point. Where a token fails the AA contrast test in 18.8, the owner approves a darker value; the mock is then updated to match. Yellow is only ever a fill with black text, never text on a light ground, so the contrast test checks it as a fill with `--wk-ink` on top.
 
@@ -483,7 +483,7 @@ Each role screen component implements `NextStep` (interface in the package): `ne
 - Not by colour alone: `<x-wk::status-chip kind="paid|blocked|release|reject|…">` always renders an icon and a text label together; there is no colour-only variant. A lint test fails if a view uses a status colour token without the chip or an adjacent label; this check is best-effort (it cannot see every way a view might use colour), so the owner's screenshot review and the axe run remain the real gate.
 - Keyboard and focus: `:focus-visible { outline: var(--wk-focus-ring) }` is defined once in each app's CSS from the token. Playwright runs axe-core on every role screen and the console (zero AA violations) and a keyboard-only pass (Tab through every actionable control, each shows a visible focus indicator).
 - Layout: role screens are designed at 390px and checked at 360px by the existing Playwright checks of 12.3; the console at 1366×768.
-- Owner screenshot check: `tests/e2e/screens.spec.ts` in each app saves a 390px screenshot of every mocked screen to `docs/ui/shots/<app>/<screen-id>.png`. These are for the owner to compare with the mocks in one sitting at each app's UI gate (tasks 10A.7, 11A.7, 12A.4), not task by task; a screen task is done when its screenshots are saved and the screen is listed in `docs/ui/shots/REVIEW.md`, and a rejected screen becomes a fix task. Screenshots are regenerable, so they stay out of git (gitignored), and only `REVIEW.md` (what was reviewed, when, outcome) is committed.
+- Owner screenshot check: `tests/e2e/screens.spec.ts` in each app saves a 390px screenshot of every mocked screen to `docs/ui/shots/<app>/<screen-id>.png`. These are for the owner to compare with the mocks in one sitting at each app's UI gate (tasks 10A.7, 11A.7, 12A.4), not task by task; a screen task is done when its screenshots are saved and the screen is listed in the review record kept during the build (`REVIEW.md`, now in git history: `git show 86c69fb:docs/ui/shots/REVIEW.md`), and a rejected screen becomes a fix task. Screenshots are regenerable, so they stay out of git (gitignored); the review record (what was reviewed, when, outcome) was the only committed file.
 
 ### 18.9 Screens to components
 

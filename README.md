@@ -156,7 +156,7 @@ open-source CLI, empty its buckets first; Bref Cloud (`bref remove`) does that f
 - The first request after a pause took 16.7 s and answered 200; later ones about 1 s. A `warden-kobo` stack per app (`warden-kobo-<app>-prod`) holds the functions, queue, buckets and CloudFront distribution; the cluster is outside those stacks (no CloudFormation) and is removed by hand.
 - InputRun's agent is Amazon Nova 2 Lite on Bedrock (`us.amazon.nova-2-lite-v1:0`, `us-east-1`) through the function's IAM role. Nova 2 Lite's end of life is no sooner than 2 Dec 2026, with a legacy period of at least 6 months.
 - Cost guards (18 Nov 2026): reserved concurrency web 20 / worker 2 / console 2 per app; both hourly sweeps at minute 0; two AWS Budgets, `warden-kobo-bedrock-monthly` (USD 10, Amazon Bedrock only) and `warden-kobo-account-monthly` (USD 25), each alerting at 80% actual and 100% forecast (`bin/deploy --budgets <email>`).
-- Problems the first deploy found and their fixes are in `docs/spec-issues.md` (section "10.6, 10B.7, 11.7: the first live deploy") and in the power's `deploy-to-aws` skill.
+- Problems the first deploy found and their fixes are documented in the power's `deploy-to-aws` skill and `docs/devlog.md`.
 
 ## Third-party code and assets
 
@@ -174,7 +174,7 @@ The fonts are self-hosted (`font-src 'self'`); no font or icon is fetched from a
 
 ## Built with Kiro
 
-See `docs/kiro-usage-tracker.md` and `docs/kiro-usage-log.md` for what Kiro did, with the log of real hook blocks, and `docs/devlog.md` for the day-by-day record, failures included.
+See `docs/kiro-writeup.md` and `docs/kiro-usage-tracker.md` for what Kiro did, with the log of real hook blocks, and `docs/devlog.md` for the day-by-day record, failures included.
 
 ## Running the tests
 

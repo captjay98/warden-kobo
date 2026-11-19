@@ -16,7 +16,7 @@ use WardenKobo\Warden\Warden;
 
 // 9A.6: previewPayload stores nothing; project(Deal) reads the deal's draft payload and live hold.
 // "Equals the plan Escrow::apply posts" is checked against PayoutPlanner::plan, the call Escrow::apply makes in step 6;
-// Escrow::apply is not in this tree yet (docs/spec-issues.md, 9A.6).
+// Escrow::apply is not in this tree yet (spec issue 9A.6; read it with `git show 86c69fb:docs/spec-issues.md`).
 
 uses(DatabaseMigrations::class);
 

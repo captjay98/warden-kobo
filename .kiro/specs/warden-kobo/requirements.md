@@ -1,6 +1,6 @@
 # Requirements: Warden + Kobo (shared package, WaybillSafe, InputRun)
 
-Source of truth: `docs/spec-input.md` and `docs/pitch.md`. Kiroween 2026 Skeleton Crew entry; all code written after 30 Oct 2026; MIT licence.
+Source of truth: `docs/pitch.md` (and `docs/spec-input.md`, removed from the tree and now in git history: `git show 86c69fb:docs/spec-input.md`). Kiroween 2026 Skeleton Crew entry; all code written after 30 Oct 2026; MIT licence.
 
 ## Introduction
 
@@ -614,6 +614,6 @@ Nothing below renumbers an existing requirement. Criteria that are replaced keep
 
 | existing criterion | status | where it now lives |
 |---|---|---|
-| R1.3 each top bar links to the other app | superseded by the owner: no link and no mention of the other app anywhere (layouts, landing band, copy, mocks, deploy parameters) | R1.3 text; `docs/spec-issues.md` 19 Nov 2026 |
+| R1.3 each top bar links to the other app | superseded by the owner: no link and no mention of the other app anywhere (layouts, landing band, copy, mocks, deploy parameters) | R1.3 text; spec issue of 19 Nov 2026 (`git show 86c69fb:docs/spec-issues.md`) |
 | R26 landing page M0 for InputRun (same shape as WaybillSafe's) | amended: InputRun's M0 is redesigned (conversation hero, the rule, the farm gate, one package line; no card or step grids) | `docs/ui/screens.md` M0, `docs/ui/mocks/input-run.html` |
 | InputRun theme control as a text button | amended: icon-only button, 44 x 44, stateful accessible name and tooltip | `docs/ui/screens.md` dark-mode note |

@@ -16,7 +16,7 @@ use WardenKobo\Workspace\SampleDealSeeder;
 /**
  * A new judge workspace starts with the vendor's and the driver's sandbox payout accounts (no real bank is involved) and
  * one funded reference deal: item ₦150,000 + driver fee ₦5,000, Jibowu to Kawo. The deal is drafted and approved through
- * the package's public API only (docs/spec-issues.md, "Sample deal state"), and only when it fits the judge's live-deal cap.
+ * the package's public API only (spec issue "Sample deal state", `git show 86c69fb:docs/spec-issues.md`), and only when it fits the judge's live-deal cap.
  */
 final class SandboxAccountsSeeder implements SampleDealSeeder
 {

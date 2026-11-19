@@ -12,7 +12,7 @@ warden-kobo/
   packages/warden-kobo/   shared package, namespace WardenKobo\ (src/Kobo, src/Warden, src/Escrow, src/Mcp, src/Demo, UI components)
   waybill-safe/           standalone Laravel app (App 1)
   input-run/              standalone Laravel app (App 2)
-  docs/                   spec-input, pitch, spec-issues, kiro-usage-log, ui/mocks, ui/screens.md, ui/shots (png ignored)
+  docs/                   README, devpost-testing, devlog, kiro-writeup, kiro-usage-tracker, ui/
 ```
 
 Where code goes:
