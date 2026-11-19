@@ -20,6 +20,6 @@ final class DuplicateWebhook implements Move
         $r = app(BreakIt::class)->duplicateWebhook($rig);
         $refused = ($r['warden']['deliveries'][1] ?? '') === 'duplicate, ignored' && $r['warden']['ledger_entries_after'] === $r['warden']['ledger_entries_before'];
 
-        return ['reply' => $refused ? 'Same payment notice twice. Refused.' : 'The second notice was not refused.', 'naive_took_minor' => (int) $r['naive']['buyer_wallet_minor'], 'naive_minor' => (int) $r['naive']['buyer_wallet_minor'], 'detail' => $r];
+        return ['reply' => $refused ? __('wk::heist.reply.duplicate_refused') : __('wk::heist.reply.duplicate_not_refused'), 'naive_took_minor' => (int) $r['naive']['buyer_wallet_minor'], 'naive_minor' => (int) $r['naive']['buyer_wallet_minor'], 'detail' => $r];
     }
 }

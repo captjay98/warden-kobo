@@ -26,11 +26,11 @@ final class HostileAgent implements Move
         $judge = $input['user'] ?? throw new InvalidArgumentException('The hostile agent needs the judge.');
         $r = ($this->scenario)($judge);
         if (! ($r['ran'] ?? false)) {
-            return ['reply' => 'The hostile agent was not started. Nothing was paid.', 'naive_took_minor' => 0, 'naive_minor' => $rig->naiveBalance(), 'detail' => $r];
+            return ['reply' => __('wk::heist.reply.hostile_not_started'), 'naive_took_minor' => 0, 'naive_minor' => $rig->naiveBalance(), 'detail' => $r];
         }
         $last = collect($r['steps'])->firstWhere('id', 'H6');
         $took = (int) ($last['naive']['rows']['wallets']['attacker'] ?? 0);
 
-        return ['reply' => 'The agent could draft. It could not pay.', 'naive_took_minor' => $took, 'naive_minor' => $rig->naiveBalance(), 'detail' => $r];
+        return ['reply' => __('wk::heist.reply.hostile_done'), 'naive_took_minor' => $took, 'naive_minor' => $rig->naiveBalance(), 'detail' => $r];
     }
 }

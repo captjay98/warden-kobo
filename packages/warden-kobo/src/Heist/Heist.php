@@ -37,7 +37,7 @@ final class Heist
     {
         $adapter = app(BreakItAdapter::class);
 
-        return ['sentence' => Moves\FeeAtDoor::PATH, 'url' => $adapter->newDraftUrl(), 'label' => $adapter->feeLine()['label']];
+        return ['sentence' => Moves\FeeAtDoor::path(), 'url' => $adapter->newDraftUrl(), 'label' => $adapter->feeLine()['label']];
     }
 
     /** Sets up the double release: the vault arrives and the naive wallets open; the browser then fires the two requests. @return array<string, int> */
@@ -62,7 +62,7 @@ final class Heist
             throw $e;
         } catch (Throwable $e) {
             Log::warning('Heist move failed', ['exception' => $e::class]);
-            $r = ['reply' => 'That move could not run. Nothing was paid.', 'naive_took_minor' => 0, 'naive_minor' => $rig->naiveBalance()];
+            $r = ['reply' => __('wk::heist.reply.failed'), 'naive_took_minor' => 0, 'naive_minor' => $rig->naiveBalance()];
         }
 
         return Board::record($rig, $m->key(), $r['reply'], $entries, $r['naive_took_minor'], $r['naive_minor']) + ['detail' => $r['detail'] ?? null];

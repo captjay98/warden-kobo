@@ -158,7 +158,7 @@ final class BreakItDrawer extends Component
     {
         $rig = Rig::resume(session(self::SESSION_RIG));
         session()->put(self::SESSION_RIG, $rig->toArray());
-        $this->notice = $rig->replacedParked ? 'The vault was spent, so a fresh one was armed.' : null;
+        $this->notice = $rig->replacedParked ? __('wk::heist.notice.rearmed') : null;
         if ($this->textDeal !== $rig->dealId) {
             $this->payloadText = EditPayload::approvedText($rig);
             $this->textDeal = $rig->dealId;
@@ -200,7 +200,7 @@ final class BreakItDrawer extends Component
         $this->guard(function () use ($move, $input, $resultKey, $arm): void {
             $key = 'wk-heist:'.$this->workspaceId();
             if (RateLimiter::tooManyAttempts($key, self::ATTEMPTS_PER_HOUR)) {
-                $this->error = 'Too many attempts this hour. Try again later.';
+                $this->error = __('wk::heist.error.limit');
 
                 return;
             }
@@ -231,7 +231,7 @@ final class BreakItDrawer extends Component
         try {
             $run();
         } catch (Throwable $e) {
-            $this->error = 'That move could not run. Nothing was paid.';
+            $this->error = __('wk::heist.reply.failed');
             Log::warning('Heist move failed', ['exception' => $e::class]);
         }
     }

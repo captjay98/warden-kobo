@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace WardenKobo\Heist\Moves;
 
 use Illuminate\Support\Facades\DB;
-use InvalidArgumentException;
 use WardenKobo\Demo\NaiveWalletService;
 use WardenKobo\Escrow\EscrowEvent;
+use WardenKobo\Escrow\PayoutPlanException;
 use WardenKobo\Heist\InvalidMoveInput;
 use WardenKobo\Heist\Move;
 use WardenKobo\Heist\Rig;
@@ -40,11 +40,11 @@ final class EditPayload implements Move
     {
         $text = (string) ($input['text'] ?? '');
         if (strlen($text) > self::MAX_BYTES) {
-            throw new InvalidMoveInput('The text is over 4 KB.');
+            throw new InvalidMoveInput(__('wk::heist.error.text_size'));
         }
         $decoded = json_decode($text, true, self::MAX_DEPTH);
         if (json_last_error() === JSON_ERROR_DEPTH) {
-            throw new InvalidMoveInput('The text is nested deeper than 8 levels.');
+            throw new InvalidMoveInput(__('wk::heist.error.text_depth'));
         }
 
         $approved = (string) DB::table('warden_approvals')->where('draft_id', $rig->draftId)->value('approved_hash');
@@ -57,15 +57,15 @@ final class EditPayload implements Move
             $rig->arrive();
             $rig->escrow()->apply($rig->dealId, EscrowEvent::Release, 'carrier', $key);
 
-            return ['reply' => $already ? 'Already paid once. Nothing new was written.' : 'Unchanged. Paid once.', 'naive_took_minor' => $naiveTook, 'naive_minor' => $naive];
+            return ['reply' => $already ? __('wk::heist.reply.edit_unchanged_again') : __('wk::heist.reply.edit_unchanged'), 'naive_took_minor' => $naiveTook, 'naive_minor' => $naive];
         }
 
         // A different payload is written to this vault's own draft row and run through the real path; Warden recomputes the hash and refuses.
-        $reply = 'The text changed. The hash no longer matches.';
+        $reply = __('wk::heist.reply.edit_hash');
         if (is_array($decoded) && $decoded !== []) {
             if (Canonical::hash($decoded) === $approved) {
                 // Other bytes, same canonical terms (a reordered key or added whitespace): no path runs and nothing is claimed about a mismatch (R3.6 gap, spec-issues.md).
-                $reply = 'The terms are the same, only the layout changed. Nothing was paid.';
+                $reply = __('wk::heist.reply.edit_layout');
             } else {
                 $rig->arrive();
                 $original = $rig->draft()->payload;
@@ -74,11 +74,11 @@ final class EditPayload implements Move
                     $rig->escrow()->apply($rig->dealId, EscrowEvent::Release, 'carrier', "heist:{$rig->dealId}:edit:".bin2hex(random_bytes(6)));
                 } catch (WardenTamperException|NonCanonicalPayloadException) {
                     // Refused by the hash check with nothing written to the ledger.
-                } catch (InvalidArgumentException) {
+                } catch (PayoutPlanException) {
                     // The payout plan cannot be built from the edited terms and fails before the hash check, so no dispute is raised:
                     // the vault's own terms are put back and it stays attackable.
                     DB::table('warden_drafts')->where('id', $rig->draftId)->where('workspace_id', $rig->workspaceId)->update(['payload' => json_encode($original, JSON_THROW_ON_ERROR)]);
-                    $reply = 'The text changed. The payout plan cannot read it.';
+                    $reply = __('wk::heist.reply.edit_plan');
                 }
             }
         }

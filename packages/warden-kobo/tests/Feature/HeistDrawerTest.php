@@ -102,6 +102,7 @@ it('a failure shows the one sentence and logs the class name only', function () 
         public function swapPayeeAccount(WardenKobo\Warden\Draft $draft): void {}
         public function newDraftUrl(): string { return '/x'; }
         public function feeLine(): array { return ['field' => 'carrier_fee_minor', 'label' => 'Fee']; }
+        public function approverLabel(): string { return 'buyer'; }
         public function vaultLine(): string { return 'x'; }
     };
     app()->instance(BreakItAdapter::class, $adapter);

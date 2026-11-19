@@ -17,7 +17,7 @@ Implements `requirements.md` (HEIST-R1 to R8) per `design.md` (sections cited as
 - [x] H1.5 Time-travel: advance 24, 48 or 72 hours, run the sweeper, board says who was paid. Red first: `tests/Feature/HeistTimeTravelTest.php` ("a step other than 24, 48 or 72 is refused", "the sweeper pays the approved payees only", "the live workspace clock is not touched"). (HEIST-R3.5, §3)
 - [x] H1.6 Edit the approved payload: canonical text box, hash check, one pass. Red first: `tests/Feature/HeistPayloadTest.php` ("a one-byte change is refused with zero rows", "the unchanged text pays once and a repeat writes nothing", "text over 4 KB or deeper than 8 levels is refused", "markup in the text is escaped on output"). (HEIST-R3.6, R7.2, §3)
 - [x] H1.7 Add a fee at the door: raise the fee or amount after approval, refuse, state the path, link to the new-draft flow. Red first: `tests/Feature/HeistFeeAtDoorTest.php` ("an added fee on the old approval writes zero rows", "the reply is the one path sentence", "no revise-after-approval route exists", "a new draft has a different hash"). (HEIST-R3.7, R3.8, §3)
-- [x] H1.8 Properties HP1 to HP8 with the seeded generator. Red first: `tests/Property/HeistPropertyTest.php` ("HP1 nothing stolen" through "HP8 board is true"). (HEIST-R2 to R5, §9)
+- [x] H1.8 Properties HP1 to HP8 with the seeded generator. Red first: `tests/Property/HeistPropertyTest.php` ("HP1 nothing stolen" through "HP8 board is true"). (HEIST-R2 to R5, §9) Note (19 Nov 2026 review): red first was not shown for this task; the failing run was not recorded.
 
 ## H2. Screen and endpoint
 
@@ -27,7 +27,7 @@ Implements `requirements.md` (HEIST-R1 to R8) per `design.md` (sections cited as
 ## H3. The two apps
 
 - [x] H3.1 WaybillSafe heist: `BreakItDemo` gains `newDraftUrl` and `feeLine`; the vault is the ₦155,000 deal. Red first: `waybill-safe/tests/Feature/HeistTest.php` ("all nine moves record a line", "Stolen: ₦0 of ₦155,000", "the fee link opens the new-deal screen") and `waybill-safe/tests/e2e/heist.spec.ts`. (HEIST-R1.1, R6, §1)
-- [x] H3.2 InputRun heist: same for the 10-bag order of ₦187,000, labelled "Sample Feed Mill Catalog". Red first: `input-run/tests/Feature/HeistTest.php` ("all nine moves record a line", "Stolen: ₦0 of ₦187,000", "the fee link opens the new-order screen", "the catalog label shows") and `input-run/tests/e2e/heist.spec.ts`. (HEIST-R1.1, R6, §1)
+- [x] H3.2 InputRun heist: same for the 10-bag order of ₦187,000, labelled "Sample Feed Mill Catalog". Red first: `input-run/tests/Feature/HeistTest.php` ("all nine moves record a line", "Stolen: ₦0 of ₦187,000", "the fee link opens the new-order screen", "the catalog label shows") and `input-run/tests/e2e/heist.spec.ts`. (HEIST-R1.1, R6, §1) Note (19 Nov 2026 review): red first was not shown for this task; the failing run was not recorded.
 
 ## H4. Audit and gates
 

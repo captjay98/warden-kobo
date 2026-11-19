@@ -39,6 +39,8 @@ blob-report/
 # internal planning, not part of the public repo
 /docs/next-apps-plan.md
 /docs/notes/
+!/docs/notes/heist-security.md
+!/docs/notes/cold-start.md
 
 # machine state that the devlog hook rewrites on every commit (the evidence is docs/devlog.md)
 .kiro/hooks/logs/devlog.state

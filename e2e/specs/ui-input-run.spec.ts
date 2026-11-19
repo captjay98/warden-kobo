@@ -96,18 +96,18 @@ test('every InputRun role screen passes the UI checks at 390px and 360px', async
     await checkBoth(page, app, 'F3-tracking', findings);
     await desktopPass(page, app, 'F3-tracking', findings);
 
-    // M1 mill dispatch, H1 job card and arrival.
+    // M1 mill dispatch, J1 job card and arrival.
     await dispatch(page, ref1);
     await checkBoth(page, app, 'M1-mill-dispatch', findings);
     await desktopPass(page, app, 'M1-mill-dispatch', findings);
     await page.getByRole('button', { name: 'Record dispatch' }).click();
     await expect(page.getByText('The load is on its way')).toBeVisible();
     await page.goto(`/orders/${ref1}/job`);
-    await checkBoth(page, app, 'H1-job-card', findings);
-    await desktopPass(page, app, 'H1-job-card', findings);
+    await checkBoth(page, app, 'J1-job-card', findings);
+    await desktopPass(page, app, 'J1-job-card', findings);
     await page.getByRole('button', { name: /Log arrival/ }).click();
     await expect(page.getByText('Arrival logged')).toBeVisible();
-    await checkBoth(page, app, 'H1-arrival-logged', findings);
+    await checkBoth(page, app, 'J1-arrival-logged', findings);
 
     // F4: count the bags, codes shown once, after a reload, then the driver's keypad.
     await page.goto(`/orders/${ref1}/gate`);
@@ -120,7 +120,7 @@ test('every InputRun role screen passes the UI checks at 390px and 360px', async
     await expect(page.locator('.wk-code-card--release .wk-code-card__cell')).toHaveText('····');
     await checkBoth(page, app, 'F4-after-reload', findings);
     await page.goto(`/orders/${ref1}/code`);
-    await checkBoth(page, app, 'H1-code-keypad', findings);
+    await checkBoth(page, app, 'J1-code-keypad', findings);
     await enterCode(page, ref1, codes.release);
     await expect(page.getByText('Released')).toBeVisible();
     await page.goto(`/orders/${ref1}`);

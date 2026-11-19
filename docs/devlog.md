@@ -278,6 +278,13 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 19 Nov 01:19 UTC.** 1 commit, tasks ticked 179 of 181.
 - docs: point the first-deploy lessons at the deploy-to-aws skill only
 
+**[auto] 19 Nov 21:13 UTC.** 5 commits, tasks ticked 179 of 181.
+- MCP: unknown bearer token is a 401, not a 500 redirect to a missing login route
+- Heist (Break It as a game) and edge-cached landing with cookie sessions; WaybillSafe ledger tape and Livewire backdrop UI fixes
+- Specs: heist (16/16) and edge-landing (11/11), ticked on a green post-task-verify
+- Docs: devlog, cold-start AFTER (edge) numbers, UI QA shots, power update, next-apps decisions 12-13
+- Hook logs
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:
@@ -321,3 +328,5 @@ Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10
 [live] 19 Nov. H4.2 done, heist 16 of 16. Live UI QA on both apps at 1440/1024/390/360 (InputRun also dark): InputRun PASS; WaybillSafe had a clipped ledger tape at 390/360 (fixed: every column shows, amounts wrap at the space) and a blank heist block at 360 that was a full-page screenshot artifact (viewport shots show the fee-at-the-door control and the Board; `e2e/specs/heistfix-waybill-safe.spec.ts`). Redeployed, CDN `/` and `/css/*` invalidated, live re-check at 390/360 passed (`docs/ui/shots/waybill-safe/heist-live-*.png`). Known and accepted: Livewire injects `dialog#livewire-error::backdrop` with a literal rgba; our theme token overrides the computed colour, but the injected rule text still trips the literal-colour scan. Framework output, not ours.
 
 [live] 19 Nov. Power and plan. `powers/warden-kobo` gains `skills/heist-edge-and-planned-shapes` (built: heist and fee at the door, MCP 401 via `UnknownTokenRefused`, edge-landing; PLANNED and marked so: MaiGida reject with no carrier leg, state rule packs) and a "Route middleware" note in `warden-mcp-tool`. `docs/next-apps-plan.md` decisions 12 and 13 (owner): MaiGida and its A/B are an optional cherry on top after everything else; the A/B stays at 5 runs per condition and runs only if MaiGida goes ahead. Process note: the heist workflow (wf_027ff74b) was stopped after its review loop kept failing on environment (full disk, then deleted node_modules and Playwright browsers, then hook runs racing on `wk_package_test`); the rest was finished directly with single agents and no review loops. Committed today in five commits; not pushed. Left out: `.kiro/agents/reviewer.json` (review S1, owner decision pending).
+
+[live] 19 Nov. Review items closed. S1: `.kiro/agents/reviewer.json` reverted (the extra write access never took effect). S2: `docs/notes/heist-security.md` and `docs/notes/cold-start.md` now tracked (secret scan clean); other notes and the PNG shots stay local. Correction: the earlier docs commit message said the cold-start numbers were committed; they were gitignored until now. S3: 1769 MB kept, comment in both `serverless.yml` corrected to the measurement (init unchanged, handler somewhat shorter). Nits N1-N6: approver label from each app's roles via `BreakItAdapter::approverLabel()` (InputRun now says Farmer; HEIST R3.7 amended), `PayoutPlanException` (extends `InvalidArgumentException`, so existing catches hold), InputRun `QTY` constant, heist strings in `wk::heist`, red-first-not-shown notes on H1.8 and H3.2, InputRun Job card screen id H1 renamed J1. Gate green: hook suite, package 1001, waybill-safe 302, input-run 340; Playwright breakit and heistfix 9 passed.

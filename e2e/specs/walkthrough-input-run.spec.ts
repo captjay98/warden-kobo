@@ -101,7 +101,7 @@ for (const { w, h, scheme } of runs) {
         // Path 1: release.
         await fund(page); log.step('Farmer tab (F2): Approve this exact order', 'held; state ' + await fresh(page));
         await dispatch(page); log.step('Feed Mill tab (M1): photo, sealed, driver phone, Record dispatch', 'state ' + await fresh(page));
-        await arrive(page); log.step('Haulage Truck Driver tab (H1): Log arrival', 'state ' + await fresh(page));
+        await arrive(page); log.step('Haulage Truck Driver tab (J1): Log arrival', 'state ' + await fresh(page));
         const codes = await reveal(page);
         log.step('Farmer tab (F4): Show my codes; the note appears in the drawer bar', 'two 4-digit codes in the drawer-bar note', await log.shot(page, '03-codes-note'));
         await tab(page, 'Haulage Truck Driver');

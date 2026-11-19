@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace WardenKobo\Escrow;
 
 use Illuminate\Support\Facades\DB;
-use InvalidArgumentException;
 use WardenKobo\Money\Money;
 
 /**
@@ -31,12 +30,12 @@ final class PayoutPlanner
             [DealState::RejectedInReturnTransit, 'return_expired'] => self::notReturned($in),
             [DealState::ReturnAtOrigin, 'seller_confirm'],
             [DealState::ReturnAtOrigin, 'collection_expired'] => self::returned($in),
-            default => throw new InvalidArgumentException("No payout plan for event '{$event}' in state '{$state->value}'."),
+            default => throw new PayoutPlanException("No payout plan for event '{$event}' in state '{$state->value}'."),
         };
 
         $held = Money::kobo($in->remainingMinor);
         if (Money::kobo($plan->total())->add(Money::kobo($plan->freezeMinor))->greaterThan($held)) {
-            throw new InvalidArgumentException('The plan is larger than the remaining hold.');
+            throw new PayoutPlanException('The plan is larger than the remaining hold.');
         }
 
         return $plan;
@@ -53,7 +52,7 @@ final class PayoutPlanner
     {
         $total = $payload['total_minor'] ?? null;
         if (! is_int($total)) {
-            throw new InvalidArgumentException('The payload has no integer total_minor.');
+            throw new PayoutPlanException('The payload has no integer total_minor.');
         }
         $item = self::item(new PlanInput($payload, $total))->minor();
 
@@ -62,7 +61,7 @@ final class PayoutPlanner
             'cancel' => self::plan(DealState::Funded, 'cancel', new PlanInput($payload, $total)),
             'reject_returned' => self::rejectThen($payload, $total, $item, 'seller_confirm', DealState::ReturnAtOrigin),
             'reject_not_returned', 'not_returned' => self::rejectThen($payload, $total, $item, 'return_expired', DealState::RejectedInReturnTransit),
-            default => throw new InvalidArgumentException("Unknown outcome '{$outcome}'."),
+            default => throw new PayoutPlanException("Unknown outcome '{$outcome}'."),
         };
     }
 
@@ -71,7 +70,7 @@ final class PayoutPlanner
     {
         $row = DB::table('warden_drafts')->where('id', $deal->draftId)->first();
         if ($row === null) {
-            throw new InvalidArgumentException("Deal {$deal->id} has no draft.");
+            throw new PayoutPlanException("Deal {$deal->id} has no draft.");
         }
 
         return self::projectDraft(json_decode((string) $row->payload, true, 512, JSON_THROW_ON_ERROR), $outcome);
@@ -172,7 +171,7 @@ final class PayoutPlanner
         $parties = $in->payload['parties'] ?? null;
         $ref = is_array($parties) ? ($parties[$party] ?? null) : null;
         if (! is_string($ref) || $ref === '') {
-            throw new InvalidArgumentException("The payload names no '{$party}' party.");
+            throw new PayoutPlanException("The payload names no '{$party}' party.");
         }
 
         return $ref;
@@ -208,7 +207,7 @@ final class PayoutPlanner
     private static function amount(mixed $value, string $name): Money
     {
         if (! is_int($value)) {
-            throw new InvalidArgumentException("Payload field {$name} must be an integer count of kobo.");
+            throw new PayoutPlanException("Payload field {$name} must be an integer count of kobo.");
         }
 
         return Money::kobo($value);

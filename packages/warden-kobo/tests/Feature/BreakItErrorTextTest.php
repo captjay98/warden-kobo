@@ -37,6 +37,7 @@ it('a scenario that fails shows plain words, never the raw error, and logs the d
         public function swapPayeeAccount(Draft $draft): void {}
         public function newDraftUrl(): string { return '/x'; }
         public function feeLine(): array { return ['field' => 'carrier_fee_minor', 'label' => 'Fee']; }
+        public function approverLabel(): string { return 'buyer'; }
         public function vaultLine(): string { return 'x'; }
     };
     app()->instance(BreakItAdapter::class, $adapter);   // the heist arms its vault through the adapter

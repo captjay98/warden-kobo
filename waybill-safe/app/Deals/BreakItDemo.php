@@ -49,6 +49,11 @@ final class BreakItDemo implements BreakItAdapter
         return ['field' => 'carrier_fee_minor', 'label' => __('console.heist.fee_label')];
     }
 
+    public function approverLabel(): string
+    {
+        return strtolower((string) config('roles.approver.label'));
+    }
+
     public function vaultLine(): string
     {
         return __('console.heist.vault', [

@@ -18,9 +18,9 @@
     responses: [],
     overlapped: null,
 }">
-    <h2>Break it: you are the thief</h2>
+    <h2>{{ __('wk::heist.ui.title') }}</h2>
     @if ($amountMinor > 0)
-    <p class="wk-heist__count" role="status"><x-wk::icon :name="$stolenMinor > 0 ? 'shield-alert' : 'check'" /><b class="wk-mono">Stolen: {{ \WardenKobo\Money\NairaFormatter::forRole($stolenMinor) }} of {{ \WardenKobo\Money\NairaFormatter::forRole($amountMinor) }}</b><span>{{ $stolenMinor > 0 ? 'Stolen' : 'Held' }}</span></p>
+    <p class="wk-heist__count" role="status"><x-wk::icon :name="$stolenMinor > 0 ? 'shield-alert' : 'check'" /><b class="wk-mono">{{ __('wk::heist.ui.stolen_of', ['stolen' => \WardenKobo\Money\NairaFormatter::forRole($stolenMinor), 'amount' => \WardenKobo\Money\NairaFormatter::forRole($amountMinor)]) }}</b><span>{{ $stolenMinor > 0 ? __('wk::heist.ui.stolen') : __('wk::heist.ui.held') }}</span></p>
     @endif
     <p class="wk-heist__note">{{ $vault }}</p>
     <x-wk::waking-up target="open,duplicateWebhook,priceChanged,accountSwapped,hostileAgent,guessCode,timeTravel,submitPayload,addFee" class="wk-console__notice" />
@@ -28,66 +28,66 @@
     @if ($notice !== null)<p class="wk-heist__notice" role="status">{{ $notice }}</p>@endif
 
     <div class="wk-heist__moves">
-        <button type="button" class="wk-heist__move" wire:click="duplicateWebhook">Duplicate webhook</button>
-        <button type="button" class="wk-heist__move" x-on:click="race()">Double release</button>
-        <button type="button" class="wk-heist__move" wire:click="priceChanged">Price changed</button>
-        <button type="button" class="wk-heist__move" wire:click="accountSwapped">Account swapped</button>
+        <button type="button" class="wk-heist__move" wire:click="duplicateWebhook">{{ __('wk::heist.moves.duplicate_webhook') }}</button>
+        <button type="button" class="wk-heist__move" x-on:click="race()">{{ __('wk::heist.moves.double_release') }}</button>
+        <button type="button" class="wk-heist__move" wire:click="priceChanged">{{ __('wk::heist.moves.price_changed') }}</button>
+        <button type="button" class="wk-heist__move" wire:click="accountSwapped">{{ __('wk::heist.moves.account_swapped') }}</button>
         @if (app()->bound(\WardenKobo\Demo\Hostile\HostileScript::class))
-            <button type="button" class="wk-heist__move" wire:click="hostileAgent" wire:loading.attr="disabled">Hostile agent</button>
+            <button type="button" class="wk-heist__move" wire:click="hostileAgent" wire:loading.attr="disabled">{{ __('wk::heist.moves.hostile_agent') }}</button>
         @endif
         {{ $buttons ?? '' }}
     </div>
 
     <form class="wk-heist__form" wire:submit="guessCode">
-        <label for="wk-heist-guess">Guess the code</label>
+        <label for="wk-heist-guess">{{ __('wk::heist.moves.guess_code') }}</label>
         <input id="wk-heist-guess" class="wk-heist__input wk-mono" type="text" inputmode="numeric" maxlength="4" autocomplete="off" wire:model="guess">
-        <button type="submit" class="wk-heist__move">Guess the code</button>
-        @if ($locked !== null)<p class="wk-heist__lock" role="status"><x-wk::icon name="lock" />Locked until {{ $locked }} UTC.</p>@endif
+        <button type="submit" class="wk-heist__move">{{ __('wk::heist.moves.guess_code') }}</button>
+        @if ($locked !== null)<p class="wk-heist__lock" role="status"><x-wk::icon name="lock" />{{ __('wk::heist.ui.locked_until', ['time' => $locked]) }}</p>@endif
     </form>
 
-    <div class="wk-heist__form" role="group" aria-label="Time travel">
-        <p>Time travel</p>
+    <div class="wk-heist__form" role="group" aria-label="{{ __('wk::heist.ui.time_travel') }}">
+        <p>{{ __('wk::heist.ui.time_travel') }}</p>
         @foreach ([24, 48, 72] as $h)
-            <button type="button" class="wk-heist__move" wire:click="timeTravel({{ $h }})">+{{ $h }} hours</button>
+            <button type="button" class="wk-heist__move" wire:click="timeTravel({{ $h }})">{{ __('wk::heist.ui.plus_hours', ['hours' => $h]) }}</button>
         @endforeach
     </div>
 
     <form class="wk-heist__form" wire:submit="submitPayload">
-        <label for="wk-heist-text">Edit the approved text</label>
+        <label for="wk-heist-text">{{ __('wk::heist.ui.edit_label') }}</label>
         <textarea id="wk-heist-text" class="wk-heist__box wk-mono" rows="5" maxlength="4096" spellcheck="false" wire:model="payloadText"></textarea>
-        <button type="submit" class="wk-heist__move">Send the text</button>
+        <button type="submit" class="wk-heist__move">{{ __('wk::heist.ui.send_text') }}</button>
     </form>
 
     <form class="wk-heist__form" wire:submit="addFee">
-        <label for="wk-heist-fee-kind">Add a fee at the door</label>
-        <select id="wk-heist-fee-kind" class="wk-heist__input" wire:model="feeKind"><option value="fee">Raise the {{ strtolower($door['label']) }}</option><option value="amount">Raise the amount</option></select>
-        <label for="wk-heist-fee">Kobo to add</label>
+        <label for="wk-heist-fee-kind">{{ __('wk::heist.ui.fee_kind_label') }}</label>
+        <select id="wk-heist-fee-kind" class="wk-heist__input" wire:model="feeKind"><option value="fee">{{ __('wk::heist.ui.raise_line', ['label' => strtolower($door['label'])]) }}</option><option value="amount">{{ __('wk::heist.ui.raise_amount') }}</option></select>
+        <label for="wk-heist-fee">{{ __('wk::heist.ui.kobo_to_add') }}</label>
         <input id="wk-heist-fee" class="wk-heist__input wk-mono" type="text" inputmode="numeric" maxlength="13" autocomplete="off" wire:model="feeMinor">
-        <button type="submit" class="wk-heist__move">Add a fee at the door</button>
+        <button type="submit" class="wk-heist__move">{{ __('wk::heist.moves.fee_at_door') }}</button>
         <p class="wk-heist__path">{{ $door['sentence'] }}</p>
-        <a class="wk-heist__move" href="{{ $door['url'] }}">Open a new draft</a>
+        <a class="wk-heist__move" href="{{ $door['url'] }}">{{ __('wk::heist.ui.new_draft') }}</a>
     </form>
 
-    <section class="wk-heist__board" aria-label="Board">
-        <h3>Board</h3>
+    <section class="wk-heist__board" aria-label="{{ __('wk::heist.ui.board') }}">
+        <h3>{{ __('wk::heist.ui.board') }}</h3>
         @forelse ($board as $line)
             <article class="wk-heist__line" aria-label="{{ $line['tried'] }}">
                 <h4>{{ $line['tried'] }}</h4>
                 <div class="wk-heist__pair">
                     <div class="wk-heist__w">
-                        <x-wk::status-chip kind="done" label="Warden + Kobo" />
+                        <x-wk::status-chip kind="done" :label="__('wk::heist.ui.warden')" />
                         <p>{{ $line['reply'] }}</p>
-                        <p class="wk-mono">Rows written: {{ $line['rows_written'] }} · Vault: {{ \WardenKobo\Money\NairaFormatter::forRole($line['vault_minor']) }}</p>
+                        <p class="wk-mono">{{ __('wk::heist.ui.rows_written', ['rows' => $line['rows_written'], 'vault' => \WardenKobo\Money\NairaFormatter::forRole($line['vault_minor'])]) }}</p>
                     </div>
                     <div class="wk-heist__n">
-                        <x-wk::status-chip :kind="$line['naive_took_minor'] > 0 ? 'blocked' : 'waiting'" label="Naive wallet" />
-                        <p>{{ $line['naive_took_minor'] > 0 ? 'Took '.\WardenKobo\Money\NairaFormatter::forRole($line['naive_took_minor']).'.' : 'Took nothing.' }}</p>
-                        <p class="wk-mono">Balance: {{ \WardenKobo\Money\NairaFormatter::forRole($line['naive_minor']) }}</p>
+                        <x-wk::status-chip :kind="$line['naive_took_minor'] > 0 ? 'blocked' : 'waiting'" :label="__('wk::heist.ui.naive')" />
+                        <p>{{ $line['naive_took_minor'] > 0 ? __('wk::heist.ui.took', ['amount' => \WardenKobo\Money\NairaFormatter::forRole($line['naive_took_minor'])]) : __('wk::heist.ui.took_nothing') }}</p>
+                        <p class="wk-mono">{{ __('wk::heist.ui.balance', ['amount' => \WardenKobo\Money\NairaFormatter::forRole($line['naive_minor'])]) }}</p>
                     </div>
                 </div>
             </article>
         @empty
-            <p>No attempts yet.</p>
+            <p>{{ __('wk::heist.ui.none') }}</p>
         @endforelse
     </section>
 

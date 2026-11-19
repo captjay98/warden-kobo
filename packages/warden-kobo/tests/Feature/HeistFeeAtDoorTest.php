@@ -10,7 +10,6 @@ use WardenKobo\Auth\WkUser;
 use WardenKobo\Demo\BreakItAdapter;
 use WardenKobo\Heist\Heist;
 use WardenKobo\Heist\InvalidMoveInput;
-use WardenKobo\Heist\Moves\FeeAtDoor;
 use WardenKobo\Heist\Rig;
 use WardenKobo\Tests\Support\ArrayPayoutAccountResolver;
 use WardenKobo\Tests\Support\DemoAdapter;
@@ -56,8 +55,18 @@ it('a raise the hold cannot cover is refused by the payout plan and says so', fu
 it('the reply is the one path sentence', function () {
     $door = $this->heist->feeDoor();
 
-    expect(FeeAtDoor::PATH)->toBe('Only a new draft that the buyer approves or declines can change the price.')
-        ->and($door)->toBe(['sentence' => FeeAtDoor::PATH, 'url' => '/deals/new', 'label' => 'Carrier fee']);
+    expect($door)->toBe(['sentence' => 'Only a new draft that the buyer approves or declines can change the price.', 'url' => '/deals/new', 'label' => 'Carrier fee']);
+});
+
+it('the path sentence names the approver the app labels, not a role of the package', function () {
+    app()->instance(BreakItAdapter::class, new class(app(PayoutAccountResolver::class)) extends DemoAdapter {
+        public function approverLabel(): string
+        {
+            return 'farmer';
+        }
+    });
+
+    expect(app(Heist::class)->feeDoor()['sentence'])->toBe('Only a new draft that the farmer approves or declines can change the price.');
 });
 
 it('no revise-after-approval route exists', function () {

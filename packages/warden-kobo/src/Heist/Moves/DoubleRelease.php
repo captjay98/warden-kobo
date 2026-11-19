@@ -23,6 +23,6 @@ final class DoubleRelease implements Move
         $r = app(BreakIt::class)->raceReadback((int) $race['deal'], (int) $race['naive_buyer'], (int) $race['naive_seller'], (int) $race['total_minor']);
         $once = $r['warden']['state'] === 'completed_released' && $r['warden']['hold_remaining_minor'] === 0;
 
-        return ['reply' => $once ? 'One release won. The other was refused.' : 'The release did not finish.', 'naive_took_minor' => (int) $r['naive']['seller_wallet_minor'], 'naive_minor' => (int) $r['naive']['buyer_wallet_minor'], 'detail' => $r];
+        return ['reply' => $once ? __('wk::heist.reply.release_won') : __('wk::heist.reply.release_unfinished'), 'naive_took_minor' => (int) $r['naive']['seller_wallet_minor'], 'naive_minor' => (int) $r['naive']['buyer_wallet_minor'], 'detail' => $r];
     }
 }

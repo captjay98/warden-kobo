@@ -10,7 +10,7 @@ use WardenKobo\Warden\Warden;
 use WardenKobo\Workspace\Engine;
 
 /** A neutral demo adapter for the package tests: the payout accounts live in an in-memory resolver. */
-final class DemoAdapter implements BreakItAdapter
+class DemoAdapter implements BreakItAdapter
 {
     public function __construct(private readonly ArrayPayoutAccountResolver $resolver) {}
 
@@ -44,6 +44,11 @@ final class DemoAdapter implements BreakItAdapter
     public function feeLine(): array
     {
         return ['field' => 'carrier_fee_minor', 'label' => 'Carrier fee'];
+    }
+
+    public function approverLabel(): string
+    {
+        return 'buyer';
     }
 
     public function vaultLine(): string

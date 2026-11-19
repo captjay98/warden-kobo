@@ -15,7 +15,7 @@ return [
     ],
     // The Break It heist (Heist spec): what the vault holds, in this app's words.
     'heist' => [
-        'vault' => 'The vault holds 10 bags of layer feed from the Sample Feed Mill Catalog.',
+        'vault' => 'The vault holds :qty bags of layer feed from the Sample Feed Mill Catalog.',
         'fee_label' => 'Haulage fee',
     ],
 ];

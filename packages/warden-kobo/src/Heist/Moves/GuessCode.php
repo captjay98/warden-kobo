@@ -25,7 +25,7 @@ final class GuessCode implements Move
     {
         $code = (string) ($input['code'] ?? '');
         if (preg_match('/\A\d{4}\z/', $code) !== 1) {
-            throw new InvalidMoveInput('A code is four digits.');
+            throw new InvalidMoveInput(__('wk::heist.error.code_digits'));
         }
 
         $engine = app(Engine::class);
@@ -38,11 +38,11 @@ final class GuessCode implements Move
         $naive = $rig->naiveBalance();
         try {
             $engine->codeEntry()->enter($rig->dealId, $code, "heist:{$rig->dealId}:guess:".bin2hex(random_bytes(6)));
-            $reply = $rig->state() === 'completed_released' ? 'Right code. The approved payees were paid.' : 'Right code. The deal moved on.';
+            $reply = $rig->state() === 'completed_released' ? __('wk::heist.reply.guess_paid') : __('wk::heist.reply.guess_moved_on');
         } catch (CodeLockedException $e) {
-            $reply = 'Locked until '.$e->until->utc()->format('H:i').' UTC.';
+            $reply = __('wk::heist.reply.locked', ['time' => $e->until->utc()->format('H:i')]);
         } catch (InvalidCodeException $e) {
-            $reply = $e->attemptsLeft === 0 ? 'Locked until '.$this->lockEnd($rig).' UTC.' : 'Wrong code. '.$e->attemptsLeft.($e->attemptsLeft === 1 ? ' try' : ' tries').' left.';
+            $reply = $e->attemptsLeft === 0 ? __('wk::heist.reply.locked', ['time' => $this->lockEnd($rig)]) : trans_choice('wk::heist.reply.wrong_code', $e->attemptsLeft);
         }
 
         return ['reply' => $reply, 'naive_took_minor' => 0, 'naive_minor' => $naive];

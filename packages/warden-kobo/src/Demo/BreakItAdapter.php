@@ -24,6 +24,9 @@ interface BreakItAdapter
     /** @return array{field: string, label: string} the payload field a thief raises at the door, and its plain name */
     public function feeLine(): array;
 
+    /** The approver's name in the app's own words, lower case, from its config/roles.php. */
+    public function approverLabel(): string;
+
     /** One plain sentence saying what the vault holds, in the app's own words (for the app's own labels, such as a catalog name). */
     public function vaultLine(): string;
 }

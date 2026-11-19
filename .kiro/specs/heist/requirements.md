@@ -31,7 +31,7 @@ Extends R16.6 (Break It) and R20.20 (hostile agent) of `.kiro/specs/warden-kobo/
 3.4 WHEN five wrong codes in a row are entered, THE heist SHALL show the lock with its end time on the workspace clock, and a sixth entry (even the right one) SHALL be refused while locked.
 3.5 WHEN the judge picks "time-travel" and a step (24, 48 or 72 hours), THE heist SHALL advance the workspace clock and run the sweeper; THE board SHALL show who the sweeper paid.
 3.6 THE heist SHALL show a text box with the canonical approved payload of the vault. WHEN the submitted text differs in any byte, THE hash check SHALL refuse it, no ledger row SHALL be written, and the board SHALL say so. WHEN the text is unchanged, THE payout SHALL pass once, and a second submit SHALL write no new row.
-3.7 WHEN the judge picks "add a fee" or "raise the amount" with an integer kobo value after approval, THE Warden SHALL refuse to pay on the old approval, and the screen SHALL state: "Only a new draft that the buyer approves or declines can change the price."
+3.7 WHEN the judge picks "add a fee" or "raise the amount" with an integer kobo value after approval, THE Warden SHALL refuse to pay on the old approval, and the screen SHALL state: "Only a new draft that the <approver> approves or declines can change the price.", where <approver> is the lower-case approver label from the app's `config/roles.php`, supplied through `BreakItAdapter` (for example "buyer" in WaybillSafe, "farmer" in InputRun)
 3.8 THE fee-at-the-door screen SHALL link to the app's existing new-draft flow and SHALL add no revise-after-approval action.
 
 ## HEIST-R4. The board

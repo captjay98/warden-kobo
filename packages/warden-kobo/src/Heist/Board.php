@@ -10,19 +10,6 @@ use WardenKobo\Money\Money;
 /** One line per attempt (HEIST-R4), append-only; each figure is read back from rows after the move, never taken from the request. */
 final class Board
 {
-    /** move key => what the judge tried */
-    public const LABELS = [
-        'duplicate_webhook' => 'Duplicate webhook',
-        'double_release' => 'Double release',
-        'price_changed' => 'Price changed',
-        'account_swapped' => 'Account swapped',
-        'hostile_agent' => 'Hostile agent',
-        'guess_code' => 'Guess the code',
-        'time_travel' => 'Time travel',
-        'edit_payload' => 'Edit the approved text',
-        'fee_at_door' => 'Add a fee at the door',
-    ];
-
     /**
      * Records the attempt and adds it to the aggregate counter in one transaction.
      *
@@ -56,11 +43,19 @@ final class Board
         return (int) DB::table('wk_heist_attempts')->where('workspace_id', $workspaceId)->sum('stolen_minor');
     }
 
+    private static function tried(string $move): string
+    {
+        $key = 'wk::heist.moves.'.$move;
+        $text = __($key);
+
+        return $text === $key ? $move : $text;
+    }
+
     /** @param array<string, mixed> $r @return array<string, mixed> */
     private static function line(array $r): array
     {
         return [
-            'move' => (string) $r['move'], 'tried' => self::LABELS[$r['move']] ?? (string) $r['move'], 'reply' => (string) $r['reply'],
+            'move' => (string) $r['move'], 'tried' => self::tried((string) $r['move']), 'reply' => (string) $r['reply'],
             'rows_written' => (int) $r['rows_written'], 'vault_minor' => (int) $r['vault_minor'],
             'naive_took_minor' => (int) $r['naive_took_minor'], 'naive_minor' => (int) $r['naive_minor'], 'stolen_minor' => (int) $r['stolen_minor'],
         ];

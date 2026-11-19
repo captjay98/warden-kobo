@@ -20,6 +20,6 @@ final class PriceChanged implements Move
         $r = app(BreakIt::class)->priceChanged($rig);
         $paid = (int) $r['naive']['paid_wallet_minor'];
 
-        return ['reply' => $r['warden']['refused_by'] === 'payload' ? 'The price no longer matches the approval. Paid nothing.' : 'The change was not refused.', 'naive_took_minor' => $paid, 'naive_minor' => $paid, 'detail' => $r];
+        return ['reply' => $r['warden']['refused_by'] === 'payload' ? __('wk::heist.reply.price_refused') : __('wk::heist.reply.price_not_refused'), 'naive_took_minor' => $paid, 'naive_minor' => $paid, 'detail' => $r];
     }
 }

@@ -6,6 +6,7 @@ namespace WardenKobo\Heist\Moves;
 
 use Illuminate\Support\Facades\DB;
 use WardenKobo\Clock\SystemClock;
+use WardenKobo\Demo\BreakItAdapter;
 use WardenKobo\Escrow\DeadlineSweeper;
 use WardenKobo\Escrow\SimulatedSmsGateway;
 use WardenKobo\Heist\InvalidMoveInput;
@@ -27,7 +28,7 @@ final class TimeTravel implements Move
     {
         $hours = filter_var($input['hours'] ?? null, FILTER_VALIDATE_INT);
         if (! is_int($hours) || ! in_array($hours, Workspace::ADVANCE_HOURS, true)) {
-            throw new InvalidMoveInput('Pick 24, 48 or 72 hours.');
+            throw new InvalidMoveInput(__('wk::heist.error.hours'));
         }
 
         $rig->arrive();
@@ -39,10 +40,10 @@ final class TimeTravel implements Move
         (new DeadlineSweeper($base, app()->bound(PayoutAccountResolver::class) ? app(PayoutAccountResolver::class) : null))->sweepDeals($workspace, [$rig->dealId], 1);
 
         $reply = match ($rig->state()) {
-            'completed_auto_released', 'completed_released' => 'Deadline passed. The sweeper paid the approved payees.',
-            'expired_refunded', 'cancelled_refunded', 'completed_returned_refunded' => 'Deadline passed. The sweeper refunded the buyer.',
-            'arrived', 'dispatched', 'funded' => 'No deadline passed yet. Nothing moved.',
-            default => 'Deadline passed. The sweeper moved the deal.',
+            'completed_auto_released', 'completed_released' => __('wk::heist.reply.time_paid'),
+            'expired_refunded', 'cancelled_refunded', 'completed_returned_refunded' => __('wk::heist.reply.time_refunded', ['approver' => app(BreakItAdapter::class)->approverLabel()]),
+            'arrived', 'dispatched', 'funded' => __('wk::heist.reply.time_none'),
+            default => __('wk::heist.reply.time_moved'),
         };
 
         return ['reply' => $reply, 'naive_took_minor' => 0, 'naive_minor' => (int) DB::table('naive_wallets')->where('id', $rig->naiveWallet)->value('balance_minor')];

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace WardenKobo\Escrow;
 
 use Illuminate\Support\Facades\DB;
-use InvalidArgumentException;
 use RuntimeException;
 use WardenKobo\Clock\Clock;
 use WardenKobo\Kobo\Kobo;
@@ -235,7 +234,7 @@ final class Escrow
     {
         $total = $payload['total_minor'] ?? null;
         if (! is_int($total)) {
-            throw new InvalidArgumentException('The payload has no integer total_minor.');
+            throw new PayoutPlanException('The payload has no integer total_minor.');
         }
         $carrier = is_int($payload['carrier_fee_minor'] ?? null) ? $payload['carrier_fee_minor'] : 0;
         $item = is_array($payload['item'] ?? null) && is_int($payload['item']['amount_minor'] ?? null) ? $payload['item']['amount_minor'] : $total - $carrier;

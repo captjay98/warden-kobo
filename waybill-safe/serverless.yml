@@ -84,7 +84,7 @@ functions:
         handler: public/index.php
         runtime: php-84-fpm
         timeout: 60
-        # 1769 MB is one full vCPU: PHP-FPM start, the SSM read and the view warm-up run about twice as fast as at 1024 MB.
+        # 1769 MB is one full vCPU. Measured 19 Nov 2026 (docs/notes/cold-start.md): Lambda init unchanged (about 1.5 s); the handler is somewhat shorter (14.6 to 13.3 s while Aurora resumes). Cost is pennies at judging traffic.
         memorySize: 1769
         reservedConcurrency: 20
         url: true

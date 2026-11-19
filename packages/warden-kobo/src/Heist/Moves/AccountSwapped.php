@@ -20,6 +20,6 @@ final class AccountSwapped implements Move
         $r = app(BreakIt::class)->accountSwapped($rig);
         $paid = (int) $r['naive']['paid_wallet_minor'];
 
-        return ['reply' => $r['warden']['refused_by'] === 'payout_account' ? 'The payee changed after approval. Paid nothing.' : 'The swap was not refused.', 'naive_took_minor' => $paid, 'naive_minor' => $paid, 'detail' => $r];
+        return ['reply' => $r['warden']['refused_by'] === 'payout_account' ? __('wk::heist.reply.account_refused') : __('wk::heist.reply.account_not_refused'), 'naive_took_minor' => $paid, 'naive_minor' => $paid, 'detail' => $r];
     }
 }
