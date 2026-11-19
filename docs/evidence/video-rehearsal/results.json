@@ -1,0 +1,92 @@
+[
+ {
+  "id": "B1",
+  "status": "PASS",
+  "desc": "console + Break It drawer",
+  "note": "http://127.0.0.1:8301/console"
+ },
+ {
+  "id": "B2",
+  "status": "PASS",
+  "desc": "Duplicate webhook",
+  "note": "DUPLICATE WEBHOOK Naive wallet: wrong Buyer wallet ₦310,000 31,000,000 kobo Credited twice: it should be ₦155,000 (15,500,000 kobo). Warden + Kobo: correct Held"
+ },
+ {
+  "id": "B3",
+  "status": "PASS",
+  "desc": "Price changed",
+  "note": "PRICE CHANGED AFTER APPROVAL Naive wallet: wrong Paid out ₦154,000 15,400,000 kobo Paid the edited price from the database row. Warden + Kobo: correct Paid out "
+ },
+ {
+  "id": "B4",
+  "status": "PASS",
+  "desc": "Payout swapped (WaybillSafe)",
+  "note": "PAYOUT ACCOUNT SWAPPED AFTER APPROVAL Naive wallet: wrong Paid out ₦155,000 15,500,000 kobo Paid whoever the database row named. Warden + Kobo: correct Paid out"
+ },
+ {
+  "id": "W1",
+  "status": "PASS",
+  "desc": "create deal",
+  "note": "http://127.0.0.1:8301/deals/new"
+ },
+ {
+  "id": "W2",
+  "status": "PASS",
+  "desc": "buyer pays into hold",
+  "note": "paid"
+ },
+ {
+  "id": "W3",
+  "status": "PASS",
+  "desc": "record dispatch",
+  "note": ""
+ },
+ {
+  "id": "W4",
+  "status": "PASS",
+  "desc": "log arrival",
+  "note": ""
+ },
+ {
+  "id": "W5",
+  "status": "PASS",
+  "desc": "show codes",
+  "note": "codes visible; W5.png and I4.png (which showed a token) deleted"
+ },
+ {
+  "id": "W6",
+  "status": "PASS",
+  "desc": "release with keypad",
+  "note": "completed_released 6ATDJQCFYS52 · disputed_pending_resolution G3EGZ0"
+ },
+ {
+  "id": "C1-waybill",
+  "status": "PASS",
+  "desc": "/about honesty text",
+  "note": ""
+ },
+ {
+  "id": "I1",
+  "status": "PASS",
+  "desc": "ask the agent",
+  "note": ""
+ },
+ {
+  "id": "I2",
+  "status": "PASS",
+  "desc": "approve exact order",
+  "note": ""
+ },
+ {
+  "id": "I3",
+  "status": "PASS",
+  "desc": "payout swap blocked",
+  "note": "Payout account swapped after approval Naive wallet: wrong Paid out ₦187,000 18,700,000 kobo Paid whoever the database row named. Warden + Kobo: correct Paid out"
+ },
+ {
+  "id": "I4",
+  "status": "PASS",
+  "desc": "Connect your own AI",
+  "note": ""
+ }
+]

@@ -4,8 +4,13 @@ A Laravel skeleton for money that moves only when the exact approved thing happe
 Kiroween 2026, Skeleton Crew entry. MIT licence.
 
 - `packages/warden-kobo/` shared package (Kobo ledger, Warden approval gate, Escrow state machine)
-- `waybill-safe/` App 1
-- `input-run/` App 2
+- `waybill-safe/` App 1: a chat vendor, a motor-park driver and a buyer; the buyer's hold is released or rejected by codes (fee 1.5% of item price)
+- `input-run/` App 2: an AI agent drafts a farm-inputs order from a "Sample Feed Mill Catalog"; the farmer approves the exact order (fee 0)
+- `.kiro/` the specs, steering, hooks and MCP settings the whole thing was built with
+
+The skeleton is one Laravel package: an integer double-entry ledger (Kobo), an approval gate that pays only the exact approved payload (Warden) and a shared deal state machine (Escrow). Both apps are built on it and neither knows the other.
+
+Try it: WaybillSafe https://dxbgjfmwujnbl.cloudfront.net, InputRun https://d3862plf5z5uoi.cloudfront.net. Judges choose "Enter the sandbox", enter the access code from the private Devpost testing field, and get their own workspace with a seeded sample deal. Step-by-step instructions are in [Judge access](#judge-access) and `docs/devpost-testing.md`. The money is sandbox money: no live payment processor is connected.
 
 ## Pinned versions (checked 15 Nov 2026)
 

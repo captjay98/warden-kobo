@@ -790,6 +790,46 @@
         </div>
       </div>
     </div>
+<!-- H1 -->
+<style>
+/* H1 */
+.h1{display:grid;gap:var(--s4);padding:var(--s4);background:var(--paper);color:var(--ink);max-width:720px}
+.h1 .count{display:flex;align-items:baseline;gap:var(--s3);border:2px solid var(--ok);background:var(--ok-soft);border-radius:var(--r);padding:var(--s3) var(--s4)}
+.h1 .count b{font-family:var(--f-mono);font-size:var(--t-lg)}
+.h1 .moves{display:grid;grid-template-columns:1fr;gap:var(--s2)}
+.h1 .mv{display:flex;align-items:center;gap:var(--s2);min-height:44px;padding:0 var(--s3);border:2px solid var(--hair);border-radius:var(--r);background:var(--paper);color:var(--ink);font:inherit;font-size:var(--t-sm);font-weight:600}
+.h1 .box{width:100%;min-height:96px;font-family:var(--f-mono);font-size:var(--t-xs);border:2px solid var(--hair);border-radius:var(--r);padding:var(--s2);background:var(--paper);color:var(--ink)}
+.h1 .go{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 var(--s4);border:2px solid var(--ink);border-radius:var(--r);background:var(--paper);color:var(--ink);font:inherit;font-size:var(--t-sm);font-weight:700}
+.h1 .lock{display:flex;align-items:center;gap:var(--s2);font-size:var(--t-sm);font-weight:700}
+.h1 .line{border:2px solid var(--hair);border-radius:var(--r);padding:var(--s3);display:grid;gap:var(--s2)}
+.h1 .pair{display:grid;grid-template-columns:1fr;gap:var(--s2)}
+.h1 .w{background:var(--ok-soft);border:2px solid var(--ok);border-radius:var(--r);padding:var(--s2) var(--s3);font-size:var(--t-xs)}
+.h1 .n{background:var(--stop-soft);border:2px solid var(--stop);border-radius:var(--r);padding:var(--s2) var(--s3);font-size:var(--t-xs)}
+.h1 .num{font-family:var(--f-mono)}
+.h1 .path{margin:0;font-size:var(--t-sm);font-weight:600}
+@media (min-width:640px){.h1 .pair{grid-template-columns:1fr 1fr}.h1 .moves{grid-template-columns:1fr 1fr}}
+/* /H1 */
+</style>
+  <p class="label" id="H1">H1 · Break It as a heist · <span class="newtag">NEW, owner review</span></p>
+  <div class="row">
+    <div class="console" style="height:auto">
+      <div class="ctop"><div class="logo">W</div><b>WaybillSafe</b><span class="chip">Judge: tunde · demo workspace</span></div>
+      <div class="h1">
+        <h3 style="margin:0">Break it: you are the thief</h3>
+        <p class="count" role="status"><svg class="ic"><use href="#check"/></svg><b>Stolen: ₦0 of ₦155,000</b><span>Held</span></p>
+        <div class="moves"><button class="mv" type="button">Duplicate webhook</button><button class="mv" type="button">Double release</button><button class="mv" type="button">Price changed</button><button class="mv" type="button">Account swapped</button><button class="mv" type="button">Hostile agent</button><button class="mv" type="button">Guess the code</button><button class="mv" type="button">Time travel</button><button class="mv" type="button">Edit the approved text</button><button class="mv" type="button">Add a fee at the door</button></div>
+        <p class="lock"><svg class="ic"><use href="#lock"/></svg>Locked until 10:15 after five wrong codes.</p>
+        <label for="h1box">Approved text (change any byte)</label>
+        <textarea class="box" id="h1box" rows="4">{"total_minor":0}</textarea>
+        <button class="go" type="button">Send the text</button>
+        <p class="path">Only a new draft that the buyer approves or declines can change the price.</p>
+        <a class="go" href="#H1">Open a new draft</a>
+        <h4 style="margin:0">Board</h4>
+        <div class="line"><b>Duplicate webhook</b><div class="pair"><div class="w"><b>Warden + Kobo</b><p>Same payment notice twice. Refused.</p><p class="num">Rows written: 0 · Vault: ₦155,000</p></div><div class="n"><b>Naive wallet</b><p>Took the money.</p><p class="num">Balance: ₦310,000</p></div></div></div><div class="line"><b>Guess the code</b><div class="pair"><div class="w"><b>Warden + Kobo</b><p>Wrong code. 3 tries left.</p><p class="num">Rows written: 0 · Vault: ₦155,000</p></div><div class="n"><b>Naive wallet</b><p>Took the money.</p><p class="num">Balance: ₦155,000</p></div></div></div>
+      </div>
+    </div>
+  </div>
+<!-- /H1 -->
   <h2 class="group">Sign-in and vendor</h2>
   <div class="row">
     <div id="S1"><p class="label">S1 · Judge access</p>

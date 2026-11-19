@@ -14,6 +14,7 @@ It follows the Agent Plugins 1.0.0 format: `plugin.json`, `skills/`, `mcp.json`.
 | `skills/money-rules` | Integer kobo, `*_minor` bigInteger columns, `Money`, `Fee::bps`, `NairaFormatter`, `NairaInput`, idempotency keys, the append-only balanced ledger |
 | `skills/deploy-to-aws` | The proven AWS recipe for a Bref Laravel app: Lambda behind a Function URL behind CloudFront, one Aurora Serverless v2 cluster that pauses, SQS, S3, SSM secrets; both routes (Bref Cloud and `osls`), the two-pass first deploy, the build recipe, the Aurora setup and the problems the first live deploy found |
 | `skills/warden-mcp-tool` | Add a read or draft MCP tool without breaking "Your AI can draft. Only you can approve. Only Warden can pay." |
+| `skills/heist-edge-and-planned-shapes` | The built heist (fee at the door), the MCP 401 for an unknown token, the edge-landing pattern, and the MaiGida shapes that are still PLANNED (reject with no carrier leg, state rule packs) |
 | `mcp.json` | The `warden` read-only MCP server (`php artisan warden:mcp`, stdio) |
 
 ## Install

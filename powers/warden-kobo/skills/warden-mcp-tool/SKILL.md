@@ -67,6 +67,10 @@ A draft tool looks the same but extends `DraftTool` and calls the app's drafting
 2. List its name in the server's reviewed list and call `YourServer::registerAs('your-server', YourServer::REVIEWED_TOOLS)` from a service provider's `boot()`. A tool that is not in the reviewed list fails the registered-tools check.
 3. Give the server a Sanctum ability constant (for example `mcp:your-server`) and publish it through the connect config so judges and owners can issue a token.
 
+## Route middleware
+
+Use `Pipeline::for('mcp:your-ability')`. It includes `UnknownTokenRefused`, so an unknown or revoked bearer token is a 401, not a 500 redirect to a missing `login` route. Do not hand-build the list.
+
 ## Never
 
 - Name a tool, class or field with: approve, execute, pay, payment, release, reject, dispute, resolve, dispatch, arrive, code, account, payout, time, clock, advance, break, naive, demo.
