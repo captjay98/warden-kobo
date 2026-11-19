@@ -1,0 +1,8 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "description": "Dev only: the Lucide SVG sources that bin/build-sprite and the icon tests read. Nothing here ships at runtime; each app's sprite is built into its views.",
+    "devDependencies": {
+        "lucide-static": "1.73.0"
+    }
+}

@@ -7,7 +7,7 @@ namespace WardenKobo\Ui;
 use InvalidArgumentException;
 
 /**
- * Builds an app's inline SVG sprite (`partials/icons.blade.php`) from the Lucide set (ISC, licence kept in third_party/lucide).
+ * Builds an app's inline SVG sprite (`partials/icons.blade.php`) from the Lucide set (ISC; the npm dev dependency lucide-static carries the licence).
  * The package ships no icon artwork: it reads the source directory it is given (design 18.2).
  */
 final class SpriteBuilder

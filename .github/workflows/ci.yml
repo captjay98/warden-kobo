@@ -33,7 +33,7 @@ jobs:
           done
       - name: Package
         working-directory: packages/warden-kobo
-        run: composer install --no-interaction --prefer-dist && vendor/bin/pest
+        run: npm ci --ignore-scripts && composer install --no-interaction --prefer-dist && vendor/bin/pest
       - name: WaybillSafe
         working-directory: waybill-safe
         run: composer install --no-interaction --prefer-dist && vendor/bin/pest

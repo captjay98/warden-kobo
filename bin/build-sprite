@@ -4,7 +4,8 @@
 declare(strict_types=1);
 
 /**
- * Build an app's icon sprite from the Lucide source in third_party/lucide.
+ * Build an app's icon sprite from the Lucide sources in the package's dev dependency lucide-static
+ * (run `npm ci` in packages/warden-kobo first).
  *
  * usage: bin/build-sprite <app dir> [icon names...]
  * With no names, the icons used by the package and app views are collected. Writes <app>/resources/views/partials/icons.blade.php.
@@ -21,7 +22,12 @@ if ($app === null || ! is_dir($app)) {
 }
 $root = dirname(__DIR__);
 $names = array_slice($argv, 2) ?: SpriteBuilder::namesIn([$root.'/packages/warden-kobo/resources/views', $app.'/resources/views']);
-$sprite = SpriteBuilder::build($names, $root.'/third_party/lucide/icons');
+$icons = $root.'/packages/warden-kobo/node_modules/lucide-static/icons';
+if (! is_dir($icons)) {
+    fwrite(STDERR, "Lucide sources missing: run `npm ci` in packages/warden-kobo first.\n");
+    exit(2);
+}
+$sprite = SpriteBuilder::build($names, $icons);
 $out = rtrim($app, '/').'/resources/views/partials/icons.blade.php';
 @mkdir(dirname($out), 0777, true);
 file_put_contents($out, $sprite);

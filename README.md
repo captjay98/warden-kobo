@@ -164,7 +164,7 @@ Everything in this repository was written after 30 Oct 2026 except the items bel
 
 | What | Where | Licence | Licence file |
 |---|---|---|---|
-| Lucide icons (a subset of the SVG sources, lucide-static 1.73.0) | `third_party/lucide/icons/`; built into each app's `resources/views/partials/icons.blade.php` by `bin/build-sprite` | ISC | `third_party/lucide/LICENSE` |
+| Lucide icons (lucide-static 1.73.0, a dev dependency of the package) | `packages/warden-kobo/package.json`; the icons in use are built into each app's `resources/views/partials/icons.blade.php` by `bin/build-sprite` | ISC | `node_modules/lucide-static/LICENSE` (installed by `npm ci` in `packages/warden-kobo`) |
 | Barlow and Barlow Condensed (Latin subset, WOFF2) | `waybill-safe/public/fonts/` | SIL Open Font License 1.1 | `waybill-safe/public/fonts/OFL-Barlow.txt` |
 | IBM Plex Mono (Latin subset, WOFF2) | `waybill-safe/public/fonts/` | SIL Open Font License 1.1 | `waybill-safe/public/fonts/OFL-IBMPlexMono.txt` |
 | Hanken Grotesk (Latin subset, WOFF2) | `input-run/public/fonts/` | SIL Open Font License 1.1 | `input-run/public/fonts/OFL-HankenGrotesk.txt` |

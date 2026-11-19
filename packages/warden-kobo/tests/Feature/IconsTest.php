@@ -10,7 +10,7 @@ use WardenKobo\Ui\StatusColourLint;
 
 // 9A.8 (R19.7, R19.11, design 18.2, 18.8).
 
-$lucide = dirname(__DIR__, 4).'/third_party/lucide/icons';
+$lucide = dirname(__DIR__, 2).'/node_modules/lucide-static/icons';
 
 it('builds a sprite with one symbol per requested icon from the Lucide source', function () use ($lucide) {
     $sprite = SpriteBuilder::build(['check', 'shield-check'], $lucide);
