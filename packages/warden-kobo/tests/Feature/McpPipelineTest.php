@@ -186,3 +186,16 @@ it('a refusal after authentication logs the client label and the stage, never th
     expect($logged[0]['stage'] ?? null)->toBe('ability')->and($logged[0]['client_label'] ?? null)->toBe('Labelled AI')
         ->and(json_encode($logged))->not->toContain(explode('|', $t)[1]);
 });
+
+// Unknown bearer with no Accept header: auth:sanctum used to redirect to route('login'), which does not exist, so it 500ed.
+it('answers 401, not a 500 redirect, for an unknown bearer token sent without an Accept header', function () {
+    $response = $this->call('POST', 'https://localhost/mcp/test', [], [], [], [
+        'HTTPS' => 'on',
+        'HTTP_AUTHORIZATION' => 'Bearer nope',
+        'CONTENT_TYPE' => 'application/json',
+    ], '{"jsonrpc":"2.0","id":1,"method":"tools/list"}');
+
+    expect($response->getStatusCode())->toBe(401)
+        ->and((string) $response->headers->get('Location'))->toBe('')
+        ->and((string) $response->getContent())->not->toContain('nope');
+});

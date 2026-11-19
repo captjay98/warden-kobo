@@ -9,6 +9,7 @@ use WardenKobo\Mcp\Http\Middleware\LimitBodySize;
 use WardenKobo\Mcp\Http\Middleware\NoCors;
 use WardenKobo\Mcp\Http\Middleware\RequireAbility;
 use WardenKobo\Mcp\Http\Middleware\RequireHttps;
+use WardenKobo\Mcp\Http\Middleware\UnknownTokenRefused;
 use WardenKobo\Mcp\Http\Middleware\WorkspaceFromToken;
 
 /**
@@ -27,6 +28,7 @@ final class Pipeline
             RequireHttps::class,
             LimitBodySize::class,
             BearerOnly::class,
+            UnknownTokenRefused::class,
             'auth:sanctum',
             RequireAbility::class.':'.$ability,
             'throttle:'.self::RATE_LIMITER,
