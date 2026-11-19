@@ -54,6 +54,12 @@ a { color: var(--wk-brand); }
 .ir-button[disabled] { opacity: .5; cursor: not-allowed; }
 .wk-judge h1 { margin: 0; }
 .wk-judge a { color: var(--wk-brand); display: inline-flex; align-items: center; min-height: 44px; }
+/* S1: "Start here in 3 steps" guide above the judge form (same tokens as the Start here bar on the console). */
+.wk-judge__guide { background: var(--wk-surface); border: 1px solid var(--ir-brand-line); border-radius: var(--ir-radius-sm); padding: var(--ir-s3); }
+.wk-judge__guide h2 { margin: 0 0 var(--ir-s2); font-size: var(--ir-t-md); }
+.wk-judge__guide-list { margin: 0; padding: 0; list-style: none; counter-reset: guide; display: grid; gap: var(--ir-s2); font-size: var(--ir-t-sm); overflow-wrap: anywhere; }
+.wk-judge__guide-step { counter-increment: guide; }
+.wk-judge__guide-step::before { content: counter(guide) ". "; font-weight: 600; }
 
 /* chat (F1) */
 .ir-chat { display: grid; gap: var(--ir-s3); }
@@ -260,7 +266,7 @@ a { color: var(--wk-brand); }
 .wk-breakit__buttons { display: flex; flex-wrap: wrap; gap: var(--ir-s2); margin: var(--ir-s2) 0 var(--ir-s3); }
 .wk-breakit__result { margin-top: var(--ir-s4); }
 .wk-breakit__result h3 { margin: 0 0 var(--ir-s2); }
-.wk-breakit__cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ir-s3); }
+.wk-breakit__cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ir-s3); align-items: start; }
 .wk-breakit__col { border: 2px solid var(--wk-line); border-radius: var(--wk-radius); padding: var(--ir-s4); display: grid; gap: var(--ir-s1); align-content: start; color: var(--wk-ink); }
 .wk-breakit__col--naive { background: var(--wk-danger-soft); border-color: var(--wk-danger); }
 .wk-breakit__col--warden { background: var(--wk-ok-soft); border-color: var(--wk-ok); }
@@ -689,3 +695,30 @@ a { color: var(--wk-brand); }
 .ir-why li { display: grid; gap: 2px; max-width: 46ch; }
 .ir-why b { font-size: var(--ir-t-md); color: var(--wk-ink); }
 .ir-why span { font-size: var(--ir-t-sm); color: var(--wk-muted); }
+
+/* Review defect 2: the codes note and its button are separate blocks, not touching. */
+.wk-code-reveal { display: grid; gap: var(--ir-s3); }
+
+/* Heist (HEIST-R8, mock H1): the Break It drawer as a game. Tokens only; targets 44px; status is a word and an icon as well as colour. */
+.wk-heist__count { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ir-s3); border: 2px solid var(--wk-ok); background: var(--wk-ok-soft); border-radius: var(--wk-radius); padding: var(--ir-s3) var(--ir-s4); margin: var(--ir-s2) 0; color: var(--wk-ink); }
+.wk-heist__count b { font-size: var(--ir-t-lg); overflow-wrap: anywhere; }
+.wk-heist__notice { margin: 0 0 var(--ir-s2); font-size: var(--ir-t-sm); font-weight: 600; color: var(--wk-ink); }
+.wk-heist__note { margin: 0 0 var(--ir-s3); font-size: var(--ir-t-sm); color: var(--wk-muted); }
+.wk-heist__moves { display: grid; grid-template-columns: 1fr; gap: var(--ir-s2); margin-bottom: var(--ir-s3); }
+.wk-heist__move { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--ir-s3); border: 2px solid var(--wk-line); border-radius: var(--wk-radius); background: var(--wk-surface); color: var(--wk-ink); font: inherit; font-size: var(--ir-t-sm); font-weight: 600; text-decoration: none; cursor: pointer; }
+.wk-heist__move:hover { border-color: var(--wk-ink); }
+.wk-heist__form { display: grid; gap: var(--ir-s2); margin: var(--ir-s3) 0; }
+.wk-heist__form label, .wk-heist__form > p { margin: 0; font-weight: 600; font-size: var(--ir-t-sm); }
+.wk-heist__input { min-height: 44px; padding: 0 var(--ir-s3); border: 2px solid var(--wk-line); border-radius: var(--wk-radius); background: var(--wk-surface); color: var(--wk-ink); font: inherit; width: 100%; }
+.wk-heist__box { min-height: 96px; padding: var(--ir-s2); border: 2px solid var(--wk-line); border-radius: var(--wk-radius); background: var(--wk-surface); color: var(--wk-ink); font-size: var(--ir-t-xs); width: 100%; resize: vertical; }
+.wk-heist__lock { display: flex; align-items: center; gap: var(--ir-s2); margin: 0; font-weight: 700; font-size: var(--ir-t-sm); }
+.wk-heist__path { font-weight: 600; }
+.wk-heist__board h3 { margin: var(--ir-s3) 0 var(--ir-s2); }
+.wk-heist__line { border: 2px solid var(--wk-line); border-radius: var(--wk-radius); padding: var(--ir-s3); display: grid; gap: var(--ir-s2); margin-bottom: var(--ir-s2); }
+.wk-heist__line h4 { margin: 0; }
+.wk-heist__pair { display: grid; grid-template-columns: 1fr; gap: var(--ir-s2); }
+.wk-heist__w, .wk-heist__n { border: 2px solid var(--wk-line); border-radius: var(--wk-radius); padding: var(--ir-s2) var(--ir-s3); font-size: var(--ir-t-xs); display: grid; gap: var(--ir-s1); align-content: start; color: var(--wk-ink); }
+.wk-heist__w p, .wk-heist__n p { margin: 0; }
+.wk-heist__w { background: var(--wk-ok-soft); border-color: var(--wk-ok); }
+.wk-heist__n { background: var(--wk-danger-soft); border-color: var(--wk-danger); }
+@media (min-width: 640px) { .wk-heist__moves, .wk-heist__pair { grid-template-columns: 1fr 1fr; } }

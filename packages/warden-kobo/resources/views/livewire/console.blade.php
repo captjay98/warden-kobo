@@ -14,7 +14,7 @@
                 <p class="wk-console__mode" role="note">Judge mode</p>
                 <a class="wk-console__new" href="{{ $newUrl }}">{{ trans('console.start.new_deal') }}</a>
                 <button type="button" class="wk-console__drawer-button" x-on:click="open = ! open" x-bind:aria-expanded="open">
-                    <span x-text="open ? 'Hide steps' : 'Show steps'">{{ $dealId === null ? 'Hide steps' : 'Show steps' }}</span>
+                    <span x-text="open ? 'Hide the 3 steps' : 'Show the 3 steps'">{{ $dealId === null ? 'Hide the 3 steps' : 'Show the 3 steps' }}</span>
                 </button>
             </div>
             <ol class="wk-console__start-list" x-show="open" @if ($dealId !== null) x-cloak @endif>
@@ -102,7 +102,7 @@
             <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'activity'" x-on:click="drawer = drawer === 'activity' ? null : 'activity'">AI activity <span class="wk-console__badge" x-text="aiCalls" aria-label="calls in the last minute">0</span></button>
         @endif
         @if (app()->bound(\WardenKobo\Demo\BreakItAdapter::class))
-            <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'breakit'" x-on:click="drawer = drawer === 'breakit' ? null : 'breakit'">Break It</button>
+            <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'breakit'" x-on:click="drawer = drawer === 'breakit' ? null : 'breakit'; if (drawer === 'breakit') Livewire.dispatch('wk-heist-open')">Break It</button>
         @endif
         <p class="wk-console__fx">{{ \WardenKobo\Money\Fx::LABEL }}</p>
     </nav>

@@ -28,9 +28,9 @@ it('shows a signed-out visitor the landing page: what it is, the rule, how an or
         ->assertSee('No real money moves');
 });
 
-it('sends a member to My orders and a judge to the console', function () {
-    $this->actingAs(Members::farmer('Ada'))->get('/')->assertRedirect('/orders');
-    $this->actingAs(Judge::make())->get('/')->assertRedirect('/console');
+it('shows a member and a judge the same static landing at /, with no redirect (EDGE-R1.3, R7.4)', function () {
+    $this->actingAs(Members::farmer('Ada'))->get('/')->assertOk();
+    $this->actingAs(Judge::make())->get('/')->assertOk();
 });
 
 it('sends a signed-out visitor from the member pages to member sign-in', function (string $path) {
@@ -74,4 +74,12 @@ it('shows the next step on My orders in words, never as a translation key (found
     Members::order($farmer);
 
     $this->actingAs($farmer)->get('/orders')->assertOk()->assertDontSee('next::')->assertDontSee('next.drafted')->assertDontSee('next.funded');
+});
+
+// UI QA D5: the empty My orders state shows one Buy feed button, not two.
+it('shows a single Buy feed button on an empty My orders page', function () {
+    $view = (string) file_get_contents(resource_path('views/livewire/orders-page.blade.php'));
+
+    expect(substr_count($view, "__('accounts.orders.create')"))->toBe(2)
+        ->and($view)->toMatch('/@if \(count\(\$rows\) > 0\)\s*<a class="ir-button"[^>]*>\{\{ __\(\'accounts\.orders\.create\'\) \}\}<\/a>\s*@endif/');
 });

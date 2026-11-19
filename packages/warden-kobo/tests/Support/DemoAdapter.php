@@ -35,4 +35,19 @@ final class DemoAdapter implements BreakItAdapter
         $deal = (string) \Illuminate\Support\Facades\DB::table('escrow_deals')->where('draft_id', $draft->id)->value('id');
         $this->resolver->set($deal, 'seller', 'fp-swapped');
     }
+
+    public function newDraftUrl(): string
+    {
+        return '/deals/new';
+    }
+
+    public function feeLine(): array
+    {
+        return ['field' => 'carrier_fee_minor', 'label' => 'Carrier fee'];
+    }
+
+    public function vaultLine(): string
+    {
+        return 'The vault holds demo goods.';
+    }
 }

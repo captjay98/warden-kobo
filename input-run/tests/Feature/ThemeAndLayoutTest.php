@@ -166,3 +166,11 @@ it('keeps the honesty notes verbatim on the About this demo page', function () {
         ->and($html)->toContain('Paystack Split and Transfers do not give multi-day escrow on their own; holding customer funds in production needs a CBN-licensed escrow or trustee partner. This is a ledger and approval-gate package, not a deposit holder.')
         ->and($html)->toContain('Disputes are decided by a person.');
 });
+
+// Review defect 2: the codes note sat flush against the "Get new codes" button. The block lays its children out with a token gap.
+it('spaces the codes note from the code buttons with a spacing token', function () {
+    $css = (string) file_get_contents(resource_path('css/app.css'));
+    preg_match_all('/\.wk-code-reveal\s*\{([^}]*)\}/', $css, $m);
+
+    expect($m[1])->not->toBe([])->and(implode(' ', $m[1]))->toMatch('/display:\s*grid/')->and(implode(' ', $m[1]))->toMatch('/gap:\s*var\(--ir-s[2-5]\)/');
+});

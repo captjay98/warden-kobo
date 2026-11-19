@@ -14,7 +14,7 @@ beforeEach(function () {
 it('resolves the deploy configuration from the serverless.yml environment', function () {
     $c = $this->deploy->resolvedConfig();
 
-    expect($c['session.driver'])->toBe('database')
+    expect($c['session.driver'])->toBe('cookie')
         ->and($c['cache.default'])->toBe('database')
         ->and($c['logging.default'])->toBe('stderr')
         ->and($c['queue.default'])->toBe('sqs')
@@ -37,10 +37,10 @@ it('resolves the agent to Bedrock without a key', function () {
     expect($c)->toBe(['inputrun.agent.driver' => 'bedrock', 'inputrun.agent.model' => 'us.amazon.nova-2-lite-v1:0', 'inputrun.agent.region' => 'us-east-1', 'inputrun.agent.api_key' => '']);
 });
 
-it('caches config without error and the cached file says session driver database', function () {
+it('caches config without error and the cached file says session driver cookie', function () {
     $result = $this->deploy->cacheConfig();
 
-    expect($result['exit'])->toBe(0, $result['out'])->and($result['cached']['session']['driver'])->toBe('database')
+    expect($result['exit'])->toBe(0, $result['out'])->and($result['cached']['session']['driver'])->toBe('cookie')
         ->and($result['cached']['cache']['default'])->toBe('database');
 });
 

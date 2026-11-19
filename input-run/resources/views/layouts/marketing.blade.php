@@ -8,6 +8,7 @@
     <script src="/js/ir-theme.js"></script>
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/app.css">
+    <script src="/js/warm.js" async></script>
 </head>
 <body class="ir-site">
     @include('partials.icons')
@@ -25,7 +26,7 @@
                 <a class="ir-m-nav__anchor" href="#people">{{ __('landing.nav_people') }}</a>
                 <a class="ir-m-nav__anchor" href="#questions">{{ __('landing.nav_faq') }}</a>
                 <a class="ir-m-nav__signin" href="{{ route('warden-kobo.member.signin') }}">{{ __('landing.sign_in') }}</a>
-                <a class="ir-m-nav__signup" href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a>
+                <a class="ir-m-nav__signup" data-warm href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a>
                 @include('partials.theme-toggle')
             </nav>
         </div>
@@ -42,9 +43,9 @@
             <nav aria-label="{{ __('landing.footer.product') }}">
                 <h2 class="ir-label">{{ __('landing.footer.product') }}</h2>
                 <ul>
-                    <li><a href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a></li>
+                    <li><a data-warm href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a></li>
                     <li><a href="{{ route('warden-kobo.member.signin') }}">{{ __('landing.sign_in') }}</a></li>
-                    <li><a href="{{ route('warden-kobo.judge.signup') }}">{{ __('landing.judges') }}</a></li>
+                    <li><a data-warm href="{{ route('warden-kobo.judge.signup') }}">{{ __('landing.judges') }}</a></li>
                 </ul>
             </nav>
             <nav aria-label="{{ __('landing.footer.learn') }}">
@@ -61,16 +62,6 @@
     <x-wk::sandbox-footer class="ir-footer ir-m-footer">
         {{ config('inputrun.catalog_label') }}: prices and suppliers are made up.
     </x-wk::sandbox-footer>
-    <script>
-        (function () {
-            var bar = document.querySelector('[data-ir-topbar]');
-            if (!bar) return;
-            var onScroll = function () {
-                bar.setAttribute('data-scrolled', window.scrollY > 12 ? 'true' : 'false');
-            };
-            onScroll();
-            window.addEventListener('scroll', onScroll, { passive: true });
-        })();
-    </script>
+    <script src="/js/topbar.js" defer></script>
 </body>
 </html>

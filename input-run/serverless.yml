@@ -50,7 +50,9 @@ provider:
         DB_CONNECT_TIMEOUT: '30'
         DB_RESUME_RETRY_TIMEOUT: '20'
         # Shared state lives in the database, not on a Lambda instance (rate limiters and locks included).
-        SESSION_DRIVER: database
+        # Cookie sessions (EDGE-R4): guest pages need no database read to start a session. Rate limiters and locks stay on the database cache.
+        SESSION_DRIVER: cookie
+        SESSION_ENCRYPT: 'true'
         SESSION_SECURE_COOKIE: 'true'
         CACHE_STORE: database
         QUEUE_CONNECTION: sqs
@@ -99,7 +101,8 @@ functions:
         handler: public/index.php
         runtime: php-84-fpm
         timeout: 60
-        memorySize: 1024
+        # 1769 MB is one full vCPU: PHP-FPM start, the SSM read and the view warm-up run about twice as fast as at 1024 MB.
+        memorySize: 1769
         reservedConcurrency: 20
         url: true
 
@@ -298,7 +301,31 @@ resources:
                                 FunctionARN:
                                     Fn::GetAtt: [ForwardHostFunction, FunctionMetadata.FunctionARN]
                     # Static files: the assets bucket, cached (managed policy CachingOptimized).
+                    # EDGE-R1, R2: the static landing and the warm-up call come from the edge (managed policy CachingOptimized: no cookies,
+                    # headers or query strings in the key; the origin's s-maxage sets the lifetime). Every other PHP path stays on CachingDisabled.
                     CacheBehaviors:
+                        -   PathPattern: /
+                            TargetOriginId: web
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+                            Compress: true
+                            FunctionAssociations:
+                                -   EventType: viewer-request
+                                    FunctionARN:
+                                        Fn::GetAtt: [ForwardHostFunction, FunctionMetadata.FunctionARN]
+                        -   PathPattern: /health/warm
+                            TargetOriginId: web
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+                            Compress: true
+                            FunctionAssociations:
+                                -   EventType: viewer-request
+                                    FunctionARN:
+                                        Fn::GetAtt: [ForwardHostFunction, FunctionMetadata.FunctionARN]
                         -   PathPattern: /build/*
                             TargetOriginId: assets
                             ViewerProtocolPolicy: https-only

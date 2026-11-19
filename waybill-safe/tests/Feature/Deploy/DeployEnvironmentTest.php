@@ -14,7 +14,7 @@ beforeEach(function () {
 it('resolves the deploy configuration from the serverless.yml environment', function () {
     $c = $this->deploy->resolvedConfig();
 
-    expect($c['session.driver'])->toBe('database')
+    expect($c['session.driver'])->toBe('cookie')
         ->and($c['cache.default'])->toBe('database')
         ->and($c['logging.default'])->toBe('stderr')
         ->and($c['queue.default'])->toBe('sqs')
@@ -31,10 +31,10 @@ it('resolves the deploy configuration from the serverless.yml environment', func
         ->and($c['warden-kobo.judge.access_until'])->toBe('2027-01-30T00:00:00Z');
 });
 
-it('caches config without error and the cached file says session driver database', function () {
+it('caches config without error and the cached file says session driver cookie', function () {
     $result = $this->deploy->cacheConfig();
 
-    expect($result['exit'])->toBe(0, $result['out'])->and($result['cached']['session']['driver'])->toBe('database')
+    expect($result['exit'])->toBe(0, $result['out'])->and($result['cached']['session']['driver'])->toBe('cookie')
         ->and($result['cached']['cache']['default'])->toBe('database');
 });
 

@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 use WardenKobo\Escrow\EscrowEvent;
+use WardenKobo\Heist\Rig;
 use WardenKobo\Processor\SandboxWebhookController;
 use WardenKobo\Processor\WebhookReconciler;
 use WardenKobo\Warden\WardenTamperException;
@@ -26,13 +27,13 @@ final class BreakIt
      *
      * @return array<string, mixed>
      */
-    public function duplicateWebhook(): array
+    public function duplicateWebhook(?Rig $rig = null): array
     {
         $ws = $this->engine->workspaceId();
-        ['draft' => $draft, 'deal' => $deal] = $this->adapter->fundedDemoDeal();
+        ['draft' => $draft, 'deal' => $deal] = $this->demo($rig);
         $total = (int) $draft->payload['total_minor'];
         $buyer = $this->naive->open($ws, 'buyer', 0);
-        $chargeId = substr((string) DB::table('kobo_postings')->where('workspace_id', $ws)->where('idempotency_key', 'like', 'fund:%')->orderByDesc('id')->value('idempotency_key'), 5);
+        $chargeId = ($rig?->chargeId ?? '') !== '' ? $rig->chargeId : substr((string) DB::table('kobo_postings')->where('workspace_id', $ws)->where('idempotency_key', 'like', 'fund:%')->orderByDesc('id')->value('idempotency_key'), 5);
         $event = ['id' => 'evt_'.$chargeId.'_'.bin2hex(random_bytes(3)), 'type' => 'charge.success', 'data' => ['charge_id' => $chargeId, 'reference' => "ws{$ws}:draft{$draft->id}", 'amount_minor' => $total]];
         $entriesBefore = $this->entries($ws);
 
@@ -57,12 +58,11 @@ final class BreakIt
      *
      * @return array{deal: int, naive_buyer: int, naive_seller: int, total_minor: int}
      */
-    public function prepareRace(): array
+    public function prepareRace(?Rig $rig = null): array
     {
         $ws = $this->engine->workspaceId();
-        ['draft' => $draft, 'deal' => $deal] = $this->adapter->fundedDemoDeal();
-        $this->engine->escrow()->apply($deal, EscrowEvent::Dispatch, 'seller', "race:{$deal}:dispatch");
-        $this->engine->escrow()->apply($deal, EscrowEvent::Arrive, 'carrier', "race:{$deal}:arrive");
+        ['draft' => $draft, 'deal' => $deal] = $this->demo($rig);
+        $this->arrive($deal, 'race');
         $total = (int) $draft->payload['total_minor'];
 
         return ['deal' => $deal, 'naive_buyer' => $this->naive->open($ws, 'buyer', $total), 'naive_seller' => $this->naive->open($ws, 'seller', 0), 'total_minor' => $total];
@@ -101,10 +101,10 @@ final class BreakIt
      *
      * @return array<string, mixed>
      */
-    public function priceChanged(): array
+    public function priceChanged(?Rig $rig = null): array
     {
         $ws = $this->engine->workspaceId();
-        ['draft' => $draft, 'deal' => $deal] = $this->arrivedDemo();
+        ['draft' => $draft, 'deal' => $deal] = $this->arrivedDemo($rig);
         $payload = $draft->payload;
         // The item price goes up by ₦4,000 and the driver's fee down by the same, so the total still fits the hold: only the
         // approved hash can tell the terms were edited.
@@ -123,10 +123,10 @@ final class BreakIt
      *
      * @return array<string, mixed>
      */
-    public function accountSwapped(): array
+    public function accountSwapped(?Rig $rig = null): array
     {
         $ws = $this->engine->workspaceId();
-        ['draft' => $draft, 'deal' => $deal] = $this->arrivedDemo();
+        ['draft' => $draft, 'deal' => $deal] = $this->arrivedDemo($rig);
         $this->adapter->swapPayeeAccount($draft);
         $buyer = $this->naive->open($ws, 'buyer', 100_000_000);
         $attacker = $this->naive->open($ws, 'attacker', 0);
@@ -136,13 +136,31 @@ final class BreakIt
     }
 
     /** @return array{draft: \WardenKobo\Warden\Draft, deal: int} */
-    private function arrivedDemo(): array
+    private function arrivedDemo(?Rig $rig = null): array
     {
-        $demo = $this->adapter->fundedDemoDeal();
-        $this->engine->escrow()->apply($demo['deal'], EscrowEvent::Dispatch, 'seller', "demo:{$demo['deal']}:dispatch");
-        $this->engine->escrow()->apply($demo['deal'], EscrowEvent::Arrive, 'carrier', "demo:{$demo['deal']}:arrive");
+        $demo = $this->demo($rig);
+        $this->arrive($demo['deal'], 'demo');
 
         return $demo;
+    }
+
+    /** The heist's vault when there is one, else a fresh funded deal of the app's kind. */
+    private function demo(?Rig $rig): array
+    {
+        return $rig !== null ? ['draft' => $rig->draft(), 'deal' => $rig->dealId] : $this->adapter->fundedDemoDeal();
+    }
+
+    /** Dispatch and arrive through the real events, from whichever step the deal is at. */
+    private function arrive(int $deal, string $prefix): void
+    {
+        $state = (string) DB::table('escrow_deals')->where('id', $deal)->value('state');
+        if ($state === 'funded') {
+            $this->engine->escrow()->apply($deal, EscrowEvent::Dispatch, 'seller', "{$prefix}:{$deal}:dispatch");
+            $state = 'dispatched';
+        }
+        if ($state === 'dispatched') {
+            $this->engine->escrow()->apply($deal, EscrowEvent::Arrive, 'carrier', "{$prefix}:{$deal}:arrive");
+        }
     }
 
     /** @return array<string, mixed> */

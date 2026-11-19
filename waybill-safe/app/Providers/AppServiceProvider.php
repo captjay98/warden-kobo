@@ -30,6 +30,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // S1 (judge sign-up and sign-in) is drawn in the waybill look; the package only supplies the form.
         config(['warden-kobo.accounts.layout' => 'layouts.account']);
+        // The landing at / is one static page for everyone (EDGE-R1.3), so a member lands on their own list after sign-in.
+        config(['warden-kobo.accounts.home' => '/deals']);
         config(['warden-kobo.judge.layout' => 'layouts.judge', 'warden-kobo.judge.home' => '/console', 'warden-kobo.console.layout' => 'layouts.console']);
         config(['warden-kobo.console.roles' => $this->consoleRoles()]);
         config(['warden-kobo.console.new_deal_route' => 'deals.create']);

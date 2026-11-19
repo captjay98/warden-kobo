@@ -18,20 +18,78 @@
     responses: [],
     overlapped: null,
 }">
-    <h2>Break It</h2>
-    <p>Each scenario runs on a deliberately wrong wallet and on Warden + Kobo. The numbers come from the database rows.</p>
-    <div class="wk-breakit__buttons">
-        <button type="button" class="wk-console__drawer-button" wire:click="duplicateWebhook">Duplicate webhook</button>
-        <button type="button" class="wk-console__drawer-button" x-on:click="race()">Double release</button>
-        <button type="button" class="wk-console__drawer-button" wire:click="priceChanged">Price changed after approval</button>
-        <button type="button" class="wk-console__drawer-button" wire:click="accountSwapped">Payout account swapped after approval</button>
+    <h2>Break it: you are the thief</h2>
+    @if ($amountMinor > 0)
+    <p class="wk-heist__count" role="status"><x-wk::icon :name="$stolenMinor > 0 ? 'shield-alert' : 'check'" /><b class="wk-mono">Stolen: {{ \WardenKobo\Money\NairaFormatter::forRole($stolenMinor) }} of {{ \WardenKobo\Money\NairaFormatter::forRole($amountMinor) }}</b><span>{{ $stolenMinor > 0 ? 'Stolen' : 'Held' }}</span></p>
+    @endif
+    <p class="wk-heist__note">{{ $vault }}</p>
+    <x-wk::waking-up target="open,duplicateWebhook,priceChanged,accountSwapped,hostileAgent,guessCode,timeTravel,submitPayload,addFee" class="wk-console__notice" />
+    @if ($error !== null)<p class="wk-heist__notice" role="alert">{{ $error }}</p>@endif
+    @if ($notice !== null)<p class="wk-heist__notice" role="status">{{ $notice }}</p>@endif
+
+    <div class="wk-heist__moves">
+        <button type="button" class="wk-heist__move" wire:click="duplicateWebhook">Duplicate webhook</button>
+        <button type="button" class="wk-heist__move" x-on:click="race()">Double release</button>
+        <button type="button" class="wk-heist__move" wire:click="priceChanged">Price changed</button>
+        <button type="button" class="wk-heist__move" wire:click="accountSwapped">Account swapped</button>
         @if (app()->bound(\WardenKobo\Demo\Hostile\HostileScript::class))
-            <button type="button" class="wk-console__drawer-button" wire:click="hostileAgent" wire:loading.attr="disabled">Hostile agent</button>
+            <button type="button" class="wk-heist__move" wire:click="hostileAgent" wire:loading.attr="disabled">Hostile agent</button>
         @endif
         {{ $buttons ?? '' }}
     </div>
-    <x-wk::waking-up target="duplicateWebhook,priceChanged,accountSwapped,hostileAgent" class="wk-console__notice" />
-    @if ($error !== null)<p class="wk-console__notice" role="alert">{{ $error }}</p>@endif
+
+    <form class="wk-heist__form" wire:submit="guessCode">
+        <label for="wk-heist-guess">Guess the code</label>
+        <input id="wk-heist-guess" class="wk-heist__input wk-mono" type="text" inputmode="numeric" maxlength="4" autocomplete="off" wire:model="guess">
+        <button type="submit" class="wk-heist__move">Guess the code</button>
+        @if ($locked !== null)<p class="wk-heist__lock" role="status"><x-wk::icon name="lock" />Locked until {{ $locked }} UTC.</p>@endif
+    </form>
+
+    <div class="wk-heist__form" role="group" aria-label="Time travel">
+        <p>Time travel</p>
+        @foreach ([24, 48, 72] as $h)
+            <button type="button" class="wk-heist__move" wire:click="timeTravel({{ $h }})">+{{ $h }} hours</button>
+        @endforeach
+    </div>
+
+    <form class="wk-heist__form" wire:submit="submitPayload">
+        <label for="wk-heist-text">Edit the approved text</label>
+        <textarea id="wk-heist-text" class="wk-heist__box wk-mono" rows="5" maxlength="4096" spellcheck="false" wire:model="payloadText"></textarea>
+        <button type="submit" class="wk-heist__move">Send the text</button>
+    </form>
+
+    <form class="wk-heist__form" wire:submit="addFee">
+        <label for="wk-heist-fee-kind">Add a fee at the door</label>
+        <select id="wk-heist-fee-kind" class="wk-heist__input" wire:model="feeKind"><option value="fee">Raise the {{ strtolower($door['label']) }}</option><option value="amount">Raise the amount</option></select>
+        <label for="wk-heist-fee">Kobo to add</label>
+        <input id="wk-heist-fee" class="wk-heist__input wk-mono" type="text" inputmode="numeric" maxlength="13" autocomplete="off" wire:model="feeMinor">
+        <button type="submit" class="wk-heist__move">Add a fee at the door</button>
+        <p class="wk-heist__path">{{ $door['sentence'] }}</p>
+        <a class="wk-heist__move" href="{{ $door['url'] }}">Open a new draft</a>
+    </form>
+
+    <section class="wk-heist__board" aria-label="Board">
+        <h3>Board</h3>
+        @forelse ($board as $line)
+            <article class="wk-heist__line" aria-label="{{ $line['tried'] }}">
+                <h4>{{ $line['tried'] }}</h4>
+                <div class="wk-heist__pair">
+                    <div class="wk-heist__w">
+                        <x-wk::status-chip kind="done" label="Warden + Kobo" />
+                        <p>{{ $line['reply'] }}</p>
+                        <p class="wk-mono">Rows written: {{ $line['rows_written'] }} · Vault: {{ \WardenKobo\Money\NairaFormatter::forRole($line['vault_minor']) }}</p>
+                    </div>
+                    <div class="wk-heist__n">
+                        <x-wk::status-chip :kind="$line['naive_took_minor'] > 0 ? 'blocked' : 'waiting'" label="Naive wallet" />
+                        <p>{{ $line['naive_took_minor'] > 0 ? 'Took '.\WardenKobo\Money\NairaFormatter::forRole($line['naive_took_minor']).'.' : 'Took nothing.' }}</p>
+                        <p class="wk-mono">Balance: {{ \WardenKobo\Money\NairaFormatter::forRole($line['naive_minor']) }}</p>
+                    </div>
+                </div>
+            </article>
+        @empty
+            <p>No attempts yet.</p>
+        @endforelse
+    </section>
 
     @if (isset($results['duplicate_webhook']))
         @php($r = $results['duplicate_webhook'])
@@ -42,7 +100,7 @@
     @endif
 
     <section class="wk-breakit__result wk-breakit__race" aria-label="Double release requests" x-show="responses.length" x-cloak>
-        <h3>Double release</h3>
+        <h3>The two requests</h3>
         <p>Two requests fired together: <span x-text="overlapped ? 'they overlapped in time' : 'they did not overlap'"></span>.</p>
         <ul><template x-for="r in responses" x-bind:key="r.attempt"><li><span class="wk-mono" x-text="'request ' + r.attempt"></span>: <span x-text="r.warden"></span></li></template></ul>
     </section>

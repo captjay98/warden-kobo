@@ -24,11 +24,11 @@
                 <h1 id="landing-title">{{ __('landing.title') }}</h1>
                 <p class="wb-m-lede">{{ __('landing.lede', $p) }}</p>
                 <div class="wb-m-actions">
-                    <a class="wb-button" href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a>
+                    <a class="wb-button" data-warm href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a>
                     <a class="wb-button wb-button--secondary" href="{{ route('warden-kobo.member.signin') }}">{{ __('landing.sign_in') }}</a>
                 </div>
                 <div class="wb-m-hero__foot">
-                    <p class="wb-m-quiet"><a href="{{ route('warden-kobo.judge.signup') }}">{{ __('landing.judges') }}</a></p>
+                    <p class="wb-m-quiet"><a data-warm href="{{ route('warden-kobo.judge.signup') }}">{{ __('landing.judges') }}</a></p>
                     <p class="wb-muted">{{ __('landing.fee', $p) }}</p>
                 </div>
             </div>
@@ -428,10 +428,10 @@
             </div>
             <div class="wb-m-cta__actions">
                 <div class="wb-m-actions">
-                    <a class="wb-button wb-button--ink" href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a>
+                    <a class="wb-button wb-button--ink" data-warm href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a>
                     <a class="wb-button wb-button--secondary" href="{{ route('warden-kobo.member.signin') }}">{{ __('landing.sign_in') }}</a>
                 </div>
-                <p class="wb-m-quiet"><a href="{{ route('warden-kobo.judge.signup') }}">{{ __('landing.judges') }}</a></p>
+                <p class="wb-m-quiet"><a data-warm href="{{ route('warden-kobo.judge.signup') }}">{{ __('landing.judges') }}</a></p>
             </div>
         </div>
     </section>

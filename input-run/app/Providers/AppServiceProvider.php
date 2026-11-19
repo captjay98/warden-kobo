@@ -52,6 +52,8 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Facades\Event::listen(\WardenKobo\Accounts\MemberRegistered::class, \App\Listeners\CreateFarmForNewMember::class);
         config(['warden-kobo.accounts.layout' => 'layouts.account']);
         // S1 (judge sign-up and sign-in) is drawn in the farm look; the package only supplies the form.
+        // The landing at / is one static page for everyone (EDGE-R1.3), so a member lands on their own list after sign-in.
+        config(['warden-kobo.accounts.home' => '/orders']);
         config(['warden-kobo.judge.layout' => 'layouts.judge', 'warden-kobo.judge.home' => '/console', 'warden-kobo.console.layout' => 'layouts.console']);
         config(['warden-kobo.console.roles' => $this->consoleRoles()]);
         config(['warden-kobo.console.new_deal_route' => 'chat']);

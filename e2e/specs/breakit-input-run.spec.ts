@@ -27,9 +27,9 @@ test('the other three scenarios show the naive and Warden + Kobo columns', async
     await page.getByRole('button', { name: 'Break It' }).click();
     await page.getByRole('button', { name: 'Duplicate webhook' }).click();
     await expect(page.getByText('duplicate, ignored')).toBeVisible();
-    await page.getByRole('button', { name: 'Price changed after approval' }).click();
+    await page.getByRole('button', { name: 'Price changed', exact: true }).click();
     await expect(page.getByText('payload').first()).toBeVisible();
-    await page.getByRole('button', { name: 'Payout account swapped after approval' }).click();
+    await page.getByRole('button', { name: 'Account swapped', exact: true }).click();
     await expect(page.getByText('payout_account').first()).toBeVisible();
     await page.screenshot({ path: `../docs/ui/shots/${app}/C2-break-it-1366.png` });
 });

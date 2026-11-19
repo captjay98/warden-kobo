@@ -25,8 +25,9 @@
             <li>Right item? Give the driver the <b>release code</b>. Wrong or empty? Give the <b>reject code</b> and get <span class="wk-mono">{{ $naira($rejectRefund) }}</span> back.</li>
         </ol>
         <p class="wb-muted">No driver handover within 24 hours? You get all {{ $naira($payload['total_minor']) }} back.</p>
-        @include('partials.return-fee-rule')
-        <p><x-wk::fingerprint :hash="$draft->payloadHash" /> <span class="wb-muted">You're agreeing to exactly these terms.</span></p>
+        <p class="wb-muted wb-return-fee">{{ __('approve.return_fee_short') }} <a href="{{ url('/about') }}#return-fee">{{ __('approve.return_fee_more') }}</a></p>
+        <p><x-wk::fingerprint :hash="$draft->payloadHash" /></p>
+        <p class="wb-muted wb-agree">{{ __('approve.agree') }}</p>
         @if ($error !== null)
             <p class="wb-error" role="alert"><x-wk::status-chip kind="blocked" /> {{ $error }}</p>
         @endif

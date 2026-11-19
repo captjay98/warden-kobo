@@ -104,3 +104,13 @@ it('names exactly the console tabs in the first Start here step', function () {
     }
     expect($step)->not->toContain('two parks');
 });
+
+// Review defect 5: once a deal existed, the three first steps were folded away behind "Show steps". The button now says what it reveals.
+it('names the three steps on the button that opens them', function () {
+    $judge = Judge::make();
+    Tests\Support\Deals::funded($judge);
+
+    $html = Livewire\Livewire::actingAs($judge)->test(WardenKobo\Livewire\Console::class)->html();
+
+    expect($html)->toContain('Show the 3 steps')->and($html)->not->toContain('Show steps');
+});

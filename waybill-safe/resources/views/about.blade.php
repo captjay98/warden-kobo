@@ -11,6 +11,8 @@
                     <x-wk::honesty-notes>
 
                     </x-wk::honesty-notes>
+                    <h2 id="return-fee">The return fee on a rejected parcel</h2>
+                    @include('partials.return-fee-rule')
                 </div>
             </section>
         </div>

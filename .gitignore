@@ -43,3 +43,6 @@ blob-report/
 # machine state that the devlog hook rewrites on every commit (the evidence is docs/devlog.md)
 .kiro/hooks/logs/devlog.state
 review/
+
+# rehearsal screenshots: some showed throwaway tokens and codes; keep local only
+/docs/evidence/video-rehearsal/*.png

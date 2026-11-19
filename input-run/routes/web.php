@@ -19,22 +19,19 @@ use App\Livewire\MessagesPage;
 use App\Livewire\OrdersPage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use WardenKobo\Http\Middleware\EdgeCache;
 use WardenKobo\Http\Middleware\RequireSignedIn;
 use WardenKobo\Livewire\Console;
 use WardenKobo\Http\Middleware\RefuseBearerOnApproval;
 use WardenKobo\Http\Middleware\SweepOnRead;
 use WardenKobo\Http\Middleware\WorkspaceFromSession;
 
-// The landing page for a visitor; a member goes to My orders and a judge to the console (R26.1 to R26.3).
+// The landing page (EDGE-R1): the same static page for everyone, with no session, cookie, CSRF or database work, so CloudFront can
+// serve it from the edge. A signed-in visitor reaches My deals or the console by link (EDGE-R7.4).
 Route::view('/about', 'about')->middleware('web')->name('about');
 
-Route::get('/', function (Request $request) {
-    return match ($request->user()?->kind) {
-        'member' => redirect('/orders'),
-        'judge', 'owner' => redirect('/console'),
-        default => view('home'),
-    };
-})->middleware('web')->name('home');
+// withRouting() wraps this file in the `web` group (session, cookies, CSRF); the landing leaves it (EdgeCache sets the font-src header).
+Route::view('/', 'home')->withoutMiddleware('web')->middleware(EdgeCache::class.':300,86400')->name('home');
 
 // A member's own pages send a signed-out visitor to member sign-in.
 Route::middleware([RequireSignedIn::class, WorkspaceFromSession::class, SweepOnRead::class])->group(function () {

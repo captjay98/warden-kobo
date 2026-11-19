@@ -93,3 +93,27 @@ it('a cancelled deal link shows no pay button, only why', function () {
 
     $this->actingAs($judge)->get('/d/'.$draft->token)->assertOk()->assertSee('was cancelled')->assertDontSee('into hold');
 });
+
+// Review defect 1: the pay screen keeps one short line about the return fee; the full rule (R14.5) is moved to About this demo.
+it('keeps one short return-fee line above the pay button and moves the full rule to About this demo', function () {
+    $judge = Judge::make();
+    $draft = wkDraftFor($judge);
+
+    $c = Livewire::actingAs($judge)->test(DealApproval::class, ['token' => $draft->token])
+        ->assertDontSee('vetted merchants')->assertDontSee('frictionless')
+        ->assertSeeHtml('href="'.url('/about').'#return-fee"');
+    expect(substr_count($c->html(), 'wb-return-fee'))->toBe(1);
+
+    $about = (string) $this->get('/about')->assertOk()->getContent();
+    expect($about)->toContain('id="return-fee"')->and($about)->toContain('In production with vetted merchants')
+        ->and(trim(strip_tags(view('partials.return-fee-rule')->render())))->toContain('₦5,000 return haulage fee');
+});
+
+it('separates the fingerprint from the sentence that follows it', function () {
+    $judge = Judge::make();
+    $draft = wkDraftFor($judge);
+
+    $html = Livewire::actingAs($judge)->test(DealApproval::class, ['token' => $draft->token])->html();
+
+    expect($html)->toMatch('/<\/span>\s*<\/span>\s*<\/p>\s*<p class="wb-muted wb-agree">/');
+});

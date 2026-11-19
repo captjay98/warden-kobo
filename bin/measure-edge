@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Edge-landing measurement (design 6). Uses only curl and sleep. Sends no cookie and no access code.
+#
+#   bin/measure-edge <https://distribution.cloudfront.net> [idle-seconds=360]
+#
+# 1. two GET / requests (the second should say "x-cache: Hit from cloudfront"),
+# 2. idle (default 6 minutes, so Aurora has paused after its 300 s),
+# 3. one GET / (landing), 20 s later one GET /judge/login (the first page that is not edge cached),
+# each printed as: label, HTTP status, x-cache, connect, TLS, time to first byte, total.
+set -u
+
+url="${1:-}"
+idle="${2:-360}"
+case "$url" in
+  https://*) ;;
+  *) echo "usage: bin/measure-edge https://<distribution>.cloudfront.net [idle-seconds]" >&2; exit 64 ;;
+esac
+url="${url%/}"
+
+hit() {
+  label="$1"; path="$2"
+  hdr="$(mktemp)"
+  line="$(curl -s -o /dev/null -D "$hdr" -w '%{http_code} %{time_connect} %{time_appconnect} %{time_starttransfer} %{time_total}' "$url$path")"
+  cache="$(grep -i '^x-cache:' "$hdr" | tr -d '\r' | sed 's/^[^:]*: *//')"
+  rm -f "$hdr"
+  set -- $line
+  printf '%-22s status=%s x-cache="%s" connect=%ss tls=%ss ttfb=%ss total=%ss\n' "$label" "$1" "${cache:-none}" "$2" "$3" "$4" "$5"
+}
+
+date -u '+start %Y-%m-%d %H:%M:%S UTC'
+hit "landing 1" /
+hit "landing 2" /
+printf 'idle %s s\n' "$idle"
+sleep "$idle"
+hit "landing after idle" /
+sleep 20
+hit "judge/login after idle" /judge/login
+date -u '+end %Y-%m-%d %H:%M:%S UTC'

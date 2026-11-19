@@ -27,8 +27,8 @@ export async function assertBreakItSideBySide(page: Page, app: string) {
     const scenarios: Array<[string, string, RegExp]> = [
         ['Duplicate webhook', 'Duplicate webhook result', /Refused: same payment notification twice/],
         ['Double release', 'Double release result', /Refused: second release of the same deal/],
-        ['Price changed after approval', 'Price changed after approval result', /Refused: the price changed after approval/],
-        ['Payout account swapped after approval', 'Payout account swapped after approval result', /Refused: the payout account was swapped/],
+        ['Price changed', 'Price changed after approval result', /Refused: the price changed after approval/],
+        ['Account swapped', 'Payout account swapped after approval result', /Refused: the payout account was swapped/],
     ];
     mkdirSync(shotsDir(app), { recursive: true });
     for (const [button, region, reason] of scenarios) {

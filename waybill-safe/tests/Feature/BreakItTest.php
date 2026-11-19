@@ -47,7 +47,7 @@ it('the double-release endpoint is a CSRF-protected JSON POST scoped to the judg
 });
 
 it('the console offers the Break It drawer', function () {
-    $this->actingAs(Judge::make())->get('/console')->assertOk()->assertSee('Break It')->assertSee('Payout account swapped after approval');
+    $this->actingAs(Judge::make())->get('/console')->assertOk()->assertSee('Break It')->assertSee('Account swapped');
 });
 
 it('Break It result lines read in naira with the exact kobo beside them', function () {
@@ -67,4 +67,11 @@ it('every Break It result is two columns, one big balance each, a plain reason a
         ->assertSee('Refused: same payment notification twice')->assertSee('Second delivery: duplicate, ignored');
     $c->call('priceChanged')->assertSee('Refused: the price changed after approval')->assertSee('Check that fired: payload');
     $c->call('accountSwapped')->assertSee('Refused: the payout account was swapped after approval')->assertSee('Check that fired: payout_account');
+});
+
+// Review defect 3: "Double release" headed both the two-request list and the result cards. The request list gets its own heading.
+it('does not head the two-request list with the same words as the result cards', function () {
+    $html = Livewire\Livewire::actingAs(Tests\Support\Judge::make())->test(WardenKobo\Livewire\BreakItDrawer::class)->html();
+
+    expect(substr_count($html, '<h3>Double release</h3>'))->toBe(0)->and($html)->toContain('<h3>The two requests</h3>');
 });

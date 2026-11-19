@@ -8,6 +8,7 @@
     <script src="/js/ir-theme.js"></script>
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/app.css">
+    <script src="/js/warm.js" async></script>
 </head>
 <body>
     @include('partials.icons')

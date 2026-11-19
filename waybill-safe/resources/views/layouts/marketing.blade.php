@@ -7,6 +7,7 @@
     <meta name="description" content="{{ __('landing.meta_description') }}">
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/app.css">
+    <script src="/js/warm.js" async></script>
 </head>
 <body class="wb-site">
     @include('partials.icons')
@@ -33,7 +34,7 @@
                 <a class="wb-m-nav__anchor" href="#fees">{{ __('landing.nav_fees') }}</a>
                 <a class="wb-m-nav__anchor" href="#faq">{{ __('landing.nav_faq') }}</a>
                 <a class="wb-m-nav__signin" href="{{ route('warden-kobo.member.signin') }}">{{ __('landing.sign_in') }}</a>
-                <a class="wb-m-nav__signup" href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a>
+                <a class="wb-m-nav__signup" data-warm href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a>
             </nav>
         </header>
     </div>
@@ -62,9 +63,9 @@
             <nav aria-label="{{ __('landing.footer.demo') }}">
                 <h2>{{ __('landing.footer.demo') }}</h2>
                 <ul>
-                    <li><a href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a></li>
+                    <li><a data-warm href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a></li>
                     <li><a href="{{ route('warden-kobo.member.signin') }}">{{ __('landing.sign_in') }}</a></li>
-                    <li><a href="{{ route('warden-kobo.judge.signup') }}">{{ __('landing.judges') }}</a></li>
+                    <li><a data-warm href="{{ route('warden-kobo.judge.signup') }}">{{ __('landing.judges') }}</a></li>
                     <li><a href="{{ url('/about') }}">{{ __('landing.footer.about') }}</a></li>
                 </ul>
             </nav>

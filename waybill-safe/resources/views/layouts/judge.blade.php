@@ -7,6 +7,7 @@
     <title>@yield('title', 'Judge access') · WaybillSafe</title>
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/app.css">
+    <script src="/js/warm.js" async></script>
 </head>
 <body>
     @include('partials.icons')

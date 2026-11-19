@@ -34,4 +34,19 @@ final class BreakItDemo implements BreakItAdapter
     {
         PayoutAccounts::store($this->engine->workspaceId(), (string) $draft->payload['parties']['seller'], 'Test Bank', '9999999999');
     }
+
+    public function newDraftUrl(): string
+    {
+        return route('chat', absolute: false);
+    }
+
+    public function feeLine(): array
+    {
+        return ['field' => 'carrier_fee_minor', 'label' => __('console.heist.fee_label')];
+    }
+
+    public function vaultLine(): string
+    {
+        return __('console.heist.vault');
+    }
 }

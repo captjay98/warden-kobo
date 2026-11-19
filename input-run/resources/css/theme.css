@@ -139,3 +139,6 @@
   color-scheme: dark;
   }
 }
+
+/* Livewire's injected error dialog: its backdrop takes the ink token instead of a literal rgba. */
+html dialog#livewire-error::backdrop { background-color: color-mix(in srgb, var(--wk-ink) 60%, transparent); }

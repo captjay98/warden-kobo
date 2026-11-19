@@ -11,7 +11,8 @@ const common = {
     DB_PORT: process.env.DB_PORT ?? '5432',
     DB_USERNAME: process.env.DB_USERNAME ?? 'postgres',
     DB_PASSWORD: process.env.DB_PASSWORD ?? 'postgres',
-    SESSION_DRIVER: 'file',
+    SESSION_DRIVER: 'cookie', // EDGE-R4: the cookie driver, as in production
+    SESSION_ENCRYPT: 'true',
     CACHE_STORE: 'file',
     QUEUE_CONNECTION: 'sync',
     JUDGE_ACCESS_CODE: 'e2e-access-code',

@@ -57,3 +57,6 @@
   --wb-shadow: 0 1px 2px rgba(21, 23, 26, .06), 0 6px 18px rgba(21, 23, 26, .08);
   color-scheme: light;
 }
+
+/* Livewire's injected error dialog: its backdrop takes the ink token instead of a literal rgba. */
+html dialog#livewire-error::backdrop { background-color: color-mix(in srgb, var(--wk-ink) 60%, transparent); }

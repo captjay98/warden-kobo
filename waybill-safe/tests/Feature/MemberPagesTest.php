@@ -28,9 +28,9 @@ it('shows a signed-out visitor the landing page: what it is, three steps, sign u
         ->assertSee('No real money moves');
 });
 
-it('sends a member to My deals and a judge to the console', function () {
-    $this->actingAs(Members::make('Ada'))->get('/')->assertRedirect('/deals');
-    $this->actingAs(Judge::make())->get('/')->assertRedirect('/console');
+it('shows a member and a judge the same static landing at /, with no redirect (EDGE-R1.3, R7.4)', function () {
+    $this->actingAs(Members::make('Ada'))->get('/')->assertOk();
+    $this->actingAs(Judge::make())->get('/')->assertOk();
 });
 
 it('lists My deals with the member\'s own role, an empty state with Create a deal, and nothing of anyone else\'s', function () {

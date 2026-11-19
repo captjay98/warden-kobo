@@ -101,3 +101,20 @@ it('lays a numbered step out as running text, not as a grid of its inline pieces
         expect($rule)->not->toMatch('/display:\s*(grid|flex)/');
     }
 });
+
+// Review defect 2: the codes note sat flush against the "Get new codes" button. The block lays its children out with a token gap.
+it('spaces the codes note from the code buttons with a spacing token', function () {
+    $css = (string) file_get_contents(resource_path('css/app.css'));
+    preg_match_all('/\.wk-code-reveal\s*\{([^}]*)\}/', $css, $m);
+
+    expect($m[1])->not->toBe([])->and(implode(' ', $m[1]))->toMatch('/display:\s*grid/')->and(implode(' ', $m[1]))->toMatch('/gap:\s*var\(--wb-s[2-5]\)/');
+});
+
+// UI QA D1/D2/D3, D5: the driver phone no longer overlaps the buyer phone, no literal colour sits in app.css, and the return-fee link takes a token colour.
+it('keeps the landing phones apart, with no literal colour and a token-coloured return-fee link', function () {
+    $css = (string) file_get_contents(resource_path('css/app.css'));
+
+    expect($css)->not->toMatch('/\.wb-phone--driver\s*\{[^}]*margin-left:\s*-/')
+        ->and(preg_match('/#[0-9a-fA-F]{3,8}\b/', $css))->toBe(0)
+        ->and($css)->toMatch('/\.wb-return-fee a\s*\{[^}]*color:\s*var\(--wk-ink\)/');
+});

@@ -77,6 +77,11 @@ try {
 
             return ['cancelled' => true];
         })(),
+        'totals_add' => (function () use ($spec): array {
+            WardenKobo\Heist\Totals::add((int) $spec['tried'], (int) $spec['stolen_minor']);
+
+            return ['added' => true];
+        })(),
         'claim' => ['draft_ref' => app(WardenKobo\Invites\Invites::class)->claim(WardenKobo\Auth\WkUser::query()->findOrFail($spec['user']), $spec['token'])],
         default => throw new InvalidArgumentException('unknown action'),
     };

@@ -35,14 +35,19 @@ it('a scenario that fails shows plain words, never the raw error, and logs the d
         public function __construct(private string $raw) {}
         public function fundedDemoDeal(): array { throw new RuntimeException($this->raw); }
         public function swapPayeeAccount(Draft $draft): void {}
+        public function newDraftUrl(): string { return '/x'; }
+        public function feeLine(): array { return ['field' => 'carrier_fee_minor', 'label' => 'Fee']; }
+        public function vaultLine(): string { return 'x'; }
     };
+    app()->instance(BreakItAdapter::class, $adapter);   // the heist arms its vault through the adapter
     app()->instance(BreakIt::class, new BreakIt(app(Engine::class), $adapter, new NaiveWalletService()));
     Log::spy();
 
     $html = Livewire::actingAs($this->user)->test(BreakItDrawer::class)->call('duplicateWebhook')
-        ->assertSee('That scenario could not run. Nothing was paid. Try again.')
+        ->assertSee('That move could not run. Nothing was paid.')
         ->assertDontSee('cURL')->assertDontSee('127.0.0.1')->assertDontSee('8001')->html();
 
     expect($html)->not->toContain('curl.se');
-    Log::shouldHaveReceived('warning')->withArgs(fn ($m, $ctx = []) => str_contains((string) $m, 'Break It') && str_contains(json_encode($ctx), 'cURL error 28'))->once();
+    // HEIST-R6.4: the log names the class and nothing else, so no message text (a code, an address) can leak.
+    Log::shouldHaveReceived('warning')->withArgs(fn ($m, $ctx = []) => str_contains((string) $m, 'Heist') && ($ctx['exception'] ?? null) === RuntimeException::class && ! str_contains(json_encode($ctx), 'cURL'))->once();
 });

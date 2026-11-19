@@ -164,9 +164,9 @@ for (const { w, h } of sizes) {
         }
         if (w === 1366) expect(await scrollY()).toBeLessThanOrEqual(0);
         await page.getByRole('button', { name: 'Break It' }).click();
-        for (const s of ['Duplicate webhook', 'Double release', 'Price changed after approval', 'Payout account swapped after approval']) {
+        for (const [s, title] of [['Duplicate webhook', 'Duplicate webhook'], ['Double release', 'Double release'], ['Price changed', 'Price changed after approval'], ['Account swapped', 'Payout account swapped after approval']]) {
             await page.locator('#wk-drawer-breakit').getByRole('button', { name: s, exact: true }).click();
-            const r = page.getByRole('region', { name: `${s} result` });
+            const r = page.getByRole('region', { name: `${title} result` });
             await expect(r).toBeVisible({ timeout: 25_000 });
             log.step(`Break It: ${s}`, (await r.innerText()).slice(0, 160));
         }

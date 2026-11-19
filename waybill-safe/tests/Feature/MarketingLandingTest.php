@@ -36,7 +36,7 @@ it('says in one sentence what it does and who it protects, with Sign up, Sign in
 it('has Sign up as the one primary action and Sign in as the secondary one in the hero', function () use ($page) {
     $html = $page();
 
-    expect($html)->toMatch('/<a class="wb-button" href="[^"]*sign-up[^"]*">\s*Sign up\s*<\/a>/')
+    expect($html)->toMatch('/<a class="wb-button" data-warm href="[^"]*sign-up[^"]*">\s*Sign up\s*<\/a>/')
         ->and($html)->toMatch('/<a class="wb-button wb-button--secondary" href="[^"]*sign-in[^"]*">\s*Sign in\s*<\/a>/');
 });
 
@@ -194,7 +194,7 @@ it('makes no third-party request: no external src, link, script, font or image, 
 
     expect($hosts)->toBe([])
         ->and(ThirdPartyFonts::violations($html))->toBe([])
-        ->and($html)->not->toContain('<img')->and($html)->not->toContain('<script')
+        ->and($html)->not->toContain('<img')->and($html)->not->toMatch('/<script\b(?![^>]*\bsrc="\/js\/)/')
         ->and(preg_match('/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]/u', $html))->toBe(0);
 });
 

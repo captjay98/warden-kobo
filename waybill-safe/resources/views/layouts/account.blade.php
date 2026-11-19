@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/css/app.css">
     <script src="/wk/wk-token.js"></script>
     @livewireStyles
+    <script src="/js/warm.js" async></script>
 </head>
 <body>
     @include('partials.icons')

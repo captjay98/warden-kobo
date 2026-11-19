@@ -18,10 +18,10 @@
                 <h1 id="order-title">{{ __('landing.title') }}</h1>
                 <p class="ir-m-lede">{{ __('landing.lede', $p) }}</p>
                 <div class="ir-m-actions">
-                    <a class="ir-button" href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a>
+                    <a class="ir-button" data-warm href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a>
                     <a class="ir-button ir-button--secondary" href="{{ route('warden-kobo.member.signin') }}">{{ __('landing.sign_in') }}</a>
                 </div>
-                <p class="ir-m-quiet"><a href="{{ route('warden-kobo.judge.signup') }}">{{ __('landing.judges') }}</a></p>
+                <p class="ir-m-quiet"><a data-warm href="{{ route('warden-kobo.judge.signup') }}">{{ __('landing.judges') }}</a></p>
                 <ul class="ir-why">
                     @foreach (__('landing.why') as $w)
                         <li><b>{{ $w['title'] }}</b><span>{{ $w['body'] }}</span></li>
@@ -383,10 +383,10 @@
             </div>
             <div class="ir-start__actions">
                 <div class="ir-m-actions">
-                    <a class="ir-button" href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a>
+                    <a class="ir-button" data-warm href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a>
                     <a class="ir-button ir-button--secondary" href="{{ route('warden-kobo.member.signin') }}">{{ __('landing.sign_in') }}</a>
                 </div>
-                <p class="ir-m-quiet"><a href="{{ route('warden-kobo.judge.signup') }}">{{ __('landing.judges') }}</a></p>
+                <p class="ir-m-quiet"><a data-warm href="{{ route('warden-kobo.judge.signup') }}">{{ __('landing.judges') }}</a></p>
             </div>
         </div>
     </section>

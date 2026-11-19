@@ -27,7 +27,7 @@ it('says in one sentence what it does and who it protects, with Sign up, Sign in
 it('has Sign up as the one primary action and Sign in as the secondary one', function () use ($page) {
     $html = $page();
 
-    expect($html)->toMatch('/<a class="ir-button" href="[^"]*sign-up[^"]*">\s*Sign up\s*<\/a>/')
+    expect($html)->toMatch('/<a class="ir-button" data-warm href="[^"]*sign-up[^"]*">\s*Sign up\s*<\/a>/')
         ->and($html)->toMatch('/<a class="ir-button ir-button--secondary" href="[^"]*sign-in[^"]*">\s*Sign in\s*<\/a>/');
 });
 

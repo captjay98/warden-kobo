@@ -13,4 +13,9 @@ return [
             'Then try the Time Machine and Break It in the bar below to see Warden and Kobo hold when things go wrong.',
         ],
     ],
+    // The Break It heist (Heist spec): what the vault holds, in this app's words.
+    'heist' => [
+        'vault' => 'The vault holds a :price parcel and a :fee.',
+        'fee_label' => 'Driver fee',
+    ],
 ];

@@ -20,23 +20,18 @@ use App\Livewire\DealsPage;
 use App\Livewire\DriversPage;
 use App\Livewire\MessagesPage;
 use WardenKobo\Http\Middleware\RefuseBearerOnApproval;
+use WardenKobo\Http\Middleware\EdgeCache;
 use WardenKobo\Http\Middleware\RequireSignedIn;
 use WardenKobo\Livewire\Console;
 use WardenKobo\Http\Middleware\SweepOnRead;
 use WardenKobo\Http\Middleware\WorkspaceFromSession;
 
-// The landing page for a visitor; a member goes to My deals and a judge to the console (R26.1 to R26.3).
+// The landing page (EDGE-R1): the same static page for everyone, with no session, cookie, CSRF or database work, so CloudFront can
+// serve it from the edge. A signed-in visitor reaches My deals or the console by link (EDGE-R7.4).
 Route::view('/about', 'about')->middleware('web')->name('about');
 
-Route::get('/', function (Request $request) {
-    $kind = $request->user()?->kind;
-
-    return match ($kind) {
-        'member' => redirect('/deals'),
-        'judge', 'owner' => redirect('/console'),
-        default => view('home'),
-    };
-})->middleware('web')->name('home');
+// withRouting() wraps this file in the `web` group (session, cookies, CSRF); the landing leaves it (EdgeCache sets the font-src header).
+Route::view('/', 'home')->withoutMiddleware('web')->middleware(EdgeCache::class.':300,86400')->name('home');
 
 // The buyer link: a member claims it, a judge opens it in the sandbox (R23). It handles its own sign-in redirect.
 Route::get('/d/{token}', DealApproval::class)->middleware([RefuseBearerOnApproval::class, BuyerLink::class, WorkspaceFromSession::class, SweepOnRead::class])->name('deals.show');
