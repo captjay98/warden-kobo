@@ -196,6 +196,8 @@ In one transaction it locks the draft, refuses an expired or cancelled draft, re
 
 Approval is always a person. No MCP tool, queue job or bearer token approves.
 
+**Who approves.** `approve` also charges and funds the hold, so the `approver` is always the party who pays. When a task says another party must agree to the exact deal first ("the landlord approves before the tenant pays"), make that party the `proposer`: they draft the exact payload, the payer approves that hash and funds. Do not add a separate app-level "landlord approved" flag beside the gate; the draft by the proposer is that agreement, and it is hashed. (Found in power A/B test 2: all 10 runs added a separate app-level check instead.)
+
 ## 9. Move money: events, not ledger writes
 
 Money leaves a hold only through `Warden::execute($deal, $plan, $key, $profile, $confirmedRoles)`, which posts through `Kobo::run`. You almost never call either directly. Apply an event and the package plans the payout, runs `Warden::execute` and records the transition:
