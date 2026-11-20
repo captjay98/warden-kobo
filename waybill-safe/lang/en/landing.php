@@ -84,4 +84,28 @@ return [
         'about' => 'About this demo',
         'built' => 'Built on the open-source Warden + Kobo package.',
     ],
+
+    // Used by the account-page aside (partials/account-aside.blade.php), not by the landing.
+    'ticket' => [
+        'head' => 'Waybill',
+        'kicker' => 'Sealed parcel · laptop',
+        'from' => 'Pick up',
+        'to' => 'Drop',
+        'copy' => 'Buyer\'s copy',
+        'item' => 'Laptop',
+        'fee' => 'Driver\'s waybill fee',
+        'total' => 'You pay',
+        'stamp' => 'In hold',
+        'stub' => 'Example amounts',
+    ],
+    'steps' => [
+        3 => [
+            'release' => 'Release code',
+            'release_when' => 'It\'s right',
+            'release_stamp' => 'Release',
+            'reject' => 'Reject code',
+            'reject_when' => 'Wrong, broken or empty',
+            'reject_stamp' => 'Reject',
+        ],
+    ],
 ];
