@@ -14,7 +14,7 @@ export async function desktopLayout(page: Page, screen: string, opts: { primary:
         const edge = (sel: string) => Array.from(document.querySelectorAll<HTMLElement>(sel)).filter((e) => e.getBoundingClientRect().width > 0)
             .map((e) => ({ sel, w: Math.round(e.getBoundingClientRect().width), l: Math.round(e.getBoundingClientRect().left) }));
         const primary = Array.from(document.querySelectorAll<HTMLElement>('.ir-primary')).filter((e) => e.getBoundingClientRect().width > 0)
-            .map((e) => ({ name: e.className.toString().slice(0, 40), w: Math.round(e.getBoundingClientRect().width) }));
+            .map((e) => ({ name: e.className.toString().slice(0, 40), w: Math.round(e.getBoundingClientRect().width), account: e.closest('.wk-auth') !== null }));
         return { vw, header: edge('body > .ir-app > header, body > header'), footer: edge('footer'), primary, appWidth: Math.round(document.querySelector('.ir-app')?.getBoundingClientRect().width ?? vw) };
     });
     for (const h of r.header) if (h.w < r.vw - 1 || h.l !== 0) found.push({ screen, width: r.vw, kind: 'desktop-header', detail: `header is ${h.w}px wide at ${r.vw}px` });
@@ -22,7 +22,8 @@ export async function desktopLayout(page: Page, screen: string, opts: { primary:
     if (r.appWidth < r.vw - 1) found.push({ screen, width: r.vw, kind: 'desktop-shell', detail: `the page shell is ${r.appWidth}px wide at ${r.vw}px (a phone-width column)` });
     if (opts.primary) {
         if (r.primary.length === 0) found.push({ screen, width: r.vw, kind: 'desktop-column', detail: 'no .ir-primary content column on this screen' });
-        for (const c of r.primary) if (c.w < 640) found.push({ screen, width: r.vw, kind: 'desktop-column', detail: `content column ${c.name} is ${c.w}px wide (minimum 640)` });
+        // Account v2 (21 Nov 2026): account and judge forms are one 27rem column on purpose (owner review), so their floor is 400px.
+        for (const c of r.primary) { const min = c.account ? 400 : 640; if (c.w < min) found.push({ screen, width: r.vw, kind: 'desktop-column', detail: `content column ${c.name} is ${c.w}px wide (minimum ${min})` }); }
     }
     return found;
 }

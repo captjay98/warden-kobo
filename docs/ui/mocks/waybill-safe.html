@@ -1352,5 +1352,38 @@
   cp.addEventListener('click',function(){var t=tok.textContent.split(' ')[0];if(navigator.clipboard){navigator.clipboard.writeText(t)}cp.textContent='Copied'});
 })();
 </script>
+<h2 class="group">Account screens v2 (desktop)</h2>
+<style>
+  /* account v2 (21 Nov 2026): one narrow centred column, equal edges, no reserved blank under the button */
+  .a2{width:1440px;max-width:100%;background:var(--ground);border:1px solid var(--hair);margin:0 0 var(--s8)}
+  .a2 .top{display:flex;align-items:center;justify-content:space-between;padding:var(--s3) 120px;background:var(--paper);border-bottom:1px solid var(--hair)}
+  .a2 .top nav{display:flex;gap:var(--s2)} .a2 .top nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 var(--s3);font-weight:600;color:var(--ink)}
+  .a2 .col{width:432px;margin:var(--s8) auto;background:var(--paper);border:1px solid var(--hair);border-radius:var(--r);padding:var(--s6);display:grid;gap:var(--s5)}
+  .a2 h3{margin:0;font-size:var(--t-xl)} .a2 .lead{margin:var(--s2) 0 0;color:var(--muted);font-size:var(--t-md)}
+  .a2 form{display:grid;gap:var(--s4)} .a2 .fld{display:grid;gap:var(--s1)} .a2 .fld label{font-size:var(--t-sm);font-weight:600}
+  .a2 .fld .box{min-height:52px;border:1px solid var(--hair);border-radius:var(--r-sm,8px);padding:var(--s3);box-sizing:border-box}
+  .a2 .hint{margin:0;color:var(--muted);font-size:var(--t-sm)}
+  .a2 .go{min-height:52px;display:grid;place-items:center;border-radius:var(--r);font-weight:700;background:var(--yellow,var(--green));color:var(--on-yellow,var(--on-green))}
+  .a2 .foot{display:grid;gap:var(--s1);border-top:1px solid var(--hair);padding-top:var(--s4);font-size:var(--t-sm);color:var(--muted)} .a2 .foot a{min-height:44px;display:inline-flex;align-items:center;color:var(--ink);text-decoration:underline}
+  .a2 .ft{text-align:center;font-size:var(--t-xs);color:var(--muted);padding:var(--s3);border-top:1px solid var(--hair);background:var(--paper)}
+</style>
+<div id="A1"><p class="label">A1 · S2 Sign up · desktop 1440</p><div class="a2"><div class="top"><b>WaybillSafe</b><nav><a href="#">Sign in</a><a href="#">Sign up</a></nav></div>
+<div class="col"><div><h3>Create your account</h3><p class="lead">Pay, ship or collect on deals you are part of. No email.</p></div><form><div class="fld"><label>Your name</label><div class="box"></div></div><div class="fld"><label>Phone number</label><div class="box"></div><p class="hint">A Nigerian number, for example 0803 123 4567</p></div><div class="fld"><label>Password (at least 8 characters)</label><div class="box"></div></div><div class="go">Sign up</div></form><div class="foot"><span>Simulated SMS: no real message is sent</span><a href="#">Already have an account? Sign in</a><a href="#">Judges: try the sandbox</a></div></div>
+<div class="ft">Sandbox demo: no real money moves. About this demo</div></div></div>
+<div id="A2"><p class="label">A2 · S3 Sign in · desktop 1440</p><div class="a2"><div class="top"><b>WaybillSafe</b><nav><a href="#">Sign in</a><a href="#">Sign up</a></nav></div>
+<div class="col"><div><h3>Sign in</h3><p class="lead">Use the phone number and password you signed up with.</p></div><form><div class="fld"><label>Phone number</label><div class="box"></div><p class="hint">A Nigerian number, for example 0803 123 4567</p></div><div class="fld"><label>Password</label><div class="box"></div></div><div class="go">Sign in</div></form><div class="foot"><a href="#">New here? Create an account</a><a href="#">Judges: try the sandbox</a></div></div>
+<div class="ft">Sandbox demo: no real money moves. About this demo</div></div></div>
+<div id="A3"><p class="label">A3 · S4 Verify phone · desktop 1440</p><div class="a2"><div class="top"><b>WaybillSafe</b><nav><a href="#">Sign in</a><a href="#">Sign up</a></nav></div>
+<div class="col"><div><h3>Check your phone number</h3><p class="lead">We put a 6-digit code in your inbox.</p></div><form><div class="fld"><label>6-digit code</label><div class="box"></div></div><div class="go">Verify</div></form><div class="foot"><span>Simulated SMS: no real message is sent</span><a href="#">Send a new code</a></div></div>
+<div class="ft">Sandbox demo: no real money moves. About this demo</div></div></div>
+<div id="A4"><p class="label">A4 · S5 Payout account · desktop 1440</p><div class="a2"><div class="top"><b>WaybillSafe</b><nav><a href="#">Sign in</a><a href="#">Sign up</a></nav></div>
+<div class="col"><div><h3>Your account</h3><p class="lead">Where your share is paid. Bank and account number only.</p></div><form><div class="fld"><label>Bank code</label><div class="box"></div></div><div class="fld"><label>Account number (10 digits)</label><div class="box"></div></div><div class="go">Save payout account</div></form><div class="foot"><span>No payout account saved yet.</span><a href="#">Sign out</a></div></div>
+<div class="ft">Sandbox demo: no real money moves. About this demo</div></div></div>
+<div id="A5"><p class="label">A5 · S1 Judge sign-up · desktop 1440</p><div class="a2"><div class="top"><b>WaybillSafe</b><nav><a href="#">Sign in</a><a href="#">Sign up</a></nav></div>
+<div class="col"><div><h3>Judge access</h3><p class="lead">Enter the access code from the testing instructions. No email is needed.</p></div><form><div class="fld"><label>Access code</label><div class="box"></div></div><div class="fld"><label>Judge name</label><div class="box"></div></div><div class="fld"><label>Password</label><div class="box"></div></div><div class="go">Enter the sandbox</div></form><div class="foot"><a href="#">Already signed up? Sign in</a><a href="#">Not a judge? Create a member account</a></div></div>
+<div class="ft">Sandbox demo: no real money moves. About this demo</div></div></div>
+<div id="A6"><p class="label">A6 · S1 Judge sign-in · desktop 1440</p><div class="a2"><div class="top"><b>WaybillSafe</b><nav><a href="#">Sign in</a><a href="#">Sign up</a></nav></div>
+<div class="col"><div><h3>Sign in</h3><p class="lead">Use the judge name and password you chose.</p></div><form><div class="fld"><label>Judge name</label><div class="box"></div></div><div class="fld"><label>Password</label><div class="box"></div></div><div class="go">Sign in</div></form><div class="foot"><a href="#">New here? Use the access code</a><a href="#">Not a judge? Create a member account</a></div></div>
+<div class="ft">Sandbox demo: no real money moves. About this demo</div></div></div>
 </body>
 </html>

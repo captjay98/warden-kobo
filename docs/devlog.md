@@ -306,6 +306,15 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 20 Nov 11:50 UTC.** 1 commit, tasks ticked 179 of 181.
 - Devpost draft: verified facts (20 Nov), testing field fixed, additional form fields; cold start after idle measured live
 
+**[auto] 20 Nov 12:29 UTC.** 1 commit, tasks ticked 179 of 181.
+- Waking-up line on sign-up and sign-in; Devpost, blog and social drafts updated; live idle measurements
+
+**[auto] 20 Nov 12:33 UTC.** 1 commit, tasks ticked 179 of 181.
+- WaybillSafe: account-page links use the ink token, not browser blue
+
+**[auto] 20 Nov 12:40 UTC.** 1 commit, tasks ticked 179 of 181.
+- Repo URL in the Devpost, blog and social drafts
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:
@@ -369,3 +378,7 @@ Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10
 [live] 20 Nov. Cold-start note on the four account forms in both apps (judge sign-up, judge sign-in, member sign-up, member sign-in), uncommitted. Live, the first POST after about 10 idle minutes took 17 to 19 s with nothing on screen. Now the button is disabled on submit, and after about 1.5 s with no answer the form shows a reserved line with a clock icon: "Waking up the database. This can take up to 20 seconds after a quiet spell." The plain judge forms get this from a delegated submit handler in the existing `/js/warm.js`, because the CSP is font-src only and the guest layouts forbid inline script. The Livewire member forms use `wire:loading`. New `<x-wk::wake-note>` and `wk::accounts.waking`. The surprise: Playwright's click, its expect locators and even page.screenshot all wait for a navigation held by route interception, so the first spec saw only the page after the response. The spec now records the in-page state into sessionStorage, which survives the navigation, and the 390px shot comes from the Livewire form. Package 1003, WaybillSafe 313, InputRun 348, Playwright 48 of 48 on the selected specs.
 
 [live] 20 Nov. Verified the Devpost facts live: judge sign-up with the access code works on both apps; the first sign-in after about 10 idle minutes takes 17 to 19 s on WaybillSafe (next page 0.8 s), recorded in `docs/notes/cold-start.md`. Added a "Waking up the database" line to the judge and member sign-up and sign-in forms in both apps (button disabled on submit, line after 1.5 s), red first with a delayed-POST Playwright spec. Blog and social drafts refreshed to the heist, landing v2, the A/B result and the cold-start numbers. Suites on private databases: package 1,003, waybill-safe 313, input-run 348; hook suite green.
+
+[live] 21 Nov. Account screens v2 in both apps (uncommitted): one 432px column, a line saying what the account is for, a Nigerian phone hint, Sign in / Sign up in the header, judges and members linked both ways, the waking line no longer reserves blank space, footer centred everywhere. The two InputRun dark member walks that failed only in full runs were not dark mode at all: the error context showed "Too many sign-ups from this address". Every spec signs up from 127.0.0.1 and the member limit is 10 an hour per IP, so once ten InputRun sign-ups had been counted, the dark walks (last in order) were refused. Reproduced in a two-test run with the limit at 1: the first walk passed, the second hit the same alert. The e2e servers now lift the limit; the product limit is unchanged.
+
+[live] 20 Nov. Account screens v2 in both apps (owner: "serious issues with this signup form on desktop"): one 432px column, a line saying what the account is for, a Nigerian phone hint, Sign in / Sign up in the header, a route to the judge sandbox, the waking line no longer reserves blank space, footer centred; the same layout on sign-up, sign-in, judge sign-up and login, phone check and payout. Flaky InputRun dark member tests: the cause was the product's 10 member sign-ups an hour per IP limit (every spec signs up from 127.0.0.1), not dark mode; the e2e config lifts it for the test servers only through `MEMBER_SIGNUPS_PER_HOUR_PER_IP`, production keeps the default 10. Two consecutive full Playwright runs green (builder); suites on private DBs: package 1,003, waybill-safe 318, input-run 353; hook suite green.

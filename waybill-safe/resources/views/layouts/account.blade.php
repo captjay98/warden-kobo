@@ -16,7 +16,7 @@
     <div class="wb-app">
         @include('partials.topbar')
         <main id="main" class="wb-main">
-            <div class="wb-solo">
+            <div class="wb-solo wk-auth">
                 <section class="wb-ticket wb-account" aria-label="@yield('title', 'WaybillSafe')">
                     <div class="wb-ticket__body wb-stack">
                         @yield('content')

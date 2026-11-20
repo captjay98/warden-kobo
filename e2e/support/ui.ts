@@ -154,8 +154,10 @@ export async function checkBoth(page: Page, app: string, screen: string, into: F
  * least 640px wide, and the header must span the full window, not a phone-sized column. The screenshot is `<screen>-1440.png`.
  */
 export async function checkDesktop(page: Page, app: string, screen: string, into: Finding[], opts: { minColumn?: number } = {}): Promise<void> {
-    const min = opts.minColumn ?? 640;
     into.push(...(await checkScreen(page, app, screen, 1440, 900)));
+    // Account v2 (21 Nov 2026): account and judge forms are one 27rem column on purpose (owner review), so their floor is 400px.
+    const account = await page.locator('main .wk-auth').count() > 0;
+    const min = opts.minColumn ?? (account ? 400 : 640);
     const wide = await page.evaluate(() => {
         const main = document.querySelector<HTMLElement>('main');
         if (!main) return { column: 0, bar: 0, footer: 0 };

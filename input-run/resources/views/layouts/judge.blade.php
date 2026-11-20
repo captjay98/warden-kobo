@@ -19,12 +19,13 @@
                 <span>InputRun</span>
             </a>
             <div class="ir-bar__tools">
+                <x-wk::auth-links />
                 @include('partials.theme-toggle')
             </div>
         </header>
         <main id="main" class="ir-main wk-judge">
-            <div class="ir-solo">
-                <section class="ir-card ir-primary" aria-label="Judge access">
+            <div class="ir-solo wk-auth">
+                <section class="ir-card ir-primary wk-auth__card" aria-label="Judge access">
                     @yield('content')
                 </section>
             </div>

@@ -19,7 +19,7 @@ export async function clickAndRecord(button: Locator): Promise<void> {
         setInterval(() => {
             const t = Math.round(performance.now() - start);
             if (log.disabledAt === null && b.disabled) log.disabledAt = t;
-            if (log.lineAt === null && getComputedStyle(line).visibility === 'visible') {
+            if (log.lineAt === null && line.checkVisibility({ visibilityProperty: true })) {
                 log.lineAt = t; log.atLine = rect(); log.font = parseFloat(getComputedStyle(line).fontSize);
             }
             save();

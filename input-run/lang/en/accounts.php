@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 // InputRun's words for the account screens (R21, R23, R26). Neutral keys; labels of roles come from config/roles.php.
 return [
+    // One short line under each account heading: what the account is for.
+    'lead' => [
+        'sign_up' => 'Order farm inputs and approve the exact order. No email.',
+        'sign_in' => 'Sign in to see the orders you are part of.',
+        'profile' => 'Where your share of an order is paid.',
+    ],
     'panel' => [
         'label' => 'What you approve',
         'kicker' => 'What you approve',

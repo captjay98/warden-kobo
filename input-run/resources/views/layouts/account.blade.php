@@ -17,8 +17,8 @@
     <div class="ir-app">
         @include('partials.topbar')
         <main id="main" class="ir-main">
-            <div class="ir-solo">
-                <section class="ir-card ir-account-card ir-primary" aria-label="@yield('title', 'InputRun')">
+            <div class="ir-solo wk-auth">
+                <section class="ir-card ir-account-card ir-primary wk-auth__card" aria-label="@yield('title', 'InputRun')">
                     @yield('content')
                 </section>
             </div>

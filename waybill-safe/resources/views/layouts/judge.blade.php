@@ -17,11 +17,11 @@
                 <span class="wb-bar__logo"><x-wk::icon name="truck" /></span>
                 <span>WaybillSafe</span>
             </a>
+            <x-wk::auth-links />
         </header>
         <main id="main" class="wb-main wk-judge">
-            <div class="wb-solo">
-                <section class="wb-ticket" aria-label="Judge access">
-                    <div class="wb-ticket__head"><span class="wb-ticket__title">Judge access</span></div>
+            <div class="wb-solo wk-auth">
+                <section class="wb-ticket wb-account" aria-label="Judge access">
                     <div class="wb-ticket__body wb-stack">
                         @yield('content')
                     </div>

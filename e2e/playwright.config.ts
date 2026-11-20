@@ -17,6 +17,10 @@ const common = {
     QUEUE_CONNECTION: 'sync',
     JUDGE_ACCESS_CODE: 'e2e-access-code',
     JUDGE_ACCESS_UNTIL: '2099-01-01T00:00:00Z',
+    // The app allows 10 member sign-ups an hour per IP (MemberSignup). Every spec comes from 127.0.0.1 and the suite signs up
+    // about 20 members in InputRun, so the 11th attempt (the dark member walks) was refused. The limit is a product rule with its
+    // own package test; the suite lifts it for the test servers. Set the variable to a small number to see the failure again.
+    MEMBER_SIGNUPS_PER_HOUR_PER_IP: process.env.MEMBER_SIGNUPS_PER_HOUR_PER_IP ?? '1000',
     PHP_CLI_SERVER_WORKERS: '8',
 };
 

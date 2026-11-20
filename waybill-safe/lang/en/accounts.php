@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 // WaybillSafe's words for the account screens (R21, R23, R26). Neutral keys; labels of roles come from config/roles.php.
 return [
+    // One short line under each account heading: what the account is for.
+    'lead' => [
+        'sign_up' => 'Pay, ship or collect on waybill deals you are part of. No email.',
+        'sign_in' => 'Sign in to see the deals you are part of.',
+        'profile' => 'Where your share of a deal is paid.',
+    ],
     'link' => [
         'title' => 'This link cannot be used',
         'help' => 'Ask the vendor for a new link. Nothing was paid.',

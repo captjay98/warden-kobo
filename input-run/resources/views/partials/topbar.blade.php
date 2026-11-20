@@ -4,6 +4,7 @@
         <span>InputRun</span>
     </a>
     <div class="ir-bar__tools">
+        <x-wk::auth-links />
         @include('partials.theme-toggle')
     </div>
 </header>

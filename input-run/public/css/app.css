@@ -835,7 +835,27 @@ a { color: var(--wk-brand); }
   .wk-console:not(.wk-console--open) .wk-console__start-list { position: absolute; right: 0; top: calc(100% + var(--ir-s2)); width: min(48rem, 80vw); grid-template-columns: 1fr; padding: var(--ir-s3); background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); }
 }
 
-/* Cold start: the "waking up the database" line under a sign-up or sign-in button. The space is always reserved (visibility, not display), so nothing moves when it shows. */
-.wk-wake { display: flex; align-items: flex-start; gap: var(--ir-s2); min-height: 3.25rem; margin: var(--ir-s2) 0 0; font-size: var(--ir-t-sm); color: var(--wk-muted); visibility: hidden; }
+/* Cold start: the "waking up the database" line under a sign-up or sign-in button. No space is reserved: it is display none until shown, then opens below the button and moves only the foot. */
+.wk-wake { display: none; align-items: flex-start; gap: var(--ir-s2); margin: 0; font-size: var(--ir-t-sm); color: var(--wk-muted); }
 .wk-wake .wk-icon { width: 20px; height: 20px; flex: none; }
-.wk-wake--on { visibility: visible; }
+.wk-wake--on { display: flex; }
+
+/* Account screens v2 (21 Nov 2026): one narrow centred column, one card, equal edges, tokens only. */
+.ir-solo.wk-auth { max-width: 27rem; }
+.wk-auth__card { padding: var(--ir-s6); }
+.wk-account { display: grid; gap: var(--ir-s5); }
+.wk-account__head { display: grid; gap: var(--ir-s2); }
+.wk-account__head h1, .wk-account__head h2 { margin: 0; }
+.wk-account__lead { margin: 0; color: var(--wk-muted); }
+.wk-account .wk-form { gap: var(--ir-s4); max-width: none; }
+.wk-field { display: grid; gap: var(--ir-s1); }
+.wk-hint { margin: 0; font-size: var(--ir-t-sm); color: var(--wk-muted); }
+.wk-account__foot { display: grid; gap: var(--ir-s1); border-top: 1px solid var(--wk-line); padding-top: var(--ir-s4); }
+.wk-account__foot p { margin: 0; }
+.wk-account__foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--wk-ink); text-decoration: underline; }
+.wk-auth-links { display: flex; align-items: center; gap: var(--ir-s1); }
+.wk-auth-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--ir-s3); font-weight: 600; font-size: var(--ir-t-sm); color: var(--wk-ink); text-decoration: none; border-radius: var(--wk-radius); }
+.wk-auth-links a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+.wk-account__section { display: grid; gap: var(--ir-s1); }
+.wk-account__section h2, .wk-account__section p { margin: 0; }
+.wk-account__ai { display: grid; gap: var(--ir-s3); }
