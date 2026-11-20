@@ -144,7 +144,7 @@ expires after a day, Aurora Serverless v2 from 0 ACU. This is a judging sandbox,
 ```
 bin/deploy --app all --render                                  # builds, renders CloudFormation locally, lints it; no AWS call
 bin/deploy --app all --secrets-only --profile <p>              # creates the SSM secrets and prints each ONCE
-bin/deploy --app all --with osls --db-host <aurora-endpoint>   # or --with bref (needs the Bref Cloud CLI and `bref login`)
+bin/deploy --app all --with osls --db-host <aurora-endpoint> --profile warden-kobo   # or --with bref (needs the Bref Cloud CLI and `bref login`); the profile is the scoped IAM user warden-kobo-deployer, never root
 bin/deploy --budgets you@example.com                           # AWS Budgets: Bedrock USD 10 and account USD 25 a month, skipped if present
 ```
 
