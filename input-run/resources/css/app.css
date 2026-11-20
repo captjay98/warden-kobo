@@ -834,3 +834,8 @@ a { color: var(--wk-brand); }
   .wk-console:not(.wk-console--open) .wk-console__start-bar h2 { margin-right: var(--ir-s3); }
   .wk-console:not(.wk-console--open) .wk-console__start-list { position: absolute; right: 0; top: calc(100% + var(--ir-s2)); width: min(48rem, 80vw); grid-template-columns: 1fr; padding: var(--ir-s3); background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); }
 }
+
+/* Cold start: the "waking up the database" line under a sign-up or sign-in button. The space is always reserved (visibility, not display), so nothing moves when it shows. */
+.wk-wake { display: flex; align-items: flex-start; gap: var(--ir-s2); min-height: 3.25rem; margin: var(--ir-s2) 0 0; font-size: var(--ir-t-sm); color: var(--wk-muted); visibility: hidden; }
+.wk-wake .wk-icon { width: 20px; height: 20px; flex: none; }
+.wk-wake--on { visibility: visible; }

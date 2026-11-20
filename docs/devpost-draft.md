@@ -127,7 +127,7 @@ Both apps are live on AWS (us-east-1). Full steps: `docs/devpost-testing.md` in 
 - InputRun: https://d3862plf5z5uoi.cloudfront.net
 - Judge access code (the same for both apps): [OWNER: paste from `.secrets/judge-access.md`]
 - Access closes 30 Jan 2027 00:00 UTC. Each app takes up to 40 judge accounts.
-- The landing page loads in about a second. The first sign-up or sign-in after a quiet spell takes about 17 to 19 seconds while the database wakes (measured 20 Nov). Please wait for it; the next pages take under a second.
+- The landing page loads in about a second. The first sign-up or sign-in after a quiet spell takes about 17 to 19 seconds while the database wakes (measured 20 Nov); the form says so while you wait. The next pages take under a second.
 
 Steps (about 5 minutes):
 
@@ -199,7 +199,7 @@ All code in this repo was written during the Submission Period (first commit 14 
 
 - Tests, re-run on private databases at 85cc708: package 1,003 passed (2 warnings), WaybillSafe 308 passed (1 skipped), InputRun 343 passed (1 skipped). Playwright full run 86 of 88: the same two InputRun dark member-screen tests fail in every full run and pass when run alone (an order or load flake, not fixed).
 - Judge sign-up with the access code, live, both apps: sign-up 6.1 s and 6.6 s, console with the sample deal, Break It duplicate webhook "Stolen: ₦0 of ₦155,000" and "₦0 of ₦187,000", sign-out and sign-in again. Judges have no sign-out button (sign-out is a POST).
-- First database action after idle, live: WaybillSafe sign-in after about 10 idle minutes 17.1 s and 18.4 s (18 to 19.5 s to the console), next page 0.8 s; InputRun right after on the woken cluster 2.5 s. The sign-in form shows no waiting message. Aurora's 0 ACU state was inferred, not read (the scoped deploy user cannot read CloudWatch).
+- First database action after idle, live: WaybillSafe sign-in after about 10 idle minutes 17.1 s and 18.4 s (18 to 19.5 s to the console), next page 0.8 s; InputRun right after on the woken cluster 2.5 s. The sign-in and sign-up forms now show a waking-up line after 1.5 s (added 20 Nov). Aurora's 0 ACU state was inferred, not read (the scoped deploy user cannot read CloudWatch).
 - Live counters at 20 Nov: WaybillSafe 3 tried, ₦0 stolen; InputRun 2 tried, ₦0 stolen.
 - 206 ticked task lines (179 + 16 + 11); only 15.4 and 15.5 are open.
 - IAM: `warden-kobo-deployer` exists with the `warden-kobo-deployer` policy and one active key; that user itself is refused `iam:GetUser`, as scoped.

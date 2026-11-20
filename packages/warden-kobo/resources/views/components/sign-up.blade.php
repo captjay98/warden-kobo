@@ -13,7 +13,8 @@
         <input id="su-password" type="password" wire:model="password" autocomplete="new-password" minlength="8" required>
         @error('password') <p class="wk-error" role="alert">{{ $message }}</p> @enderror
 
-        <button type="submit" class="wk-button wk-tap">{{ __('wk::accounts.sign_up.submit') }}</button>
+        <button type="submit" class="wk-button wk-tap" wire:loading.attr="disabled" wire:target="submit">{{ __('wk::accounts.sign_up.submit') }}</button>
+        <x-wk::wake-note target="submit" />
     </form>
     <p class="wk-note">{{ __('wk::accounts.simulated') }}</p>
     <p><a class="wk-tap" href="{{ route('warden-kobo.member.signin') }}">{{ __('wk::accounts.sign_up.have_account') }}</a></p>

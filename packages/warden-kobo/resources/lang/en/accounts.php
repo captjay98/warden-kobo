@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 // Default copy of the account screens. An app overrides it in lang/vendor/wk/en/accounts.php.
 return [
+    'waking' => 'Waking up the database. This can take up to 20 seconds after a quiet spell.',
     'simulated' => 'Simulated SMS: no real message is sent',
     'sign_up' => ['title' => 'Create your account', 'name' => 'Your name', 'phone' => 'Phone number', 'password' => 'Password (at least 8 characters)', 'submit' => 'Sign up', 'have_account' => 'Already have an account? Sign in'],
     'sign_in' => ['title' => 'Sign in', 'phone' => 'Phone number', 'password' => 'Password', 'submit' => 'Sign in', 'new_here' => 'New here? Create an account'],

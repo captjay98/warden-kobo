@@ -13,7 +13,7 @@
         </details>
     @endif
     <p>Enter the access code from the testing instructions, choose a judge name and a password. No email is needed.</p>
-    <form method="post" action="{{ route('warden-kobo.judge.signup.store') }}" class="wk-form">
+    <form method="post" action="{{ route('warden-kobo.judge.signup.store') }}" class="wk-form" data-wk-wake>
         @csrf
         <label for="access_code">Access code</label>
         <input id="access_code" name="access_code" type="text" autocomplete="off" required value="{{ old('access_code') }}">
@@ -28,6 +28,7 @@
         @error('password') <p class="wk-error" role="alert">{{ $message }}</p> @enderror
 
         <button type="submit" class="wk-button">Enter the sandbox</button>
+        <x-wk::wake-note />
     </form>
     <p><a href="{{ route('warden-kobo.judge.login') }}">Already signed up? Sign in</a></p>
 @endsection
