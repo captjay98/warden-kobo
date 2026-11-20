@@ -29,6 +29,7 @@ export function memberAiSpec(app: AppName, listTool: string) {
         test.setTimeout(120_000);
         await signUpMember(page, 'Ngozi Eze');
         await page.goto('/profile');
+        await page.getByRole('button', { name: 'Connect your own AI' }).click();   // in-app review 7: one closed disclosure
         await expect(page.getByRole('heading', { name: 'Connect your own AI' })).toBeVisible();
         await expect(page.getByText('cannot approve', { exact: false }).first()).toBeVisible();
 
@@ -61,6 +62,7 @@ export function memberAiSpec(app: AppName, listTool: string) {
 
         // A reload hides the token; regenerate kills the old one; revoke kills the new one.
         await page.reload();
+        await page.getByRole('button', { name: 'Connect your own AI' }).click();   // the disclosure starts closed after a reload
         await expect(page.locator('.wk-connect__secret')).toBeHidden();
         await panel.getByRole('button', { name: 'Regenerate token', exact: true }).click();
         await expect(secret).toBeVisible();
@@ -81,6 +83,7 @@ export function memberAiSpec(app: AppName, listTool: string) {
             const page = await context.newPage();
             await signUpMember(page, name);
             await page.goto('/profile');
+            await page.getByRole('button', { name: 'Connect your own AI' }).click();
             const panel = page.locator('.wk-connect');
             await panel.getByLabel('Name this connection').fill(`${name} AI`);
             await panel.getByRole('button', { name: 'Generate token', exact: true }).click();

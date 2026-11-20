@@ -248,7 +248,7 @@ a { color: var(--wk-brand); }
   .wk-console--open .wk-console__side { grid-template-rows: auto auto auto; }
   .wk-console--open .wk-console__panel { max-height: 18rem; }
   .wk-console--open .wk-console__role { overflow: visible; }
-}
+  .wk-console--open }
 @media (min-width: 1200px) {
   /* Closed: the three side cards share the height the board has, each scrolls inside itself, so nothing is cut off by the window. */
   .wk-console__side { grid-template-rows: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.2fr); }
@@ -805,3 +805,32 @@ a { color: var(--wk-brand); }
 }
 @media (min-width: 700px) and (max-width: 1023px) { .ir-o { min-height: 100vh; min-height: 100svh; display: grid; align-content: center; } }
 @media (max-width: 699px) { .ir-window__session { display: none; } }
+
+/* In-app v2 (review 2-4, 7, 8, 10a): one narrow side column, the page scrolls instead of clipping, disclosures instead of walls. */
+@media (min-width: 1200px) { .wk-console:not(.wk-console--open) .wk-console__grid { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } .wk-console:not(.wk-console--open) .wk-console__tabs { flex-wrap: nowrap; } .wk-console:not(.wk-console--open) .wk-console__side { overflow: auto; min-height: 0; } }
+.wk-console__side, .wk-console:not(.wk-console--open) .wk-console__side { grid-template-columns: 1fr; grid-template-rows: none; align-content: start; }
+.wk-console:not(.wk-console--open) #wk-ledger-tape { grid-column: auto; }
+.wk-console__panel, .wk-console--open .wk-console__panel { overflow: visible; max-height: none; min-height: 0; }
+.wk-console__panel p { margin: 0 0 var(--ir-s1); }
+.wk-console__disclosure summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.wk-console__disclosure summary h2 { margin: 0; }
+.wk-console__count { font-weight: 400; font-size: var(--ir-t-xs); }
+.wk-console__link { min-height: 44px; padding: 0 var(--ir-s2); background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.wk-console__close { float: right; min-height: 44px; padding: 0 var(--ir-s3); border: 1px solid var(--ir-card-line); border-radius: var(--wk-radius); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.wk-console__drawer, .wk-console--open .wk-console__drawer { max-height: none; overflow: visible; }
+.wk-connect__tablist { display: flex; flex-wrap: wrap; gap: var(--ir-s2); margin: var(--ir-s2) 0; }
+.wk-connect__tablist [aria-selected="true"] { border-color: var(--wk-brand); box-shadow: inset 0 -3px 0 var(--wk-brand); }
+.wk-heist__moves { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.wk-heist__more { margin: var(--ir-s2) 0; }
+.wk-account__ai { margin-top: var(--ir-s4); }
+.wk-inspector__toggle { min-height: 44px; padding: 0 var(--ir-s3); border: 1px solid var(--wk-brand); border-radius: var(--wk-radius); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.ir-solo { display: grid; width: 100%; max-width: 42rem; margin-inline: auto; align-content: start; }
+.wk-judge__guide summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.wk-judge__guide h2 { margin: 0; }
+.wk-judge__guide[open] h2 { margin-bottom: var(--ir-s2); }
+/* In-app v2 (review 2, 10a): on a laptop the Start here strip moves up into the top bar, so the role card has the height for its button. */
+@media (min-width: 1200px) {
+  .wk-console:not(.wk-console--open) .wk-console__start { position: fixed; top: var(--ir-s3); right: calc(var(--ir-s4) + 56px); z-index: 5; padding: 0; border: 0; background: transparent; }
+  .wk-console:not(.wk-console--open) .wk-console__start-bar h2 { margin-right: var(--ir-s3); }
+  .wk-console:not(.wk-console--open) .wk-console__start-list { position: absolute; right: 0; top: calc(100% + var(--ir-s2)); width: min(48rem, 80vw); grid-template-columns: 1fr; padding: var(--ir-s3); background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); }
+}

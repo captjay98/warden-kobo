@@ -95,7 +95,7 @@ it('the counter reads Stolen: ₦0 of ₦155,000', function () {
 
     Livewire::actingAs($judge)->test(BreakItDrawer::class)->call('open')
         ->assertSee('Stolen: ₦0 of ₦155,000')->assertSee('The vault holds a ₦150,000 parcel and a ₦5,000 driver fee.')
-        ->assertSee(['Duplicate webhook', 'Double release', 'Price changed', 'Account swapped', 'Hostile agent', 'Guess the code', 'Time travel', 'Edit the approved text', 'Add a fee at the door']);
+        ->assertSee(['Duplicate webhook', 'Double release', 'Price changed', 'Account swapped', 'Hostile agent', 'Guess the code', 'Edit the approved text', 'Add a fee at the door']);
 });
 
 it('the fee link opens the new-deal screen', function () {

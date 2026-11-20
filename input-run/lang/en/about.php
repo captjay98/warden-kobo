@@ -9,6 +9,7 @@ return [
     'sandbox' => 'This is a sandbox. No real money moves and nothing here is a bank or a deposit holder.',
     'toc_label' => 'On this page',
     'toc' => ['flow' => 'How an order works', 'rule' => 'The draft-only rule', 'own-ai' => 'Your own AI', 'people' => 'Who sees what', 'breaks' => 'What can go wrong', 'money' => 'The money', 'honest' => 'Limits', 'faq' => 'Questions'],
+    'sms' => 'Messages are simulated: a verification code or an order notice goes to your in-app inbox and no real SMS is sent.',
     'rule_motto' => 'Your AI can draft. Only you can approve. Only Warden can pay.',
 
     'flow' => [
@@ -27,12 +28,12 @@ return [
             'reject_digits' => '2 0 9 3',
         ],
         'steps' => [
-            ['title' => 'Ask', 'body' => 'Tell the buying agent what you need and what you can spend: "10 bags of layer feed from Kano Feed Mill, under ₦190,000".'],
-            ['title' => 'The agent drafts', 'body' => 'It searches the :catalog and drafts one order with the mill, the bags, the delivery and the total. A draft cannot move money, and it expires after 24 hours.'],
-            ['title' => 'You approve the exact order', 'body' => 'You read the order and its fingerprint, then approve. The money moves into a hold. The :mill cannot touch it yet.'],
-            ['title' => 'The mill sends the load', 'body' => 'The :mill hands the load to the :driver within 24 hours with a photo of the ticket. If it does not, you get everything back.'],
-            ['title' => 'You count at your gate', 'body' => 'The :driver arrives and logs it. Count every bag with the driver watching, then give one code.'],
-            ['title' => 'The code decides', 'body' => 'Release code: the mill and the driver are paid. Reject code: the load goes back and you are refunded. A wrong code is refused, and five wrong tries lock entry for 15 minutes.'],
+            ['title' => 'Ask', 'body' => 'Tell the :agent what you need: "10 bags of layer feed under ₦190,000".'],
+            ['title' => 'The agent drafts', 'body' => 'It searches the :catalog and drafts one order. A draft cannot move money.'],
+            ['title' => 'You approve the exact order', 'body' => 'You read the order and its fingerprint, then approve. The money is held.'],
+            ['title' => 'The mill sends the load', 'body' => 'The :mill hands it to the :driver within 24 hours, or you get everything back.'],
+            ['title' => 'You count at your gate', 'body' => 'Count every bag with the driver watching, then give one code.'],
+            ['title' => 'The code decides', 'body' => 'Release pays the mill and the driver. Reject sends the load back and refunds you.'],
         ],
     ],
 
@@ -135,7 +136,7 @@ return [
         'release' => [['Feed mill', '₦182,000'], ['Haulage truck driver', '₦5,000']],
         'reject_title' => 'If the farmer gives the reject code',
         'reject' => [['Back to the farmer', '₦177,000'], ['Haulage truck driver, delivery fee', '₦5,000'], ['Haulage truck driver, return trip', '₦5,000']],
-        'note' => 'No dispatch within 24 hours: the farmer gets all ₦187,000 back. The ₦5,000 return trip comes out of the feed money, so a mill that sends a bad load bears that cost. Money is counted in whole kobo, never in decimals.',
+        'note' => 'No dispatch within 24 hours: the farmer gets all ₦187,000 back. The ₦5,000 return trip comes out of the feed money.',
     ],
 
     'honest' => [
@@ -157,13 +158,7 @@ return [
         'title' => 'Questions',
         'items' => [
             ['q' => 'Can the AI buying agent spend my money?', 'a' => 'No. It can draft an order. Only you can approve it, and only Warden can move money. The approve button is not available to any tool.'],
-            ['q' => 'What does "approve the exact order" mean?', 'a' => 'Your approval is tied to a fingerprint of the items, price, mill and payout account. If any of them changes, the fingerprint no longer matches and nothing is paid.'],
-            ['q' => 'What if the mill never sends the load?', 'a' => 'It has 24 hours after you approve. After that you get the whole amount back.'],
-            ['q' => 'What if the load is short or damaged?', 'a' => 'Give the reject code. The load goes back to the depot and you are refunded, less the return trip.'],
-            ['q' => 'Can I use my own AI?', 'a' => 'Yes, over MCP. It gets draft-only tools, a token that you can revoke, and an activity feed.'],
-            ['q' => 'Is any real money involved?', 'a' => 'No. It is a sandbox with a made-up catalog and simulated messages.'],
             ['q' => 'Who decides a dispute?', 'a' => 'A person, the platform arbiter. They split the held money and cannot pay out more than is held.'],
-            ['q' => 'Do I need an email address?', 'a' => 'No. You sign up with a name, a phone number and a password.'],
         ],
     ],
 ];

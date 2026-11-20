@@ -43,7 +43,7 @@ test('the four sections after the hero are on the page in order, the footer name
     await expect(page.locator('main section')).toHaveCount(5);
     await page.getByRole('link', { name: 'Full details' }).click();
     await expect(page).toHaveURL(/\/about$/);
-    await expect(page.locator('.wb-about-faq details')).toHaveCount(8);
+    await expect(page.locator('.wb-about-faq details')).toHaveCount(3);
 });
 
 test('the hero shows one phone with the hold on a desktop and on a phone', async ({ page }) => {

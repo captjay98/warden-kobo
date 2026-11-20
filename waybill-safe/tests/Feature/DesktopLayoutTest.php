@@ -17,11 +17,11 @@ it('lays the bars, nav and footer out at the full window width on a wide screen'
         ->and($css())->toMatch('/@media \(min-width: 1024px\)\s*\{\s*\.wb-top \{ display: flex/');
 });
 
-it('puts the sign-up and sign-in forms beside a product panel', function () {
+it('sets the sign-up and sign-in forms alone in one centred column, with no example waybill beside them (in-app review 6)', function () {
     foreach ([route('warden-kobo.member.signup', [], false), route('warden-kobo.member.signin', [], false), route('warden-kobo.judge.signup', [], false), route('warden-kobo.judge.login', [], false)] as $path) {
         $html = (string) $this->get($path)->assertOk()->getContent();
 
-        expect($html)->toContain('wb-split wb-split--account')->and($html)->toContain('wb-split__aside')->and($html)->toContain('Example waybill');
+        expect($html)->toContain('wb-solo')->and($html)->not->toContain('wb-split__aside')->and($html)->not->toContain('Example waybill');
     }
 });
 

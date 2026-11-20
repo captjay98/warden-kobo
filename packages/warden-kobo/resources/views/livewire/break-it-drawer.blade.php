@@ -38,35 +38,34 @@
         {{ $buttons ?? '' }}
     </div>
 
-    <form class="wk-heist__form" wire:submit="guessCode">
-        <label for="wk-heist-guess">{{ __('wk::heist.moves.guess_code') }}</label>
-        <input id="wk-heist-guess" class="wk-heist__input wk-mono" type="text" inputmode="numeric" maxlength="4" autocomplete="off" wire:model="guess">
-        <button type="submit" class="wk-heist__move">{{ __('wk::heist.moves.guess_code') }}</button>
-        @if ($locked !== null)<p class="wk-heist__lock" role="status"><x-wk::icon name="lock" />{{ __('wk::heist.ui.locked_until', ['time' => $locked]) }}</p>@endif
-    </form>
+    <div class="wk-heist__more" x-data="{ more: false }">
+        <button type="button" class="wk-console__link" x-on:click="more = ! more" x-bind:aria-expanded="more" aria-controls="wk-heist-more"><span x-text="more ? 'Fewer attacks' : 'More attacks'">More attacks</span></button>
+        <div id="wk-heist-more" x-show="more" x-cloak>
+        <form class="wk-heist__form" wire:submit="guessCode">
+            <label for="wk-heist-guess">{{ __('wk::heist.moves.guess_code') }}</label>
+            <input id="wk-heist-guess" class="wk-heist__input wk-mono" type="text" inputmode="numeric" maxlength="4" autocomplete="off" wire:model="guess">
+            <button type="submit" class="wk-heist__move">{{ __('wk::heist.moves.guess_code') }}</button>
+            @if ($locked !== null)<p class="wk-heist__lock" role="status"><x-wk::icon name="lock" />{{ __('wk::heist.ui.locked_until', ['time' => $locked]) }}</p>@endif
+        </form>
 
-    <div class="wk-heist__form" role="group" aria-label="{{ __('wk::heist.ui.time_travel') }}">
-        <p>{{ __('wk::heist.ui.time_travel') }}</p>
-        @foreach ([24, 48, 72] as $h)
-            <button type="button" class="wk-heist__move" wire:click="timeTravel({{ $h }})">{{ __('wk::heist.ui.plus_hours', ['hours' => $h]) }}</button>
-        @endforeach
+        <form class="wk-heist__form" wire:submit="submitPayload">
+            <label for="wk-heist-text">{{ __('wk::heist.ui.edit_label') }}</label>
+            <textarea id="wk-heist-text" class="wk-heist__box wk-mono" rows="5" maxlength="4096" spellcheck="false" wire:model="payloadText"></textarea>
+            <button type="submit" class="wk-heist__move">{{ __('wk::heist.ui.send_text') }}</button>
+        </form>
+
+        <form class="wk-heist__form" wire:submit="addFee">
+            <label for="wk-heist-fee-kind">{{ __('wk::heist.ui.fee_kind_label') }}</label>
+            <select id="wk-heist-fee-kind" class="wk-heist__input" wire:model="feeKind"><option value="fee">{{ __('wk::heist.ui.raise_line', ['label' => strtolower($door['label'])]) }}</option><option value="amount">{{ __('wk::heist.ui.raise_amount') }}</option></select>
+            <label for="wk-heist-fee">{{ __('wk::heist.ui.kobo_to_add') }}</label>
+            <input id="wk-heist-fee" class="wk-heist__input wk-mono" type="text" inputmode="numeric" maxlength="13" autocomplete="off" wire:model="feeMinor">
+            <button type="submit" class="wk-heist__move">{{ __('wk::heist.moves.fee_at_door') }}</button>
+            <p class="wk-heist__path">{{ $door['sentence'] }}</p>
+            <a class="wk-heist__move" href="{{ $door['url'] }}">{{ __('wk::heist.ui.new_draft') }}</a>
+        </form>
+
+        </div>
     </div>
-
-    <form class="wk-heist__form" wire:submit="submitPayload">
-        <label for="wk-heist-text">{{ __('wk::heist.ui.edit_label') }}</label>
-        <textarea id="wk-heist-text" class="wk-heist__box wk-mono" rows="5" maxlength="4096" spellcheck="false" wire:model="payloadText"></textarea>
-        <button type="submit" class="wk-heist__move">{{ __('wk::heist.ui.send_text') }}</button>
-    </form>
-
-    <form class="wk-heist__form" wire:submit="addFee">
-        <label for="wk-heist-fee-kind">{{ __('wk::heist.ui.fee_kind_label') }}</label>
-        <select id="wk-heist-fee-kind" class="wk-heist__input" wire:model="feeKind"><option value="fee">{{ __('wk::heist.ui.raise_line', ['label' => strtolower($door['label'])]) }}</option><option value="amount">{{ __('wk::heist.ui.raise_amount') }}</option></select>
-        <label for="wk-heist-fee">{{ __('wk::heist.ui.kobo_to_add') }}</label>
-        <input id="wk-heist-fee" class="wk-heist__input wk-mono" type="text" inputmode="numeric" maxlength="13" autocomplete="off" wire:model="feeMinor">
-        <button type="submit" class="wk-heist__move">{{ __('wk::heist.moves.fee_at_door') }}</button>
-        <p class="wk-heist__path">{{ $door['sentence'] }}</p>
-        <a class="wk-heist__move" href="{{ $door['url'] }}">{{ __('wk::heist.ui.new_draft') }}</a>
-    </form>
 
     <section class="wk-heist__board" aria-label="{{ __('wk::heist.ui.board') }}">
         <h3>{{ __('wk::heist.ui.board') }}</h3>

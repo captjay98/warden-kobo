@@ -150,3 +150,29 @@ it('renders the Start here panel and New deal link only when the app supplies a 
     expect($with)->toContain('Begin')->and($with)->toContain('href="'.route('wk-test.new').'"')->and($with)->toContain('Open one')
         ->and(substr_count($with, 'wk-console__start-step'))->toBe(3);
 });
+
+// In-app review 10(e): the resolver tab on a deal that is not disputed said "not waiting for a decision" and led nowhere.
+// It now says what puts a deal in front of the resolver, and names the Time Machine.
+it('shows a way forward, not a dead end, on the resolver tab of a deal that is not disputed', function () {
+    config()->set('warden-kobo.console.roles', [
+        ['key' => 'buyer', 'label' => 'Farmer', 'screens' => ['funded' => ['wk-test-role-pane', 'ref']], 'default' => ['wk-test-role-pane', 'ref']],
+        ['key' => 'resolver', 'label' => 'Arbiter', 'screens' => [], 'default' => ['wk-test-role-pane', 'ref']],
+    ]);
+    $w = wkConsoleWorld();
+
+    Livewire::actingAs($w['user'])->test(Console::class)->call('chooseRole', 'resolver')
+        ->assertSee('Nothing to decide yet')->assertSee('Time Machine')->assertDontSee('role pane for');
+});
+
+// In-app review 5: the console opened on the first tab (an empty form) while Deal state said the order was funded. An app can name the
+// role that opens once a deal exists; with no deal the first tab still opens.
+it('opens on the configured default role once a deal exists, and on the first tab before that', function () {
+    config()->set('warden-kobo.console.default_role', 'seller');
+    $ws = Workspace::create(['name' => 'Empty']);
+    CurrentWorkspace::set($ws->id);
+    $user = WkUser::create(['name' => 'Empty', 'password' => Hash::make('password-one'), 'kind' => 'judge', 'workspace_id' => $ws->id]);
+    expect(Livewire::actingAs($user)->test(Console::class)->get('role'))->toBe('buyer');
+
+    $w = wkConsoleWorld();
+    expect(Livewire::actingAs($w['user'])->test(Console::class)->get('role'))->toBe('seller');
+});

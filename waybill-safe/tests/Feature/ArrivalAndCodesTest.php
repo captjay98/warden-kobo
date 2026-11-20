@@ -61,7 +61,7 @@ it('the release code pays ₦147,750, ₦5,000 and ₦2,250', function () {
     $codes = wkCodes($d['deal']);
 
     Livewire::actingAs($judge)->test(CodeEntryPanel::class, ['ref' => $d['draft']->ref])
-        ->assertSee("you're paid ₦5,000 whichever code they give", escape: false)->assertSee("The buyer's codes are in the drawer bar", escape: false)
+        ->assertSee("you're paid ₦5,000 whichever code they give", escape: false)->assertSee("Ask the buyer for the code", escape: false)->assertDontSee("drawer bar")
         ->set('code', $codes['release'])->call('submit')->assertSee('Released');
 
     expect(DB::table('escrow_deals')->value('state'))->toBe('completed_released')

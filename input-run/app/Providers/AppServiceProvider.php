@@ -55,7 +55,7 @@ class AppServiceProvider extends ServiceProvider
         // The landing at / is one static page for everyone (EDGE-R1.3), so a member lands on their own list after sign-in.
         config(['warden-kobo.accounts.home' => '/orders']);
         config(['warden-kobo.judge.layout' => 'layouts.judge', 'warden-kobo.judge.home' => '/console', 'warden-kobo.console.layout' => 'layouts.console']);
-        config(['warden-kobo.console.roles' => $this->consoleRoles()]);
+        config(['warden-kobo.console.roles' => $this->consoleRoles(), 'warden-kobo.console.default_role' => 'buyer']);
         config(['warden-kobo.console.new_deal_route' => 'chat']);
         config(['warden-kobo.demo.naive_mcp' => true]);
         config(['warden-kobo.connect' => ['path' => '/mcp/input-run', 'ability' => \App\Mcp\InputRunServer::ABILITY, 'server' => 'input-run', 'note' => 'Your AI cannot approve, even with the link.', 'member_note' => 'Your AI can search the Sample Feed Mill Catalog and draft orders for you, on your own orders only. It cannot approve, pay or see a code. You approve in this app. No real money moves in this sandbox.']]);

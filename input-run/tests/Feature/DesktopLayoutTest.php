@@ -35,17 +35,17 @@ it('no longer caps the page shell at a phone width; header, nav and footer line 
         ->and($css())->toContain('@media (min-width: 1024px)');
 });
 
-it('sets account forms beside a short product panel with the exact-order approval card', function () {
+it('sets account forms alone in one column, with no fake approval card beside them (in-app review 6)', function () {
     $html = (string) $this->get(route('warden-kobo.member.signup'))->assertOk()->getContent();
 
-    expect($html)->toContain('ir-account-grid')->toContain('ir-primary')->toContain('class="ir-product"')
-        ->toContain('Approve this exact order')->toContain('Deal fingerprint')->toContain('Sample Feed Mill Catalog');
+    expect($html)->toContain('ir-solo')->toContain('ir-primary')->not->toContain('class="ir-product"')
+        ->not->toContain('Approve this exact order')->not->toContain('Deal fingerprint');
 });
 
-it('uses the same two-column layout for judge sign-up and sign-in', function (string $route) {
+it('uses the same single column for judge sign-up and sign-in', function (string $route) {
     $html = (string) $this->get(route($route))->assertOk()->getContent();
 
-    expect($html)->toContain('ir-account-grid')->toContain('class="ir-product"');
+    expect($html)->toContain('ir-solo')->not->toContain('class="ir-product"');
 })->with(['warden-kobo.judge.signup', 'warden-kobo.judge.login']);
 
 it('lists My orders with column names: order, role, state, amount, next step', function () {

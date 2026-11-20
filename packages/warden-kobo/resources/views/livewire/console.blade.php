@@ -1,5 +1,5 @@
 {{-- The judge console (design 12). Structure only: every look comes from the app's CSS. Region ids are the same in both apps. --}}
-<div class="wk-console" wire:poll.2s x-data="{ drawer: null, aiCalls: 0, reveal(el) { el?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } }" x-effect="if (drawer !== null) { const id = drawer; $nextTick(() => requestAnimationFrame(() => reveal(document.querySelector('#wk-drawer-' + id + ' h2') ?? document.getElementById('wk-drawer-' + id)))); }" x-bind:class="{ 'wk-console--open': drawer !== null }" x-on:wk-ai-activity.window="aiCalls = $event.detail.recent">
+<div class="wk-console" wire:poll.2s x-data="{ drawer: null, aiCalls: 0, reveal(el) { el?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } }" x-effect="if (drawer !== null) { const id = drawer; $nextTick(() => requestAnimationFrame(() => reveal(document.querySelector('#wk-drawer-' + id + ' h2') ?? document.getElementById('wk-drawer-' + id)))); }" x-bind:class="{ 'wk-console--open': drawer !== null }" x-on:wk-ai-activity.window="aiCalls = $event.detail.recent" x-on:keydown.escape.window="drawer = null">
     @php($newRoute = config('warden-kobo.console.new_deal_route'))
     @php($newUrl = $newRoute !== null && \Illuminate\Support\Facades\Route::has($newRoute) ? route($newRoute) : null)
     @php($hasStart = $newUrl !== null && is_array($steps = trans('console.start.steps')))
@@ -13,7 +13,7 @@
                 <h2>{{ trans('console.start.title') }}</h2>
                 <p class="wk-console__mode" role="note">Judge mode</p>
                 <a class="wk-console__new" href="{{ $newUrl }}">{{ trans('console.start.new_deal') }}</a>
-                <button type="button" class="wk-console__drawer-button" x-on:click="open = ! open" x-bind:aria-expanded="open">
+                <button type="button" class="wk-console__link" x-on:click="open = ! open" x-bind:aria-expanded="open">
                     <span x-text="open ? 'Hide the 3 steps' : 'Show the 3 steps'">{{ $dealId === null ? 'Hide the 3 steps' : 'Show the 3 steps' }}</span>
                 </button>
             </div>
@@ -40,7 +40,9 @@
                     </select>
                 </label>
             @endif
-            @if ($pane !== null)
+            @if ($role === 'resolver' && $state !== null && ! in_array($state, ['disputed_pending_resolution', 'resolved'], true))
+                <div class="wk-console__pane"><p class="wk-console__empty">Nothing to decide yet. A deal reaches the resolver when it is disputed. Open the Time Machine and pass a deadline, or reject a delivery, to get one here.</p></div>
+            @elseif ($pane !== null)
                 <div class="wk-console__pane" wire:key="pane-{{ $role }}-{{ $currentRef }}-{{ $state }}">
                     @livewire($pane['component'], $pane['args'], key('pane-'.$role.'-'.$currentRef.'-'.$state))
                 </div>
@@ -50,7 +52,7 @@
         </section>
 
         <div class="wk-console__side">
-            <section id="wk-deal-state" class="wk-console__panel wk-console__panel--scroll" aria-label="Deal state" tabindex="0">
+            <section id="wk-deal-state" class="wk-console__panel" aria-label="Deal state">
                 <h2>Deal state</h2>
                 @if ($state === null)
                     <p>No deal yet.</p>
@@ -65,7 +67,7 @@
                     <x-wk::deal-timeline :events="$events" />
                 @endif
             </section>
-            <section id="wk-inspector" class="wk-console__panel wk-console__panel--scroll" aria-label="Warden inspector" tabindex="0">
+            <section id="wk-inspector" class="wk-console__panel" aria-label="Warden inspector">
                 <h2>Warden inspector</h2>
                 @if ($inspection === null)
                     <p>Nothing to inspect yet.</p>
@@ -73,9 +75,11 @@
                     <x-wk::warden-inspector :inspection="$inspection" :origin="$inspection['origin']" />
                 @endif
             </section>
-            <section id="wk-ledger-tape" class="wk-console__panel wk-console__panel--scroll" aria-label="Ledger tape" tabindex="0">
-                <h2>Ledger tape</h2>
-                <x-wk::ledger-tape :rows="$tape" />
+            <section id="wk-ledger-tape" class="wk-console__panel" aria-label="Ledger tape">
+                <details class="wk-console__disclosure">
+                    <summary><h2>Ledger tape <span class="wk-console__count">({{ count($tape) }} {{ count($tape) === 1 ? 'row' : 'rows' }})</span></h2></summary>
+                    <x-wk::ledger-tape :rows="$tape" />
+                </details>
             </section>
         </div>
     </div>
@@ -108,6 +112,7 @@
     </nav>
 
     <section id="wk-drawer-sms" class="wk-console__drawer" x-show="drawer === 'sms'" x-cloak aria-label="SMS inbox">
+        <button type="button" class="wk-console__close" x-on:click="drawer = null">Close</button>
         <h2>SMS inbox</h2>
         @forelse ($sms as $m)
             <p><span class="wk-mono">{{ $m->to_role }}</span> {{ $m->delivered_at === null ? '(queued)' : '' }} {{ $m->body }}</p>
@@ -116,6 +121,7 @@
         @endforelse
     </section>
     <section id="wk-drawer-time" class="wk-console__drawer" x-show="drawer === 'time'" x-cloak aria-label="Time Machine">
+        <button type="button" class="wk-console__close" x-on:click="drawer = null">Close</button>
         <h2>Time Machine</h2>
         <p>This workspace's clock is {{ $clockOffsetHours }} hours ahead.</p>
         @foreach ([24, 48, 72] as $h)
@@ -124,14 +130,17 @@
     </section>
     @if (config('warden-kobo.connect.path') !== null)
         <section id="wk-drawer-connect" class="wk-console__drawer" x-show="drawer === 'connect'" x-cloak aria-label="Connect your own AI">
+        <button type="button" class="wk-console__close" x-on:click="drawer = null">Close</button>
             <livewire:wk-connect-ai key="connect" />
         </section>
         <section id="wk-drawer-activity" class="wk-console__drawer" x-show="drawer === 'activity'" x-cloak aria-label="AI activity">
+        <button type="button" class="wk-console__close" x-on:click="drawer = null">Close</button>
             <livewire:wk-ai-activity key="activity" />
         </section>
     @endif
     @if (app()->bound(\WardenKobo\Demo\BreakItAdapter::class))
         <section id="wk-drawer-breakit" class="wk-console__drawer" x-show="drawer === 'breakit'" x-cloak aria-label="Break It">
+        <button type="button" class="wk-console__close" x-on:click="drawer = null">Close</button>
             <livewire:wk-break-it key="breakit" />
         </section>
     @endif

@@ -7,7 +7,6 @@
     <h1>Your load is here</h1>
     <div class="ir-banner">
         <p><b>Count the bags first</b></p>
-        <p>Count them with the driver watching. Only then give a code.</p>
     </div>
 
     {{-- A reading aid only: it never sends anything. The right code is still the farmer's choice. --}}
@@ -26,20 +25,18 @@
     <div class="ir-stack" x-data="{ codes: null }" x-on:codes-revealed.window="if ($event.detail.dealId === {{ $deal->id }}) codes = $event.detail">
         <div class="wk-code-card wk-code-card--release" role="group" x-bind:aria-label="codes ? 'Release code: ' + codes.release.split('').join(', ') : 'Release code'">
             <p class="wk-code-card__label"><x-wk::icon name="check" /><span>Release code</span></p>
-            <p class="ir-muted">The count is right</p>
-            <p class="wk-code-card__digits" aria-hidden="true"><span class="wk-code-card__cell" x-text="codes ? codes.release : '····'">····</span></p>
-            <p>The feed mill is paid <span class="wk-mono">{{ $naira($releaseSeller) }}</span> and the driver <span class="wk-mono">{{ $naira($releaseCarrier) }}</span>.</p>
+                        <p class="wk-code-card__digits" aria-hidden="true"><span class="wk-code-card__cell" x-text="codes ? codes.release : '····'">····</span></p>
+            <p>Feed mill <span class="wk-mono">{{ $naira($releaseSeller) }}</span> · driver <span class="wk-mono">{{ $naira($releaseCarrier) }}</span></p>
         </div>
         <div class="wk-code-card wk-code-card--reject" role="group" x-bind:aria-label="codes ? 'Reject code: ' + codes.reject.split('').join(', ') : 'Reject code'">
             <p class="wk-code-card__label"><x-wk::icon name="x" /><span>Reject code</span></p>
-            <p class="ir-muted">Short, wrong or spoiled</p>
-            <p class="wk-code-card__digits" aria-hidden="true"><span class="wk-code-card__cell" x-text="codes ? codes.reject : '····'">····</span></p>
+                        <p class="wk-code-card__digits" aria-hidden="true"><span class="wk-code-card__cell" x-text="codes ? codes.reject : '····'">····</span></p>
             <p>The driver takes it back to {{ $from['short'] ?? 'the depot' }}. @foreach ($rejectBuyer as $s){{ $s->text }}.@endforeach</p>
         </div>
     </div>
 
     @if ($deal->deadlineAt !== null)
-        <p class="ir-card">If you do nothing, the feed mill is paid in <x-wk::countdown :until="$deal->deadlineAt" :now="$now" /></p>
+        <p class="ir-muted">If you do nothing, the feed mill is paid in <x-wk::countdown :until="$deal->deadlineAt" :now="$now" /></p>
     @endif
     <livewire:wk-code-reveal :deal-id="$deal->id" />
     @if ($disputed !== null)

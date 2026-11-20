@@ -50,7 +50,7 @@ test('the page has five sections in order; no other app is named or linked; the 
     expect(box!.y + box!.height, 'the approval card ends inside the first screen').toBeLessThan(900);
     await page.getByRole('link', { name: 'Full details' }).click();
     await expect(page).toHaveURL(/\/about$/);
-    await expect(page.locator('.ir-faq details')).toHaveCount(8);
+    await expect(page.locator('.ir-faq details')).toHaveCount(2);   // in-app review 10(h): About keeps the questions a judge asks
 });
 
 test('the top bar anchors land on their sections', async ({ page }) => {

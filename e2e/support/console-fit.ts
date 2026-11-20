@@ -52,6 +52,7 @@ export async function assertConsoleFirstScreen(page: Page, size: { width: number
                     if (!(n.textContent ?? '').trim()) continue;
                     const el = n.parentElement!;
                     if (el.closest('[hidden], [x-cloak]') || getComputedStyle(el).visibility === 'hidden' || el.closest('.sr-only')) continue;
+                    if (el.closest('details:not([open])') && !el.closest('summary')) continue;   // a closed disclosure shows only its summary (in-app review 2: the ledger tape)
                     const box = scroller(el)?.getBoundingClientRect();
                     if (!box) continue;
                     const range = document.createRange(); range.selectNodeContents(n);

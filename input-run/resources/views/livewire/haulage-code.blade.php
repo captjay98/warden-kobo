@@ -35,8 +35,7 @@
             </div>
             @error('code') <p class="ir-error" role="alert">{{ $message }}</p> @enderror
             @if ($notice !== null) <p class="ir-error" role="alert"><x-wk::status-chip kind="blocked" label="Not accepted" /> {{ $notice }}</p> @endif
-            <p class="ir-muted">Five wrong codes lock entry for 15 minutes.</p>
-            <p class="ir-muted">The farmer's codes are in the drawer bar.</p>
+            <p class="ir-muted">Ask the {{ strtolower(\App\Support\RoleLabel::for('buyer')) }} for the code. Five wrong codes lock entry for 15 minutes.</p>
         </form>
     @endif
     </div>

@@ -42,6 +42,7 @@ export function memberWalkSpec(app: AppName, list: string, schemes: Array<'light
                 await page.waitForURL(/\/(deals|orders)/);
                 await check(list);
                 await page.goto('/profile');
+                await page.getByRole('button', { name: 'Connect your own AI' }).click();   // in-app review 7: one closed disclosure under the payout form
                 await expect(page.getByRole('heading', { name: 'Connect your own AI' })).toBeVisible();
                 await check('S5-profile-connect-ai');
                 const report = found.map((f) => `${f.screen} @${f.width} [${f.kind}] ${f.detail}`).join('\n');

@@ -38,7 +38,7 @@ Route::get('/d/{token}', DealApproval::class)->middleware([RefuseBearerOnApprova
 
 // Deadlines that passed are applied before any of these renders (sweep-on-read, R27.1). Every deal screen belongs to the signed-in judge's workspace (R16.1).
 // A member's own pages send a signed-out visitor to member sign-in.
-Route::middleware([RequireSignedIn::class, WorkspaceFromSession::class, SweepOnRead::class])->group(function () {
+Route::middleware([RequireSignedIn::class, \WardenKobo\Http\Middleware\JudgeToConsole::class, WorkspaceFromSession::class, SweepOnRead::class])->group(function () {
     Route::get('/deals', DealsPage::class)->name('deals.index');
     Route::get('/inbox', MessagesPage::class)->name('inbox');
     Route::get('/drivers', DriversPage::class)->name('drivers');

@@ -35,7 +35,7 @@ afterEach(fn () => CurrentWorkspace::clear());
 it('the counter reads Stolen: ₦0 of the vault amount', function () {
     Livewire::actingAs($this->user)->test(BreakItDrawer::class)->call('open')
         ->assertSee('Stolen: ₦0 of ₦155,000')->assertSee('Held')
-        ->assertSee(['Duplicate webhook', 'Double release', 'Price changed', 'Account swapped', 'Guess the code', 'Time travel', 'Edit the approved text', 'Add a fee at the door'])
+        ->assertSee(['Duplicate webhook', 'Double release', 'Price changed', 'Account swapped', 'Guess the code', 'Edit the approved text', 'Add a fee at the door'])
         ->assertSee('Only a new draft that the buyer approves or declines can change the price.')->assertSee('The vault holds demo goods.');
     expect(DB::table('escrow_deals')->where('workspace_id', $this->ws->id)->count())->toBe(1)->and(DB::table('naive_wallets')->where('workspace_id', $this->ws->id)->count())->toBe(1);
 });

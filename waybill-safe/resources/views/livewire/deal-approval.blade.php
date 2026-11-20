@@ -20,7 +20,6 @@
         <x-wk::next-step :step="$step" :now="$now" />
     @else
         <ol class="wb-steps">
-            <li>Your money is <b>held</b>. The vendor can't touch it yet.</li>
             <li>At {{ $to['short'] ?? 'the destination' }} Park, <b>open the carton</b> in front of the driver.</li>
             <li>Right item? Give the driver the <b>release code</b>. Wrong or empty? Give the <b>reject code</b> and get <span class="wk-mono">{{ $naira($rejectRefund) }}</span> back.</li>
         </ol>

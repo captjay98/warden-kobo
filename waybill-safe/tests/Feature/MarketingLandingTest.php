@@ -108,18 +108,18 @@ it('keeps the honesty line on the landing and links to the full details on About
         ->and($start)->toContain('href="'.route('warden-kobo.member.signup').'"');
 });
 
-it('keeps the full details on About: numbers, roles, attacks, limits and the eight questions', function () use ($text) {
+it('keeps the honesty block, the numbers and three short questions on About (in-app review 10h)', function () use ($text) {
     $html = (string) test()->get('/about')->assertOk()->getContent();
     $words = $text($html);
 
-    foreach (['₦155,000', '₦147,750', '₦2,250', '₦145,000', '₦10,000', '1.5% of the item price', 'Five wrong codes lock entry for 15 minutes', 'The same payment notification arrives twice', 'A hostile AI agent', 'The payment stops', 'No live Paystack', 'licensed escrow or trustee partner', 'Disputes are decided by a person', 'no real SMS is sent'] as $needle) {
+    foreach (['₦155,000', '₦147,750', '₦2,250', '₦145,000', '₦10,000', '1.5% of the item price', 'Your AI can draft. Only you can approve. Only Warden can pay.', 'no live Paystack', 'licensed escrow or trustee partner', 'Disputes are decided by a person', 'no real SMS is sent'] as $needle) {
         expect($words)->toContain($needle);
     }
-    foreach (['seller', 'buyer', 'carrier', 'origin', 'destination', 'resolver'] as $role) {
-        expect($words)->toContain(RoleLabel::for($role));
+    foreach (['seller', 'buyer', 'carrier', 'destination', 'resolver'] as $role) {
+        expect($words)->toContain(RoleLabel::inSentence($role));
     }
-    expect(substr_count($html, '<details'))->toBe(8)->and(substr_count($html, '<summary'))->toBe(8)
-        ->and($html)->toContain('<table')->toContain('scope="col"')->toContain('scope="row"')
+    expect(substr_count($html, '<details'))->toBe(3)->and(substr_count($html, '<summary'))->toBe(3)
+        ->and(str_word_count(strip_tags(explode('</main>', explode('<main', $html)[1])[0])))->toBeLessThan(360)
         ->and(147_750 + 5_000 + 2_250)->toBe(155_000)->and(145_000 + 10_000)->toBe(155_000);
 });
 

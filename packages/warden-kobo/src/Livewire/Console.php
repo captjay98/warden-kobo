@@ -47,13 +47,22 @@ final class Console extends Component implements NextStep
     public function mount(): void
     {
         $this->role = (string) (config('warden-kobo.console.roles.0.key') ?? '');
+        $default = config('warden-kobo.console.default_role');
+        if (is_string($default) && $this->chooseableRole($default) && DB::table('warden_drafts')->where('workspace_id', WorkspaceContext::id())->exists()) {
+            $this->role = $default;
+        }
     }
 
     public function chooseRole(string $role): void
     {
-        if (collect((array) config('warden-kobo.console.roles'))->contains(fn (array $r): bool => $r['key'] === $role)) {
+        if ($this->chooseableRole($role)) {
             $this->role = $role;
         }
+    }
+
+    private function chooseableRole(string $role): bool
+    {
+        return collect((array) config('warden-kobo.console.roles'))->contains(fn (array $r): bool => $r['key'] === $role);
     }
 
     public function chooseDeal(string $ref): void

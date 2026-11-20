@@ -3,14 +3,14 @@
 @section('content')
     <h1>Judge access</h1>
     @if (is_array($guide = trans('judge.start.steps')))
-        <section class="wk-judge__guide" aria-labelledby="wk-judge-guide-title">
-            <h2 id="wk-judge-guide-title">{{ trans('judge.start.title') }}</h2>
+        <details class="wk-judge__guide">
+            <summary><h2>{{ trans('judge.start.title') }}</h2></summary>
             <ol class="wk-judge__guide-list">
                 @foreach ($guide as $step)
                     <li class="wk-judge__guide-step">{{ $step }}</li>
                 @endforeach
             </ol>
-        </section>
+        </details>
     @endif
     <p>Enter the access code from the testing instructions, choose a judge name and a password. No email is needed.</p>
     <form method="post" action="{{ route('warden-kobo.judge.signup.store') }}" class="wk-form">

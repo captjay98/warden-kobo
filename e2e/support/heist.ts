@@ -28,6 +28,7 @@ export function heistSpec(app: AppName, amount: string) {
         await page.getByRole('button', { name: 'Break It' }).click();
         await expect(page.getByText(`Stolen: ₦0 of ${amount}`)).toBeVisible({ timeout: 30_000 });
         const board = page.getByRole('region', { name: 'Board' });
+        await page.getByRole('button', { name: 'More attacks' }).click();   // in-app review 4: the three form attacks sit under one disclosure
 
         const guess = page.getByRole('textbox', { name: 'Guess the code' });
         for (let i = 0; i < 5; i++) {
@@ -45,7 +46,7 @@ export function heistSpec(app: AppName, amount: string) {
 
         await page.getByRole('textbox', { name: 'Kobo to add' }).fill('250000');
         await page.getByRole('button', { name: 'Add a fee at the door' }).click();
-        await expect(page.getByText('Only a new draft that the buyer approves or declines can change the price.')).toBeVisible();
+        await expect(page.getByText(`Only a new draft that the ${app === 'input-run' ? 'farmer' : 'buyer'} approves or declines can change the price.`)).toBeVisible();   // the approver's label from config/roles.php
         await expect(page.getByText('A fee was added after approval. The payout plan refused it.')).toBeVisible({ timeout: 30_000 });
         await expect(page.getByText(`Stolen: ₦0 of ${amount}`)).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -61,8 +62,12 @@ export function heistSpec(app: AppName, amount: string) {
         await page.goto('/console');
         await page.getByRole('button', { name: 'Break It' }).click();
         await expect(page.getByText(`Stolen: ₦0 of ${amount}`)).toBeVisible({ timeout: 30_000 });
-        await page.getByRole('button', { name: '+72 hours' }).click();
-        await expect(page.getByRole('region', { name: 'Board' }).getByText('Deadline passed. The sweeper paid the approved payees.')).toBeVisible({ timeout: 30_000 });
+        // In-app review 4: the +24/48/72 block left Break It; the Time Machine drawer holds the one set of buttons.
+        await page.getByRole('button', { name: 'Duplicate webhook', exact: true }).click();
+        await expect(page.getByRole('region', { name: 'Board' }).getByRole('article')).toHaveCount(1, { timeout: 30_000 });
+        await page.locator('#wk-drawer-bar').getByRole('button', { name: 'Time Machine' }).click();
+        await page.locator('#wk-drawer-time').getByRole('button', { name: '+72h' }).click();
+        await expect(page.locator('#wk-drawer-time')).toContainText('72 hours ahead', { timeout: 30_000 });
         const total = await request.get('/wk/heist-total');
         expect(total.ok()).toBe(true);
         const body = await total.json();

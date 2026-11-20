@@ -45,7 +45,6 @@
         <x-wk::next-step :step="$step" :now="$now" />
     @else
         <ol class="ir-list">
-            <li>Your money is <b>held</b>. The feed mill can't touch it yet.</li>
             <li>At the farm gate, <b>count the bags</b> in front of the driver.</li>
             <li>Right count? Give the driver the <b>release code</b>. Wrong or short? Give the <b>reject code</b>.</li>
         </ol>

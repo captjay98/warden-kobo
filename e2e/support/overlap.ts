@@ -59,6 +59,8 @@ export async function assertDrawersDoNotCover(page: Page, label: string) {
         }
         // the ledger tape card keeps a usable height, and its last row is visible or reachable by scrolling inside the panel
         const ledger = page.locator('#wk-ledger-tape');
+        // In-app review 2: the tape rows sit behind a closed disclosure; open it, then the rows must be reachable there.
+        await ledger.evaluate((el) => { const d = el.querySelector('details'); if (d) d.open = true; });
         const last = ledger.locator('tbody tr, li').last();
         if ((await last.count()) > 0) {
             const reach = await ledger.evaluate((el) => {

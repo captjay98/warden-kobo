@@ -22,11 +22,24 @@
     </div>
     @if ($expires !== null)<p class="sr-only">Expires {{ $expires }}</p>@endif
 
-    <h3>Kiro</h3>
-    <p>Put this in <span class="wk-mono">.kiro/settings/mcp.json</span> and start Kiro with <span class="wk-mono">WK_MCP_TOKEN</span> set.</p>
-    <pre class="wk-connect__code"><code>{{ $kiro }}</code></pre>
-    <h3>Claude Code</h3>
-    <pre class="wk-connect__code"><code>{{ $claude }}</code></pre>
-    <h3>Any MCP client</h3>
-    <pre class="wk-connect__code"><code>{{ $generic }}</code></pre>
+    <div class="wk-connect__tabs" x-data="{ tab: 'kiro' }">
+        <div role="tablist" aria-label="Client" class="wk-connect__tablist">
+            <button type="button" role="tab" class="wk-console__drawer-button" x-bind:aria-selected="tab === 'kiro'" x-on:click="tab = 'kiro'">Kiro</button>
+            <button type="button" role="tab" class="wk-console__drawer-button" x-bind:aria-selected="tab === 'claude'" x-on:click="tab = 'claude'">Claude Code</button>
+            <button type="button" role="tab" class="wk-console__drawer-button" x-bind:aria-selected="tab === 'generic'" x-on:click="tab = 'generic'">Any MCP client</button>
+        </div>
+        <div x-show="tab === 'kiro'">
+            <p>Put this in <span class="wk-mono">.kiro/settings/mcp.json</span> and start Kiro with <span class="wk-mono">WK_MCP_TOKEN</span> set.</p>
+            <pre class="wk-connect__code"><code>{{ $kiro }}</code></pre>
+            <button type="button" class="wk-console__drawer-button" x-on:click="navigator.clipboard?.writeText($el.previousElementSibling.innerText)">Copy</button>
+        </div>
+        <div x-show="tab === 'claude'" x-cloak>
+            <pre class="wk-connect__code"><code>{{ $claude }}</code></pre>
+            <button type="button" class="wk-console__drawer-button" x-on:click="navigator.clipboard?.writeText($el.previousElementSibling.innerText)">Copy</button>
+        </div>
+        <div x-show="tab === 'generic'" x-cloak>
+            <pre class="wk-connect__code"><code>{{ $generic }}</code></pre>
+            <button type="button" class="wk-console__drawer-button" x-on:click="navigator.clipboard?.writeText($el.previousElementSibling.innerText)">Copy</button>
+        </div>
+    </div>
 </div>

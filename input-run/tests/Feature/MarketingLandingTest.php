@@ -100,21 +100,19 @@ it('keeps the honesty lines and the MCP line once on the landing, with Sign up a
         ->and($s)->toContain('href="'.route('warden-kobo.member.signup').'"')->toContain('href="'.url('/about').'"')->and($words)->toContain('Full details');
 });
 
-it('keeps the full details on About: the six steps, the layers, MCP, roles, attacks, money, limits and the eight questions', function () use ($text) {
+it('keeps the honesty block, the flow, the money and two short questions on About (in-app review 10h)', function () use ($text) {
     $html = (string) test()->get('/about')->assertOk()->getContent();
     $words = $text($html);
 
-    foreach (['within 24 hours', 'five wrong tries lock entry for 15 minutes', 'Write-time hook', 'Architecture test', 'Tool registry', 'checked again at the moment money moves',
-        'Your AI can', 'Your AI cannot', 'Approve an order', 'See, enter or reveal a release or reject code', 'refused by name', 'The money moves once', 'freezes the money',
-        'Platform fee ₦0', '₦187,000', '₦182,000', '₦177,000', 'all ₦187,000 back', 'A sandbox', 'Sample Feed Mill Catalog', 'licensed escrow or trustee partner', 'Disputes are decided by a person', 'No SMS is sent'] as $needle) {
+    foreach (['within 24 hours', 'Platform fee ₦0', '₦187,000', '₦182,000', '₦177,000', 'all ₦187,000 back', 'Sample Feed Mill Catalog', 'licensed escrow or trustee partner',
+        'Disputes are decided by a person', 'no real SMS is sent', 'no live Paystack', 'Your AI can draft. Only you can approve. Only Warden can pay.'] as $needle) {
         expect($words)->toContain($needle);
     }
-    foreach (['approver', 'seller', 'carrier', 'origin', 'resolver'] as $role) {
-        expect($words)->toContain(RoleLabel::for($role));
+    foreach (['seller', 'carrier', 'proposer'] as $role) {
+        expect($words)->toContain(RoleLabel::inSentence($role));
     }
-    expect($html)->toContain('mcpServers')->toContain('WK_MCP_TOKEN')->toContain('/mcp/input-run')->toContain('.kiro/settings/mcp.json')
-        ->toContain('draft_order')->toContain('search_catalog')->not->toContain('approve_order')
-        ->and(substr_count($html, '<details'))->toBe(8)
+    expect(substr_count($html, '<details'))->toBe(2)->and(substr_count($html, 'ir-ticket'))->toBeGreaterThan(0)
+        ->and(str_word_count(strip_tags(explode('</main>', explode('<main', $html)[1])[0])))->toBeLessThan(380)
         ->and(config('escrow.fee_bps'))->toBe(0)
         ->and(config('escrow.sample.item_minor') + config('escrow.sample.carrier_fee_minor'))->toBe(18_700_000);
 });

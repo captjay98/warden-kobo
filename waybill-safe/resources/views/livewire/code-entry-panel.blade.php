@@ -23,8 +23,7 @@
             </div>
             @error('code') <p class="wb-error" role="alert">{{ $message }}</p> @enderror
             @if ($notice !== null) <p class="wb-error" role="alert"><x-wk::status-chip kind="blocked" label="Not accepted" /> {{ $notice }}</p> @endif
-            <p class="wb-muted">Five wrong codes lock entry for 15 minutes.</p>
-            <p class="wb-muted">The buyer's codes are in the drawer bar.</p>
+            <p class="wb-muted">Ask the {{ strtolower(\App\Support\RoleLabel::for('buyer')) }} for the code. Five wrong codes lock entry for 15 minutes.</p>
         </form>
     @endif
     </div>

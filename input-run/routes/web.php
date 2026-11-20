@@ -34,7 +34,7 @@ Route::view('/about', 'about')->middleware('web')->name('about');
 Route::view('/', 'home')->withoutMiddleware('web')->middleware(EdgeCache::class.':300,86400')->name('home');
 
 // A member's own pages send a signed-out visitor to member sign-in.
-Route::middleware([RequireSignedIn::class, WorkspaceFromSession::class, SweepOnRead::class])->group(function () {
+Route::middleware([RequireSignedIn::class, \WardenKobo\Http\Middleware\JudgeToConsole::class, WorkspaceFromSession::class, SweepOnRead::class])->group(function () {
     Route::get('/orders', OrdersPage::class)->name('orders.index');
     Route::get('/inbox', MessagesPage::class)->name('inbox');
     Route::get('/drivers', DriversPage::class)->name('drivers');

@@ -10,6 +10,7 @@ for (const width of [390, 360]) {
         await page.goto('/console');
         await page.getByRole('button', { name: 'Break It' }).click();
         await expect(page.getByText(/Stolen: ₦0 of/)).toBeVisible({ timeout: 30_000 });
+        await page.getByRole('button', { name: 'More attacks' }).click();
         await page.getByRole('textbox', { name: 'Kobo to add' }).fill('250000');
         const fee = page.getByRole('button', { name: 'Add a fee at the door' });
         await fee.scrollIntoViewIfNeeded();
@@ -24,6 +25,7 @@ for (const width of [390, 360]) {
 
         // Ledger tape: no column is clipped by the panel, and the page does not scroll sideways.
         const tape = page.locator('#wk-ledger-tape');
+        await tape.locator('summary').click();   // the tape sits under a disclosure (in-app review 2)
         await tape.scrollIntoViewIfNeeded();
         const clipped = await page.evaluate(() => {
             const t = document.querySelector('#wk-ledger-tape table.wk-ledger-tape') as HTMLElement;

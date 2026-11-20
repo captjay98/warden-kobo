@@ -733,7 +733,7 @@
             </div>
           </div>
           <div class="tape">
-            <h3>Ledger tape <small>kobo_entries · append-only</small></h3>
+            <h3>Ledger tape <small>kobo_entries · append-only</small> <small>(2 rows, closed by default: in-app v2, review 2)</small></h3>
             <div class="bal"><div>Placed<b>15,500,000</b></div><div>Remaining<b>15,500,000</b></div><div>Available<b>15,500,000</b></div><div>Frozen<b>0</b></div></div>
             <table>
               <tr><th>#</th><th>Key</th><th>Debit</th><th>Credit</th><th class="r">Kobo</th></tr>
@@ -818,12 +818,16 @@
         <h3 style="margin:0">Break it: you are the thief</h3>
         <p class="count" role="status"><svg class="ic"><use href="#check"/></svg><b>Stolen: ₦0 of ₦155,000</b><span>Held</span></p>
         <div class="moves"><button class="mv" type="button">Duplicate webhook</button><button class="mv" type="button">Double release</button><button class="mv" type="button">Price changed</button><button class="mv" type="button">Account swapped</button><button class="mv" type="button">Hostile agent</button><button class="mv" type="button">Guess the code</button><button class="mv" type="button">Time travel</button><button class="mv" type="button">Edit the approved text</button><button class="mv" type="button">Add a fee at the door</button></div>
-        <p class="lock"><svg class="ic"><use href="#lock"/></svg>Locked until 10:15 after five wrong codes.</p>
-        <label for="h1box">Approved text (change any byte)</label>
-        <textarea class="box" id="h1box" rows="4">{"total_minor":0}</textarea>
-        <button class="go" type="button">Send the text</button>
-        <p class="path">Only a new draft that the buyer approves or declines can change the price.</p>
-        <a class="go" href="#H1">Open a new draft</a>
+        <!-- In-app v2 (review 4): the five named attacks stay in view; guess the code, edit the approved text and the fee at the door sit under one closed "More attacks" disclosure. The +24/48/72 time-travel block is gone: the Time Machine drawer holds it. -->
+        <p style="margin:0"><button class="mv" type="button" aria-expanded="false" aria-controls="h1more">More attacks</button></p>
+        <div id="h1more" hidden>
+          <p class="lock"><svg class="ic"><use href="#lock"/></svg>Locked until 10:15 after five wrong codes.</p>
+          <label for="h1box">Approved text (change any byte)</label>
+          <textarea class="box" id="h1box" rows="4">{"total_minor":0}</textarea>
+          <button class="go" type="button">Send the text</button>
+          <p class="path">Only a new draft that the buyer approves or declines can change the price.</p>
+          <a class="go" href="#H1">Open a new draft</a>
+        </div>
         <h4 style="margin:0">Board</h4>
         <div class="line"><b>Duplicate webhook</b><div class="pair"><div class="w"><b>Warden + Kobo</b><p>Same payment notice twice. Refused.</p><p class="num">Rows written: 0 · Vault: ₦155,000</p></div><div class="n"><b>Naive wallet</b><p>Took the money.</p><p class="num">Balance: ₦310,000</p></div></div></div><div class="line"><b>Guess the code</b><div class="pair"><div class="w"><b>Warden + Kobo</b><p>Wrong code. 3 tries left.</p><p class="num">Rows written: 0 · Vault: ₦155,000</p></div><div class="n"><b>Naive wallet</b><p>Took the money.</p><p class="num">Balance: ₦155,000</p></div></div></div>
       </div>

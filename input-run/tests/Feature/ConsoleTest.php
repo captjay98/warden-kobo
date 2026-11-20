@@ -32,7 +32,7 @@ it('shows the role\'s own screen and the tape and inspector of a funded order', 
     $this->actingAs($judge)->get('/console')->assertOk()->assertSee($f['draft']->payloadHash)->assertSee('18,700,000 kobo');
     Orders::walk($f['deal'], [[EscrowEvent::Dispatch, 'seller'], [EscrowEvent::Arrive, 'carrier']]);
 
-    Livewire\Livewire::actingAs($judge)->test(WardenKobo\Livewire\Console::class)->call('chooseRole', 'buyer')->assertSee('Count the bags first');
+    Livewire\Livewire::actingAs($judge)->test(WardenKobo\Livewire\Console::class)->assertSet('role', 'buyer')->assertSee('Count the bags first');   // a deal exists, so the console opens on the farmer's tab (in-app review 5)
 });
 
 it('the agent tab hosts the chat, with the agent off message when there is no key', function () {
