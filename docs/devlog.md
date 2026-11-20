@@ -300,6 +300,9 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 20 Nov 05:02 UTC.** 1 commit, tasks ticked 179 of 181.
 - In-app v2: calmer console, Break It and Connect AI, cleaner sign-up and Account, shorter About; raw lang key guard
 
+**[auto] 20 Nov 11:05 UTC.** 1 commit, tasks ticked 179 of 181.
+- Deploy with the scoped IAM user warden-kobo-deployer (profile warden-kobo), not root
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:

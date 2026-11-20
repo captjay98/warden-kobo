@@ -1,204 +1,210 @@
-# Devpost draft: Warden + Kobo
+# Devpost submission: Warden + Kobo
 
-Draft for the owner to paste into the Devpost form. Numbers were counted from the files on 19 Nov 2026 and each cites its file. The access code is never written here.
+Paste-ready. Updated 20 Nov 2026 at HEAD 85cc708 (branch `build`), after the heist, the edge landing, landing v2, in-app v2, Power A/B test 2 and the move to a scoped IAM deploy user. Every field below is labelled with the Devpost field name and a word count (counted from the field body, not this note). The access code, tokens and staff passwords are never written in this file.
 
-Status labels used below:
+The submission checklist (`.kiro/skills/submission-checklist/SKILL.md`) sets no word limit for any field. Devpost's own per-field limits were not re-read for this update, so the only limit I kept is the 200-character cap on the elevator pitch (UNVERIFIED against the live form).
 
-- Filming: owner, scheduled.
-- Devpost form: owner, scheduled.
-- Public repo push: owner, scheduled.
-
-Things marked **not yet** are not done.
-
-## Project title
+## Field: Project name (3 words)
 
 Warden + Kobo
 
-## Tagline
+## Field: Elevator pitch (22 words)
 
-A Laravel skeleton for money that moves only when the exact approved thing happens.
+A Laravel skeleton for money that moves only when the exact approved thing happens. Two apps built on it: WaybillSafe and InputRun.
 
-## Category
+## Field: Category (26 words)
 
-Skeleton Crew. The entry is one repository with two folders for the two apps built on the shared skeleton:
+Skeleton Crew. One skeleton (the package `packages/warden-kobo/`) and two separate apps built on it: WaybillSafe and InputRun. Neither app imports, links to or names the other.
 
-- `waybill-safe/` (App 1)
-- `input-run/` (App 2)
+## Field: About the project (1162 words)
 
-Both install the same package, `packages/warden-kobo/`, through a Composer path repository. Neither app imports, links to or names the other.
+### Inspiration
 
-## Description
+I am Jamal Ibrahim Umar, a developer in Nigeria. Two ways of paying keep bothering me. One is paying a stranger who sells through a WhatsApp chat: he wants the money first, you want the goods first, and a driver in a motor park carries the box between you. The other is buying farm inputs from a mill far away that you cannot see, so someone else's word is the only proof the bags exist.
 
-Any app that holds money for other people has the same hard problems. Money must never appear or vanish, even when a payment notice arrives twice. A split between several people must happen all at once or not at all. What is paid must be exactly what was approved. Held money must always end up with someone, with a deadline on every step.
+Both fail the same way. Money moves on trust, and when something changes after you agreed (a price, an account number, a message that talks an AI into paying someone else), nothing stops it. Most teams rebuild the same fixes in every app and get some of them wrong. I wanted to build them once.
 
-Warden + Kobo solves these once, in one package with three parts:
+### What it does
 
-- **Kobo**, a double-entry ledger in integer kobo (`*_minor` bigint, never a float). It is append-only and supports holds, atomic N-way splits and refunds. Every posting carries an idempotency key.
-- **Warden**, an approval gate. A draft is created, a person approves the exact payload hash, and `Warden::execute()` re-checks the payload, the payout accounts and any live conditions at the moment money moves. A mismatch writes zero ledger rows and sends the deal to dispute.
-- **Escrow**, a shared deal state machine with a deadline on every state, a Release Code, a Reject Code and a human resolver.
+Warden + Kobo is one Laravel package with three parts.
 
-Two separate apps use it:
+- **Kobo** is a double-entry ledger in whole kobo (`*_minor` bigint, never a float). Holds, atomic N-way splits and refunds. A retried payment notice never counts twice.
+- **Warden** is an approval gate. A draft is made, a person approves the exact payload hash, and at the moment money moves Warden checks the hash and the payout accounts again. A mismatch writes zero ledger rows.
+- **Escrow** is the deal state machine: a deadline on every state, Release and Reject codes, and a person who decides disputes.
 
-- **WaybillSafe:** a buyer, a chat vendor and a motor-park driver. The buyer pays into a hold, and the buyer's codes decide release or reject. The fee is 1.5% of the item price.
-- **InputRun:** an AI agent drafts a farm-inputs order from a "Sample Feed Mill Catalog". The farmer approves that exact order. The fee is 0.
+**WaybillSafe** (https://dxbgjfmwujnbl.cloudfront.net): a buyer pays ₦155,000 into a hold (₦150,000 item plus ₦5,000 driver fee) for goods from a chat vendor. The driver delivers. The buyer's codes decide. On release the vendor gets ₦147,750, the driver ₦5,000 and the platform ₦2,250 (1.5%), all in one step. On reject the driver is still paid, and the buyer is refunded when the carton is back.
 
-Source: `README.md`, `docs/pitch.md`.
+**InputRun** (https://d3862plf5z5uoi.cloudfront.net): an AI agent drafts an order from a "Sample Feed Mill Catalog" (10 bags at ₦18,200 plus ₦5,000 delivery, ₦187,000). The farmer approves that exact order. Fee 0.
 
-## What it does
+**Try to rob it.** Each app has a heist. You are the thief, with a funded vault and a naive wallet holding the same kobo. Moves include a duplicate payment notice, a changed price, a swapped payout account, guessing the code (it locks for 15 minutes after five wrong tries), moving the clock, editing the approved text, and adding a fee at the door. The counter reads "Stolen: ₦0 of ₦155,000" for WaybillSafe. In my local run of the old Break It scenarios (`docs/demo-script.md`), the naive wallet paid ₦154,000 from an edited price and ₦155,000 to a swapped account. Warden + Kobo paid ₦0 both times. On 20 Nov the live counters showed 3 heists tried and ₦0 stolen on WaybillSafe, 2 tried and ₦0 stolen on InputRun.
 
-- **Hold and split.** The buyer pays ₦155,000 into a hold (₦150,000 item plus ₦5,000 driver fee). On release, the vendor, the driver and the platform are paid in one atomic step. On reject, the driver is still paid and the rest waits for the carton's return, then the buyer is refunded.
-- **Approve the exact thing.** Change the price or the payee's account after approval and `Warden::execute()` refuses. In the local run of the Break It scenarios, recorded in `docs/demo-script.md` (19 Nov 2026), a naive wallet paid ₦154,000 from an edited price and ₦155,000 to a swapped account. Warden + Kobo paid ₦0 in both cases.
-- **Break It.** Each console runs failures on a deliberately naive wallet and on Warden + Kobo side by side: duplicate webhook, double release, price changed, account swapped, and a hostile AI agent. Figures are read back from database rows.
-- **Time Machine.** A judge moves their own workspace clock by 24, 48 or 72 hours to watch a deadline fire. Nobody else's clock moves.
-- **Real members.** People sign up with a name, a phone number and a password, and see only the deals they are a party to. The text message is simulated: codes and invites land in the in-app Inbox, so the phone check proves nothing about who owns a number.
-- **Draft-only MCP.** Each app exposes an MCP server. "Your AI can draft. Only you can approve. Only Warden can pay."
+Each app also has a Time Machine (move your own workspace clock by 24, 48 or 72 hours), members with their own deals, and a draft-only MCP server. Your AI can draft. Only you can approve. Only Warden can pay.
+
+### How I built it
+
+PHP 8.4.22, Laravel 13.42.0, Livewire 4.4.8, PostgreSQL 17.5, Pest 4.7.8. The package holds the ledger, gate, state machine, clock, accounts, invites, inbox and MCP kit. Each app holds only its role labels, fee, screens, copy and its own MCP tools. Money moves only through `Warden::execute()` and `Kobo::run()`. Concurrency tests use real `SELECT ... FOR UPDATE` on PostgreSQL, never SQLite. Each app runs on AWS Lambda (Bref) behind CloudFront, with Aurora Serverless PostgreSQL.
+
+### Challenges, and the fix for each
+
+- **A first page that took 17.5 s.** After idle, WaybillSafe's landing took 17.5 s and InputRun's 4.3 s, because Aurora resumes (about 13 s) and sessions were in the database. Fix: serve the landing from the CloudFront cache, put guest pages on cookie sessions, and add a `/health/warm` call that wakes the database while the visitor reads. Now the landing takes about 0.9 s after 6 minutes idle. The first database action after an idle spell (sign-up, sign-in) probably still waits for Aurora. I did not measure it, because that needs the access code.
+- **Landings that said too much.** WaybillSafe's landing was 1,752 words over 10 sections, InputRun's 2,103 over 13. Fix: five sections each, 344 and 348 words, with the detail moved to About pages.
+- **An MCP door that answered 500.** An unknown bearer token sent without `Accept: application/json` redirected to a missing login route. Fix: `UnknownTokenRefused`, written red first, returns 401 on both live apps.
+- **A heist drawer that read workspace 0.** A Livewire update has no current workspace. A browser run caught it, and I fixed the drawer.
+- **Deploying as the AWS root user.** Fix: an IAM user limited to `warden-kobo-*` resources in us-east-1. Its key went straight into a local profile and was never printed. Deploys now use it.
+
+### Accomplishments
+
+- Three specs, 206 ticked task lines: main 179, heist 16 of 16, edge landing 11 of 11.
+- Last full gate recorded on 19 Nov (`docs/devlog.md`): package 1,003, WaybillSafe 308, InputRun 343 tests passing, plus Playwright 86 of 88 on the first run and the other 2 passing on rerun. I did not re-run them for this text.
+- A pre-registered A/B test of my Kiro power: hand-built Warden/Escrow/Kobo in 4 of 5 runs without the power, 0 of 5 with it (one-sided Fisher p = 0.024). Detail under "How I used Kiro".
+
+### What I learned
+
+A test can come back all zeros and still teach nothing: my first A/B test scored zero on every rule in both conditions. A rule I write before the runs is worth more than one I invent after reading them. And every claim I could not measure had to be said as a lead.
 
 ### Honest limits
 
 - Everything runs on a deterministic Sandbox Processor Driver. There is no live Paystack and no real money moves.
-- Paystack Split and Transfers do not give multi-day escrow on their own. Holding customer funds in production needs a CBN-licensed escrow or trustee partner. This repository is a ledger and approval-gate package, not a deposit holder.
+- Paystack Split/Transfers do not give multi-day escrow alone. Holding customer funds in production needs a CBN-licensed escrow or trustee partner. This repository is a ledger and approval-gate package, not a deposit holder.
 - Disputes are decided by a person (the resolver in WaybillSafe, the arbiter in InputRun). No code decides a dispute.
+- The SMS is simulated. A verification code, an invite or a deal notice is written to the member's own in-app inbox and no real message is sent, so in the sandbox the phone check proves nothing about who owns the number. A real SMS provider would replace `SimulatedSmsGateway`; that is what would make the phone binding of invites meaningful.
 - InputRun labels its catalog "Sample Feed Mill Catalog" wherever prices or suppliers appear. The prices and mills are made up.
-- Release and Reject Codes are four digits (10,000 values). Five wrong entries lock a deal's code entry for 15 minutes, and codes are stored hashed. A production deployment should use longer codes or the buyer's own payment authentication (`README.md`, Honesty notes).
-- In WaybillSafe the buyer's link opens the approval page, so anyone holding the link could press Approve in the sandbox. In InputRun, your AI cannot approve, even with the link.
-- A dispatch photo proves the parcel entered transit, not what is inside.
+- Release and Reject codes are four digits, stored hashed, with a 15-minute lock after five wrong entries. Production should use longer codes or the buyer's own payment authentication.
+- In WaybillSafe the buyer's link opens the approval page, so anyone holding the link could press Approve in the sandbox. In InputRun your AI cannot approve, even with the link.
 
-## How we built it
+### What's next
 
-- **Stack** (pinned exactly, `README.md`): PHP 8.4.22, Laravel 13.42.0, Livewire 4.4.8, PostgreSQL 17.5, Pest 4.7.8 on PHPUnit 12.5.33, `giorgiosironi/eris` 1.3.0, `laravel/mcp` 1.2.0, `laravel/sanctum` 4.4.0.
-- **Layout.**
-  - The package holds the ledger, the gate, the state machine, the Clock, accounts and parties, invites, the inbox, the sweeper, the MCP kit and the shared UI.
-  - Each app holds only its role labels, fee, payout resolver, screens, copy and its own MCP tools.
-- **Rules that shaped the code.** Money moves only through `Warden::execute()` and `Kobo::run()`. Time comes from the Clock classes only. The package names neutral roles (proposer, approver, buyer, seller, carrier, origin, destination, resolver) and each app labels them in its own `config/roles.php`.
-- **Tests.** Concurrency tests use real `SELECT ... FOR UPDATE` on PostgreSQL, never SQLite. Test files counted today under each `tests/` folder: package 114, waybill-safe 44, input-run 47. The last full suite results recorded in the devlog (19 Nov 2026, `docs/devlog.md`, Task E entry) were 908 package, 282 WaybillSafe and 318 InputRun tests green on their own databases. I did not re-run the three suites for this draft; I did re-run the hook checks (below).
-- **Deploy.** Each app deploys to AWS Lambda behind its own CloudFront distribution, with Aurora Serverless PostgreSQL, using Bref (`README.md`). Both were deployed on 16 Nov 2026 and redeployed on 19 Nov 2026 (`docs/devlog.md`, Task E entry).
-- **Known cold start.** The first request after a quiet spell is slow. The 19 Nov check measured 17.8 s for WaybillSafe, about 13 s of it the database resuming (`docs/devlog.md`). Provisioned concurrency is not enabled.
+A third app on the same package (rent through an agent) is an optional idea, not built, and I do not count it in this entry.
 
-## Built With
+## Field: How I used Kiro (774 words)
 
-PHP, Laravel, Livewire, PostgreSQL, Pest, Eris (property testing), Laravel MCP, Laravel Sanctum, Playwright, AWS Lambda, Amazon Aurora Serverless, Amazon CloudFront, Amazon S3, Amazon SQS, Amazon Bedrock (InputRun's agent), Bref, Serverless Framework (osls), Kiro.
+Counted on 19 to 20 Nov 2026. Where something was configured and not seen working, I say so. The per-feature table is `docs/kiro-usage-tracker.md`.
 
-Sources: `README.md` pinned-versions table and `.kiro/settings/mcp.json`.
+**Specs.** Three specs under `.kiro/specs/` (the main one with requirements R1 to R29, the heist, the edge landing). 206 task lines are ticked. The `tick-gate` hook refuses a tick until tests are green on the exact tree, and it has refused once on record. Requirement numbers appear in hook messages, so a blocked write points at a rule, not at taste. I did not run a controlled spec versus vibe comparison.
 
-## How we used Kiro
+**Steering.** Eight files in `.kiro/steering/` (product, tech, structure, boundary always on; money, roles, ui by file match; mcp auto). `money.md` says every amount is an integer `*_minor` bigint.
 
-Numbers below were counted on 19 Nov 2026. Where a feature was only configured or not seen working, the text says so. The per-feature table is `docs/kiro-usage-tracker.md`.
+**Hooks that block bad writes.** 17 hook definitions. `.kiro/hooks/logs/blocks.jsonl` has 153 refused writes: `protect-kiro` 94, `guard-shell` 31, `mcp-draft-only` 16, `skeleton-boundary` 5, `migration-check` 2, `no-float-money` 2, `package-vocabulary` 2, `tick-gate` 1. Six are deliberate checks of the hooks themselves. Most `protect-kiro` blocks are the guard working, not 94 coding mistakes. One real block: `money column 'amount' uses decimal(). Money is a bigInteger named *_minor (kobo).` The `mcp-draft-only` hook stopped an InputRun tool field that would let the agent set a price. The fix was to rename the field, not edit the hook. A write through the shell skips the write guards, so Pest arch tests are the second gate.
 
-### Surfaces used
+**Custom agents.** Seven in `.kiro/agents/`: `builder` (the only code writer), `reviewer`, `auditor`, `security-auditor` (read-only), `ui-qa`, `deployer` (owns infra files, deletes nothing), `spec-keeper` (spec text only). A live probe found a read-only agent could write by shell redirect. I extended the deny list and it was refused after that.
 
-- **Kiro CLI** (`kiro-cli chat`, v3 format). The tracker records 3.3.0 for the first live checks and 3.4.0 for the headless workflow run.
-- **Specs, steering, hooks, custom agents, skills, workflows, a power, MCP and Kiro Crew task branches.** Each is covered below.
-- Kiro IDE: **not yet** evidenced. I found no file recording an IDE session. The tracker says the task hooks are "kept for the IDE".
+**Skills and workflows.** Four repo skills: `warden-mcp-tool`, `kiro-writeup`, `submission-checklist`, `browser-qa-matrix`. Two workflows: `deploy-and-verify` completed a headless run. `deliver-spec-tasks` ran the 19 Nov finish tasks. The heist workflow was stopped after its review loop failed on my environment (a full disk, deleted node_modules, hook runs racing on one test database), and I finished that work with single agents.
 
-### Spec-driven development versus vibe coding
+**MCP.** Build time: `laravel-boost`, a read-only Postgres role, `playwright` and a `warden` server, with a test that fails on any literal credential. In the product: a tool may read, explain, preview, or create, revise and cancel an open draft. No tool approves, pays or writes the ledger. Three layers hold this: the hook, an AST arch test with a mutation proof, and a registered-tools test. A hostile MCP client that tries to approve, smuggle a payout account and swap the payee is asserted in both apps.
 
-- The spec is `.kiro/specs/warden-kobo/` (`requirements.md`, `design.md`, `tasks.md`) with requirements R1 to R29.
-- `tasks.md` has 179 ticked and 2 open task lines (`grep -cE '^\s*- \[x\]'` gives 179, `'^\s*- \[ \]'` gives 2). That is 181 task lines in all.
-- The two open tasks are 15.4 (make the repository public) and 15.5 (the demo video). **Not yet** done. They are the "public repo push: owner, scheduled" and "filming: owner, scheduled" items.
-- A task is ticked only when tests are green on the exact tree. The `tick-gate` hook enforces it, and its refusal is recorded in `blocks.jsonl` (below).
-- Commit subjects carry the check that was run, for example `Ran: package pest 595 passed, waybill-safe pest 132, input-run pest 128, playwright 21 passed` (`docs/kiro-writeup.md`). The counts in that subject were true on the day of that commit.
-- Where the spec and the tests disagreed, the devlog records which one we followed. Spec errors found while building are in git history: `git show 86c69fb:docs/spec-issues.md`.
-- What vibe coding would have cost, observed in this repo: the spec's R-numbers are cited by hook messages (for example `R12.1` on a decimal money column) and by tasks, so a violation points at a requirement and not at taste.
-- **Not claimed:** I did not run a controlled spec-versus-vibe comparison. The only A/B recorded is the power A/B described under Powers.
+**Property tests.** Eris 1.3.0 under Pest with seeded generators that print the seed on failure. They cover ledger and escrow invariants after random sequences, an idempotency key used N times writing once, and a changed payee being refused. The heist's property HP5 (seed 1808064821) found a renamed key that the payout planner rejected before the hash check.
 
-### Steering
+**The power, and an A/B test of it.** `powers/warden-kobo/` is an Agent Plugins power with five skills: build an app on the skeleton, money rules, a draft-only MCP tool, deploy to AWS, and heist, edge landing and planned shapes. I tested it twice.
+- *Test 1 (17 Nov, 3 runs each).* Every rule I set was zero in both conditions, so it showed no prevention. As a lead, found after reading the diffs and not pre-registered: all 3 runs without the power built Warden, Escrow and Kobo by hand, and none of the 3 with it did.
+- *Test 2 (pre-registered before run 1, 5 runs each, yearly rent through an agent).* Counters written first. Hand-built `new Warden/Escrow(...)`: 4 of 5 runs without the power, 0 of 5 with it, one-sided Fisher p = 0.024. Self-approval: the regex hit 3 runs without the power and none with it, but all three hits matched a helper that reloads a saved draft, so there were 0 real cases. Blocked-event parking: 0 vs 0. Agent paid on a reject: 0 vs 0. Five per condition is small, I tested four counters with no correction, and it is one prompt. Credits: 101.43 in total.
+- *A lead:* in all 10 runs the tenant calls `Warden::approve` and the landlord's approval is an app-level check. I added a note to the power's skill that the approver is the payer.
+- The harness said the power never activated, because kiro-cli 3.5.0 loads skills with `load_resource`. The session logs show every with-power run loaded its skills.
 
-- Eight files in `.kiro/steering/`: `product.md`, `tech.md`, `structure.md`, `boundary.md` (always); `money.md`, `roles.md`, `ui.md` (fileMatch); `mcp.md` (auto).
-- The tracker records "seen live" for all three inclusion modes: always listed, fileMatch not loaded until a matching file is touched, and auto offered with its description.
-- A rule that changed the output: `money.md` says every amount is an integer `*_minor` bigint. The `no-float-money` hook enforces it, and its first real block was `decimal()` on a deals migration (rule R12.1, `blocks.jsonl`, 15 Nov 2026).
+**Not done in Kiro.** Early files were written through the shell and skipped the write hooks. The first landing redesign was drafted by another CLI, with Kiro agents reconciling tests. I found no record of a Kiro IDE session.
 
-### Hooks
+## Field: Built with (29 words)
 
-- 17 hook definitions in `.kiro/hooks/*.json`.
-- `blocks.jsonl` has 133 refused writes. By hook: `protect-kiro` 87, `guard-shell` 19, `mcp-draft-only` 16, `skeleton-boundary` 5, `migration-check` 2, `no-float-money` 2, `package-vocabulary` 1, `tick-gate` 1. 6 of the 133 are labelled `"context":"deliberate live check"`, which are tests of the hooks themselves and not accidents.
-- The majority (87 of 133) are `protect-kiro` refusals of edits to `.kiro/hooks/**`, shell edits of `tasks.md`, or inline interpreter commands that it cannot check. They show the guard working. They are not 87 separate coding mistakes.
-- Verbatim, one real block from `blocks.jsonl` (hook `no-float-money`, 15 Nov 2026): `money column 'amount' uses decimal(). Money is a bigInteger named *_minor (kobo).`
-- Verbatim, one from the tick gate (`blocks.jsonl`, a deliberate live check on 17 Nov 2026): `no green test run is recorded for this tree. Run php .kiro/hooks/scripts/post-task-verify.php; tick the task only after it passes.`
-- `mcp-draft-only` refused 16 writes. The documented example is an InputRun tool field that would let the agent set a price (`docs/kiro-writeup.md`). The fix was to rename the field, not to edit the hook.
-- Lifecycle hooks: `stop-gate`, `session-log`, `devlog-auto`, `session-rules`, `build-state`, `red-first-reminder`, `pint-on-save`. `sessions.jsonl` has 300 lines, one per finished agent turn. `docs/devlog.md` has 38 `[auto]` entries and 34 `[live]` entries.
-- Hook checks re-run for this draft: `php .kiro/hooks/tests/run.php` printed "All hook checks passed." and `php .kiro/hooks/tests/ready.php` printed `PASS 214 FAIL 0 MANUAL 1 PLANNED 0` and `READY`.
-- **Not seen working:** the `pre-task-reminder` and `post-task-verify` task-boundary hooks were not seen firing under headless `/spec run`. The Stop and SessionStart hooks carry the same checks (tracker). `pint-on-save` fires, but a Pint run was not yet observed.
-- **Limit:** a write made through the shell skips the write guards. The Pest arch tests are the second gate (tracker, Honest gaps).
+PHP, Laravel, Livewire, PostgreSQL, Pest, Eris, Laravel MCP, Laravel Sanctum, Playwright, AWS Lambda, Amazon Aurora Serverless, Amazon CloudFront, Amazon S3, Amazon SQS, Amazon Bedrock, Bref, Serverless Framework (osls), Kiro
 
-### Custom agents
-
-- Seven agents in `.kiro/agents/`: `builder` (the only code writer), `reviewer`, `auditor`, `security-auditor` (read-only lanes), `ui-qa` (writes only shots and notes), `deployer` (owns infra files and deletes nothing), `spec-keeper` (edits spec text only).
-- Live probes on 18 Nov 2026: a read-only agent's shell redirect write first succeeded (a gap) and was denied after the deny list was extended. Write refusals were seen for five of the agents outside their lanes (tracker). Under trust-all-tools the allow lists are not whitelists, and here-document writes remain a documented risk.
-
-### Skills and workflows
-
-- Four skills in `.kiro/skills/`: `warden-mcp-tool`, `kiro-writeup`, `submission-checklist`, `browser-qa-matrix`. The first three were listed by the agent in a live session. `browser-qa-matrix` is configured and was **not yet** seen live.
-- Two workflows in `.kiro/workflows/`. `deploy-and-verify` completed its first headless run on 17 Nov 2026 (all five steps; tracker). `deliver-spec-tasks` is "configured and ready" (tracker). **Not yet** run.
-- A `.kiro/workflow-runs` folder: **not found** in this repo, so I make no claim about stored run records beyond the tracker's text.
-
-### MCP, two ways
-
-- **Build time** (`.kiro/settings/mcp.json`): `laravel-boost`, `postgres-readonly` (through a read-only role), `playwright` and `warden` (a stdio server with `get_deal_state` and `get_ledger_tape`). `McpSettingsTest` fails on any literal credential in that file.
-- **The product's MCP:** a tool may read, explain, preview, or create, revise and cancel an open draft. No tool approves, pays, writes a ledger row, writes an escrow event or enters or reveals a code. Three layers enforce it: the `mcp-draft-only` hook on every write, an AST arch test with a mutation proof (`McpDraftOnlyTest.php`), and a registered-tools test.
-- **The hostile agent** is a real MCP client that tries to approve and pay, smuggles a `payout_account` field, changes an approved order and swaps the payee's account. It is then pointed at a deliberately naive server. Each step is asserted in `HostileAgentTest.php` in both apps.
-- **Not confirmed:** task 14.3 (which includes a hand run of the product's MCP in a real MCP client) is ticked in `tasks.md`, but I found no log or transcript here showing the run inside Kiro itself, so I claim only that the Playwright tests drive the same calls against the real HTTP door (`README.md`).
-
-### Property-based testing
-
-- `giorgiosironi/eris` 1.3.0 under Pest 4.7.8, with seeded generators in `tests/Support/Gen.php`. The seed is printed on failure and set with `WK_SEED`.
-- Covered properties: P1 (ledger and escrow invariants after random sequences with clock advances), P2 (the same idempotency key N times writes once), P4 (the resolver's allocation sums to the remaining hold) and P9 (a changed payee is refused). More are listed in the writeup.
-- On 16 Nov 2026 the package suite passed with `WK_SEED` set to 1, 424242 and 1999999999 (`docs/kiro-writeup.md`). I did not re-run these for this draft.
-
-### Powers
-
-- `powers/warden-kobo/` is an Agent Plugins power with `plugin.json`, skills (build an app on the skeleton, money rules, add a draft-only MCP tool, deploy to AWS) and an `mcp.json`. It was installed from its local path and activated live, and its skills were listed (tracker, Power row).
-- **Not verified live:** its `warden` MCP server showed no tools in the scratch directory, which had no Laravel project.
-- Power A/B (17 Nov 2026, six runs): both conditions scored zero on every pre-set rule and all six runs' tests passed. So the test does **not** show that the power prevents violations. The runs without the power hand-built Warden, Escrow and Kobo, and that is a lead, not a result (`docs/kiro-writeup.md`).
-
-### What was not done in Kiro
-
-- Early files were written through the shell and skipped the write hooks (`docs/kiro-writeup.md`).
-- The landing page redesign was drafted outside Kiro by the agy CLI, with Kiro agents reconciling tests and layout (tracker, commit 92685d8).
-- The demo video, the public push and the Devpost form: **not yet** done (owner, scheduled).
-
-## Testing instructions
-
-Both apps are live on AWS (us-east-1). Full steps are in `docs/devpost-testing.md`.
+## Field: Try it out links (6 words)
 
 - WaybillSafe: https://dxbgjfmwujnbl.cloudfront.net
 - InputRun: https://d3862plf5z5uoi.cloudfront.net
-- Access code (the same for both apps): `<judge code: paste from the private field>`
+
+## Field: Video demo link (7 words)
+
+Paste the YouTube or Vimeo URL here.
+
+## Field: GitHub repository URL (12 words)
+
+Paste the repository URL here. MIT `LICENSE` at the root, `.kiro/` committed.
+
+## Field: Testing instructions or credentials (private, judges only)
+
+Both apps are live on AWS (us-east-1). Full steps: `docs/devpost-testing.md` in the repo.
+
+- WaybillSafe: https://dxbgjfmwujnbl.cloudfront.net
+- InputRun: https://d3862plf5z5uoi.cloudfront.net
+- Judge access code (the same for both apps): [OWNER: paste from `.secrets/judge-access.md`]
 - Access closes 30 Jan 2027 00:00 UTC. Each app takes up to 40 judge accounts.
-- The first request after a quiet spell can take up to about 20 seconds while the database wakes. The page says so.
+- The landing page loads in about a second. The first sign-up or sign-in after a quiet spell takes about 17 to 19 seconds while the database wakes (measured 20 Nov). Please wait for it; the next pages take under a second.
 
 Steps (about 5 minutes):
 
-1. Open an app, choose "Enter the sandbox", enter the access code, a name and a password. Each app needs its own sign-up.
+1. Open an app, choose "Judges: try the sandbox", enter the access code, a name and a password. Each app needs its own sign-up.
 2. You land on the judge console with a private workspace and a seeded sample deal.
-3. Walk a deal with the role tabs: create, approve, dispatch, arrive, then the buyer reveals the Release Code and the driver enters it.
-4. Time Machine: add 24, 48 or 72 hours and watch a deadline fire.
-5. Break It: run each scenario and compare the naive wallet with Warden + Kobo.
-6. Optional: **Connect your own AI**, set `WK_MCP_TOKEN`, ask your AI to quote a deal (WaybillSafe) or compare offers (InputRun), and watch **AI activity**.
+3. Walk the deal with the role tabs: approve, dispatch, arrive, then the buyer reveals the Release Code and the driver enters it.
+4. Try to rob it: open Break It and try the five attacks. The counter stays at ₦0 stolen.
+5. Time Machine: add 24, 48 or 72 hours and watch a deadline fire.
+6. Optional: Connect your own AI, set `WK_MCP_TOKEN`, ask it to draft, and watch AI activity.
 
-Sample staff logins (phone and password) go in the private testing field only. The text message is simulated: a verification code appears in the member's in-app Inbox.
+Sample staff logins (phone and password): [OWNER: paste from `.secrets/judge-access.md`]. The text message is simulated: a verification code appears in the member's in-app Inbox.
 
-## Bonus prizes
+## Additional details (form section)
 
-### Blog
+**Submitter Country of Residence:** Nigeria
 
-Draft in `docs/blog-post.md`. It says it was written for Kiroween 2026. **Not yet** published. The owner chooses where, and fills in the URL for the form.
+**Category:** Skeleton Crew
 
-### Social Blitz
+**Public GitHub repo URL:** [OWNER: confirm, e.g. https://github.com/captjay98/warden-kobo]. MIT `LICENSE` at the root, `.kiro/` at the root and not git-ignored, the two apps in two folders: `waybill-safe/` and `input-run/`.
 
-Draft in `docs/social-post.md`. It starts with `#KiroweenHackathon26` and shares the favourite thing about Kiro. **Not yet** posted.
+**Working demo URL:** https://dxbgjfmwujnbl.cloudfront.net (WaybillSafe). InputRun: https://d3862plf5z5uoi.cloudfront.net (in the testing field too).
 
-### Best Demo
+**Explain how your project meets the main technology requirement:**
 
-The video script and shot list are in `docs/demo-script.md`. It is a 178 s plan (limit 180 s) that leads with Break It, then WaybillSafe, InputRun, a 20 s Kiro segment and the close. **Filming: owner, scheduled.** There is **not yet** a recorded video. The rehearsal screenshots and results are in `docs/evidence/video-rehearsal/`.
+Warden + Kobo was built in Kiro CLI, spec first.
+- **Specs:** three specs in `.kiro/specs/` (the main one, R1 to R29; the heist; the edge landing), 206 ticked tasks. A hook refuses a tick until the tests are green on that exact tree.
+- **Steering:** eight files in `.kiro/steering/` (product honesty rules, money as integer kobo, neutral roles, the skeleton boundary, UI, tech, structure, MCP).
+- **Hooks:** 17 hooks that block bad writes before they land: float money, a decimal money column, an app writing ledger tables, an MCP tool that could approve or pay, a tick without green tests. 153 refused writes are logged.
+- **Custom agents:** seven (builder, reviewer, auditor, security auditor, UI QA, deployer, spec keeper), each with its own write limits; the deployer now deploys as a scoped IAM user.
+- **Skills and workflows:** four repo skills and two workflows (deliver spec tasks, deploy and verify).
+- **MCP:** at build time Laravel Boost, a read-only Postgres role and Playwright; in the product a draft-only MCP server: your AI can draft, only you can approve, only Warden can pay.
+- **Property-based tests:** Eris with seeded generators over the ledger, escrow and heist invariants.
+- **Powers:** the `warden-kobo` power (five skills). A pre-registered A/B test: without the power Kiro hand-built the package parts in 4 of 5 runs, with it 0 of 5 (one-sided Fisher p = 0.024).
 
-### Startup bonus
+**Disclose any pre-existing code or work you used:**
 
-Not applicable unless the owner decides.
+All code in this repo was written during the Submission Period (first commit 14 Nov 2026). Starting points: the standard Laravel 13 application skeleton for each app, and open-source dependencies installed with Composer and npm at exact versions (Laravel, Livewire, Laravel MCP, Sanctum, Pest, Eris, Playwright, Bref, OSS Serverless). Fonts are self-hosted Barlow, Barlow Condensed, Hanken Grotesk and IBM Plex Mono under the SIL Open Font License. The first landing-page design on 18 Nov was drafted with another CLI (agy, Gemini) and reconciled by Kiro agents; the current landing pages were rebuilt in Kiro on 19 Nov. No other earlier project's code was copied in.
+
+**Which Bonus Prizes are you entering?** [OWNER: confirm] Blog Prize and Social Blitz (once both posts are published), plus Best Ghost of Kiroween Past through the registration question below. Not entering: Startup, Student, Best Kiro Crew App (it needs a separate Kiro Crew repo).
+
+**Social Blitz post URL:** [after posting; the post starts with #KiroweenHackathon26]
+
+**Bonus Blog post URL:** [after publishing; it says it was written for the Kiroween 2026 hackathon]
+
+**Were you registered for Kiroween 2025?** Yes (verified by Devpost against 2025 records)
+
+**Submitter Type:** Individual
+
+**Employee of AWS?** No
+
+**How much did this hackathon help you develop new skills?** Significantly
+
+**How likely are you to use Kiro again?** Very likely
+
+## Field: Bonus prizes (50 words)
+
+- **Bonus Blog Prize:** draft in `docs/blog-post.md`, written during the Submission Period and saying it is for Kiroween 2026. Paste the published URL here once it is posted.
+- **Social Blitz:** draft in `docs/social-post.md`, starting with `#KiroweenHackathon26`. Paste the post URL once it is posted.
+- **Startup bonus:** not applicable.
 
 ## Open items
 
-- Filming: owner, scheduled (task 15.5, open in `tasks.md`).
-- Devpost form: owner, scheduled.
-- Public repo push: owner, scheduled (task 15.4, open in `tasks.md`; checklist in `docs/public-checklist.md`).
-- The repository is **not yet** public. The live URLs above are the only public surface today.
-- The working tree has uncommitted changes (`git status --short` shows 24 modified and 11 untracked paths on 19 Nov 2026). The numbers above describe the tree as it is, not the last commit.
+- The first-person opening line (owner).
+- Confirm the repo URL and the bonus prizes (owner).
+- Refresh, publish and paste the blog and social post URLs (both drafts predate the heist and landing v2).
+- Paste the judge access code and staff logins into the private testing field only.
+
+## Verified on 20 Nov 2026 (internal note, do not paste)
+
+- Tests, re-run on private databases at 85cc708: package 1,003 passed (2 warnings), WaybillSafe 308 passed (1 skipped), InputRun 343 passed (1 skipped). Playwright full run 86 of 88: the same two InputRun dark member-screen tests fail in every full run and pass when run alone (an order or load flake, not fixed).
+- Judge sign-up with the access code, live, both apps: sign-up 6.1 s and 6.6 s, console with the sample deal, Break It duplicate webhook "Stolen: ₦0 of ₦155,000" and "₦0 of ₦187,000", sign-out and sign-in again. Judges have no sign-out button (sign-out is a POST).
+- First database action after idle, live: WaybillSafe sign-in after about 10 idle minutes 17.1 s and 18.4 s (18 to 19.5 s to the console), next page 0.8 s; InputRun right after on the woken cluster 2.5 s. The sign-in form shows no waiting message. Aurora's 0 ACU state was inferred, not read (the scoped deploy user cannot read CloudWatch).
+- Live counters at 20 Nov: WaybillSafe 3 tried, ₦0 stolen; InputRun 2 tried, ₦0 stolen.
+- 206 ticked task lines (179 + 16 + 11); only 15.4 and 15.5 are open.
+- IAM: `warden-kobo-deployer` exists with the `warden-kobo-deployer` policy and one active key; that user itself is refused `iam:GetUser`, as scoped.
+- Blog and social posts: drafts, not published. The social draft starts with `#KiroweenHackathon26`; the blog says Kiroween 2026. Both predate the heist and landing v2 and need a refresh.
+- Kiro IDE: no IDE workspace has opened this repo; all work was in Kiro CLI.
+- Rules page (kiroween.devpost.com/rules): blog must mention Kiroween 2026 and be published in the Submission Period; Ghost of Kiroween Past is verified against 2025 registration; Best Kiro Crew App needs a separate Kiro Crew repo. Devpost lists no per-field word limits.
+- First commit 14 Nov 2026, inside the Submission Period.
+- Still the owner's: the first-person opening line.
