@@ -242,6 +242,7 @@ p { margin: 0; }
 .wk-error { margin: 0; color: var(--wk-danger); font-weight: 600; }
 .wk-deal-row__title { display: inline-flex; align-items: center; min-height: var(--wb-tap); }
 .wk-account a, .wk-account button { min-height: var(--wb-tap); }
+.wk-account a { color: var(--wk-ink); text-decoration: underline; }
 
 /* footer: one line and the About link, a 44px target */
 .wb-footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--wb-s2); color: inherit; text-decoration: underline; }
