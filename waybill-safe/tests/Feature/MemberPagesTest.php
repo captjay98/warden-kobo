@@ -20,12 +20,12 @@ uses(DatabaseMigrations::class);
 
 afterEach(fn () => CurrentWorkspace::clear());
 
-it('shows a signed-out visitor the landing page: what it is, three steps, sign up, sign in, judges and the honesty footer', function () {
+it('shows a signed-out visitor the landing page: what it is, four steps, try to rob it, sign up, sign in, judges and the honesty footer', function () {
     $this->get('/')->assertOk()
-        ->assertSee(__('landing.title'))->assertSee(__('landing.steps.1.title'))->assertSee(__('landing.steps.2.title'))->assertSee(__('landing.steps.3.title'))
+        ->assertSee(__('landing.title'))->assertSee(__('landing.how.steps.0.title'))->assertSee(__('landing.how.steps.1.title'))->assertSee(__('landing.how.steps.2.title'))->assertSee(__('landing.rob.title'))
         ->assertSee('href="'.route('warden-kobo.member.signup').'"', false)->assertSee('href="'.route('warden-kobo.member.signin').'"', false)
         ->assertSee('Judges: try the sandbox')->assertSee('href="'.route('warden-kobo.judge.signup').'"', false)
-        ->assertSee('No real money moves');
+        ->assertSee('no real money moves');
 });
 
 it('shows a member and a judge the same static landing at /, with no redirect (EDGE-R1.3, R7.4)', function () {

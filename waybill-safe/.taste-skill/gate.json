@@ -1,0 +1,1083 @@
+{
+ "start": "2026-11-20T02:25:29.761Z",
+ "round": 1,
+ "idle": 0,
+ "errors": 0,
+ "status": "fail",
+ "history": [
+  {
+   "at": "2026-11-20T02:27:12.712Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 20,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-20T02:27:19.695Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 20,
+   "round": 1,
+   "reused": true,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": null,
+  "url": "http://127.0.0.1:8001",
+  "root": null,
+  "kind": "software",
+  "category": "escrow for chat-vendor parcel deals",
+  "primary": "Sign up",
+  "rounds": 3,
+  "start": "2026-11-20T02:25:29.761Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "c752168f8efb47c8:082301e7",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "c752168f8efb47c8",
+ "page": "http://127.0.0.1:8001",
+ "found": {
+  "fails": [
+   {
+    "check": "no-visual",
+    "where": "section#problem \"WHY CHAT DEALS GO WRONG\"",
+    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "section#problem \"WHY CHAT DEALS GO WRONG\""
+    ]
+   },
+   {
+    "check": "text-only",
+    "where": "section#start \"TRY A DEAL IN THE SANDBOX\"",
+    "msg": "the closing section is only text: no picture, icon, mock or effect in it",
+    "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-only"
+    ],
+    "wheres": [
+     "section#start \"TRY A DEAL IN THE SANDBOX\""
+    ]
+   },
+   {
+    "check": "button-styles",
+    "where": "(one screen)",
+    "msg": "3 button styles on one screen: soft, fill #ffc20e, outline #15171a (\"Sign up\"); soft, fill #ffffff, outline #d3d7db (\"Judges: try the sandbox\"); slanted (rotated -7°), fill #ffffff, outline #0a6b3a (\"IN HOLD\", in a mock); the odd one out: \"IN HOLD\"",
+    "fix": "one primary and one secondary button: one shape, one height per size, one label size",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "button-styles"
+    ],
+    "wheres": [
+     "(one screen)"
+    ]
+   },
+   {
+    "check": "button-shape",
+    "where": "div.wb-phone__screen > div.wb-ticket.wb-m-ticket > div.wb-ticket__body > span.wb-stamp.wb-stamp--ok \"IN HOLD\"",
+    "msg": "rotated -7° button",
+    "fix": "square the button up: no skew, rotation or clip-path",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "button-shape"
+    ],
+    "wheres": [
+     "div.wb-phone__screen > div.wb-ticket.wb-m-ticket > div.wb-ticket__body > span.wb-stamp.wb-stamp--ok \"IN HOLD\""
+    ]
+   },
+   {
+    "check": "copy-headings",
+    "where": "ol.wb-m-steps > li.wb-m-step:nth-of-type(2) > div > h3 \"PAY INTO HOLD\"",
+    "msg": "\"PAY INTO HOLD\" names no product, part, place or section (4 headings like it; at most one brand line per page) (and 3 more like it: \"OPEN THE CARTON, GIVE A \", \"GET PAID FROM THE HOLD\", \"TRY TO ROB IT\")",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "copy-headings"
+    ],
+    "wheres": [
+     "ol.wb-m-steps > li.wb-m-step:nth-of-type(2) > div > h3 \"PAY INTO HOLD\""
+    ]
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#main > section.wb-m-hero / section#problem",
+    "msg": "221px between these sections, +139% against the median 93px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-gaps"
+    ],
+    "wheres": [
+     "main#main > section.wb-m-hero / section#problem"
+    ]
+   },
+   {
+    "check": "moment-none",
+    "where": "(the page)",
+    "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+    "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "moment-none"
+    ],
+    "wheres": [
+     "(the page)"
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "footer.wk-sandbox-footer.wb-footer \"Sandbox demo: no real money moves. About\"",
+    "msg": "the section is 69px tall (0.1 screens), 831px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "footer.wk-sandbox-footer.wb-footer \"Sandbox demo: no real money moves. About\""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "footer#built \"WaybillSafe Sign in Judges: try the sand\"",
+    "msg": "the section is 124px tall (0.1 screens), 776px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "footer#built \"WaybillSafe Sign in Judges: try the sand\""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "section#start \"Try a deal in the sandbox No real money \"",
+    "msg": "the section is 409px tall (0.5 screens), 491px short of one screen (900px): every section after the hero is one screen or two, 2px either way (and 3 more like it: \"Why chat deals go wrong \", \"Try to rob it Five attac\", \"How a deal works 1 Share\") (SR-2)",
+    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height",
+     "screen-short",
+     "screen-height"
+    ],
+    "wheres": [
+     "section#start \"Try a deal in the sandbox No real money \"",
+     "#start section.wb-m-cta \"Try a deal in the sandbox No rea\""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "section#how \"How a deal works 1 Share the deal link T\"",
+    "msg": "the section starts at 1335px, 435px below the screen grid (1 x 900px): sections start on whole screens (SR-2)",
+    "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height",
+     "screen-short",
+     "screen-height"
+    ],
+    "wheres": [
+     "section#how \"How a deal works 1 Share the deal link T\"",
+     "#how section.wb-m-section.wb-m-section--tint \"How a deal works 1 Share the dea\""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "section#rob \"Try to rob it Five attacks run against a\"",
+    "msg": "the screen at scroll 1988px (the top of section 4) shows 396px of section 4 and the content of 2 sections, over 24px each beside section 5: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+    "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section",
+     "neighbour"
+    ],
+    "wheres": [
+     "section#rob \"Try to rob it Five attacks run against a\"",
+     "#rob section.wb-m-board \"Try to rob it Five attacks run a\""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "section#problem \"Why chat deals go wrong Pay before it sh\"",
+    "msg": "the screen at scroll 900px (stride 1) shows 374px of section 2 and the content of 2 sections, over 24px each beside section 3: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+    "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section",
+     "neighbour"
+    ],
+    "wheres": [
+     "section#problem \"Why chat deals go wrong Pay before it sh\"",
+     "#problem section.wb-m-section \"Why chat deals go wrong Pay befo\""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "h2#cta-title \"Try a deal in the sandbox\"",
+    "msg": "the screen at scroll 1800px (stride 2) shows 255px of section 5 and the heading of section 5 whole and the content of 3 sections, over 24px each beside section 4: a screen shows one section (another may peek 8px, 24px WARN) (and 1 more like it: scroll 1335px) (SR-4)",
+    "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section"
+    ],
+    "wheres": [
+     "h2#cta-title \"Try a deal in the sandbox\""
+    ]
+   },
+   {
+    "check": "one-heading",
+    "where": "h2#how-title \"How a deal works\"",
+    "msg": "headings of two sections show whole on one screen at 17 of 43 scroll positions (39.5%; at scroll 550, 600, 650, 700px), here with \"Why chat deals go wrong\": at most 3% on a desktop (SR-5)",
+    "fix": "make the sections one screen tall so their headings sit a screen apart and two never share one",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-heading"
+    ],
+    "wheres": [
+     "h2#how-title \"How a deal works\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "a.wb-m-skip \"Skip to the page\"",
+    "msg": "a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+    "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "a.wb-m-skip \"Skip to the page\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "footer.wk-sandbox-footer.wb-footer \"Sandbox demo: no real money moves. About\"",
+    "msg": "a <footer> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+    "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "footer.wk-sandbox-footer.wb-footer \"Sandbox demo: no real money moves. About\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "main#main > section.wb-m-hero > div.wrap.wb-m-wrap \"Pay only when the parcel is in your hand\"",
+    "msg": "the hero's .wrap holds 2 children, 0 of them .hero-text: one .hero-text and at most one strip (and 2 more like it: \"WaybillSafe Sign in Judg\", \"Sandbox demo: no real mo\") (SR-6)",
+    "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "main#main > section.wb-m-hero > div.wrap.wb-m-wrap \"Pay only when the parcel is in your hand\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "footer.wk-sandbox-footer.wb-footer > p \"Sandbox demo: no real money moves. About\"",
+    "msg": "\"Sandbox demo: no real money move\" runs 16-229px, outside the container lines of section 7 at 88-1352px: full width is for background layers and grounds only (SR-6)",
+    "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "footer.wk-sandbox-footer.wb-footer > p \"Sandbox demo: no real money moves. About\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "footer#built > div.wrap.wb-m-wrap > p.wb-bar__brand > span:nth-of-type(2) \"WaybillSafe\"",
+    "msg": "5 text blocks start on a left line at x 132, 44px from the container's left: text starts on the container's left, or on one split line (x 625, 732, 839) (also \"The chat vendor sends the exact \", \"The buyer pays ₦155,000. The cha\", \"The buyer opens the parcel at th\") (SR-6)",
+    "fix": "start the text on the container's left, or on the one split line every split shares",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "footer#built > div.wrap.wb-m-wrap > p.wb-bar__brand > span:nth-of-type(2) \"WaybillSafe\""
+    ]
+   },
+   {
+    "check": "screen-short",
+    "where": "#problem section.wb-m-section \"Why chat deals go wrong Pay befo\"",
+    "msg": "435px tall; one screen under the nav is 900px",
+    "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "screen-short",
+     "screen-height"
+    ],
+    "wheres": [
+     "#problem section.wb-m-section \"Why chat deals go wrong Pay befo\""
+    ]
+   },
+   {
+    "check": "neighbour",
+    "where": "#how section.wb-m-section.wb-m-section--tint \"How a deal works 1 Share the dea\"",
+    "msg": "framed, 72px of #rob section.wb-m-board \"Try to rob it Five attacks run a\" shows",
+    "fix": "keep the next section's heading and picture out of this screen",
+    "widths": [
+     1440
+    ],
+    "from": "layout",
+    "ids": [
+     "neighbour"
+    ],
+    "wheres": [
+     "#how section.wb-m-section.wb-m-section--tint \"How a deal works 1 Share the dea\""
+    ]
+   },
+   {
+    "check": "screen-short",
+    "where": "#rob section.wb-m-board \"Try to rob it Five attacks run a\"",
+    "msg": "457px tall; one screen under the nav is 900px",
+    "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "screen-short",
+     "screen-height"
+    ],
+    "wheres": [
+     "#rob section.wb-m-board \"Try to rob it Five attacks run a\""
+    ]
+   },
+   {
+    "check": "neighbour",
+    "where": "#start section.wb-m-cta \"Try a deal in the sandbox No rea\"",
+    "msg": "framed, 124px of the footer shows",
+    "fix": "keep the next section's heading and picture out of this screen",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "neighbour"
+    ],
+    "wheres": [
+     "#start section.wb-m-cta \"Try a deal in the sandbox No rea\""
+    ]
+   },
+   {
+    "check": "hero-fold",
+    "where": "section.wb-m-hero section.wb-m-hero \"Pay only when the parcel is in y\"",
+    "msg": "ends at y 1048, past the fold (844): 1.24 screens tall",
+    "fix": "the hero fills the first screen alone, its button inside it",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "hero-fold"
+    ],
+    "wheres": [
+     "section.wb-m-hero section.wb-m-hero \"Pay only when the parcel is in y\""
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "flush",
+    "where": "footer#built > div.wrap.wb-m-wrap > p.wb-bar__brand > span.wb-bar__logo",
+    "msg": "its first line sits 30px under the top edge of footer#built, where the ground changes",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "flush",
+    "where": "footer#built > div.wrap.wb-m-wrap > p:nth-of-type(2) \"Built on the open-source Warden + Kobo p\"",
+    "msg": "its last line sits 26px above the lower edge of footer#built, where the ground changes to the footer",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "flush",
+    "where": "footer.wk-sandbox-footer.wb-footer > p > a \"About this demo\"",
+    "msg": "its first line sits 27px under the top edge of footer.wk-sandbox-footer.wb-footer, where the ground changes",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav",
+    "where": "header.nav.wb-m-bar > div.wrap.wb-m-wrap > a.wb-bar__brand \"WAYBILLSAFE\"",
+    "msg": "the nav is lopsided: its first item starts 6px inside the content's edge (88px), while its last ends on the other edge",
+    "fix": "start the nav's first item and end its last on the content's two edges",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-headline",
+    "where": "h1#landing-title \"PAY ONLY WHEN THE PARCEL IS IN YOUR HAND\"",
+    "msg": "the h1 has 9 words (2 to 8 read at a glance)",
+    "fix": "put the category noun in the h1 (and who it is for, or where), in 2 to 8 words",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-buttons",
+    "where": "div.wrap.wb-m-wrap > div.wb-m-hero__copy.wb-m-enter > div.wb-m-actions > a.wb-button.wb-button--secondary \"Judges: try the sandbox\"",
+    "msg": "\"Judges: try the sandbox\" does not start with a verb (book, buy, try, start, get, see...)",
+    "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#rob / section#start",
+    "msg": "116px between these sections, +25% against the median 93px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "footer#built / footer.wk-sandbox-footer.wb-footer",
+    "msg": "53px between these sections, -43% against the median 93px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#start / footer#built",
+    "msg": "uneven space at the edge of a band: 61px outside its edge, 30px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "orphan",
+    "where": "section#problem > div.wrap.wb-m-wrap > ul.wb-m-three > li.wb-m-card:nth-of-type(2) \"OPEN A WRONG BOX If the carton is empty \"",
+    "msg": "its last line holds only \"ask.\" (and 1 more like it: \"If the carton is empty o\")",
+    "fix": "rebalance the text (text-wrap: pretty, or a shorter line) so the last line holds more than one short word",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "section#how \"HOW A DEAL WORKS\"",
+    "msg": "1 section over 90 words a screen outside the UI mocks (\"HOW A DEAL WORKS\" 100); 60 words a screen across the page (298 words in 5 screens): a tech page says it in about 80 or fewer",
+    "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "one-screen",
+    "where": "section#problem \"WHY CHAT DEALS GO WRONG\"",
+    "msg": "3 sections are shorter than the screen, so the next one's heading or picture shows with them: \"WHY CHAT DEALS GO WRONG\" is 435px of the 839px under the nav, and \"HOW A DEAL WORKS\" shows below it (\"HOW A DEAL WORKS\", \"TRY TO ROB IT\")",
+    "fix": "give each section the screen (min-height: 100svh less the nav, its content centred), or join two short ones into one",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "share-meta",
+    "where": "head",
+    "msg": "the head lacks og:image, an icon, theme-color: a shared link shows no picture or title of its own",
+    "fix": "copy the head block of starter.html: og tags, twitter:card, the icon and theme-color (references/system.md, Head)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-air",
+    "where": "section#how / section#rob",
+    "msg": "94px of air between the content of these two sections: 128-480px (64-600px WARN) (every gap out of the band at 1440px, top to bottom: 119px after \"Why chat deals go wr\", 94px after \"How a deal works 1 S\", 116px after \"Try to rob it Five a\") (SR-3)",
+    "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-air",
+    "where": "section#rob / section#start",
+    "msg": "116px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)",
+    "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-air",
+    "where": "section#problem / section#how",
+    "msg": "119px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)",
+    "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-footer-signoff",
+    "msg": "a sign-off line in the footer",
+    "fix": "the footer holds facts: the brand, the year, Privacy, Terms, the credits line (references/copy-tells.md)",
+    "widths": [],
+    "from": "copy",
+    "where": "copy x1: \"Built on the open-sou...\"",
+    "exact": false
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 90,
+   "layout": 13
+  }
+ },
+ "open": [
+  {
+   "check": "no-visual",
+   "where": "section#problem \"WHY CHAT DEALS GO WRONG\"",
+   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "section#problem \"WHY CHAT DEALS GO WRONG\""
+   ]
+  },
+  {
+   "check": "text-only",
+   "where": "section#start \"TRY A DEAL IN THE SANDBOX\"",
+   "msg": "the closing section is only text: no picture, icon, mock or effect in it",
+   "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-only"
+   ],
+   "wheres": [
+    "section#start \"TRY A DEAL IN THE SANDBOX\""
+   ]
+  },
+  {
+   "check": "button-styles",
+   "where": "(one screen)",
+   "msg": "3 button styles on one screen: soft, fill #ffc20e, outline #15171a (\"Sign up\"); soft, fill #ffffff, outline #d3d7db (\"Judges: try the sandbox\"); slanted (rotated -7°), fill #ffffff, outline #0a6b3a (\"IN HOLD\", in a mock); the odd one out: \"IN HOLD\"",
+   "fix": "one primary and one secondary button: one shape, one height per size, one label size",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "button-styles"
+   ],
+   "wheres": [
+    "(one screen)"
+   ]
+  },
+  {
+   "check": "button-shape",
+   "where": "div.wb-phone__screen > div.wb-ticket.wb-m-ticket > div.wb-ticket__body > span.wb-stamp.wb-stamp--ok \"IN HOLD\"",
+   "msg": "rotated -7° button",
+   "fix": "square the button up: no skew, rotation or clip-path",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "button-shape"
+   ],
+   "wheres": [
+    "div.wb-phone__screen > div.wb-ticket.wb-m-ticket > div.wb-ticket__body > span.wb-stamp.wb-stamp--ok \"IN HOLD\""
+   ]
+  },
+  {
+   "check": "copy-headings",
+   "where": "ol.wb-m-steps > li.wb-m-step:nth-of-type(2) > div > h3 \"PAY INTO HOLD\"",
+   "msg": "\"PAY INTO HOLD\" names no product, part, place or section (4 headings like it; at most one brand line per page) (and 3 more like it: \"OPEN THE CARTON, GIVE A \", \"GET PAID FROM THE HOLD\", \"TRY TO ROB IT\")",
+   "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "copy-headings"
+   ],
+   "wheres": [
+    "ol.wb-m-steps > li.wb-m-step:nth-of-type(2) > div > h3 \"PAY INTO HOLD\""
+   ]
+  },
+  {
+   "check": "section-gaps",
+   "where": "main#main > section.wb-m-hero / section#problem",
+   "msg": "221px between these sections, +139% against the median 93px",
+   "fix": "use one gap between sections (all within 25% of each other)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-gaps"
+   ],
+   "wheres": [
+    "main#main > section.wb-m-hero / section#problem"
+   ]
+  },
+  {
+   "check": "moment-none",
+   "where": "(the page)",
+   "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+   "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "moment-none"
+   ],
+   "wheres": [
+    "(the page)"
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "section#start \"Try a deal in the sandbox No real money \"",
+   "msg": "the section is 409px tall (0.5 screens), 491px short of one screen (900px): every section after the hero is one screen or two, 2px either way (and 3 more like it: \"Why chat deals go wrong \", \"Try to rob it Five attac\", \"How a deal works 1 Share\") (SR-2)",
+   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height",
+    "screen-short",
+    "screen-height"
+   ],
+   "wheres": [
+    "section#start \"Try a deal in the sandbox No real money \"",
+    "#start section.wb-m-cta \"Try a deal in the sandbox No rea\""
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "section#how \"How a deal works 1 Share the deal link T\"",
+   "msg": "the section starts at 1335px, 435px below the screen grid (1 x 900px): sections start on whole screens (SR-2)",
+   "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height",
+    "screen-short",
+    "screen-height"
+   ],
+   "wheres": [
+    "section#how \"How a deal works 1 Share the deal link T\"",
+    "#how section.wb-m-section.wb-m-section--tint \"How a deal works 1 Share the dea\""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "section#rob \"Try to rob it Five attacks run against a\"",
+   "msg": "the screen at scroll 1988px (the top of section 4) shows 396px of section 4 and the content of 2 sections, over 24px each beside section 5: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+   "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section",
+    "neighbour"
+   ],
+   "wheres": [
+    "section#rob \"Try to rob it Five attacks run against a\"",
+    "#rob section.wb-m-board \"Try to rob it Five attacks run a\""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "section#problem \"Why chat deals go wrong Pay before it sh\"",
+   "msg": "the screen at scroll 900px (stride 1) shows 374px of section 2 and the content of 2 sections, over 24px each beside section 3: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+   "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section",
+    "neighbour"
+   ],
+   "wheres": [
+    "section#problem \"Why chat deals go wrong Pay before it sh\"",
+    "#problem section.wb-m-section \"Why chat deals go wrong Pay befo\""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "h2#cta-title \"Try a deal in the sandbox\"",
+   "msg": "the screen at scroll 1800px (stride 2) shows 255px of section 5 and the heading of section 5 whole and the content of 3 sections, over 24px each beside section 4: a screen shows one section (another may peek 8px, 24px WARN) (and 1 more like it: scroll 1335px) (SR-4)",
+   "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section"
+   ],
+   "wheres": [
+    "h2#cta-title \"Try a deal in the sandbox\""
+   ]
+  },
+  {
+   "check": "one-heading",
+   "where": "h2#how-title \"How a deal works\"",
+   "msg": "headings of two sections show whole on one screen at 17 of 43 scroll positions (39.5%; at scroll 550, 600, 650, 700px), here with \"Why chat deals go wrong\": at most 3% on a desktop (SR-5)",
+   "fix": "make the sections one screen tall so their headings sit a screen apart and two never share one",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-heading"
+   ],
+   "wheres": [
+    "h2#how-title \"How a deal works\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "footer.wk-sandbox-footer.wb-footer \"Sandbox demo: no real money moves. About\"",
+   "msg": "a <footer> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+   "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "footer.wk-sandbox-footer.wb-footer \"Sandbox demo: no real money moves. About\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "footer#built > div.wrap.wb-m-wrap > p.wb-bar__brand > span:nth-of-type(2) \"WaybillSafe\"",
+   "msg": "5 text blocks start on a left line at x 132, 44px from the container's left: text starts on the container's left, or on one split line (x 625, 732, 839) (also \"The chat vendor sends the exact \", \"The buyer pays ₦155,000. The cha\", \"The buyer opens the parcel at th\") (SR-6)",
+   "fix": "start the text on the container's left, or on the one split line every split shares",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "footer#built > div.wrap.wb-m-wrap > p.wb-bar__brand > span:nth-of-type(2) \"WaybillSafe\""
+   ]
+  },
+  {
+   "check": "screen-short",
+   "where": "#problem section.wb-m-section \"Why chat deals go wrong Pay befo\"",
+   "msg": "435px tall; one screen under the nav is 900px",
+   "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "screen-short",
+    "screen-height"
+   ],
+   "wheres": [
+    "#problem section.wb-m-section \"Why chat deals go wrong Pay befo\""
+   ]
+  },
+  {
+   "check": "neighbour",
+   "where": "#how section.wb-m-section.wb-m-section--tint \"How a deal works 1 Share the dea\"",
+   "msg": "framed, 72px of #rob section.wb-m-board \"Try to rob it Five attacks run a\" shows",
+   "fix": "keep the next section's heading and picture out of this screen",
+   "widths": [
+    1440
+   ],
+   "from": "layout",
+   "ids": [
+    "neighbour"
+   ],
+   "wheres": [
+    "#how section.wb-m-section.wb-m-section--tint \"How a deal works 1 Share the dea\""
+   ]
+  },
+  {
+   "check": "screen-short",
+   "where": "#rob section.wb-m-board \"Try to rob it Five attacks run a\"",
+   "msg": "457px tall; one screen under the nav is 900px",
+   "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "screen-short",
+    "screen-height"
+   ],
+   "wheres": [
+    "#rob section.wb-m-board \"Try to rob it Five attacks run a\""
+   ]
+  },
+  {
+   "check": "neighbour",
+   "where": "#start section.wb-m-cta \"Try a deal in the sandbox No rea\"",
+   "msg": "framed, 124px of the footer shows",
+   "fix": "keep the next section's heading and picture out of this screen",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "neighbour"
+   ],
+   "wheres": [
+    "#start section.wb-m-cta \"Try a deal in the sandbox No rea\""
+   ]
+  },
+  {
+   "check": "hero-fold",
+   "where": "section.wb-m-hero section.wb-m-hero \"Pay only when the parcel is in y\"",
+   "msg": "ends at y 1048, past the fold (844): 1.24 screens tall",
+   "fix": "the hero fills the first screen alone, its button inside it",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "hero-fold"
+   ],
+   "wheres": [
+    "section.wb-m-hero section.wb-m-hero \"Pay only when the parcel is in y\""
+   ]
+  }
+ ],
+ "waived": [
+  {
+   "check": "section-height",
+   "where": "footer.wk-sandbox-footer.wb-footer \"Sandbox demo: no real money moves. About\"",
+   "msg": "the section is 69px tall (0.1 screens), 831px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "footer.wk-sandbox-footer.wb-footer \"Sandbox demo: no real money moves. About\""
+   ],
+   "reason": "A one-line footer component from the package; it is a footer, not a section, and cannot be a screen tall."
+  },
+  {
+   "check": "section-height",
+   "where": "footer#built \"WaybillSafe Sign in Judges: try the sand\"",
+   "msg": "the section is 124px tall (0.1 screens), 776px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "footer#built \"WaybillSafe Sign in Judges: try the sand\""
+   ],
+   "reason": "A slim site footer with three links and one line; it is a footer, not a section, and is not meant to fill a screen."
+  },
+  {
+   "check": "container-edges",
+   "where": "a.wb-m-skip \"Skip to the page\"",
+   "msg": "a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+   "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "a.wb-m-skip \"Skip to the page\""
+   ],
+   "reason": "The skip link is a standard accessibility control that must sit first in the page, before header.nav; the kit's page skeleton has no slot for it."
+  },
+  {
+   "check": "container-edges",
+   "where": "main#main > section.wb-m-hero > div.wrap.wb-m-wrap \"Pay only when the parcel is in your hand\"",
+   "msg": "the hero's .wrap holds 2 children, 0 of them .hero-text: one .hero-text and at most one strip (and 2 more like it: \"WaybillSafe Sign in Judg\", \"Sandbox demo: no real mo\") (SR-6)",
+   "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "main#main > section.wb-m-hero > div.wrap.wb-m-wrap \"Pay only when the parcel is in your hand\""
+   ],
+   "reason": "The kit's .hero-text and strip hero skeleton is the kit's own class convention; this hero is one copy block and one product phone on the page's 12-column grid."
+  },
+  {
+   "check": "container-edges",
+   "where": "footer.wk-sandbox-footer.wb-footer > p \"Sandbox demo: no real money moves. About\"",
+   "msg": "\"Sandbox demo: no real money move\" runs 16-229px, outside the container lines of section 7 at 88-1352px: full width is for background layers and grounds only (SR-6)",
+   "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "footer.wk-sandbox-footer.wb-footer > p \"Sandbox demo: no real money moves. About\""
+   ],
+   "reason": "The sandbox line is the package's x-wk::sandbox-footer component, which the repo rules require on every page; it is a full-width footer ground, not an app container block."
+  }
+ ],
+ "warnCount": 17,
+ "at": "2026-11-20T02:27:19.697Z"
+}

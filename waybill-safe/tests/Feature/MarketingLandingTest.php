@@ -20,138 +20,107 @@ $section = function (string $html, string $id): string {
     return $end === false ? $rest : substr($rest, 0, $end);
 };
 
-it('says in one sentence what it does and who it protects, with Sign up, Sign in and the quiet judges link', function () use ($page) {
+it('says in one sentence what it does and who it protects, with Sign up and the judges button', function () use ($page) {
     $html = $page();
 
     expect(substr_count($html, '<h1'))->toBe(1)
         ->and($html)->toContain('Pay only when the parcel is in your hands')
-        ->and($html)->toContain('holds the buyer&#039;s money until the carton is opened at the destination motor park')
+        ->and($html)->toContain('holds the buyer&#039;s ₦155,000 until the carton is opened at the destination motor park')
         ->and($html)->toContain('href="'.route('warden-kobo.member.signup').'"')
         ->and($html)->toContain('href="'.route('warden-kobo.member.signin').'"')
         ->and($html)->toContain('Judges: try the sandbox')
         ->and($html)->toContain('href="'.route('warden-kobo.judge.signup').'"')
-        ->and($html)->toContain('No real money moves');
+        ->and($html)->toContain('no real money moves');
 });
 
-it('has Sign up as the one primary action and Sign in as the secondary one in the hero', function () use ($page) {
+it('has Sign up as the one primary action and the judges button as the other in the hero', function () use ($page) {
     $html = $page();
+    $hero = substr($html, 0, (int) strpos($html, 'id="problem"'));
 
-    expect($html)->toMatch('/<a class="wb-button" data-warm href="[^"]*sign-up[^"]*">\s*Sign up\s*<\/a>/')
-        ->and($html)->toMatch('/<a class="wb-button wb-button--secondary" href="[^"]*sign-in[^"]*">\s*Sign in\s*<\/a>/');
+    expect($hero)->toMatch('/<a class="wb-button" data-warm href="[^"]*sign-up[^"]*">\s*Sign up\s*<\/a>/')
+        ->and($hero)->toMatch('/<a class="wb-button wb-button--secondary" data-warm href="[^"]*">\s*Judges: try the sandbox\s*<\/a>/')
+        ->and(substr_count($hero, 'class="wb-button'))->toBe(3); // Sign up, Judges, and the phone's drawn Pay button
 });
 
-it('has every section, in the order of the page, each with its own heading', function () use ($page) {
+it('has five sections, in the order of the page, each with its own heading', function () use ($page) {
     $html = $page();
-    $ids = ['landing-title', 'rule', 'how', 'problem', 'roles', 'fees', 'risks', 'honesty', 'faq', 'start'];
+    $ids = ['landing-title', 'problem', 'how', 'rob', 'start'];
     $at = array_map(fn (string $id): int|false => strpos($html, 'id="'.$id.'"'), $ids);
 
     expect(in_array(false, $at, true))->toBeFalse()
-        ->and($at)->toBe(collect($at)->sort()->values()->all());
-    foreach (['problem', 'rule', 'how', 'roles', 'risks', 'fees', 'honesty', 'faq'] as $id) {
+        ->and($at)->toBe(collect($at)->sort()->values()->all())
+        ->and(substr_count($html, '<section'))->toBe(5);
+    foreach (['problem', 'how', 'rob'] as $id) {
         expect($html)->toContain('aria-labelledby="'.$id.'-title"')->and($html)->toContain('id="'.$id.'-title"');
     }
 });
 
-it('shows the product in the hero: the buyer\'s waybill and the driver\'s keypad as HTML, not images', function () use ($page, $text) {
+it('shows the product in the hero: one phone with the buyer\'s waybill in hold, as HTML, not an image', function () use ($page, $text) {
     $html = $page();
-    $hero = substr($html, 0, (int) strpos($html, 'id="rule"'));
+    $hero = substr($html, 0, (int) strpos($html, 'id="problem"'));
 
-    expect($hero)->toContain('wb-phone--buyer')->and($hero)->toContain('wb-phone--driver')
-        ->and($hero)->toContain('wb-ticket wb-m-ticket')->and($hero)->toContain('wb-m-keypad')
-        ->and($text($hero))->toContain('Pay ₦155,000 into hold')->and($text($hero))->toContain('You are paid ₦5,000 whichever code they give')
+    expect(substr_count($hero, 'class="wb-phone"'))->toBe(1)
+        ->and($hero)->toContain('wb-ticket wb-m-ticket')
+        ->and($text($hero))->toContain('Pay ₦155,000 into hold')->and($text($hero))->toContain('In hold')
         ->and($html)->not->toContain('<img');
 });
 
-it('states the problem as the questions a buyer asks, without invented quotes or testimonials', function () use ($page, $text, $section) {
-    $words = $text($section($page(), 'problem'));
+it('states the problem as three short cards, without invented quotes or testimonials', function () use ($page, $text, $section) {
+    $problem = $section($page(), 'problem');
+    $words = $text($problem);
 
-    expect($words)->toContain('Paying a stranger in a chat is a leap of faith')
-        ->and($words)->toContain('If I pay first, will the parcel ever come?')
-        ->and($words)->toContain('all ₦155,000 goes back to the buyer')
-        ->and($words)->toContain('What if the box is empty or wrong?')
+    expect(substr_count($problem, 'class="wb-m-card"'))->toBe(3)
+        ->and($words)->toContain('Pay before it ships')->and($words)->toContain('Open a wrong box')->and($words)->toContain('Send a parcel back')
         ->and(strtolower($words))->not->toContain('testimonial');
 });
 
-it('leads with the park rule: the driver is paid either way and a rejected parcel goes back before any refund', function () use ($page, $text, $section) {
-    $html = $page();
-    $words = $text($section($html, 'rule'));
-
-    expect(strpos($html, 'id="rule"'))->toBeLessThan(strpos($html, 'id="how"'))
-        ->and($words)->toContain('The driver is paid either way')
-        ->and($words)->toContain('paid whichever code')
-        ->and($words)->toContain('wants the buyer to open the carton')
-        ->and($words)->toContain('A rejected parcel goes back before any refund')
-        ->and($words)->toContain('only after the origin motor park logs it as returned')
-        ->and($words)->toContain('₦145,000')
-        ->and($words)->toContain('nobody ends up with both the parcel and the money');
-});
-
-it('draws how a deal works in four steps with the ticket link, hold, code slips and the payout', function () use ($page, $text, $section) {
-    $html = $page();
-    $how = $section($html, 'how');
+it('draws how a deal works in four steps and the release split', function () use ($page, $text, $section) {
+    $how = $section($page(), 'how');
     $words = $text($how);
 
-    foreach (['Share the deal link', 'Pay into hold', 'Open the carton, then give a code', 'Everyone is paid from the hold'] as $title) {
+    foreach (['Share the deal link', 'Pay into hold', 'Open the carton, give a code', 'Get paid from the hold'] as $title) {
         expect($words)->toContain($title);
     }
     expect(substr_count($how, 'class="wb-m-step"'))->toBe(4)
-        ->and($how)->toContain('wb-m-slip--release')->toContain('wb-m-slip--reject')
-        ->and($words)->toContain('₦155,000')->and($words)->toContain('₦147,750')->and($words)->toContain('₦2,250')
-        ->and($words)->toContain('48 hours')->and($words)->toContain('24 hours');
+        ->and($words)->toContain('₦155,000')->and($words)->toContain('₦147,750')->and($words)->toContain('₦2,250')->and($words)->toContain('24 hours');
 });
 
-it('shows what each person sees, with the role labels from config/roles.php', function () use ($page, $text, $section) {
-    $words = $text($section($page(), 'roles'));
+it('invites a heist: the five attacks in short, an optional live total with a static fallback, and the sandbox button', function () use ($page, $text, $section) {
+    $html = $page();
+    $rob = $section($html, 'rob');
 
+    expect(substr_count($rob, '<li>'))->toBe(5)
+        ->and($text($rob))->toContain('Replay a payment')->toContain('Swap the payout account')->toContain('Send a hostile AI agent')
+        ->and($rob)->toContain('data-heist-total')->and($text($rob))->toContain('Every try is counted here.')
+        ->and($rob)->toContain('href="'.route('warden-kobo.judge.signup').'"')
+        ->and($html)->toContain('<script src="/js/heist-total.js" defer></script>')
+        ->and(public_path('js/heist-total.js'))->toBeFile()
+        ->and(file_get_contents(public_path('js/heist-total.js')))->toBe(file_get_contents(base_path('../packages/warden-kobo/resources/js/heist-total.js')));
+});
+
+it('keeps the honesty line on the landing and links to the full details on About', function () use ($page, $text, $section) {
+    $start = $section($page(), 'start');
+    $words = $text($start);
+
+    expect($words)->toContain('no live Paystack')->toContain('licensed escrow or trustee partner')->toContain('not a deposit holder')
+        ->and($words)->toContain('Disputes are decided by a person')->toContain('No real SMS is sent')
+        ->and($start)->toContain('href="'.url('/about').'"')->and($words)->toContain('Full details')
+        ->and($start)->toContain('href="'.route('warden-kobo.member.signup').'"');
+});
+
+it('keeps the full details on About: numbers, roles, attacks, limits and the eight questions', function () use ($text) {
+    $html = (string) test()->get('/about')->assertOk()->getContent();
+    $words = $text($html);
+
+    foreach (['₦155,000', '₦147,750', '₦2,250', '₦145,000', '₦10,000', '1.5% of the item price', 'Five wrong codes lock entry for 15 minutes', 'The same payment notification arrives twice', 'A hostile AI agent', 'The payment stops', 'No live Paystack', 'licensed escrow or trustee partner', 'Disputes are decided by a person', 'no real SMS is sent'] as $needle) {
+        expect($words)->toContain($needle);
+    }
     foreach (['seller', 'buyer', 'carrier', 'origin', 'destination', 'resolver'] as $role) {
         expect($words)->toContain(RoleLabel::for($role));
     }
-    expect($words)->toContain('₦147,750')->and($words)->toContain('Pay ₦155,000 into hold')->and($words)->toContain('₦0.00 left to allocate');
-});
-
-it('lists what can go wrong as a table of attempt and result, including the Break It scenarios', function () use ($page, $text, $section) {
-    $risks = $section($page(), 'risks');
-    $words = $text($risks);
-
-    expect($risks)->toContain('<table')->toContain('<caption')->toContain('scope="col"')->toContain('scope="row"')
-        ->and(substr_count($risks, '<tr>'))->toBe(11);
-    foreach ([
-        'The same payment notification arrives twice', 'Two release requests arrive at the same moment', 'The price is changed after the buyer approved it',
-        'payout account is swapped after approval', 'A hostile AI agent', 'Five wrong codes lock entry for 15 minutes', 'The payment stops',
-    ] as $needle) {
-        expect($words)->toContain($needle);
-    }
-});
-
-it('puts fees in plain numbers that add up to the buyer\'s ₦155,000', function () use ($page, $text, $section) {
-    $words = $text($section($page(), 'fees'));
-
-    expect($words)->toContain('₦155,000')->toContain('₦147,750')->toContain('₦2,250')->toContain('₦145,000')->toContain('₦10,000')
-        ->and($words)->toContain('1.5% of the item price')
-        ->and(147_750 + 5_000 + 2_250)->toBe(155_000)
-        ->and(145_000 + 10_000)->toBe(155_000);
-});
-
-it('is honest: sandbox, no live Paystack, a licensed escrow partner in production, disputes by a person, with a link to About', function () use ($page, $text, $section) {
-    $honesty = $section($page(), 'honesty');
-    $words = $text($honesty);
-
-    expect($words)->toContain('No live Paystack')->toContain('licensed escrow or trustee partner')->toContain('not a deposit holder')
-        ->and($words)->toContain('Disputes are decided by a person')->toContain('no real SMS is sent')
-        ->and($honesty)->toContain('href="'.url('/about').'"');
-});
-
-it('has an FAQ of eight questions that open and close without script', function () use ($page, $section) {
-    $faq = $section($page(), 'faq');
-
-    expect(substr_count($faq, '<details'))->toBe(8)->and(substr_count($faq, '<summary'))->toBe(8)->and($faq)->not->toContain('<script');
-});
-
-it('closes with Sign up, Sign in and the judges link', function () use ($page, $section) {
-    $cta = $section($page(), 'start');
-
-    expect($cta)->toContain('href="'.route('warden-kobo.member.signup').'"')->toContain('href="'.route('warden-kobo.member.signin').'"')
-        ->toContain('href="'.route('warden-kobo.judge.signup').'"')->toContain('Judges: try the sandbox');
+    expect(substr_count($html, '<details'))->toBe(8)->and(substr_count($html, '<summary'))->toBe(8)
+        ->and($html)->toContain('<table')->toContain('scope="col"')->toContain('scope="row"')
+        ->and(147_750 + 5_000 + 2_250)->toBe(155_000)->and(145_000 + 10_000)->toBe(155_000);
 });
 
 it('names roles from config/roles.php and never names a chat app', function () use ($page, $text) {
@@ -164,15 +133,12 @@ it('names roles from config/roles.php and never names a chat app', function () u
         ->and(RoleLabel::inSentence('carrier'))->toBe('motor park driver');
 });
 
-it('has a full footer with product links, the demo links and an unlinked Built on Warden + Kobo note that names no other app', function () use ($page, $text) {
+it('has a short footer with the demo links and an unlinked built-on line that names no other app', function () use ($page, $text) {
     $html = $page();
-    $foot = substr($html, (int) strpos($html, 'class="wb-m-sitefoot"'));
-    $built = substr($html, (int) strpos($html, 'id="built"'));
-    $built = substr($built, 0, (int) strpos($built, '</div>'));
+    $foot = substr($html, (int) strpos($html, 'wb-m-sitefoot"'));
 
-    expect($text($foot))->toContain('Product')->toContain('About this demo')->toContain('Built on Warden + Kobo')
-        ->and($text($built))->toContain('open-source package')
-        ->and($built)->not->toContain('<a ')
+    expect($text($foot))->toContain('About this demo')->toContain('Built on the open-source Warden + Kobo package')
+        ->and(preg_match('/<p>Built on[^<]*<\/p>/', $foot))->toBe(1)
         ->and($html)->not->toMatch('/InputRun/i')
         ->and(substr_count($html, 'wk-sandbox-footer'))->toBe(1)->and($html)->toContain('href="'.url('/about').'"');
 });

@@ -48,7 +48,7 @@
     "scripts": {
         "pre-autoload-dump": "Aws\\Script\\Composer\\Composer::removeUnusedServices",
         "css": [
-            "@php -r \"@mkdir('public/css'); copy('resources/css/theme.css', 'public/css/theme.css'); copy('resources/css/app.css', 'public/css/app.css'); @mkdir('public/js'); copy('../packages/warden-kobo/resources/js/warm.js', 'public/js/warm.js');\""
+            "@php -r \"@mkdir('public/css'); copy('resources/css/theme.css', 'public/css/theme.css'); copy('resources/css/app.css', 'public/css/app.css'); @mkdir('public/js'); copy('../packages/warden-kobo/resources/js/warm.js', 'public/js/warm.js'); copy('../packages/warden-kobo/resources/js/heist-total.js', 'public/js/heist-total.js');\""
         ],
         "setup": [
             "composer install",

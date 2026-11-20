@@ -48,3 +48,6 @@ review/
 
 # rehearsal screenshots: some showed throwaway tokens and codes; keep local only
 /docs/evidence/video-rehearsal/*.png
+
+# design-review scratch (taste skill)
+/.taste-skill/

@@ -15,13 +15,13 @@
         <p class="ir-money"><span>{{ __('landing.approve.delivery') }}</span><span class="wk-mono">₦5,000</span></p>
         <p class="ir-money ir-money--total"><span>{{ __('landing.approve.total') }}</span><span class="wk-mono">₦187,000</span></p>
         <div class="ir-meter" aria-hidden="true"><span class="ir-approve__meter-fill"></span></div>
-        <p class="ir-muted">{{ __('landing.approve.limit') }}</p>
+        @unless ($compact ?? false)<p class="ir-muted">{{ __('landing.approve.limit') }}</p>@endunless
         <p class="ir-muted">{{ __('landing.approve.prices', $p) }}</p>
     </div>
     <div class="ir-approve__act">
         <p class="ir-payee">{{ __('landing.approve.payee') }} · <b class="wk-mono">Sample Bank ••••4417</b></p>
         <p class="ir-m-fp"><span>{{ __('landing.approve.fingerprint') }}</span> <span class="wk-mono">3f9a 71c0 … 0b2e c21e</span></p>
         <p class="ir-approve__button">{{ __('landing.approve.button') }}</p>
-        <p class="ir-muted">{{ __('landing.approve.only', $p) }}</p>
+        @unless ($compact ?? false)<p class="ir-muted">{{ __('landing.approve.only', $p) }}</p>@endunless
     </div>
 </div>

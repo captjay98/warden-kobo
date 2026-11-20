@@ -34,34 +34,44 @@ test('the actions are reachable by keyboard, skip link first', async ({ page }) 
     await expect(page).toHaveURL(/sign-up/);
 });
 
-const SECTIONS = ['order', 'distance', 'flow', 'drafts-only', 'own-ai', 'people', 'break-it', 'numbers', 'honest', 'questions', 'begin', 'package'];
+const SECTIONS = ['order', 'distance', 'flow', 'heist', 'begin'];
 
-test('the page has all twelve sections in order; no other app is named or linked', async ({ page }) => {
+test('the page has five sections in order; no other app is named or linked; the details sit on About', async ({ page }) => {
     await page.goto('/');
     const tops = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)!.getBoundingClientRect().top + window.scrollY), SECTIONS);
     for (let i = 1; i < tops.length; i++) expect(tops[i], `${SECTIONS[i]} follows ${SECTIONS[i - 1]}`).toBeGreaterThan(tops[i - 1]);
-    await expect(page.locator('#package').getByRole('link')).toHaveCount(0);
+    await expect(page.locator('main section')).toHaveCount(5);
     await expect(page.locator('a', { hasText: 'WaybillSafe' })).toHaveCount(0);
-    // The hero is the product: at 1440 the headline, the conversation and the approval card are all in the first screen.
+    // The hero is the product: at 1440 the headline, the chat and the approval card are all in the first screen.
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(page.locator('#order .ir-thread')).toBeVisible();
     await expect(page.locator('#order .ir-approve')).toContainText('Approve this exact order');
     const box = await page.locator('#order .ir-approve').boundingBox();
     expect(box!.y + box!.height, 'the approval card ends inside the first screen').toBeLessThan(900);
-    await expect(page.locator('.ir-m-card, article')).toHaveCount(0);
+    await page.getByRole('link', { name: 'Full details' }).click();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(page.locator('.ir-faq details')).toHaveCount(8);
 });
 
-test('the FAQ opens and closes from the keyboard, and the anchors in the top bar land on their sections', async ({ page }) => {
+test('the top bar anchors land on their sections', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    const first = page.locator('#questions summary').first();
-    await first.focus();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('#questions details').first()).toHaveAttribute('open', '');
-    await page.keyboard.press('Enter');
-    await expect(page.locator('#questions details').first()).not.toHaveAttribute('open', '');
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Your own AI' }).click();
-    await expect(page).toHaveURL(/#own-ai$/);
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Try to rob it' }).click();
+    await expect(page).toHaveURL(/#heist$/);
+});
+
+test('the live heist total replaces the fallback line after load, with no layout shift, and a failed call leaves the fallback', async ({ page }) => {
+    await page.route('**/wk/heist-total', (r) => r.fulfill({ json: { tried: 12, stolen_minor: 0 } }));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const total = page.locator('[data-heist-total]');
+    await expect(total).toHaveText('12 heists tried, ₦0 stolen');
+    const h1 = (await total.boundingBox())!.height;
+    await page.unroute('**/wk/heist-total');
+    await page.route('**/wk/heist-total', (r) => r.abort());
+    await page.reload();
+    await expect(total).toHaveText('Every try is counted here.');
+    expect((await total.boundingBox())!.height, 'same height with the fallback').toBe(h1);
 });
 
 test('with reduced motion the hero does not animate', async ({ page }) => {
@@ -85,25 +95,14 @@ test.describe('system dark', () => {
     });
 });
 
-// Width (owner feedback "too much padding left and right"): up to 1360px with 32px gutters from 1280px, 24px at 768px, 16px on phones.
-test('the content container is wide: 1360px at 1440, 32px gutters at 1280, 24px at 768, 16px at 390, and nothing scrolls sideways', async ({ page }) => {
+// Width: the content column is 1264px from 1392px up (no gutter, 88px margins at 1440), 32px gutters below that, 24px at 768, 16px on phones.
+test('the content container: 1264px at 1440, 32px gutters at 1280, 24px at 768, 16px at 390, and nothing scrolls sideways', async ({ page }) => {
     await page.goto('/');
-    for (const [w, content, gutter] of [[1920, 1360, 32], [1440, 1360, 32], [1280, 1216, 32], [768, 720, 24], [390, 358, 16]] as const) {
+    for (const [w, content, gutter] of [[1920, 1264, 0], [1440, 1264, 0], [1280, 1216, 32], [768, 720, 24], [390, 358, 16]] as const) {
         await page.setViewportSize({ width: w, height: 900 });
         const m = await page.locator('main .ir-m-wrap').first().evaluate((e) => ({ w: e.getBoundingClientRect().width, p: parseFloat(getComputedStyle(e).paddingLeft), o: document.documentElement.scrollWidth - innerWidth }));
         expect(m.p, `gutter at ${w}`).toBe(gutter);
         expect(Math.round(m.w - 2 * m.p), `content at ${w}`).toBe(content);
         expect(m.o, `overflow at ${w}`).toBeLessThanOrEqual(0);
     }
-});
-
-test('the hero left column carries the three facts under the buttons, and the tool calls use the real tool names', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
-    await expect(page.locator('#order .ir-why li')).toHaveCount(3);
-    const calls = await page.locator('#order .ir-step code').allTextContents();
-    expect(calls.map((c) => c.split('(')[0])).toEqual(['search_catalog', 'compare_offers', 'draft_order']);
-    const head = await page.locator('.ir-o__head').boundingBox();
-    const win = await page.locator('#order .ir-window').boundingBox();
-    expect(Math.abs((head!.y + head!.height) - (win!.y + win!.height)), 'hero columns end within 100px of each other').toBeLessThan(100);
 });

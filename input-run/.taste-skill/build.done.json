@@ -1,0 +1,11 @@
+{
+ "page": null,
+ "url": "http://127.0.0.1:8002",
+ "root": null,
+ "kind": "software",
+ "category": "AI-drafted farm-input orders the farmer approves",
+ "primary": "Sign up",
+ "rounds": 3,
+ "start": "2026-11-20T01:27:26.413Z",
+ "by": "gate.mjs --start"
+}

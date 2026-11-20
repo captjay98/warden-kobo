@@ -9,22 +9,25 @@
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/app.css">
     <script src="/js/warm.js" async></script>
+    <script src="/js/heist-total.js" defer></script>
+    <meta property="og:title" content="{{ $title ?? 'InputRun: buy feed with an AI that cannot pay' }}">
+    <meta property="og:description" content="{{ __('landing.meta_description') }}">
+    <meta name="twitter:card" content="summary">
+    <meta name="page-type" content="software">
+    <meta name="site-kind" content="software">
 </head>
 <body class="ir-site">
     @include('partials.icons')
     <a class="ir-m-skip" href="#main">{{ __('landing.skip') }}</a>
-    <header class="ir-m-bar" data-ir-topbar>
-        <div class="ir-m-wrap ir-m-bar__in">
+    <header class="nav ir-m-bar" data-ir-topbar>
+        <div class="wrap ir-m-wrap ir-m-bar__in">
             <a class="ir-bar__brand" href="/">
                 <span class="ir-bar__logo"><x-wk::icon name="truck" /></span>
                 <span>InputRun</span>
             </a>
             <nav class="ir-m-nav" aria-label="{{ __('landing.nav_label') }}">
                 <a class="ir-m-nav__anchor" href="#flow">{{ __('landing.nav_flow') }}</a>
-                <a class="ir-m-nav__anchor" href="#drafts-only">{{ __('landing.nav_rule') }}</a>
-                <a class="ir-m-nav__anchor" href="#own-ai">{{ __('landing.nav_ai') }}</a>
-                <a class="ir-m-nav__anchor" href="#people">{{ __('landing.nav_people') }}</a>
-                <a class="ir-m-nav__anchor" href="#questions">{{ __('landing.nav_faq') }}</a>
+                <a class="ir-m-nav__anchor" href="#heist">{{ __('landing.nav_rob') }}</a>
                 <a class="ir-m-nav__signin" href="{{ route('warden-kobo.member.signin') }}">{{ __('landing.sign_in') }}</a>
                 <a class="ir-m-nav__signup" data-warm href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a>
                 @include('partials.theme-toggle')
@@ -34,31 +37,19 @@
     <main id="main" tabindex="-1">
         @yield('content')
     </main>
-    <section class="ir-m-sitemap" aria-label="{{ __('landing.footer.label') }}">
-        <div class="ir-m-wrap ir-m-sitemap__in">
-            <div class="ir-m-sitemap__brand">
-                <a class="ir-bar__brand" href="/"><span class="ir-bar__logo"><x-wk::icon name="truck" /></span><span>InputRun</span></a>
-                <p class="ir-muted">{{ __('landing.kicker') }}</p>
-            </div>
-            <nav aria-label="{{ __('landing.footer.product') }}">
-                <h2 class="ir-label">{{ __('landing.footer.product') }}</h2>
+    <footer class="closing ir-v-foot" id="built">
+        <div class="wrap ir-m-wrap ir-v-foot__in">
+            <a class="ir-bar__brand" href="/"><span class="ir-bar__logo"><x-wk::icon name="truck" /></span><span>InputRun</span></a>
+            <nav aria-label="{{ __('landing.footer.label') }}">
                 <ul>
-                    <li><a data-warm href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a></li>
                     <li><a href="{{ route('warden-kobo.member.signin') }}">{{ __('landing.sign_in') }}</a></li>
                     <li><a data-warm href="{{ route('warden-kobo.judge.signup') }}">{{ __('landing.judges') }}</a></li>
+                    <li><a href="{{ url('/about') }}">{{ __('landing.footer.about') }}</a></li>
                 </ul>
             </nav>
-            <nav aria-label="{{ __('landing.footer.learn') }}">
-                <h2 class="ir-label">{{ __('landing.footer.learn') }}</h2>
-                <ul>
-                    <li><a href="#flow">{{ __('landing.footer.links.flow') }}</a></li>
-                    <li><a href="#own-ai">{{ __('landing.footer.links.ai') }}</a></li>
-                    <li><a href="#questions">{{ __('landing.footer.links.faq') }}</a></li>
-                    <li><a href="{{ url('/about') }}">{{ __('landing.footer.links.about') }}</a></li>
-                </ul>
-            </nav>
+            <p class="ir-muted">{{ __('landing.footer.built') }}</p>
         </div>
-    </section>
+    </footer>
     <x-wk::sandbox-footer class="ir-footer ir-m-footer">
         {{ config('inputrun.catalog_label') }}: prices and suppliers are made up.
     </x-wk::sandbox-footer>

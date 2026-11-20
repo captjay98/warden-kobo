@@ -828,67 +828,50 @@
         </div>
         <div class="footer">Sandbox: no real money moves.</div>
       </div></div>
-    <div id="M0"><p class="label">M0 · Marketing landing (replaces L1 at <code>/</code>; rebuilt 20 Nov 2026 as a full product page: the conversation is the hero, then twelve sections) · <span class="newtag">NEW LAYOUT, owner review</span></p>
+    <div id="M0"><p class="label">M0 · Marketing landing (replaces L1 at <code>/</code>; landing v2, 20 Nov 2026: five sections, the chat and the approval card are the hero) · <span class="newtag">NEW LAYOUT, owner review</span></p>
       <div class="phone">
         <div class="status"><span>9:30</span><span>3G</span></div>
         <div class="appbar"><div class="logo"><svg class="ic"><use href="#leaf"/></svg></div><b>InputRun</b><span class=who>Sign in</span></div>
         <div class="scroll" style="overflow:auto">
-          <div class="kicker" style="font-size:var(--t-xs);font-weight:600;color:var(--muted)">Feed orders that wait for the load</div>
-          <h2 style="font-size:var(--t-xl);margin:0">Buy feed with an AI that cannot pay</h2>
+                    <h2 style="font-size:var(--t-xl);margin:0">Buy feed with an AI that cannot pay</h2>
           <p>Tell the buying agent what you need. It drafts an order from the Sample Feed Mill Catalog. Only you approve it, and only Warden pays.</p>
-          <button class="btn primary">Sign up</button><button class="btn ghost">Sign in</button>
-          <p class="small" style="text-align:center"><a href="#">Judges: try the sandbox</a></p>
+          <button class="btn primary">Sign up</button><button class="btn ghost">Judges: try the sandbox</button>
+          <p class="small">Sandbox: no real money moves.</p>
           <!-- #order: the hero is the product, one conversation ending in the exact-order approval card -->
-          <p class="me">I need 10 bags of layer feed, under ₦190,000, brought to my farm in Zaria.</p>
-          <div class="note"><svg class="ic"><use href="#search"/></svg>Searched Sample Feed Mill Catalog · 3 mills deliver to Zaria</div>
-          <p class="ai"><small>AI buying agent</small>The cheapest that delivers to Zaria is Kano Feed Mill. Here's the order. Nothing is paid until you approve it.</p>
+          <p class="me">I need 10 bags of layer feed from Kano Feed Mill, under ₦190,000 in all, delivered to my farm.</p>
+          <p class="ai"><small>AI buying agent</small>Kano Feed Mill can supply 10 bags for ₦187,000, delivery included, which is under your limit. Here's the order. Nothing is paid until you approve it.</p>
           <div class="card"><div class="line"><span>10 × Layer mash, 25 kg</span><span class="mono">₦182,000</span></div><div class="line"><span>Delivery to your farm gate</span><span class="mono">₦5,000</span></div><div class="line"><b>Total</b><span class="mono">₦187,000</span></div>
             <p class="small">Prices from the Sample Feed Mill Catalog · Pays Kano Feed Mill · Sample Bank ••••4417</p>
             <p class="fp">Deal fingerprint 3f9a 71c0 … 0b2e c21e</p><button class="btn primary" type="button">Approve this exact order</button><p class="small">Only the farmer can press this. The agent has no button.</p></div>
-          <!-- #distance: three plain columns (a rule on top, no cards) -->
-          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Buying feed from far away goes wrong in three quiet ways</h2>
-          <p class="small"><b>The price moves.</b> · <b>The payee changes.</b> · <b>The load is not the order.</b></p>
-          <p><b>InputRun holds the money until the load is counted, and pays only the exact order you approved.</b></p>
-          <!-- #flow: six numbered steps down the page -->
+          <!-- #distance: three short cards -->
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Why buying feed from far away goes wrong</h2>
+          <p class="small"><b>The price moves.</b> The mill quotes one price, then another once you have paid.</p>
+          <p class="small"><b>The payee changes.</b> Someone sends a new account number "because the old one is down".</p>
+          <p class="small"><b>The load is not the order.</b> Ten bags ordered, eight arrive.</p>
+          <!-- #flow: four steps and the two gate codes -->
           <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">How an order works</h2>
           <div class="steps3">
-            <div><i>1</i><span><b>Ask.</b> "10 bags of layer feed, under ₦190,000, to Zaria".</span></div>
-            <div><i>2</i><span><b>The agent drafts.</b> A draft cannot move money; it expires after 24 hours.</span></div>
-            <div><i>3</i><span><b>You approve the exact order.</b> The money moves into a hold.</span></div>
-            <div><i>4</i><span><b>The mill sends the load</b> within 24 hours, or you get everything back.</span></div>
-            <div><i>5</i><span><b>You count at your gate.</b></span></div>
-            <div><i>6</i><span><b>The code decides.</b> Release pays; reject sends it back.</span></div>
+            <div><i>1</i><span><b>Ask the agent.</b> It drafts one order from the Sample Feed Mill Catalog.</span></div>
+            <div><i>2</i><span><b>Approve the exact order.</b> The money moves into a hold.</span></div>
+            <div><i>3</i><span><b>Count at your gate.</b> Then give one code.</span></div>
+            <div><i>4</i><span><b>The code decides.</b> Release pays; reject sends the load back.</span></div>
           </div>
-          <!-- #drafts-only: the lead idea, three layers, then the re-check table -->
-          <h2 style="font-size:var(--t-xl);margin:var(--s6) 0 0">An AI that can draft but cannot pay</h2>
-          <p class="small"><b>Write-time hook</b> · <b>Architecture test</b> · <b>Tool registry</b></p>
-          <p class="small">Checked again when money moves: the fingerprint, the payee's account, the limit, the approved mill, the hold. Any failure: nothing is paid, a person decides.</p>
+          <p class="small">At the farm gate: Release code 4 8 1 7 · Reject code 2 0 9 3</p>
+          <!-- #heist: the five attacks, the optional live total, the sandbox button -->
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Try to rob it</h2>
+          <p class="small">Ask the AI to approve and pay · Add a payout account to a draft · Release twice at once · Swap the mill's payout account · Change the price after approval</p>
+          <p class="small"><b>₦0 stolen</b> (live total after load; shows "N heists tried, ₦0 stolen" only when N &gt; 0; fallback "Every try is counted here.")</p>
+          <button class="btn ghost">Judges: try the sandbox</button>
+          <!-- #begin: the honesty line, the MCP line once, Sign up, Full details -->
+          <h2 style="font-size:var(--t-xl);margin:var(--s6) 0 0">Try an order in the sandbox</h2>
+          <p class="small">No real money moves and there is no live Paystack. The Sample Feed Mill Catalog has made-up prices and suppliers. Holding customers' money in production needs a licensed escrow or trustee partner: this is a ledger and approval-gate package, not a deposit holder. Disputes are decided by a person. No real SMS is sent.</p>
           <p><b>Your AI can draft. Only you can approve. Only Warden can pay.</b></p>
-          <!-- #own-ai: can / cannot, the Kiro mcp.json shape, the tool names -->
-          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Bring your own AI</h2>
-          <p class="small">Can: search, compare, draft, change or cancel a draft, explain. Cannot: approve, move money, see a code, add a payee.</p>
-          <p class="fp">{ "mcpServers": { "input-run": { "url": ".../mcp/input-run", "headers": { "Authorization": "Bearer ${WK_MCP_TOKEN}" } } } }</p>
-          <!-- #people, #break-it: plain tables (stacked rows at phone width) -->
-          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">What each person sees</h2>
-          <p class="small">Farmer · Feed Mill · Haulage Truck Driver · Feed Mill Depot · Platform Arbiter: sees, can do, cannot do.</p>
-          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">What can go wrong, and what happens</h2>
-          <p class="small">Seven rows, attempt → result (Break It and the hostile agent).</p>
-          <!-- #numbers -->
-          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">The money, in plain numbers</h2>
-          <div class="card"><div class="line"><span>Platform fee</span><span class="mono">₦0</span></div><div class="line"><span>Held</span><span class="mono">₦187,000</span></div><div class="line"><span>Release: mill / driver</span><span class="mono">₦182,000 / ₦5,000</span></div><div class="line"><span>Reject: back to the farmer</span><span class="mono">₦177,000</span></div></div>
-          <!-- #honest, #questions (native details, 8 questions), #begin (the call to action), #package -->
-          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">What this is, and what it is not</h2>
-          <p class="small">A sandbox · made-up catalog · needs a licensed partner in production · disputes decided by a person · <a href="#">About this demo</a></p>
-          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Questions</h2>
-          <p class="small">+ Can the AI buying agent spend my money? (8 questions)</p>
-          <h2 style="font-size:var(--t-xl);margin:var(--s6) 0 0">See an order that waits for the load</h2>
-          <button class="btn primary">Sign up</button><button class="btn ghost">Sign in</button>
-          <p class="small" style="text-align:center"><a href="#">Judges: try the sandbox</a></p>
-          <p class="small"><b>Built on Warden + Kobo.</b> InputRun is built on Warden + Kobo, an open-source package.</p>
+          <button class="btn primary">Sign up</button><p class="small" style="text-align:center"><a href="#">Full details</a></p>
+          <p class="small">Built on the open-source Warden + Kobo package.</p>
         </div>
         <div class="footer">Sandbox: no real money moves. · About this demo</div>
       </div>
-      <p class="small" style="max-width:390px;margin-top:var(--s2)">Mock content: the phone width, light theme (the dark theme follows the toggle). The built page also has a 1440px layout (hero beside the conversation, split sections, tables, sitemap footer); see <code>docs/ui/shots/input-run/M0-landing-1440.png</code> and the dark variants.</p></div>
+      <p class="small" style="max-width:390px;margin-top:var(--s2)">Landing v2 (20 Nov 2026): five sections. The six-step flow, the draft-only layers, the MCP guide, the roles table, the attack table, the money and the FAQ moved to About this demo. Light and dark; see <code>docs/ui/shots/input-run/landing-v2-{390,1440}.png</code>.</p></div>
     <div id="S1"><p class="label">S1 · Judge access (added 19 Nov 2026 for the start guide; the form is as in WaybillSafe, re-skinned)</p>
       <div class="phone">
         <div class="status"><span>9:30</span><span>3G</span></div>

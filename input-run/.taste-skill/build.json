@@ -1,0 +1,11 @@
+{
+ "page": null,
+ "url": "http://127.0.0.1:8002",
+ "root": null,
+ "kind": "software",
+ "category": "approval gate for AI-agent farm input orders",
+ "primary": "Sign up",
+ "rounds": 3,
+ "start": "2026-11-20T02:27:28.412Z",
+ "by": "gate.mjs --start"
+}

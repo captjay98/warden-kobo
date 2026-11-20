@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { checkScreen, type Finding } from '../support/ui';
 
-// M0 marketing landing (docs/ui/screens.md, R19.1), the full product page: axe AA, no horizontal scroll, 44px targets at 390, 360
+// M0 marketing landing (docs/ui/screens.md, R19.1), landing v2 (five sections): axe AA, no horizontal scroll, 44px targets at 390, 360
 // and 1440; screenshots to docs/ui/shots/waybill-safe/M0-landing-<width>.png (full page); no request leaves the app's own host;
 // keyboard reaches the actions; motion stops when the visitor asks for less.
 
 const app = 'waybill-safe';
 const report = (f: Finding[]) => f.map((x) => `${x.screen}@${x.width} ${x.kind}: ${x.detail}`).join('\n');
-const sections = ['rule', 'how', 'problem', 'roles', 'fees', 'risks', 'honesty', 'faq', 'start'];
+const sections = ['problem', 'how', 'rob', 'start'];
 
 test('the WaybillSafe landing passes the UI checks at 390px, 360px and 1440px', async ({ page, baseURL }) => {
     const hosts = new Set<string>();
@@ -34,32 +34,39 @@ test('the actions are reachable by keyboard, skip link first', async ({ page }) 
     await expect(page).toHaveURL(/sign-up/);
 });
 
-test('every section is on the page in order, the park rule leads, and the footer names no other app', async ({ page }) => {
+test('the four sections after the hero are on the page in order, the footer names no other app, and the details sit on About', async ({ page }) => {
     await page.goto('/');
     const tops = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)!.getBoundingClientRect().top + window.scrollY), sections);
     for (let i = 1; i < tops.length; i++) expect(tops[i], `${sections[i]} after ${sections[i - 1]}`).toBeGreaterThan(tops[i - 1]);
-    await expect(page.locator('#built').getByRole('link')).toHaveCount(0);
+    await expect(page.locator('#built').getByRole('link', { name: 'InputRun' })).toHaveCount(0);
     await expect(page.locator('a', { hasText: 'InputRun' })).toHaveCount(0);
-    await expect(page.locator('#risks tbody tr')).toHaveCount(10);
-    await expect(page.locator('#faq details')).toHaveCount(8);
+    await expect(page.locator('main section')).toHaveCount(5);
+    await page.getByRole('link', { name: 'Full details' }).click();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(page.locator('.wb-about-faq details')).toHaveCount(8);
 });
 
-test('the hero shows both phones on a desktop and the buyer phone alone on a phone', async ({ page }) => {
+test('the hero shows one phone with the hold on a desktop and on a phone', async ({ page }) => {
+    for (const [w, h] of [[1440, 900], [390, 844]] as const) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('/');
+        await expect(page.locator('.wb-phone')).toHaveCount(1);
+        await expect(page.locator('.wb-phone')).toBeVisible();
+    }
+});
+
+test('the live heist total replaces the fallback line after load, with no layout shift, and a failed call leaves the fallback', async ({ page }) => {
+    await page.route('**/wk/heist-total', (r) => r.fulfill({ json: { tried: 12, stolen_minor: 0 } }));
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    await expect(page.locator('.wb-phone--buyer')).toBeVisible();
-    await expect(page.locator('.wb-phone--driver')).toBeVisible();
-    await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.locator('.wb-phone--buyer')).toBeVisible();
-    await expect(page.locator('.wb-phone--driver')).toBeHidden();
-});
-
-test('an FAQ answer opens from the keyboard', async ({ page }) => {
-    await page.goto('/');
-    const first = page.locator('#faq summary').first();
-    await first.focus();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('#faq details').first()).toHaveAttribute('open', '');
+    const total = page.locator('[data-heist-total]');
+    await expect(total).toHaveText('12 heists tried, ₦0 stolen');
+    const h1 = (await total.boundingBox())!.height;
+    await page.unroute('**/wk/heist-total');
+    await page.route('**/wk/heist-total', (r) => r.abort());
+    await page.reload();
+    await expect(total).toHaveText('Every try is counted here.');
+    expect((await total.boundingBox())!.height, 'same height with the fallback').toBe(h1);
 });
 
 test('the entrance motion stops when the visitor asks for reduced motion', async ({ page }) => {
@@ -70,25 +77,14 @@ test('the entrance motion stops when the visitor asks for reduced motion', async
     expect(names.every((n) => n === 'none')).toBe(true);
 });
 
-// Width (owner feedback "too much padding left and right"): the container is up to 1360px with 32px gutters from 1280px, 24px at 768px, 16px on phones.
-test('the content container is wide: 1360px at 1440, 32px gutters at 1280, 24px at 768, 16px at 390, and nothing scrolls sideways', async ({ page }) => {
+// Width: the content column is 1264px from 1392px up (no gutter, 88px margins at 1440), 32px gutters below that, 24px at 768, 16px on phones.
+test('the content container: 1264px at 1440, 32px gutters at 1280, 24px at 768, 16px at 390, and nothing scrolls sideways', async ({ page }) => {
     await page.goto('/');
-    for (const [w, content, gutter] of [[1920, 1360, 32], [1440, 1360, 32], [1280, 1216, 32], [768, 720, 24], [390, 358, 16]] as const) {
+    for (const [w, content, gutter] of [[1920, 1264, 0], [1440, 1264, 0], [1280, 1216, 32], [768, 720, 24], [390, 358, 16]] as const) {
         await page.setViewportSize({ width: w, height: 900 });
         const m = await page.locator('main .wb-m-wrap').first().evaluate((e) => ({ w: e.getBoundingClientRect().width, p: parseFloat(getComputedStyle(e).paddingLeft), o: document.documentElement.scrollWidth - innerWidth }));
         expect(m.p, `gutter at ${w}`).toBe(gutter);
         expect(Math.round(m.w - 2 * m.p), `content at ${w}`).toBe(content);
         expect(m.o, `overflow at ${w}`).toBeLessThanOrEqual(0);
     }
-});
-
-test('the hero left column is filled: the three facts sit under the buttons, and paragraphs keep a readable measure', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
-    await expect(page.locator('.wb-m-hero .wb-m-why li')).toHaveCount(3);
-    const copy = await page.locator('.wb-m-hero__copy').boundingBox();
-    const art = await page.locator('.wb-m-hero__art').boundingBox();
-    expect(Math.abs((copy!.y + copy!.height) - (art!.y + art!.height)), 'hero columns end within 80px of each other').toBeLessThan(80);
-    const longest = await page.evaluate(() => Math.max(...[...document.querySelectorAll<HTMLElement>('main p')].filter((p) => (p.textContent ?? '').length > 80).map((p) => { const cs = getComputedStyle(p); return p.getBoundingClientRect().width / (parseFloat(cs.fontSize) * 0.5); })));
-    expect(longest, 'measure in characters (estimated at half an em)').toBeLessThan(140);
 });
