@@ -117,7 +117,7 @@ Paste the YouTube or Vimeo URL here.
 
 ## Field: GitHub repository URL (12 words)
 
-Paste the repository URL here. MIT `LICENSE` at the root, `.kiro/` committed.
+https://github.com/captjay98/warden-kobo (MIT `LICENSE` at the root, `.kiro/` committed)
 
 ## Field: Testing instructions or credentials (private, judges only)
 
@@ -146,7 +146,7 @@ Sample staff logins (phone and password): [OWNER: paste from `.secrets/judge-acc
 
 **Category:** Skeleton Crew
 
-**Public GitHub repo URL:** [OWNER: confirm, e.g. https://github.com/captjay98/warden-kobo]. MIT `LICENSE` at the root, `.kiro/` at the root and not git-ignored, the two apps in two folders: `waybill-safe/` and `input-run/`.
+**Public GitHub repo URL:** https://github.com/captjay98/warden-kobo. MIT `LICENSE` at the root, `.kiro/` at the root and not git-ignored, the two apps in two folders: `waybill-safe/` and `input-run/`.
 
 **Working demo URL:** https://dxbgjfmwujnbl.cloudfront.net (WaybillSafe). InputRun: https://d3862plf5z5uoi.cloudfront.net (in the testing field too).
 
@@ -191,7 +191,7 @@ All code in this repo was written during the Submission Period (first commit 14 
 ## Open items
 
 - The first-person opening line (owner).
-- Confirm the repo URL and the bonus prizes (owner).
+- Confirm the bonus prizes (owner).
 - Refresh, publish and paste the blog and social post URLs (both drafts predate the heist and landing v2).
 - Paste the judge access code and staff logins into the private testing field only.
 

@@ -18,7 +18,7 @@ Sandbox money only. No live payments.
 
 WaybillSafe: https://dxbgjfmwujnbl.cloudfront.net
 InputRun: https://d3862plf5z5uoi.cloudfront.net
-Code: [REPO URL]
+Code: https://github.com/captjay98/warden-kobo
 Video: [VIDEO URL]
 
 ---

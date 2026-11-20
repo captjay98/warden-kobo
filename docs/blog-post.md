@@ -65,7 +65,7 @@ There is no live Paystack. Holding customer funds in production needs a CBN-lice
 WaybillSafe: https://dxbgjfmwujnbl.cloudfront.net
 InputRun: https://d3862plf5z5uoi.cloudfront.net
 
-Code (MIT): [REPO URL]
+Code (MIT): https://github.com/captjay98/warden-kobo
 Demo video: [VIDEO URL]
 
 ---
@@ -76,7 +76,7 @@ Demo video: [VIDEO URL]
 - Recount before posting: `grep -c '' .kiro/hooks/logs/blocks.jsonl`. It read 154 on 20 Nov, and one of those was a blocked shell command I ran while refreshing this draft. The 153 in the Devpost draft excludes it. Six deliberate checks come from the Devpost draft; not recounted.
 - The sentence "the form now says the database is waking" comes from your brief. The 20 Nov measurement note says the sign-in form showed no waiting message, and I found no devlog entry for the change. Confirm it is deployed.
 - Live counters (3 tried, 2 tried, ₦0 stolen) were one read on 20 Nov. Re-read `/wk/heist-total` on both apps and update.
-- Replace [REPO URL] and [VIDEO URL]. Never paste the access code, tokens or passwords.
+- Replace https://github.com/captjay98/warden-kobo and [VIDEO URL]. Never paste the access code, tokens or passwords.
 - 206 ticked tasks is the count at HEAD 85cc708. Tasks 15.4 and 15.5 are not ticked.
 - MaiGida is not mentioned, on purpose.
 - Check the word count after your edits (target 700 to 900, excluding these notes).
