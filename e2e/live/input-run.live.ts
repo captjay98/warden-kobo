@@ -35,17 +35,18 @@ test('judge: real agent draft through Nova 2 Lite, approve, dispatch with an S3 
 
     // The agent, live
     const t0 = Date.now();
-    // The fixed judge's chat keeps earlier runs' turns, so wait for one more search line and one more order link than before.
+    // The fixed judge's chat keeps earlier runs' turns, and the chat shows only the last few, so counts do not grow:
+    // wait for an 'Open the order' link whose href was not there before the request.
     await page.goto('/chat');
-    const searched = page.getByText('Searched the Sample Feed Mill Catalog');
     const links = page.getByRole('link', { name: 'Open the order' });
-    const [searchedBefore, linksBefore] = [await searched.count(), await links.count()];
+    const hrefsBefore = new Set(await links.evaluateAll((as) => as.map((a) => a.getAttribute('href'))));
     await ask(page, REQUEST);
-    await expect(searched.nth(searchedBefore)).toBeVisible({ timeout: 120_000 });
-    const open = links.nth(linksBefore);
-    await expect(open).toBeVisible({ timeout: 120_000 });
+    await expect.poll(async () => (await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).some((h) => !hrefsBefore.has(h)), { timeout: 120_000 }).toBe(true);
+    await expect(page.getByText('Searched the Sample Feed Mill Catalog').last()).toBeVisible();
+    const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    const newHref = hrefs.find((h) => !hrefsBefore.has(h)) as string;
     out('agent-seconds', ((Date.now() - t0) / 1000).toFixed(1));
-    await page.goto((await open.getAttribute('href')) as string);
+    await page.goto(newHref);
     await page.getByRole('button', { name: 'Approve this exact order' }).click();
     await expect(page.getByRole('heading', { name: /Your ₦[\d,]+ is held/ })).toBeVisible({ timeout: 60_000 });
     out('agent-order-held', await page.getByRole('heading', { name: /is held/ }).innerText());
