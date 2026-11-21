@@ -333,6 +333,12 @@ resources:
                             AllowedMethods: [GET, HEAD]
                             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
                             Compress: true
+                        -   PathPattern: /images/*
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
                         -   PathPattern: /favicon.ico
                             TargetOriginId: assets
                             ViewerProtocolPolicy: https-only
