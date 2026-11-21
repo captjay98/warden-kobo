@@ -31,7 +31,7 @@ provider:
         APP_URL: ${param:appUrl}
         MCP_SELF_URL: ${param:appUrl}
         JUDGE_ACCESS_UNTIL: ${param:judgeUntil}
-        JUDGE_MAX_ACCOUNTS: '40'
+        JUDGE_MAX_ACCOUNTS: '200'
         # Logs go to CloudWatch through stderr.
         LOG_CHANNEL: stderr
         LOG_LEVEL: info

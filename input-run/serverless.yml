@@ -31,7 +31,7 @@ provider:
         APP_URL: ${param:appUrl}
         MCP_SELF_URL: ${param:appUrl}
         JUDGE_ACCESS_UNTIL: ${param:judgeUntil}
-        JUDGE_MAX_ACCOUNTS: '40'
+        JUDGE_MAX_ACCOUNTS: '200'
         # The agent runs on Amazon Nova 2 Lite through Bedrock with this function's IAM role: no API key exists (R15.5).
         AGENT_DRIVER: bedrock
         AGENT_MODEL: us.amazon.nova-2-lite-v1:0

@@ -9,6 +9,8 @@ const out = (k: string, v: unknown) => console.log(`LIVE ${app} ${k}: ${typeof v
 const widths: [number, number][] = [[1440, 900], [390, 844]];
 
 async function scrollThrough(page: Page): Promise<void> {
+    // The shorter landing (21 Nov) puts the product screenshots behind a closed <details> on a phone; open them so every image is fetched and checked.
+    await page.evaluate(() => document.querySelectorAll('details:not([open])').forEach((d) => d.setAttribute('open', '')));
     for (let i = 0; i < 80; i++) {
         const done = await page.evaluate(() => {
             window.scrollBy(0, Math.round(window.innerHeight * 0.8));
@@ -76,8 +78,8 @@ for (const [w, h] of widths) {
         out(`images-${w}`, { count: imgs.length, unique: new Set(imgs.map((i) => i.src)).size, broken });
         out(`failed-responses-${w}`, failed);
         out(`horizontal-overflow-${w}`, await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth));
-        // Landing v4 (21 Nov): WaybillSafe uses 10 screenshots (v3 had 13). Assert there are images and none is broken.
-        expect(imgs.length).toBeGreaterThanOrEqual(app === 'waybill-safe' ? 10 : 9);
+        // Shorter landing (21 Nov): WaybillSafe shows 5 images, InputRun 6 (v4 had 10 and 9). Assert the count and that none is broken.
+        expect(imgs.length).toBeGreaterThanOrEqual(app === 'waybill-safe' ? 5 : 6);
         expect(broken).toEqual([]);
     });
 }

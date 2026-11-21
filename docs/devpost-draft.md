@@ -126,7 +126,7 @@ Both apps are live on AWS (us-east-1). Full steps: `docs/devpost-testing.md` in 
 - WaybillSafe: https://dxbgjfmwujnbl.cloudfront.net
 - InputRun: https://d3862plf5z5uoi.cloudfront.net
 - Judge access code (the same for both apps): [OWNER: paste from `.secrets/judge-access.md`]
-- Access closes 30 Jan 2027 00:00 UTC. Each app takes up to 40 judge accounts.
+- Access closes 30 Jan 2027 00:00 UTC. Each app takes up to 200 judge accounts.
 - The landing page loads in about a second. The first sign-up or sign-in after a quiet spell takes about 17 to 19 seconds while the database wakes (measured 20 Nov); the form says so while you wait. The next pages take under a second.
 
 Steps (about 5 minutes):

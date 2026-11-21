@@ -5,7 +5,7 @@
 - WaybillSafe: https://dxbgjfmwujnbl.cloudfront.net
 - InputRun: https://d3862plf5z5uoi.cloudfront.net
 - Access code (the same for both apps): `<judge code: see the private field>`
-- Access closes on 30 Jan 2027 00:00 UTC. Each app takes up to 40 judge accounts.
+- Access closes on 30 Jan 2027 00:00 UTC. Each app takes up to 200 judge accounts.
 - The first request after a quiet spell can take up to about 20 seconds while the database wakes. The page says so; wait and it continues.
 
 ## Judge sandbox (about 5 minutes)
