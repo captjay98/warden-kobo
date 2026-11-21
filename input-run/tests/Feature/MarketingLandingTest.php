@@ -36,7 +36,7 @@ it('names the category and the market in the hero, a plain sub-line, Sign up and
         ->and(__('landing.title'))->toBe('AI procurement for Nigerian farms, from feed mill to farm gate.')
         ->and($text($hero))->toContain('Tell the AI buying agent what your farm needs. It drafts the order, you approve it, and the mill is paid only after you count the bags at your gate.')
         ->and($text($hero))->toContain('Sandbox: no real money moves · Prices from the Sample Feed Mill Catalog')
-        ->and(substr_count($text($hero), 'Real app · sandbox data'))->toBe(1)
+        ->and(substr_count($text($hero), 'Real app · sandbox data'))->toBe(0)
         ->and($hero)->toMatch('/<a class="ir-button" data-warm href="[^"]*sign-up[^"]*">\s*Sign up\s*<\/a>/')
         ->and($hero)->toMatch('/<a class="ir-button ir-button--secondary" data-warm href="[^"]*judge\/signup[^"]*">\s*Judges: try the sandbox\s*<\/a>/')
         ->and($html)->toContain('href="'.route('warden-kobo.member.signin').'"');

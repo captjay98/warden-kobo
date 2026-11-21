@@ -55,7 +55,7 @@ test('the hero shows only the buyer\'s phone, set well below the header, inside 
         await expect(hero.locator('.wb-v3-phone img')).toBeVisible();
         await expect(hero.locator('.wb-v3-browser')).toHaveCount(0);
         await expect(hero.locator('dl')).toHaveCount(0);
-        await expect(hero.getByText('Real app · sandbox data')).toHaveCount(1);
+        await expect(hero.getByText('Real app · sandbox data')).toHaveCount(0); // owner, 21 Nov: no label on the hero phone
         expect(await hero.locator('img').evaluateAll((els) => els.every((e) => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0))).toBe(true);
         const bar = (await page.locator('header').first().boundingBox())!;
         const h1 = (await hero.locator('h1').boundingBox())!;

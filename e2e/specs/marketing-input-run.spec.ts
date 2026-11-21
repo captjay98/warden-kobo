@@ -54,7 +54,7 @@ test('the hero shows only the farmer\'s phone, set well below the header, inside
         const hero = page.locator('#order');
         await expect(hero.locator('img')).toHaveCount(1);
         await expect(hero.locator('.ir-v4-phone img')).toBeVisible();
-        await expect(hero.getByText('Real app · sandbox data')).toHaveCount(1);
+        await expect(hero.getByText('Real app · sandbox data')).toHaveCount(0); // owner, 21 Nov: no label on the hero phone
         await expect(hero).toContainText('Sample Feed Mill Catalog');
         const bar = (await page.locator('header').first().boundingBox())!;
         const h1 = (await hero.locator('h1').boundingBox())!;

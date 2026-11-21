@@ -43,7 +43,6 @@
                 <p class="ir-v4-micro">{{ __('landing.micro', $p) }}</p>
             </div>
             <div class="ir-v4-hero__art ir-m-enter ir-m-enter--late">
-                <p class="ir-v4-tag">{{ __('landing.shot_label') }}</p>
                 <div class="ir-v4-phone">{!! $img('hero-phone', __('landing.phone_alt'), false) !!}</div>
             </div>
         </div>

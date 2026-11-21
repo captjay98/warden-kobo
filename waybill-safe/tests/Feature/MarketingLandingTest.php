@@ -45,7 +45,7 @@ it('frames WaybillSafe as a platform in the hero with a plain sub-line, both in 
         ->and($hero)->toMatch('/<h1[^>]*>\s*The trust layer for Nigeria&#039;s online trade\.\s*<\/h1>/')
         ->and($text($hero))->toContain($sub)
         ->and($text($hero))->toContain('Sandbox: no real money moves · Sign up with a phone number')
-        ->and(substr_count($text($hero), 'Real app · sandbox data'))->toBe(1);
+        ->and(substr_count($text($hero), 'Real app · sandbox data'))->toBe(0);
 });
 
 it('has Sign up as the primary action and the judges button as the other in the hero, both warmed', function () use ($page, $section) {

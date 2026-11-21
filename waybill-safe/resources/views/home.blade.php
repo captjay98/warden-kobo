@@ -46,7 +46,6 @@
                 <p class="wb-v3-micro">{{ __('landing.hero.micro') }}</p>
             </div>
             <div class="wb-v4-hero__art wb-m-enter wb-m-enter--late">
-                <p class="wb-v3-tag">{{ __('landing.shot_label') }}</p>
                 <div class="wb-v3-phone">{!! $img('hero-phone', __('landing.hero.phone_alt'), false) !!}</div>
             </div>
         </div>
