@@ -49,7 +49,8 @@ test('three members run a deal from sign-up to release, and a second buyer is re
     const hosts = new Set<string>();
     watchHosts(signedOut, hosts);
     await signedOut.goto('/');
-    await expect(signedOut.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Sign up' })).toBeVisible();
+    // Header v3 (21 Nov): Sign up sits in the header's actions on the right, no longer inside the Main nav.
+    await expect(signedOut.locator('header').first().getByRole('link', { name: 'Sign up' })).toBeVisible();
     await signedOut.goto('/sign-in');
 
     const vendorPhone = phone();
