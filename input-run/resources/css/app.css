@@ -357,7 +357,7 @@ a { color: var(--wk-brand); }
 
 /* the hero enters once on load; transform only, so contrast never changes mid-animation */
 @keyframes ir-m-in { from { transform: translateY(10px); } to { transform: none; } }
-.ir-m-enter { animation: ir-m-in .45s ease-out both; }
+.ir-m-enter { animation: ir-m-in .35s ease-out both; }
 .ir-m-enter--late { animation-delay: .1s; }
 @media (prefers-reduced-motion: reduce) {
   .ir-m-enter { animation: none; }
@@ -830,9 +830,12 @@ a { color: var(--wk-brand); }
 .wk-account .wk-form { gap: var(--ir-s4); max-width: none; }
 .wk-field { display: grid; gap: var(--ir-s1); }
 .wk-hint { margin: 0; font-size: var(--ir-t-sm); color: var(--wk-muted); }
-.wk-account__foot { display: grid; gap: var(--ir-s1); border-top: 1px solid var(--wk-line); padding-top: var(--ir-s4); }
+.wk-account__foot { display: grid; gap: var(--ir-s3); justify-items: center; text-align: center; padding-top: var(--ir-s2); }
 .wk-account__foot p { margin: 0; }
-.wk-account__foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--wk-ink); text-decoration: underline; }
+.wk-account__foot a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--ir-s1); color: var(--wk-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.wk-account__quiet { width: 100%; padding-top: var(--ir-s3); border-top: 1px solid var(--wk-line); font-size: var(--ir-t-sm); color: var(--wk-muted); }
+.wk-account__quiet a { font-weight: 500; color: var(--wk-muted); }
+.wk-account__quiet a:hover { color: var(--wk-ink); }
 .wk-auth-links { display: flex; align-items: center; gap: var(--ir-s1); }
 .wk-auth-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--ir-s3); font-weight: 600; font-size: var(--ir-t-sm); color: var(--wk-ink); text-decoration: none; border-radius: var(--wk-radius); }
 .wk-auth-links a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
@@ -1117,3 +1120,162 @@ html[data-wk-menu-open] { overflow: hidden; }
   .ir-v4.ir-v5 { padding: calc(var(--ir-s6) * 1.5) 0; }
 }
 
+
+/* ======================================================================================================================
+   Landing polish (owner review, 21 Nov): more room between and inside the blocks, equal panels, a framed screenshot, one
+   composition for the checks, a heist with a hero number, a footer in columns. Overrides of v4/v5 only; tokens only.
+   ====================================================================================================================== */
+.ir-v4.ir-v5.ir-pol { padding: calc(var(--ir-s8) * 1.75) 0; }
+.ir-pol .ir-v4-h2 { margin-bottom: var(--ir-s5); }
+.ir-pol .ir-v4-head { gap: var(--ir-s3); margin-bottom: var(--ir-s6); }
+.ir-pol p, .ir-pol li { line-height: 1.5; }
+.ir-pol .ir-v4-lede { max-width: 56ch; }
+@media (min-width: 900px) {
+  .ir-v4.ir-v5.ir-pol { padding: calc(var(--ir-s8) * 3) 0; }
+  .ir-pol .ir-v4-head { margin-bottom: var(--ir-s8); }
+}
+
+/* A1 the promise: three stage cards, then a separate strip of facts */
+#promise .ir-v4-route { gap: var(--ir-s5); margin-top: var(--ir-s6); }
+#promise .ir-v4-stop { padding: calc(var(--ir-s6) + 48px + var(--ir-s4)) var(--ir-s6) var(--ir-s6); gap: var(--ir-s3); background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); }
+#promise .ir-v4-stop:not(:last-child)::after { display: none; }
+#promise .ir-v4-stop__pin { left: var(--ir-s6); top: var(--ir-s6); }
+#promise .ir-v4-stop p:last-child { max-width: 36ch; line-height: 1.55; }
+#promise .ir-v4-kicker { margin-bottom: var(--ir-s1); }
+#promise .ir-v5-strip { margin-top: var(--ir-s6); padding: var(--ir-s5); gap: var(--ir-s4); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); background: var(--wk-bg); }
+.ir-v5-strip p { display: grid; gap: var(--ir-s1); }
+.ir-v5-strip b { color: var(--wk-ink); }
+.ir-v5-strip span { color: var(--wk-muted); }
+@media (min-width: 700px) { #promise .ir-v4-route { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ir-s5); } }
+@media (min-width: 1024px) {
+  #promise .ir-v4-route { gap: var(--ir-s6); margin-top: var(--ir-s8); }
+  #promise .ir-v4-stop { padding-top: calc(var(--ir-s8) + 48px + var(--ir-s4)); padding-inline: var(--ir-s8); padding-bottom: var(--ir-s8); }
+  #promise .ir-v4-stop__pin { left: var(--ir-s8); top: var(--ir-s8); }
+  #promise .ir-v5-strip { margin-top: var(--ir-s8); padding: var(--ir-s6) var(--ir-s8); gap: var(--ir-s8); }
+}
+
+/* A2 the agent: two equal panels, the feed framed beside them, Connect your own AI as its own sub-block */
+.ir-pol-agent { display: grid; gap: var(--ir-s6); align-items: start; }
+.ir-pol-panels { display: grid; gap: var(--ir-s4); grid-auto-rows: 1fr; }
+.ir-pol-panels .ir-v4-list { display: grid; gap: var(--ir-s4); align-content: start; padding: var(--ir-s6); }
+.ir-pol-panels .ir-v4-list h3 { margin: 0; gap: var(--ir-s3); font-size: var(--ir-t-lg); }
+.ir-pol-panels .ir-v4-list ul { padding-left: var(--ir-s5); gap: var(--ir-s3); }
+.ir-pol-mark { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 99px; border: 1.5px solid currentColor; }
+.ir-pol-mark .wk-icon { width: 18px; height: 18px; }
+.ir-pol-figure { display: grid; gap: var(--ir-s3); margin: 0; align-self: center; }
+.ir-pol-figure .ir-v4-shot { padding: var(--ir-s2); background: var(--wk-bg); box-shadow: 0 1px 0 var(--wk-line); }
+.ir-pol-figure .ir-v4-shot img { border-radius: calc(var(--wk-radius) - 4px); }
+.ir-pol-figure .ir-v4-note { margin: 0; font-size: var(--ir-t-sm); }
+.ir-pol-connect { display: grid; gap: var(--ir-s3); justify-items: start; margin-top: var(--ir-s8); padding-top: var(--ir-s6); border-top: 1px solid var(--ir-brand-line); }
+.ir-pol-connect p { margin: 0; }
+.ir-pol .ir-pol-connect .ir-v4-tagline { font-size: var(--ir-t-xl); line-height: 1.2; }
+.ir-pol-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--wk-brand); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+@media (min-width: 700px) { .ir-pol-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) {
+  .ir-pol-agent { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ir-s8); }
+  .ir-pol-panels .ir-v4-list { padding: var(--ir-s6); }
+}
+
+/* A3 how it works: steps in one readable column, the Example card beside them with aligned amounts */
+#flow .ir-v4-steps { grid-template-columns: 1fr; gap: var(--ir-s6); }
+#flow .ir-v4-steps .ir-v-step { flex-direction: row; gap: var(--ir-s4); padding: 0; align-items: flex-start; }
+#flow .ir-v-num { width: 40px; height: 40px; font-size: var(--ir-t-md); }
+#flow .ir-v4 h3, #flow .ir-v-step h3 { font-size: var(--ir-t-lg); margin-bottom: var(--ir-s2); }
+#flow .ir-v-step p { font-size: var(--ir-t-md); max-width: 46ch; }
+#flow .ir-v4-example { padding: var(--ir-s5); gap: var(--ir-s5); }
+#flow .ir-v4-example dl { gap: 0; }
+#flow .ir-v4-example dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--ir-s4); padding: var(--ir-s2) 0; border-bottom: 1px solid var(--wk-line); }
+#flow .ir-v4-example dl > div:last-child { border-bottom: 0; }
+#flow .ir-v4-example dd { text-align: right; font-variant-numeric: tabular-nums; }
+#flow .ir-v4-example__total { margin-top: var(--ir-s1); padding-top: var(--ir-s3); border-top: 1px solid var(--wk-ink); border-bottom: 0; }
+#flow .ir-v4-example__split { grid-template-columns: 1fr; gap: var(--ir-s5); padding-top: var(--ir-s5); }
+#flow .ir-v4-example__group h3 { margin: 0; }
+#flow .ir-v4-pair__art { gap: var(--ir-s3); }
+@media (min-width: 700px) { #flow .ir-v4-example__split { grid-template-columns: 1fr; } #flow .ir-v4-example { padding: var(--ir-s6); } }
+@media (min-width: 1024px) {
+  #flow .ir-v4-pair { column-gap: var(--ir-s8); }
+  #flow .ir-v4-steps { gap: var(--ir-s8); }
+  #flow .ir-v-step p { font-size: var(--ir-t-lg); }
+  #flow .ir-v4-example { padding: var(--ir-s8); }
+  #flow .ir-v4-example dt, #flow .ir-v4-example dd { font-size: var(--ir-t-md); }
+  #flow .ir-v4-example__total dt, #flow .ir-v4-example__total dd { font-size: var(--ir-t-lg); }
+}
+
+/* A4 the screens: reserved boxes (no shift when a lazy image arrives), equal cards, phones on one baseline */
+#screens .ir-v5-cards { gap: var(--ir-s8); align-items: stretch; }
+#screens .ir-v4-card { display: flex; flex-direction: column; gap: var(--ir-s3); padding: var(--ir-s6); background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); }
+#screens .ir-v5-shot { margin-top: auto; }
+#screens .ir-v5-shot > summary { padding-top: var(--ir-s2); }
+#screens .ir-v4-card__media { box-sizing: border-box; margin-bottom: 0; background: var(--wk-bg); }
+#screens .ir-v4-card--phone .ir-v4-phone { box-sizing: border-box; height: 100%; width: auto; aspect-ratio: 416 / 900; }
+#screens .ir-v4-card--phone .ir-v4-phone img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 416 / 900; }
+@media (min-width: 900px) {
+  #screens .ir-v5-shot .ir-v4-card__media { height: 380px; }
+  #screens .ir-v4-card { padding: var(--ir-s5); }
+}
+@media (min-width: 1024px) { #screens .ir-v5-shot .ir-v4-card__media { height: 440px; } #screens .ir-v4-card { padding: var(--ir-s6); } }
+
+/* A5 the checks: one lead line and the swapped-payee callout beside the five-check panel; the sandbox limits as a compact block */
+.ir-pol-checks { display: grid; gap: var(--ir-s6); align-items: center; }
+.ir-pol-checks__copy { display: grid; gap: var(--ir-s4); align-content: center; }
+.ir-pol-checks__copy .ir-v4-h2 { margin-bottom: 0; }
+.ir-pol-callout { display: grid; grid-template-columns: auto 1fr; gap: var(--ir-s4); align-items: start; margin-top: var(--ir-s3); padding: var(--ir-s5); background: var(--wk-bg); border: 1px solid var(--wk-line); border-left: 4px solid var(--wk-brand); border-radius: var(--wk-radius); }
+.ir-pol-callout h3 { margin: 0 0 var(--ir-s1); }
+.ir-pol-callout p { margin: 0; }
+.ir-pol .ir-v4-checks { gap: var(--ir-s4); padding: var(--ir-s5); }
+.ir-pol-limits { margin-top: var(--ir-s8); padding: var(--ir-s5) var(--ir-s5) var(--ir-s3); background: var(--wk-bg); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); }
+.ir-pol-limits h3 { display: flex; align-items: center; gap: var(--ir-s2); margin: 0 0 var(--ir-s2); font-size: var(--ir-t-md); }
+.ir-pol-limits ul { list-style: none; margin: 0; padding: 0; display: grid; column-gap: var(--ir-s8); font-size: var(--ir-t-sm); }
+.ir-pol-limits li { padding: var(--ir-s3) 0; border-top: 1px solid var(--wk-line); }
+@media (min-width: 900px) {
+  .ir-pol-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ir-s8); }
+  .ir-pol .ir-v4-checks { padding: var(--ir-s8); }
+  .ir-pol-limits { padding: var(--ir-s6) var(--ir-s8) var(--ir-s4); }
+  .ir-pol-limits ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* A6 the heist: the counter is the hero number */
+.ir-pol-heist { display: grid; gap: var(--ir-s8); align-items: start; }
+.ir-pol-heist__copy, .ir-pol-heist__art { display: grid; gap: var(--ir-s4); align-content: start; }
+.ir-pol-heist__copy .ir-v4-h2 { margin-bottom: 0; }
+.ir-pol-total { margin: 0; min-height: 2.2em; font-size: clamp(28px, 7vw, 44px); line-height: 1.15; font-weight: 700; letter-spacing: -.03em; color: var(--wk-brand); text-wrap: balance; font-variant-numeric: tabular-nums; }
+.ir-pol-moves { border-top: 1px solid var(--ir-brand-line); }
+.ir-pol-moves li { display: grid; gap: var(--ir-s1); padding: var(--ir-s3) 0; }
+.ir-pol-moves b { font-size: var(--ir-t-md); font-weight: 700; }
+.ir-pol-moves span { color: var(--wk-muted); }
+.ir-pol .ir-v4-more { color: var(--wk-muted); font-size: var(--ir-t-sm); }
+.ir-pol-framed { padding: var(--ir-s2); background: var(--wk-bg); }
+.ir-pol-held { margin: 0; padding: var(--ir-s4) var(--ir-s5); background: var(--wk-bg); border: 1px solid var(--ir-brand-line); border-left: 4px solid var(--wk-brand); border-radius: var(--wk-radius); }
+.ir-pol-judge { display: grid; gap: var(--ir-s3); justify-items: start; padding-top: var(--ir-s2); }
+.ir-pol-judge p { margin: 0; max-width: 46ch; }
+@media (min-width: 700px) {
+  .ir-pol-moves li { grid-template-columns: 11em minmax(0, 1fr); column-gap: var(--ir-s4); align-items: baseline; }
+  .ir-pol-judge .ir-button { width: auto; min-width: 240px; }
+}
+@media (min-width: 1024px) {
+  .ir-pol-heist { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ir-s8); }
+  .ir-pol-moves li { font-size: var(--ir-t-md); }
+}
+
+/* A7 the footer: columns, as WaybillSafe's */
+.ir-pol-foot { padding: var(--ir-s8) 0 var(--ir-s6); border-top: 1px solid var(--wk-line); background: var(--wk-surface); }
+.ir-pol-foot__in { display: grid; gap: var(--ir-s6); }
+.ir-pol-foot__brand { display: grid; gap: var(--ir-s3); align-content: start; justify-items: start; }
+.ir-pol-foot__brand p { margin: 0; max-width: 32ch; font-size: var(--ir-t-sm); }
+.ir-pol-foot__title { margin: 0 0 var(--ir-s1); font-family: var(--wk-font-mono); font-size: var(--ir-t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--wk-muted); }
+.ir-pol-foot ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.ir-pol-foot li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--wk-ink); text-decoration: none; }
+.ir-pol-foot li a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ir-pol-foot :focus-visible { outline: 3px solid var(--wk-brand); outline-offset: 2px; }
+@media (min-width: 700px) { .ir-pol-foot__in { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ir-pol-foot__brand { grid-column: 1 / -1; } }
+@media (min-width: 900px) { .ir-pol-foot__in { grid-template-columns: 1.6fr 1fr 1fr 1fr; column-gap: var(--ir-s8); } .ir-pol-foot__brand { grid-column: auto; } }
+@media (min-width: 900px) {
+  .ir-pol-connect { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ir-s8); align-items: start; }
+  .ir-pol-connect .ir-v4-kicker, .ir-pol-connect .ir-v4-tagline { grid-column: 1; }
+  .ir-pol-connect .ir-v4-tagline { grid-row: 2 / span 2; }
+  .ir-pol-connect > p:not(.ir-v4-kicker), .ir-pol-connect > .ir-pol-link { grid-column: 2; }
+  .ir-pol-connect > p:not(.ir-v4-kicker) { grid-row: 2; }
+  .ir-pol-connect > .ir-pol-link { grid-row: 3; }
+}
+.ir-v4.ir-v4--close { padding: calc(var(--ir-s8) * 2) 0; }
+@media (min-width: 900px) { .ir-v4.ir-v4--close { padding: calc(var(--ir-s8) * 2.5) 0; } }

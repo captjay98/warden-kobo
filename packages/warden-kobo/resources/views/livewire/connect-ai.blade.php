@@ -28,16 +28,16 @@
             <button type="button" role="tab" class="wk-console__drawer-button" x-bind:aria-selected="tab === 'claude'" x-on:click="tab = 'claude'">Claude Code</button>
             <button type="button" role="tab" class="wk-console__drawer-button" x-bind:aria-selected="tab === 'generic'" x-on:click="tab = 'generic'">Any MCP client</button>
         </div>
-        <div x-show="tab === 'kiro'">
+        <div x-show="tab === 'kiro'" x-transition:enter="wk-t-enter" x-transition:enter-start="wk-t-from">
             <p>Put this in <span class="wk-mono">.kiro/settings/mcp.json</span> and start Kiro with <span class="wk-mono">WK_MCP_TOKEN</span> set.</p>
             <pre class="wk-connect__code"><code>{{ $kiro }}</code></pre>
             <button type="button" class="wk-console__drawer-button" x-on:click="navigator.clipboard?.writeText($el.previousElementSibling.innerText)">Copy</button>
         </div>
-        <div x-show="tab === 'claude'" x-cloak>
+        <div x-show="tab === 'claude'" x-cloak x-transition:enter="wk-t-enter" x-transition:enter-start="wk-t-from">
             <pre class="wk-connect__code"><code>{{ $claude }}</code></pre>
             <button type="button" class="wk-console__drawer-button" x-on:click="navigator.clipboard?.writeText($el.previousElementSibling.innerText)">Copy</button>
         </div>
-        <div x-show="tab === 'generic'" x-cloak>
+        <div x-show="tab === 'generic'" x-cloak x-transition:enter="wk-t-enter" x-transition:enter-start="wk-t-from">
             <pre class="wk-connect__code"><code>{{ $generic }}</code></pre>
             <button type="button" class="wk-console__drawer-button" x-on:click="navigator.clipboard?.writeText($el.previousElementSibling.innerText)">Copy</button>
         </div>

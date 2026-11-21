@@ -7,6 +7,8 @@
     <title>@yield('title', 'Judge access') · WaybillSafe</title>
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="/css/wk-motion.css">
+    <script src="/js/wk-motion.js" defer></script>
     <script src="/js/warm.js" async></script>
 </head>
 <body>

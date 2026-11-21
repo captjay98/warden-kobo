@@ -18,7 +18,7 @@
         </div>
 
         <button type="submit" class="wk-button">{{ __('wk::accounts.profile.submit') }}</button>
-        @if ($saved) <p role="status">{{ __('wk::accounts.profile.saved') }}</p> @endif
+        @if ($saved) <p role="status" data-wk-success>{{ __('wk::accounts.profile.saved') }}</p> @endif
     </form>
 
     @if (config('warden-kobo.connect.ability'))

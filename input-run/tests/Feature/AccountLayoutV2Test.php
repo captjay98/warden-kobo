@@ -11,7 +11,8 @@ it('gives the member sign-up and sign-in one narrow column with context, a phone
     expect($html)->toContain('wk-auth')
         ->and($html)->toContain('wk-account__lead')
         ->and($html)->toContain('0803 123 4567')
-        ->and($html)->toContain('Judges: try the sandbox')
+        ->and($html)->toContain('Judging Kiroween?')->and($html)->toMatch('/<a [^>]*href="[^"]*judge\/sign[^"]*"[^>]*>\s*Try the sandbox\s*<\/a>/')
+        ->and($html)->toContain('No real SMS is sent in this sandbox.')
         ->and($html)->toContain(route('warden-kobo.judge.signup', [], false))
         ->and($html)->toContain('wk-auth-links')
         ->and($html)->not->toContain('wb-ticket__head');
@@ -22,7 +23,7 @@ it('shares the layout with the judge screens and links back to member sign-up', 
 
     expect($html)->toContain('wk-auth')
         ->and($html)->toContain('wk-account__lead')
-        ->and($html)->toContain('Not a judge? Create a member account')
+        ->and($html)->toContain('Not a judge?')->and($html)->toMatch('/<a [^>]*>\s*Create a member account\s*<\/a>/')
         ->and($html)->toContain('wk-auth-links');
 })->with(['warden-kobo.judge.signup', 'warden-kobo.judge.login']);
 

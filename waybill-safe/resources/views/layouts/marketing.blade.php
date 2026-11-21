@@ -10,12 +10,17 @@
     <meta name="twitter:card" content="summary">
     <meta name="page-type" content="software">
     <meta name="site-kind" content="software">
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/barlow-latin-400.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/barlow-latin-700.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/barlow-condensed-latin-700.woff2" crossorigin>
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="/css/wk-motion.css">
     <link rel="preload" as="image" href="/images/landing/hero-phone.webp" fetchpriority="high">
     <script src="/js/warm.js" async></script>
     <script src="/js/heist-total.js" defer></script>
     <script src="/js/site-menu.js" defer></script>
+    <script src="/js/wk-motion.js" defer></script>
 </head>
 <body class="wb-site">
     @include('partials.icons')

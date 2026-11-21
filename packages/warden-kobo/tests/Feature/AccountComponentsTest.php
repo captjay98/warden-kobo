@@ -36,7 +36,8 @@ it('renders sign-up, sign-in and verify-phone as components with a label for eve
     foreach ($fields as $id) {
         expect($html)->toContain("id=\"{$id}\"")->toContain("for=\"{$id}\"");
     }
-    expect($html)->toContain('Simulated SMS: no real message is sent');
+    // The simulated-SMS honesty note sits in the phone hint (sign-up, sign-in) or the code hint (verify), not in the foot.
+    expect($html)->toContain('No real SMS is sent in this sandbox.')->not->toContain('wk-note');
 })->with([
     'sign-up' => ['sign-up', ['su-name', 'su-phone', 'su-password']],
     'sign-in' => ['sign-in', ['si-phone', 'si-password']],

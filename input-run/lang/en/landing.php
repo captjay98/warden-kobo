@@ -51,6 +51,7 @@ return [
         'ai_title' => 'Connect your own AI',
         'motto' => 'Your AI can draft. Only you can approve. Only Warden can pay.',
         'ai_body' => 'Connect your own AI with a token shown once. Its tools only search, compare, draft and track; none can approve, pay or see a code.',
+        'ai_link' => 'Sign up to connect your AI',
         'activity' => 'Every call shows in your AI activity feed.',
         'alt' => 'The AI activity feed: a draft_order call with a payout_account field refused by name, then the same call without it, done.',
     ],
@@ -164,6 +165,11 @@ return [
 
     'footer' => [
         'label' => 'Site',
+        'product' => 'Product',
+        'account' => 'Account',
+        'about_group' => 'About',
+        'numbers' => 'The numbers',
+        'faq' => 'Questions',
         'about' => 'About this demo',
         'built' => 'Built on the open-source Warden + Kobo package.',
     ],

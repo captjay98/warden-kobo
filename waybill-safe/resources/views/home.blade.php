@@ -23,9 +23,7 @@
         // Real screenshots (sandbox data), webp in public/images/landing; the sizes are the files' own (MarketingLandingTest checks them).
         $size = [
             'hero-phone' => [780, 1688],
-            'product-pay' => [780, 1688], 'product-hold' => [416, 900], 'product-dispatch' => [416, 900],
-            'product-codes' => [416, 900], 'product-keypad' => [416, 900], 'product-split' => [416, 900],
-            'nigeria-create' => [1600, 800], 'heist-board' => [1600, 843], 'judges-console' => [1600, 650],
+            'product-pay' => [780, 1688], 'product-codes' => [416, 900], 'product-split' => [416, 900], 'heist-board' => [1600, 843],
         ];
         $img = fn (string $name, string $alt, bool $lazy = true): string => sprintf(
             '<img src="/images/landing/%s.webp" width="%d" height="%d" alt="%s"%s decoding="async">',

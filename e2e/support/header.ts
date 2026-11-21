@@ -54,6 +54,7 @@ export function headerSpec(app: AppName, p: 'wb' | 'ir', shots: boolean, rob: st
         await expect(menu).toHaveAttribute('aria-expanded', 'true');
         const panel = page.locator('#wk-site-menu');
         await expect(panel).toBeVisible();
+        await page.waitForTimeout(260); // the panel slides in over 200 ms (wk-motion.css)
         const size = await panel.evaluate((e) => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height, top: r.top }; });
         expect(size, 'the panel fills the screen').toEqual({ w: 390, h: 844, top: 0 });
         expect(await page.evaluate(() => !!document.activeElement?.closest('#wk-site-menu')), 'focus moved into the panel').toBe(true);

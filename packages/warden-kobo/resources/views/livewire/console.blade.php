@@ -111,7 +111,7 @@
         <p class="wk-console__fx">{{ \WardenKobo\Money\Fx::LABEL }}</p>
     </nav>
 
-    <section id="wk-drawer-sms" class="wk-console__drawer" x-show="drawer === 'sms'" x-cloak aria-label="SMS inbox">
+    <section id="wk-drawer-sms" class="wk-console__drawer" x-show="drawer === 'sms'" x-cloak x-transition:enter="wk-d-enter" x-transition:enter-start="wk-d-from" x-transition:leave="wk-d-leave" x-transition:leave-end="wk-d-from" aria-label="SMS inbox">
         <button type="button" class="wk-console__close" x-on:click="drawer = null">Close</button>
         <h2>SMS inbox</h2>
         @forelse ($sms as $m)
@@ -120,7 +120,7 @@
             <p>No messages yet.</p>
         @endforelse
     </section>
-    <section id="wk-drawer-time" class="wk-console__drawer" x-show="drawer === 'time'" x-cloak aria-label="Time Machine">
+    <section id="wk-drawer-time" class="wk-console__drawer" x-show="drawer === 'time'" x-cloak x-transition:enter="wk-d-enter" x-transition:enter-start="wk-d-from" x-transition:leave="wk-d-leave" x-transition:leave-end="wk-d-from" aria-label="Time Machine">
         <button type="button" class="wk-console__close" x-on:click="drawer = null">Close</button>
         <h2>Time Machine</h2>
         <p>This workspace's clock is {{ $clockOffsetHours }} hours ahead.</p>
@@ -129,17 +129,17 @@
         @endforeach
     </section>
     @if (config('warden-kobo.connect.path') !== null)
-        <section id="wk-drawer-connect" class="wk-console__drawer" x-show="drawer === 'connect'" x-cloak aria-label="Connect your own AI">
+        <section id="wk-drawer-connect" class="wk-console__drawer" x-show="drawer === 'connect'" x-cloak x-transition:enter="wk-d-enter" x-transition:enter-start="wk-d-from" x-transition:leave="wk-d-leave" x-transition:leave-end="wk-d-from" aria-label="Connect your own AI">
         <button type="button" class="wk-console__close" x-on:click="drawer = null">Close</button>
             <livewire:wk-connect-ai key="connect" />
         </section>
-        <section id="wk-drawer-activity" class="wk-console__drawer" x-show="drawer === 'activity'" x-cloak aria-label="AI activity">
+        <section id="wk-drawer-activity" class="wk-console__drawer" x-show="drawer === 'activity'" x-cloak x-transition:enter="wk-d-enter" x-transition:enter-start="wk-d-from" x-transition:leave="wk-d-leave" x-transition:leave-end="wk-d-from" aria-label="AI activity">
         <button type="button" class="wk-console__close" x-on:click="drawer = null">Close</button>
             <livewire:wk-ai-activity key="activity" />
         </section>
     @endif
     @if (app()->bound(\WardenKobo\Demo\BreakItAdapter::class))
-        <section id="wk-drawer-breakit" class="wk-console__drawer" x-show="drawer === 'breakit'" x-cloak aria-label="Break It">
+        <section id="wk-drawer-breakit" class="wk-console__drawer" x-show="drawer === 'breakit'" x-cloak x-transition:enter="wk-d-enter" x-transition:enter-start="wk-d-from" x-transition:leave="wk-d-leave" x-transition:leave-end="wk-d-from" aria-label="Break It">
         <button type="button" class="wk-console__close" x-on:click="drawer = null">Close</button>
             <livewire:wk-break-it key="breakit" />
         </section>

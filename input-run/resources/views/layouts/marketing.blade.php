@@ -6,8 +6,11 @@
     <title>{{ $title ?? __('landing.page_title') }}</title>
     <meta name="description" content="{{ __('landing.meta_description') }}">
     <script src="/js/ir-theme.js"></script>
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/hanken-grotesk-latin-400.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/hanken-grotesk-latin-700.woff2" crossorigin>
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="/css/wk-motion.css">
     <link rel="preload" as="image" href="/images/landing/hero-phone.webp" fetchpriority="high">
     <script src="/js/warm.js" async></script>
     <script src="/js/heist-total.js" defer></script>
@@ -60,22 +63,42 @@
     <main id="main" tabindex="-1">
         @yield('content')
     </main>
-    <footer class="closing ir-v-foot" id="built">
-        <div class="wrap ir-m-wrap ir-v-foot__in">
-            <a class="ir-bar__brand" href="/"><span class="ir-bar__logo"><x-wk::icon name="truck" /></span><span>InputRun</span></a>
-            <nav aria-label="{{ __('landing.footer.label') }}">
+    <footer class="closing ir-v-foot ir-pol-foot" id="built">
+        <div class="wrap ir-m-wrap ir-pol-foot__in">
+            <div class="ir-pol-foot__brand">
+                <a class="ir-bar__brand" href="/"><span class="ir-bar__logo"><x-wk::icon name="truck" /></span><span>InputRun</span></a>
+                <p class="ir-muted">{{ __('landing.footer.built') }}</p>
+            </div>
+            <nav class="ir-pol-foot__col" aria-label="{{ __('landing.footer.product') }}">
+                <p class="ir-pol-foot__title">{{ __('landing.footer.product') }}</p>
                 <ul>
-                    <li><a href="{{ route('warden-kobo.member.signin') }}">{{ __('landing.sign_in') }}</a></li>
-                    <li><a data-warm href="{{ route('warden-kobo.judge.signup') }}">{{ __('landing.judges') }}</a></li>
-                    <li><a href="{{ url('/about') }}">{{ __('landing.footer.about') }}</a></li>
+                    @foreach ($anchors as $href => $label)
+                        <li><a href="{{ $href }}">{{ $label }}</a></li>
+                    @endforeach
                 </ul>
             </nav>
-            <p class="ir-muted">{{ __('landing.footer.built') }}</p>
+            <nav class="ir-pol-foot__col" aria-label="{{ __('landing.footer.account') }}">
+                <p class="ir-pol-foot__title">{{ __('landing.footer.account') }}</p>
+                <ul>
+                    <li><a data-warm href="{{ route('warden-kobo.member.signup') }}">{{ __('landing.sign_up') }}</a></li>
+                    <li><a href="{{ route('warden-kobo.member.signin') }}">{{ __('landing.sign_in') }}</a></li>
+                    <li><a data-warm href="{{ route('warden-kobo.judge.signup') }}">{{ __('landing.judges') }}</a></li>
+                </ul>
+            </nav>
+            <nav class="ir-pol-foot__col" aria-label="{{ __('landing.footer.label') }}">
+                <p class="ir-pol-foot__title">{{ __('landing.footer.about_group') }}</p>
+                <ul>
+                    <li><a href="{{ url('/about') }}">{{ __('landing.footer.about') }}</a></li>
+                    <li><a href="{{ url('/about#money') }}">{{ __('landing.footer.numbers') }}</a></li>
+                    <li><a href="{{ url('/about#faq') }}">{{ __('landing.footer.faq') }}</a></li>
+                </ul>
+            </nav>
         </div>
     </footer>
     <x-wk::sandbox-footer class="ir-footer ir-m-footer">
         {{ config('inputrun.catalog_label') }}: prices and suppliers are made up.
     </x-wk::sandbox-footer>
     <script src="/js/topbar.js" defer></script>
+    <script src="/js/wk-motion.js" defer></script>
 </body>
 </html>

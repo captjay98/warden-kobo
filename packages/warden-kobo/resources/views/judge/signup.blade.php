@@ -36,8 +36,6 @@
             <button type="submit" class="wk-button">Enter the sandbox</button>
             <x-wk::wake-note />
         </form>
-        <x-wk::account-foot :judges="false" :member="true">
-            <p><a class="wk-tap" href="{{ route('warden-kobo.judge.login') }}">Already signed up? Sign in</a></p>
-        </x-wk::account-foot>
+        <x-wk::account-foot :judges="false" :member="true" :prompt="__('wk::accounts.judge.signed_up.prompt')" :link="__('wk::accounts.judge.signed_up.link')" :href="route('warden-kobo.judge.login')" />
     </div>
 @endsection

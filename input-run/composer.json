@@ -48,7 +48,7 @@
     "scripts": {
         "pre-autoload-dump": "Aws\\Script\\Composer\\Composer::removeUnusedServices",
         "css": [
-            "@php -r \"@mkdir('public/css'); copy('resources/css/theme.css', 'public/css/theme.css'); copy('resources/css/app.css', 'public/css/app.css'); @mkdir('public/js'); copy('../packages/warden-kobo/resources/js/warm.js', 'public/js/warm.js'); copy('../packages/warden-kobo/resources/js/heist-total.js', 'public/js/heist-total.js'); copy('../packages/warden-kobo/resources/js/site-menu.js', 'public/js/site-menu.js');\""
+            "@php -r \"@mkdir('public/css'); copy('resources/css/theme.css', 'public/css/theme.css'); copy('resources/css/app.css', 'public/css/app.css'); @mkdir('public/js'); copy('../packages/warden-kobo/resources/js/warm.js', 'public/js/warm.js'); copy('../packages/warden-kobo/resources/js/heist-total.js', 'public/js/heist-total.js'); copy('../packages/warden-kobo/resources/js/site-menu.js', 'public/js/site-menu.js'); copy('../packages/warden-kobo/resources/css/wk-motion.css', 'public/css/wk-motion.css'); copy('../packages/warden-kobo/resources/js/wk-motion.js', 'public/js/wk-motion.js');\""
         ],
         "setup": [
             "composer install",

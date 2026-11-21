@@ -28,7 +28,12 @@
         }
     }
 
+    var leaving = null;
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
     function open() {
+        clearTimeout(leaving);
+        panel.removeAttribute('data-leaving');
         panel.hidden = false;
         button.setAttribute('aria-expanded', 'true');
         document.documentElement.setAttribute('data-wk-menu-open', '');
@@ -38,8 +43,12 @@
     }
 
     function close(returnFocus) {
-        if (panel.hidden) return;
-        panel.hidden = true;
+        if (panel.hidden || panel.hasAttribute('data-leaving')) return;
+        // The panel slides out in 200 ms (wk-motion.css) before it is hidden; with reduced motion it hides at once.
+        if (calm.matches) { panel.hidden = true; } else {
+            panel.setAttribute('data-leaving', '');
+            leaving = setTimeout(function () { panel.hidden = true; panel.removeAttribute('data-leaving'); }, 200);
+        }
         button.setAttribute('aria-expanded', 'false');
         document.documentElement.removeAttribute('data-wk-menu-open');
         setInert(false);

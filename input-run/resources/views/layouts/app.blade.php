@@ -8,10 +8,12 @@
     <script src="/js/ir-theme.js"></script>
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="/css/wk-motion.css">
     <script src="/wk/wk-codes.js"></script>
     <script src="/wk/wk-token.js"></script>
     @livewireStyles
     <script src="/js/site-menu.js" defer></script>
+    <script src="/js/wk-motion.js" defer></script>
 </head>
 <body>
     @include('partials.icons')

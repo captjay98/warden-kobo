@@ -27,7 +27,7 @@ it('resolves the deploy configuration from the serverless.yml environment', func
         ->and($c['app.url'])->toStartWith('https://')
         ->and($c['view.relative_hash'])->toBeTrue()
         ->and($c['view.check_cache_timestamps'])->toBeFalse()
-        ->and($c['warden-kobo.judge.max_accounts'])->toBe(40)
+        ->and($c['warden-kobo.judge.max_accounts'])->toBe(200)
         ->and($c['warden-kobo.judge.access_until'])->toBe('2027-01-30T00:00:00Z');
 });
 

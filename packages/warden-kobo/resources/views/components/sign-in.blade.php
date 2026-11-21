@@ -16,8 +16,5 @@
         <button type="submit" class="wk-button wk-tap" wire:loading.attr="disabled" wire:target="submit">{{ __('wk::accounts.sign_in.submit') }}</button>
         <x-wk::wake-note target="submit" />
     </form>
-    <x-wk::account-foot>
-        <p><a class="wk-tap" href="{{ route('warden-kobo.member.signup') }}">{{ __('wk::accounts.sign_in.new_here') }}</a></p>
-        <p class="wk-note">{{ __('wk::accounts.simulated') }}</p>
-    </x-wk::account-foot>
+    <x-wk::account-foot :prompt="__('wk::accounts.sign_in.new_here.prompt')" :link="__('wk::accounts.sign_in.new_here.link')" :href="route('warden-kobo.member.signup')" />
 </div>

@@ -1,0 +1,61 @@
+/* Motion, shared by both apps. Short (150 to 300 ms), ease-out, transform and opacity only, nothing loops, nothing hides content.
+   Rules: a linked card lifts 2 px, a photo zooms to 1.03 inside its frame, buttons step on hover and press on click, underlines
+   draw; no fade-in on scroll, no parallax, no tilt. Under prefers-reduced-motion everything rests (the last block). */
+:root { --wk-ease: cubic-bezier(.2, .7, .2, 1); }
+
+/* buttons: step on hover, press on click */
+:is(.ir-button, .wb-button, .wk-button, .ir-approve__button, .ir-keypad button, .wb-keypad button, .wk-console__drawer-button, .wk-console__tab, .ir-hd__signup, .wb-hd__signup) {
+  transition: transform 150ms var(--wk-ease);
+}
+@media (hover: hover) {
+  :is(.ir-button, .wb-button, .wk-button, .ir-approve__button, .ir-hd__signup, .wb-hd__signup):hover:not(:disabled) { transform: translateY(-1px); }
+}
+:is(.ir-button, .wb-button, .wk-button, .ir-approve__button, .ir-keypad button, .wb-keypad button, .wk-console__drawer-button, .wk-console__tab):active:not(:disabled) { transform: scale(.97); transition-duration: 70ms; }
+
+/* linked cards lift 2 px; a photo zooms inside its frame */
+@media (hover: hover) {
+  a.wk-deal-row, a.ir-card, a.wb-card { transition: transform 200ms var(--wk-ease); }
+  a.wk-deal-row:hover, a.ir-card:hover, a.wb-card:hover { transform: translateY(-2px); }
+  .ir-v4-phone img, .ir-v4-shot img, .wb-v3-phone img, .wb-v3-shot img { transition: transform 300ms var(--wk-ease); }
+  .ir-v4-phone:hover img, .ir-v4-shot:hover img, .wb-v3-phone:hover img, .wb-v3-shot:hover img { transform: scale(1.03); }
+}
+
+/* underlines draw */
+.ir-pol-foot li a, .wb-v3-foot ul a {
+  text-decoration: none; background: linear-gradient(currentColor, currentColor) left calc(50% + .75em) / 0 2px no-repeat; transition: background-size 200ms var(--wk-ease);
+}
+.ir-pol-foot li a:hover, .wb-v3-foot ul a:hover { background-size: 100% 2px; text-decoration: none; }
+
+/* the code box and the keypad */
+@keyframes wk-pop { 40% { transform: scale(1.06); } }
+@keyframes wk-shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+@keyframes wk-check { 0% { transform: scale(.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes wk-tick { 40% { transform: translateY(-3px); } }
+@keyframes wk-fade { from { opacity: 0; } }
+.wk-pop { animation: wk-pop 160ms var(--wk-ease); }
+.wk-shake { animation: wk-shake 320ms var(--wk-ease); }
+.wk-check { animation: wk-check 280ms var(--wk-ease); }
+.wk-check .wk-icon, .wk-check svg { animation: wk-check 280ms var(--wk-ease); }
+.wk-tick { display: inline-block; animation: wk-tick 240ms var(--wk-ease); }
+p.wk-heist__count.wk-tick, [data-heist-total].wk-tick { display: block; }
+
+/* the waking-up line fades in; a drawer slides up; tabs cross-fade (Alpine x-transition classes) */
+[role="status"][wire\:loading\.delay\.longest] { animation: wk-fade 250ms ease-out; }
+.wk-d-enter { transition: transform 200ms var(--wk-ease); }
+.wk-d-leave { transition: transform 160ms ease-in; }
+.wk-d-from { transform: translateY(24px); }
+.wk-t-enter { transition: opacity 180ms var(--wk-ease); }
+.wk-t-from { opacity: 0; }
+
+/* the mobile menu slides in and out (site-menu.js holds [hidden] back for the 200 ms) */
+@keyframes wk-menu-in { from { transform: translateY(-12px); opacity: 0; } }
+@keyframes wk-menu-out { to { transform: translateY(-12px); opacity: 0; } }
+.ir-hd__panel:not([hidden]), .wb-hd__panel:not([hidden]) { animation: wk-menu-in 200ms var(--wk-ease); }
+.ir-hd__panel[data-leaving], .wb-hd__panel[data-leaving] { animation: wk-menu-out 200ms ease-in forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  :is(.ir-button, .wb-button, .wk-button, .ir-approve__button):hover, a.wk-deal-row:hover, a.ir-card:hover, a.wb-card:hover,
+  .ir-v4-phone:hover img, .ir-v4-shot:hover img, .wb-v3-phone:hover img, .wb-v3-shot:hover img { transform: none !important; }
+  .wk-d-from, .wk-t-from { opacity: 1 !important; transform: none !important; }
+}

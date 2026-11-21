@@ -465,9 +465,12 @@ p { margin: 0; }
 .wk-account .wk-form { gap: var(--wb-s4); max-width: none; }
 .wk-field { display: grid; gap: var(--wb-s1); }
 .wk-hint { margin: 0; font-size: var(--wb-t-sm); color: var(--wk-muted); }
-.wk-account__foot { display: grid; gap: var(--wb-s1); border-top: 1px solid var(--wk-line); padding-top: var(--wb-s4); }
+.wk-account__foot { display: grid; gap: var(--wb-s3); justify-items: center; text-align: center; padding-top: var(--wb-s2); }
 .wk-account__foot p { margin: 0; }
-.wk-account__foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--wk-ink); text-decoration: underline; }
+.wk-account__foot a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--wb-s1); color: var(--wk-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.wk-account__quiet { width: 100%; padding-top: var(--wb-s3); border-top: 1px solid var(--wk-line); font-size: var(--wb-t-sm); color: var(--wk-muted); }
+.wk-account__quiet a { font-weight: 500; color: var(--wk-muted); }
+.wk-account__quiet a:hover { color: var(--wk-ink); }
 .wk-auth-links { display: flex; align-items: center; gap: var(--wb-s1); }
 .wk-auth-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--wb-s3); font-weight: 600; font-size: var(--wb-t-sm); color: var(--wk-ink); text-decoration: none; border-radius: var(--wk-radius); }
 .wk-auth-links a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
@@ -656,7 +659,7 @@ html[data-wk-menu-open] { overflow: hidden; }
 
 /* the hero enters once on load; transform only, so contrast never changes mid-animation */
 @keyframes wb-m-in { from { transform: translateY(12px); } to { transform: none; } }
-.wb-m-enter { animation: wb-m-in .5s ease-out both; }
+.wb-m-enter { animation: wb-m-in .35s ease-out both; }
 .wb-m-enter--late { animation-delay: .12s; }
 @media (prefers-reduced-motion: reduce) {
   .wb-m-enter { animation: none; }
@@ -876,3 +879,56 @@ html[data-wk-menu-open] { overflow: hidden; }
 }
 
 .wb-v3--board .wb-v3-micro { color: var(--wb-board-text); }
+
+/* ======================================================================================================================
+   Landing polish (owner review, 21 Nov): the same spacing pass as InputRun's. CSS only; the copy is unchanged.
+   ====================================================================================================================== */
+.wb-v3.wb-v5, #rob.wb-v3 { padding: calc(var(--wb-s8) * 1.75) 0; }
+.wb-v5 .wb-v3-head { gap: var(--wb-s3); margin-bottom: var(--wb-s6); }
+.wb-v5 .wb-v3-h2, #rob .wb-v3-h2 { margin-bottom: var(--wb-s5); }
+.wb-v3 p, .wb-v3 li { line-height: 1.5; }
+@media (min-width: 900px) {
+  .wb-v3.wb-v5, #rob.wb-v3 { padding: calc(var(--wb-s8) * 3) 0; }
+  .wb-v5 .wb-v3-head { margin-bottom: var(--wb-s8); }
+}
+/* promises: three cards, then a separate strip */
+#promises .wb-v4-route { gap: var(--wb-s5); margin-top: var(--wb-s6); }
+#promises .wb-v4-stop { padding: calc(var(--wb-s6) + 52px + var(--wb-s4)) var(--wb-s6) var(--wb-s6); gap: var(--wb-s3); background: var(--wk-bg); border: 1px solid var(--wb-edge); border-radius: var(--wk-radius); }
+#promises .wb-v4-stop:not(:last-child)::after { display: none; }
+#promises .wb-v4-stop__pin { position: absolute; left: var(--wb-s6); top: var(--wb-s6); }
+#promises .wb-v4-stop p:last-child { max-width: 36ch; }
+#promises .wb-v5-strip { margin-top: var(--wb-s6); padding: var(--wb-s5); gap: var(--wb-s4); border: 1px solid var(--wb-edge); border-radius: var(--wk-radius); background: var(--wk-bg); }
+.wb-v5-strip p { display: grid; gap: var(--wb-s1); }
+@media (min-width: 700px) { #promises .wb-v4-route { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  #promises .wb-v4-route { gap: var(--wb-s6); margin-top: var(--wb-s8); }
+  #promises .wb-v4-stop { padding: calc(var(--wb-s8) + 52px + var(--wb-s4)) var(--wb-s8) var(--wb-s8); }
+  #promises .wb-v4-stop__pin { left: var(--wb-s8); top: var(--wb-s8); }
+  #promises .wb-v5-strip { margin-top: var(--wb-s8); padding: var(--wb-s6) var(--wb-s8); gap: var(--wb-s8); }
+}
+/* how: steps with room, the example card with aligned amounts */
+#how .wb-v5-steps .wb-v3-step { padding: 0; }
+#how .wb-v3-steps { gap: var(--wb-s8) var(--wb-s6); }
+#how .wb-v3-step p { max-width: 38ch; line-height: 1.55; }
+#how .wb-v4-example { padding: var(--wb-s5); }
+#how .wb-v4-example dd { text-align: right; font-variant-numeric: tabular-nums; }
+@media (min-width: 1024px) { #how .wb-v3-pair { column-gap: var(--wb-s8); } #how .wb-v4-example { padding: var(--wb-s8); } }
+/* product screenshots: reserved boxes, equal cards, one baseline */
+#product .wb-v5-cards { gap: var(--wb-s8); align-items: stretch; }
+#product .wb-v3-card { display: flex; flex-direction: column; gap: var(--wb-s3); padding: var(--wb-s6); background: var(--wk-surface); border: 1px solid var(--wb-edge); border-radius: var(--wk-radius); }
+#product .wb-v5-shot { margin-top: auto; }
+#product .wb-v3-card--phone .wb-v3-phone { box-sizing: border-box; height: 100%; width: auto; aspect-ratio: 416 / 900; }
+#product .wb-v3-card--phone .wb-v3-phone img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 416 / 900; }
+/* safety */
+#safety .wb-v3-rows { gap: var(--wb-s5); }
+#safety .wb-v3-rows > div { padding-bottom: var(--wb-s5); gap: var(--wb-s2); }
+#safety .wb-v4-checks { padding: var(--wb-s6); }
+#safety .wb-v3-limits { margin-top: var(--wb-s8); }
+#safety .wb-v3-honesty { padding: var(--wb-s6); }
+#safety .wb-v3-honesty ul { gap: var(--wb-s3); }
+#safety .wb-v3-honesty ul { padding-left: var(--wb-s5); }
+/* heist */
+#rob .wb-v3-heist { gap: var(--wb-s5); }
+#rob .wb-v3-moves li { padding: var(--wb-s3) 0; }
+#rob .wb-v3-result { padding: var(--wb-s4) var(--wb-s5); border: 1px solid var(--wb-board-line); border-left: 4px solid var(--wk-brand); border-radius: var(--wk-radius); }
+#rob .wb-v3-pair__art { padding-top: var(--wb-s2); }

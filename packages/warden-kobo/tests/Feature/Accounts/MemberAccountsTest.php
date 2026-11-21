@@ -321,7 +321,7 @@ it('verifies a phone in the VerifyPhone component and labels the inbox as simula
     $user = wkRegister();
     $code = wkOtp($user);
 
-    $t = Livewire::actingAs($user)->test(VerifyPhone::class)->assertSee('Simulated SMS: no real message is sent');
+    $t = Livewire::actingAs($user)->test(VerifyPhone::class)->assertSee('No real SMS is sent in this sandbox.');
     $t->set('code', '000000' === $code ? '000001' : '000000')->call('verify')->assertHasErrors('code');
     $t->set('code', $code)->call('verify')->assertHasNoErrors();
 
