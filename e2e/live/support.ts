@@ -1,3 +1,14 @@
+/*
+ * Live-check judge accounts.
+ * A normal run signs in as ONE fixed judge per app (judgeSession) and creates none. Only if that judge does not exist yet
+ * does it sign up once, with the access code. Nothing here writes to the database or deletes accounts.
+ *   WK_LIVE_URL            the CloudFront address of the app
+ *   WK_LIVE_CODE           the judge access code (needed only for the one-time sign-up and for WK_LIVE_SIGNUP=1 specs)
+ *   WK_LIVE_JUDGE_NAME     the fixed judge's name, default "Live checks"
+ *   WK_LIVE_JUDGE_PASSWORD its password, default "live-check-password-1"
+ *   WK_LIVE_SIGNUP=1       runs the specs whose purpose is sign-up itself (signup-measure); they use judgeSignUp and make new judges
+ * Specs reuse the workspace: they draft their own deals/orders (MCP or the agent) and never depend on the seeded sample deal.
+ */
 import { expect, type Page } from '@playwright/test';
 
 export const base = (): string => {
@@ -19,10 +30,16 @@ export function assertOnlyOwnHosts(hosts: Set<string>) {
     expect(foreign, `hosts other than the app and its own bucket: ${foreign.join(', ')}`).toEqual([]);
 }
 
+/** Prints one line per sign-up POST the page makes, so a run can be counted: grep 'LIVE signup-post'. */
+function countSignups(page: Page) {
+    page.on('request', (r) => { if (r.method() === 'POST' && /\/judge\/signup$/.test(new URL(r.url()).pathname)) console.log('LIVE signup-post'); });
+}
+
 let n = 0;
 export const judgeName = () => `Live${Date.now().toString(36)}${n++}`;
 
 export async function judgeSignUp(page: Page, name = judgeName()): Promise<string> {
+    countSignups(page);
     await page.goto('/judge/signup');
     await page.getByLabel('Access code').fill(process.env.WK_LIVE_CODE ?? '');
     await page.getByLabel('Judge name').fill(name);
@@ -30,6 +47,48 @@ export async function judgeSignUp(page: Page, name = judgeName()): Promise<strin
     await page.getByRole('button', { name: 'Enter the sandbox' }).click();
     await page.waitForLoadState('networkidle');
     return name;
+}
+
+/** Sign in as the one fixed live-check judge; sign up once (with the access code) only if it does not exist yet. */
+export async function judgeSession(page: Page): Promise<string> {
+    countSignups(page);
+    const name = process.env.WK_LIVE_JUDGE_NAME ?? 'Live checks';
+    const password = process.env.WK_LIVE_JUDGE_PASSWORD ?? 'live-check-password-1';
+    await page.goto('/judge/login');
+    await page.getByLabel('Judge name').fill(name);
+    await page.getByLabel('Password').fill(password);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.waitForLoadState('networkidle');
+    if (!/\/judge\/login/.test(page.url())) return name;
+    await page.goto('/judge/signup');
+    await page.getByLabel('Access code').fill(process.env.WK_LIVE_CODE ?? '');
+    await page.getByLabel('Judge name').fill(name);
+    await page.getByLabel('Password').fill(password);
+    await page.getByRole('button', { name: 'Enter the sandbox' }).click();
+    await page.waitForLoadState('networkidle');
+    return name;
+}
+
+/**
+ * Start over on the reused judge workspace (there is no workspace reset; the console's "New deal"/"New order" only opens the create
+ * screen). The Time Machine moves this workspace's clock 2 x 72 hours on and the sweeper settles what earlier runs left: a held deal
+ * past its dispatch deadline is refunded, an open draft expires. So leftovers stop counting against the judge's live-deal limit (3)
+ * and the spec's own new deal is the newest one. Returns the console's HTTP status.
+ */
+export async function startOver(page: Page): Promise<number> {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    const status = (await page.goto('/console'))?.status() ?? 0;
+    if (status !== 200) return status;
+    await page.getByRole('button', { name: 'Time Machine' }).click();
+    const drawer = page.locator('#wk-drawer-time');
+    const ahead = async () => Number(/clock is (\d+) hours ahead/.exec(await drawer.innerText())?.[1] ?? NaN);
+    for (let i = 0; i < 2; i++) {
+        const before = await ahead();
+        await drawer.getByRole('button', { name: '+72h' }).click();
+        await expect.poll(ahead, { timeout: 60_000 }).toBe(before + 72);
+    }
+    await drawer.getByRole('button', { name: 'Close' }).click();
+    return status;
 }
 
 /** Generates a connection token in the console drawer (the same way a judge does). */

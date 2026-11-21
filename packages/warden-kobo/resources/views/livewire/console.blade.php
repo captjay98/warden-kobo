@@ -46,6 +46,8 @@
                 <div class="wk-console__pane" wire:key="pane-{{ $role }}-{{ $currentRef }}-{{ $state }}">
                     @livewire($pane['component'], $pane['args'], key('pane-'.$role.'-'.$currentRef.'-'.$state))
                 </div>
+            @elseif (in_array($state, ['cancelled', 'expired'], true))
+                <p class="wk-console__empty">{{ trans('console.closed.'.$state) }}@if ($newUrl !== null) <a href="{{ $newUrl }}">{{ trans('console.start.new_deal') }}</a>@endif</p>
             @else
                 <p class="wk-console__empty">No deal yet.@if ($newUrl !== null) <a href="{{ $newUrl }}">{{ trans('console.start.new_deal') }}</a>@else Create one from a role screen.@endif</p>
             @endif

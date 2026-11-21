@@ -13,6 +13,11 @@ return [
             'Then try the Time Machine and Break It in the bar below to see Warden and Kobo hold when things go wrong.',
         ],
     ],
+    // A draft with no deal behind it: cancelled, or expired before it was approved.
+    'closed' => [
+        'cancelled' => 'This order was cancelled.',
+        'expired' => 'This draft expired.',
+    ],
     // The Break It heist (Heist spec): what the vault holds, in this app's words.
     'heist' => [
         'vault' => 'The vault holds :qty bags of layer feed from the Sample Feed Mill Catalog.',

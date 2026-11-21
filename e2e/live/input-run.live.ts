@@ -1,5 +1,8 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { assertOnlyOwnHosts, base, connectToken, judgeSignUp, mcp, noCors, watchHosts } from './support';
+import { assertOnlyOwnHosts, base, connectToken, judgeSession, mcp, noCors, watchHosts } from './support';
+
+// Runs only against input-run (WK_LIVE_APP); the other app has no such screens.
+test.skip((process.env.WK_LIVE_APP ?? 'waybill-safe') !== 'input-run', 'runs only with WK_LIVE_APP=input-run');
 
 // Tasks 11.7 and the MCP half of it against the deployed InputRun: a real agent draft through Nova 2 Lite, approve, dispatch with an
 // S3 photo, arrive, release; a farmer, the owner-created mill account and the owner-created haulage driver on the live workspace;
@@ -27,14 +30,19 @@ test('plain HTTP is refused with 403, not redirected', async () => {
 test('judge: real agent draft through Nova 2 Lite, approve, dispatch with an S3 photo, arrive, release; then the MCP door', async ({ page }) => {
     const hosts = new Set<string>();
     watchHosts(page, hosts);
-    const judge = await judgeSignUp(page);
+    const judge = await judgeSession(page);
     await expect(page).toHaveURL(/console|orders|chat/);
 
     // The agent, live
     const t0 = Date.now();
+    // The fixed judge's chat keeps earlier runs' turns, so wait for one more search line and one more order link than before.
+    await page.goto('/chat');
+    const searched = page.getByText('Searched the Sample Feed Mill Catalog');
+    const links = page.getByRole('link', { name: 'Open the order' });
+    const [searchedBefore, linksBefore] = [await searched.count(), await links.count()];
     await ask(page, REQUEST);
-    await expect(page.getByText('Searched the Sample Feed Mill Catalog')).toBeVisible({ timeout: 120_000 });
-    const open = page.getByRole('link', { name: 'Open the order' }).last();
+    await expect(searched.nth(searchedBefore)).toBeVisible({ timeout: 120_000 });
+    const open = links.nth(linksBefore);
     await expect(open).toBeVisible({ timeout: 120_000 });
     out('agent-seconds', ((Date.now() - t0) / 1000).toFixed(1));
     await page.goto((await open.getAttribute('href')) as string);
@@ -134,7 +142,7 @@ test('a new farmer, the owner-created mill account and the haulage driver run an
     test.setTimeout(420_000);
     const millPw = process.env.WK_LIVE_MILL_PASSWORD ?? '';
     const driverPw = process.env.WK_LIVE_HAULAGE_PASSWORD ?? '';
-    expect(millPw && driverPw, 'staff passwords are in the environment').toBeTruthy();
+    test.skip(!millPw || !driverPw, 'set WK_LIVE_MILL_PASSWORD and WK_LIVE_HAULAGE_PASSWORD to run the staff order');
     const farmer = await person(browser);
     const mill = await person(browser);
     const driver = await person(browser);
@@ -207,7 +215,7 @@ test('a new farmer, the owner-created mill account and the haulage driver run an
 
 test('the agent is off with the plain message when no model is configured', async ({ page }) => {
     test.skip(process.env.WK_LIVE_EXPECT_NO_AI !== '1', 'run with WK_LIVE_EXPECT_NO_AI=1 after unsetting AGENT_MODEL');
-    await judgeSignUp(page);
+    await judgeSession(page);
     await page.goto('/chat');
     await expect(page.getByLabel('What do you need?')).toBeDisabled();
     await expect(page.getByText(NO_AI).first()).toBeVisible({ timeout: 60_000 });

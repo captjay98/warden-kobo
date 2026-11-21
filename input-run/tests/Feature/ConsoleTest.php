@@ -99,3 +99,39 @@ it('names the three steps on the button that opens them', function () {
 
     expect($html)->toContain('Show the 3 steps')->and($html)->not->toContain('Show steps');
 });
+
+// Live-check defect: the newest order has no deal (draft cancelled or expired), and the whole console 404'd.
+it('renders the console when the newest order was cancelled, and says so with a New order link', function () {
+    $judge = Judge::make();
+    Judge::enter($judge);
+    $draft = Orders::draft();
+    app(WardenKobo\Workspace\Engine::class)->warden()->cancelDraft($draft, (string) $draft->payload['parties']['approver'], 'cancel:'.$draft->id, null, 'approver');
+
+    foreach (['buyer', 'seller'] as $role) {
+        $html = Livewire\Livewire::actingAs($judge)->test(WardenKobo\Livewire\Console::class)->call('chooseRole', $role)->html();
+        expect($html)->toContain('This order was cancelled')->and($html)->toContain('New order');
+    }
+    $this->actingAs($judge)->get('/console')->assertOk()->assertSee('New order');
+});
+
+it('renders the console when the newest order draft expired, and says so with a New order link', function () {
+    $judge = Judge::make();
+    Judge::enter($judge);
+    Orders::draft();
+    WardenKobo\Workspace\Workspace::findOrFail($judge->workspace_id)->advance(48);
+
+    foreach (['buyer', 'seller'] as $role) {
+        $html = Livewire\Livewire::actingAs($judge)->test(WardenKobo\Livewire\Console::class)->call('chooseRole', $role)->html();
+        expect($html)->toContain('This draft expired')->and($html)->toContain('New order');
+    }
+    $this->actingAs($judge)->get('/console')->assertOk()->assertSee('This draft expired');
+});
+
+it('opens on the newest order that has a deal when a later draft was cancelled', function () {
+    $judge = Judge::make();
+    $f = Orders::funded($judge);
+    $draft = Orders::draft(5);
+    app(WardenKobo\Workspace\Engine::class)->warden()->cancelDraft($draft, (string) $draft->payload['parties']['approver'], 'cancel:'.$draft->id, null, 'approver');
+
+    $this->actingAs($judge)->get('/console')->assertOk()->assertSee($f['draft']->payloadHash);
+});

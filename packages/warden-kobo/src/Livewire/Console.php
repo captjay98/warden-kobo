@@ -116,8 +116,8 @@ final class Console extends Component implements NextStep
         $sel = $this->selected();
         $deal = $sel['deal'];
         $draft = $sel['draft'];
-        $state = $deal === null ? ($draft === null ? null : ($draft->cancelled_at === null ? 'drafted' : 'cancelled')) : (string) $deal->state;
         $now = WorkspaceContext::clock()->now();
+        $state = $deal === null ? ($draft === null ? null : ($draft->cancelled_at !== null ? 'cancelled' : ($this->expired($draft) ? 'expired' : 'drafted'))) : (string) $deal->state;
         $deadline = $deal?->deadline_at === null ? null : \Carbon\CarbonImmutable::parse($deal->deadline_at);
 
         return view('wk::livewire.console', [
@@ -152,10 +152,17 @@ final class Console extends Component implements NextStep
         $ws = WorkspaceContext::id();
         $q = DB::table('warden_drafts')->where('workspace_id', $ws);
         $draft = $this->ref !== null ? (clone $q)->where('ref', $this->ref)->first() : null;
+        // By default: the newest order that has a deal or is still an open draft; a cancelled or expired draft only when nothing else exists.
+        $draft ??= (clone $q)->orderByDesc('id')->get()->first(fn (object $d): bool => $d->cancelled_at === null && (! $this->expired($d) || DB::table('escrow_deals')->where('workspace_id', $ws)->where('draft_id', $d->id)->exists()));
         $draft ??= $q->orderByDesc('id')->first();
         $deal = $draft === null ? null : DB::table('escrow_deals')->where('workspace_id', $ws)->where('draft_id', $draft->id)->first();
 
         return ['draft' => $draft, 'deal' => $deal];
+    }
+
+    private function expired(object $draft): bool
+    {
+        return ! WorkspaceContext::clock()->now()->lessThan(\Carbon\CarbonImmutable::parse($draft->expires_at));
     }
 
     /**
@@ -170,7 +177,8 @@ final class Console extends Component implements NextStep
             return null;
         }
         [$component, $param] = $role['screens'][$state] ?? $role['default'] ?? [null, null];
-        if ($component === null || ($param !== null && $draft === null)) {
+        // A cancelled or expired draft has no deal, so a deal screen has nothing to show: the view says so in its own words.
+        if ($component === null || ($param !== null && ($draft === null || in_array($state, ['cancelled', 'expired'], true)))) {
             return null;
         }
 

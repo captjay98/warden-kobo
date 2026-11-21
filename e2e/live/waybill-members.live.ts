@@ -1,6 +1,9 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { base, assertOnlyOwnHosts, watchHosts } from './support';
 
+// Runs only against waybill-safe (WK_LIVE_APP); the other app has no such screens.
+test.skip((process.env.WK_LIVE_APP ?? 'waybill-safe') !== 'waybill-safe', 'runs only with WK_LIVE_APP=waybill-safe');
+
 // 17.4 and 17A.1 (R21 to R26, R19.10, R19.11): three people in three browsers, vendor, driver and buyer. Sign up, verify through the
 // inbox, save a payout account, add and accept a driver, make a deal, claim the link, pay, dispatch, arrive and release. A second
 // member opening the claimed link is refused. The account screens are checked at 390px and 360px (axe AA, no horizontal scroll, 44px).

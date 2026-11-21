@@ -1,6 +1,9 @@
 import { createHmac } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { assertOnlyOwnHosts, base, connectToken, judgeSignUp, mcp, noCors, watchHosts } from './support';
+import { assertOnlyOwnHosts, base, connectToken, judgeSession, startOver, mcp, noCors, watchHosts } from './support';
+
+// Runs only against waybill-safe (WK_LIVE_APP); the other app has no such screens.
+test.skip((process.env.WK_LIVE_APP ?? 'waybill-safe') !== 'waybill-safe', 'runs only with WK_LIVE_APP=waybill-safe');
 
 // Tasks 10.6 and 10B.7 against the deployed WaybillSafe: judge sign-up, a deal end to end with a photo straight to S3,
 // the MCP door over HTTPS, and the rule that no page talks to a host other than the app and its own bucket.
@@ -20,7 +23,8 @@ test('judge sign-up, MCP draft, approve, dispatch with an S3 photo, arrive, rele
     const hosts = new Set<string>();
     watchHosts(page, hosts);
     const started = Date.now();
-    const judge = await judgeSignUp(page);
+    const judge = await judgeSession(page);
+    expect(await startOver(page), 'the judge console opens').toBe(200);
     out('judge-signup-seconds', ((Date.now() - started) / 1000).toFixed(1));
     await expect(page).toHaveURL(/console/);
 

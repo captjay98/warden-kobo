@@ -1,8 +1,8 @@
-import { test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, appendFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { checkScreen, shotsDir, type Finding } from '../support/ui';
-import { base, judgeSignUp, watchHosts, assertOnlyOwnHosts } from './support';
+import { base, judgeSession, startOver, watchHosts, assertOnlyOwnHosts } from './support';
 
 // H4.2 on the LIVE apps. WK_LIVE_URL, WK_LIVE_CODE and WK_LIVE_APP (waybill-safe | input-run) come from the environment only.
 const app = process.env.WK_LIVE_APP ?? 'waybill-safe';
@@ -57,14 +57,20 @@ test(`${app}${dark ? ' dark' : ''}: heist UI gates`, async ({ page }) => {
         await page.goto('/'); await run('landing', 'landing');
         await page.goto('/sign-in'); await run('signin', 'sign-in');
     }
-    await judgeSignUp(page);
+    await judgeSession(page);
+    expect(await startOver(page), 'the judge console opens').toBe(200);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/console'); await page.waitForLoadState('networkidle');
     await run('console', 'console');
     await page.getByRole('button', { name: 'Break It' }).click();
     await page.getByText(/Stolen: ₦0 of/).waitFor({ timeout: 60_000 });
+    // The fixed judge's Board keeps earlier runs' lines (the newest as a paragraph, older ones as list items), so wait for one more.
+    const board = page.getByRole('region', { name: 'Board' });
+    const refused = board.getByText(/Same payment notice twice\. Refused/);
+    const refusedBefore = await refused.count();
     await page.getByRole('button', { name: 'Duplicate webhook', exact: true }).click();
-    await page.getByRole('region', { name: 'Board' }).getByText('Same payment notice twice. Refused.').waitFor({ timeout: 60_000 });
+    await expect.poll(() => refused.count(), { timeout: 60_000 }).toBeGreaterThan(refusedBefore);
+    await board.getByText('Same payment notice twice. Refused.', { exact: true }).waitFor({ timeout: 60_000 });
     for (const [w, h] of widths) {
         await page.setViewportSize({ width: w, height: h });
         await page.evaluate(() => window.scrollTo(0, 0));

@@ -114,3 +114,35 @@ it('names the three steps on the button that opens them', function () {
 
     expect($html)->toContain('Show the 3 steps')->and($html)->not->toContain('Show steps');
 });
+
+// Same pattern as InputRun: a newest draft with no deal (cancelled or expired) must not 404 the console.
+function wsOpenDraft(): WardenKobo\Warden\Draft
+{
+    return app(App\Deals\DealDrafting::class)->draft(['item' => 'HP EliteBook 840 G8', 'price_naira' => '150000', 'carrier_fee_naira' => '5000', 'origin' => 'jibowu', 'destination' => 'kawo'], WardenKobo\Mcp\Context\DraftOrigin::App);
+}
+
+it('renders the console when the newest deal was cancelled, and says so with a New deal link', function () {
+    $judge = Judge::make();
+    Judge::enter($judge);
+    $draft = wsOpenDraft();
+    app(WardenKobo\Workspace\Engine::class)->warden()->cancelDraft($draft, (string) $draft->payload['parties']['approver'], 'cancel:'.$draft->id, null, 'approver');
+
+    foreach (['buyer', 'seller'] as $role) {
+        $html = Livewire\Livewire::actingAs($judge)->test(WardenKobo\Livewire\Console::class)->call('chooseRole', $role)->html();
+        expect($html)->toContain('This deal was cancelled')->and($html)->toContain('New deal');
+    }
+    $this->actingAs($judge)->get('/console')->assertOk()->assertSee('New deal');
+});
+
+it('renders the console when the newest draft expired, and says so with a New deal link', function () {
+    $judge = Judge::make();
+    Judge::enter($judge);
+    wsOpenDraft();
+    WardenKobo\Workspace\Workspace::findOrFail($judge->workspace_id)->advance(48);
+
+    foreach (['buyer', 'seller'] as $role) {
+        $html = Livewire\Livewire::actingAs($judge)->test(WardenKobo\Livewire\Console::class)->call('chooseRole', $role)->html();
+        expect($html)->toContain('This draft expired')->and($html)->toContain('New deal');
+    }
+    $this->actingAs($judge)->get('/console')->assertOk()->assertSee('This draft expired');
+});

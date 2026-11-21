@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { mkdirSync, appendFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { judgeSignUp } from './support';
+import { judgeSession, startOver } from './support';
 
 // Post-redeploy check of the in-app UI v2 on the LIVE apps. WK_LIVE_URL, WK_LIVE_CODE, WK_LIVE_APP come from the environment only.
 const app = process.env.WK_LIVE_APP ?? 'waybill-safe';
@@ -13,7 +13,8 @@ const attacks = ['Duplicate webhook', 'Double release', 'Price changed', 'Accoun
 
 test(`${app}: in-app v2 live`, async ({ page }) => {
     mkdirSync(dir, { recursive: true });
-    await judgeSignUp(page);
+    await judgeSession(page);
+    expect(await startOver(page), 'the judge console opens').toBe(200);
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto('/console');
     await page.waitForLoadState('networkidle');

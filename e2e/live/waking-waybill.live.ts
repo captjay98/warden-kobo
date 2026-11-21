@@ -1,10 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { connectToken, judgeSignUp, mcp } from './support';
+import { connectToken, judgeSession, startOver, mcp } from './support';
+
+// Runs only against waybill-safe (WK_LIVE_APP); the other app has no such screens.
+test.skip((process.env.WK_LIVE_APP ?? 'waybill-safe') !== 'waybill-safe', 'runs only with WK_LIVE_APP=waybill-safe');
 
 // R18.5 on WaybillSafe: the buyer's "Pay into hold" (approve) after Aurora has paused shows the waking-up line, then the deal is held.
 test('after Aurora pauses, approving shows the waking-up line and then holds the money', async ({ page }) => {
     test.setTimeout(900_000);
-    await judgeSignUp(page);
+    await judgeSession(page);
+    expect(await startOver(page), 'the judge console opens').toBe(200);
     const ai = mcp('/mcp/waybill-safe', await connectToken(page));
     await ai.initialize();
     const draft = (await ai.call('draft_deal_link', { item: 'Waking check', price_naira: '150000', carrier_fee_naira: '5000', origin_park: 'jibowu', destination_park: 'kawo' })).data;

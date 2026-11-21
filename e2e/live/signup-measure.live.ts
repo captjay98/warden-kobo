@@ -11,6 +11,7 @@ async function step<T>(name: string, fn: () => Promise<T>): Promise<T> {
 }
 
 test(`${app}: judge sign-up, console, Break It, sign out, sign in`, async ({ page }) => {
+    test.skip(process.env.WK_LIVE_SIGNUP !== '1', 'creates a judge account: run with WK_LIVE_SIGNUP=1');
     const name = `M${Date.now().toString(36)}`;
     await step('signup', async () => {
         await judgeSignUp(page, name);
