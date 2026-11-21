@@ -39,7 +39,7 @@ return [
         'signin_title' => 'Pick up where the parcel is',
         'signin_body' => 'Your deals, your inbox and your drivers are one sign-in away. Messages in this sandbox are simulated and no real text is sent.',
         'profile_title' => 'Where your money lands',
-        'profile_body' => 'A chat vendor and a motor park driver need a payout account on file before they can be named on a deal. A buyer is paid back to the account that paid.',
+        'profile_body' => 'An online vendor and a motor park driver need a payout account on file before they can be named on a deal. A buyer is paid back to the account that paid.',
         'judge_title' => 'A sandbox with its own deal',
         'judge_body' => 'Judges get a private workspace with a sample deal already in it, the judge console, the Time Machine and Break It. No real money moves.',
         'codes_title' => 'Two codes decide the deal',

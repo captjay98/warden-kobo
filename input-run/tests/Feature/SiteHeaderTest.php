@@ -31,7 +31,7 @@ it('puts the logo first, the anchors in the centre and Sign in, Sign up and the 
 
     expect(strpos($h, 'ir-bar__brand'))->toBeLessThan(strpos($h, 'class="ir-hd__nav"'))
         ->and(strpos($h, 'class="ir-hd__nav"'))->toBeLessThan(strpos($h, 'class="ir-hd__actions"'))
-        ->and($n[0])->toContain('aria-label="Main"')->and($anchors[1])->toBe(['#flow', '#heist'])
+        ->and($n[0])->toContain('aria-label="Main"')->and($anchors[1])->toBe(['#agent', '#flow', '#screens', '#checks', '#heist'])
         ->and($h)->toMatch('/<a class="ir-hd__signin" href="[^"]*sign-in">\s*Sign in\s*<\/a>/')
         ->and($h)->toMatch('/<a class="ir-hd__signup" data-warm href="[^"]*sign-up">\s*Sign up\s*<\/a>/')
         ->and(strrpos($h, 'data-ir-theme-toggle'))->toBeGreaterThan(strpos($h, 'data-wk-menu-button'))

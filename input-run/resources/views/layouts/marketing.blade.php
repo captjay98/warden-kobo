@@ -3,15 +3,16 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? 'InputRun: buy feed with an AI that cannot pay' }}</title>
+    <title>{{ $title ?? __('landing.page_title') }}</title>
     <meta name="description" content="{{ __('landing.meta_description') }}">
     <script src="/js/ir-theme.js"></script>
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/app.css">
+    <link rel="preload" as="image" href="/images/landing/hero-phone.webp" fetchpriority="high">
     <script src="/js/warm.js" async></script>
     <script src="/js/heist-total.js" defer></script>
     <script src="/js/site-menu.js" defer></script>
-    <meta property="og:title" content="{{ $title ?? 'InputRun: buy feed with an AI that cannot pay' }}">
+    <meta property="og:title" content="{{ $title ?? __('landing.page_title') }}">
     <meta property="og:description" content="{{ __('landing.meta_description') }}">
     <meta name="twitter:card" content="summary">
     <meta name="page-type" content="software">
@@ -21,7 +22,7 @@
     @include('partials.icons')
     <a class="ir-m-skip" href="#main">{{ __('landing.skip') }}</a>
     @php
-        $anchors = ['#flow' => __('landing.nav_flow'), '#heist' => __('landing.nav_rob')];
+        $anchors = ['#agent' => __('landing.nav_agent'), '#flow' => __('landing.nav_flow'), '#screens' => __('landing.nav_screens'), '#checks' => __('landing.nav_checks'), '#heist' => __('landing.nav_rob')];
     @endphp
     {{-- Site header v3 (screens.md H1, H3, H4): logo left, nav centred, actions right with the theme toggle at the far right; below
          900px Sign up, Menu and the toggle. The panel's behaviour is the package's /js/site-menu.js. --}}

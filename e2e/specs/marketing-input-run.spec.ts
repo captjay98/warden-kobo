@@ -12,7 +12,7 @@ test('the InputRun landing passes the UI checks at 390px, 360px and 1440px', asy
     const hosts = new Set<string>();
     page.on('request', (r) => { if (r.url().startsWith('http')) hosts.add(new URL(r.url()).host); });
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Buy feed with an AI that cannot pay' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'AI procurement for Nigerian farms, from feed mill to farm gate.' })).toBeVisible();
 
     await page.waitForTimeout(1200); // the entrance animation (once, on load) has finished
     const findings: Finding[] = [];
@@ -34,23 +34,37 @@ test('the actions are reachable by keyboard, skip link first', async ({ page }) 
     await expect(page).toHaveURL(/sign-up/);
 });
 
-const SECTIONS = ['order', 'distance', 'flow', 'heist', 'begin'];
+const SECTIONS = ['order', 'promise', 'agent', 'flow', 'payout', 'screens', 'people', 'local', 'checks', 'heist', 'sandbox', 'begin'];
 
-test('the page has five sections in order; no other app is named or linked; the details sit on About', async ({ page }) => {
+test('the page has twelve sections in order; no other app is named or linked; the details sit on About', async ({ page }) => {
     await page.goto('/');
     const tops = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)!.getBoundingClientRect().top + window.scrollY), SECTIONS);
     for (let i = 1; i < tops.length; i++) expect(tops[i], `${SECTIONS[i]} follows ${SECTIONS[i - 1]}`).toBeGreaterThan(tops[i - 1]);
-    await expect(page.locator('main section')).toHaveCount(5);
+    await expect(page.locator('main section')).toHaveCount(12);
     await expect(page.locator('a', { hasText: 'WaybillSafe' })).toHaveCount(0);
-    // The hero is the product: at 1440 the headline, the chat and the approval card are all in the first screen.
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await expect(page.locator('#order .ir-thread')).toBeVisible();
-    await expect(page.locator('#order .ir-approve')).toContainText('Approve this exact order');
-    const box = await page.locator('#order .ir-approve').boundingBox();
-    expect(box!.y + box!.height, 'the approval card ends inside the first screen').toBeLessThan(900);
-    await page.getByRole('link', { name: 'Full details' }).click();
+    await page.locator('#built').getByRole('link', { name: 'About this demo' }).click();
     await expect(page).toHaveURL(/\/about$/);
     await expect(page.locator('.ir-faq details')).toHaveCount(2);   // in-app review 10(h): About keeps the questions a judge asks
+});
+
+test('the hero shows only the farmer\'s phone, set well below the header, inside the first screen at 1440 and 1024', async ({ page }) => {
+    for (const [w, h] of [[1440, 900], [1024, 768], [390, 844]] as const) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('/');
+        const hero = page.locator('#order');
+        await expect(hero.locator('img')).toHaveCount(1);
+        await expect(hero.locator('.ir-v4-phone img')).toBeVisible();
+        await expect(hero.getByText('Real app · sandbox data')).toHaveCount(1);
+        await expect(hero).toContainText('Sample Feed Mill Catalog');
+        const bar = (await page.locator('header').first().boundingBox())!;
+        const h1 = (await hero.locator('h1').boundingBox())!;
+        expect(h1.y - (bar.y + bar.height), `space between the header and the h1 at ${w}`).toBeGreaterThanOrEqual(w >= 1024 ? 64 : 32);
+        if (w >= 1024) {
+            const art = (await hero.locator('.ir-v4-hero__art').boundingBox())!;
+            expect(art.y + art.height, `the phone ends inside the first screen at ${w}`).toBeLessThan(h);
+            await expect(page.locator('#promise h2')).not.toBeInViewport();
+        }
+    }
 });
 
 test('the top bar anchors land on their sections', async ({ page }) => {

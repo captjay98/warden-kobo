@@ -37,7 +37,7 @@ it('lists My deals with the member\'s own role, an empty state with Create a dea
     ['vendor' => $vendor, 'driver' => $driver, 'buyer' => $buyer] = Members::trio();
     $draft = Members::draft($vendor, $driver);
 
-    Livewire::actingAs($vendor)->test(DealsPage::class)->assertSee('HP EliteBook 840 G8')->assertSee('Chat vendor')->assertSee('href="'.route('deals.track', ['ref' => $draft->ref]).'"', false);
+    Livewire::actingAs($vendor)->test(DealsPage::class)->assertSee('HP EliteBook 840 G8')->assertSee(\App\Support\RoleLabel::for('seller'))->assertSee('href="'.route('deals.track', ['ref' => $draft->ref]).'"', false);
     Livewire::actingAs($buyer)->test(DealsPage::class)->assertDontSee('HP EliteBook 840 G8')->assertSee('Create a deal');
     $this->actingAs($vendor)->get('/deals')->assertOk()->assertSee('My deals');
     $this->get('/deals')->assertOk();

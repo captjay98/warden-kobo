@@ -14,7 +14,7 @@ Warden + Kobo is a Laravel skeleton for money that moves only when the exact app
 
 ## Apps
 
-- WaybillSafe: a chat vendor, a motor-park driver and a buyer. Buyer funds the hold, driver delivers, buyer's codes decide release or reject. Fee 1.5% of item price.
+- WaybillSafe: an online vendor (goods sold online and on social media), a motor-park driver and a buyer. Buyer funds the hold, driver delivers, buyer's codes decide release or reject. Fee 1.5% of item price.
 - InputRun: an AI agent buys farm inputs from a "Sample Feed Mill Catalog"; the farmer approves the exact order. Fee 0.
 
 ## Who uses it

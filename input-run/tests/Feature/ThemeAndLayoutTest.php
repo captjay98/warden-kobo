@@ -47,7 +47,7 @@ it('serves the built CSS that equals its sources', function () {
         ->and(file_get_contents(public_path('css/app.css')))->toBe(file_get_contents(resource_path('css/app.css')));
 });
 
-// The landing's own honesty line (section `begin`) names Paystack on purpose ("no live Paystack"); the layout and footer must not.
+// The landing's own honesty block (section `checks` since landing v4) names Paystack on purpose ("no live Paystack"); the layout and footer must not.
 it('renders the layout with no third-party font host, only the font-src header, and the sandbox footer', function () {
     $response = $this->get('/');
 
@@ -56,7 +56,7 @@ it('renders the layout with no third-party font host, only the font-src header, 
     expect(ThirdPartyFonts::violations($html))->toBe([])
         ->and(ThirdPartyFonts::violations((string) file_get_contents(public_path('css/theme.css')).file_get_contents(public_path('css/app.css'))))->toBe([])
         ->and($html)->toContain('Sample Feed Mill Catalog')
-        ->and($html)->toContain('About this demo')->and(preg_replace('/<section id="begin".*?<\/section>/s', '', $html))->not->toContain('Paystack')->and(substr_count($html, 'wk-sandbox-footer'))->toBe(1)
+        ->and($html)->toContain('About this demo')->and(preg_replace('/<section id="checks".*?<\/section>/s', '', $html))->not->toContain('Paystack')->and(substr_count($html, 'wk-sandbox-footer'))->toBe(1)
         ->and($html)->toContain('id="i-');
 });
 

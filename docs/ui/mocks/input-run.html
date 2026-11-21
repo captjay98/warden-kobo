@@ -832,50 +832,47 @@
         </div>
         <div class="footer">Sandbox: no real money moves.</div>
       </div></div>
-    <div id="M0"><p class="label">M0 · Marketing landing (replaces L1 at <code>/</code>; landing v2, 20 Nov 2026: five sections, the chat and the approval card are the hero) · <span class="newtag">NEW LAYOUT, owner review</span></p>
+    <div id="M0"><p class="label">M0 · Marketing landing v4 (21 Nov 2026, replaces v2 at <code>/</code>; the owner's v3 review applied) · <span class="newtag">NEW LAYOUT, owner review</span></p>
       <div class="phone">
         <div class="status"><span>9:30</span><span>3G</span></div>
-        <div class="appbar"><div class="logo"><svg class="ic"><use href="#leaf"/></svg></div><b>InputRun</b><span class=who>Sign in</span></div>
+        <div class="appbar"><div class="logo"><svg class="ic"><use href="#leaf"/></svg></div><b>InputRun</b><span class=who>Sign up</span></div>
         <div class="scroll" style="overflow:auto">
-                    <h2 style="font-size:var(--t-xl);margin:0">Buy feed with an AI that cannot pay</h2>
-          <p>Tell the buying agent what you need. It drafts an order from the Sample Feed Mill Catalog. Only you approve it, and only Warden pays.</p>
+          <h2 style="font-size:var(--t-xl);margin:var(--s4) 0 0">AI procurement for Nigerian farms, from feed mill to farm gate.</h2>
+          <p>Tell the AI buying agent what your farm needs. It drafts the order, you approve it, and the mill is paid only after you count the bags at your gate.</p>
           <button class="btn primary">Sign up</button><button class="btn ghost">Judges: try the sandbox</button>
-          <p class="small">Sandbox: no real money moves.</p>
-          <!-- #order: the hero is the product, one conversation ending in the exact-order approval card -->
-          <p class="me">I need 10 bags of layer feed from Kano Feed Mill, under ₦190,000 in all, delivered to my farm.</p>
-          <p class="ai"><small>AI buying agent</small>Kano Feed Mill can supply 10 bags for ₦187,000, delivery included, which is under your limit. Here's the order. Nothing is paid until you approve it.</p>
-          <div class="card"><div class="line"><span>10 × Layer mash, 25 kg</span><span class="mono">₦182,000</span></div><div class="line"><span>Delivery to your farm gate</span><span class="mono">₦5,000</span></div><div class="line"><b>Total</b><span class="mono">₦187,000</span></div>
-            <p class="small">Prices from the Sample Feed Mill Catalog · Pays Kano Feed Mill · Sample Bank ••••4417</p>
-            <p class="fp">Deal fingerprint 3f9a 71c0 … 0b2e c21e</p><button class="btn primary" type="button">Approve this exact order</button><p class="small">Only the farmer can press this. The agent has no button.</p></div>
-          <!-- #distance: three short cards -->
-          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Why buying feed from far away goes wrong</h2>
-          <p class="small"><b>The price moves.</b> The mill quotes one price, then another once you have paid.</p>
-          <p class="small"><b>The payee changes.</b> Someone sends a new account number "because the old one is down".</p>
-          <p class="small"><b>The load is not the order.</b> Ten bags ordered, eight arrive.</p>
-          <!-- #flow: four steps and the two gate codes -->
-          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">How an order works</h2>
+          <p class="small">Sandbox: no real money moves · Prices from the Sample Feed Mill Catalog</p>
+          <!-- #order: ONLY the farmer's chat with the agent on a phone (hero-phone), tagged once -->
+          <p class="small">Real app · sandbox data</p>
+          <div class="card" style="min-height:220px;display:grid;place-items:center"><span class="small">hero-phone: the farmer's chat at 390 (the agent's steps, its reply, "Draft only: not paid")</span></div>
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Cover from the depot to your farm gate</h2>
+          <p class="small">A route: Feed Mill at the depot, Haulage Truck Driver on the road, Farmer at the farm gate; a benefit at each stop.</p>
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">An AI agent that can shop but cannot pay</h2>
+          <p class="small">The agent can / cannot lists; the AI activity feed with a payout_account call refused by name.</p>
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">How InputRun works</h2>
           <div class="steps3">
-            <div><i>1</i><span><b>Ask the agent.</b> It drafts one order from the Sample Feed Mill Catalog.</span></div>
-            <div><i>2</i><span><b>Approve the exact order.</b> The money moves into a hold.</span></div>
-            <div><i>3</i><span><b>Count at your gate.</b> Then give one code.</span></div>
-            <div><i>4</i><span><b>The code decides.</b> Release pays; reject sends the load back.</span></div>
+            <div><i>1</i><span><b>Ask the agent.</b> It compares mills in the Sample Feed Mill Catalog and drafts one order.</span></div>
+            <div><i>2</i><span><b>Approve the exact order.</b> Your money moves into a hold.</span></div>
+            <div><i>3</i><span><b>The mill sends the load.</b> With a photo of the delivery ticket.</span></div>
+            <div><i>4</i><span><b>Count the bags at your gate.</b> Then give one code.</span></div>
           </div>
-          <p class="small">At the farm gate: Release code 4 8 1 7 · Reject code 2 0 9 3</p>
-          <!-- #heist: the five attacks, the optional live total, the sandbox button -->
-          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Try to rob it</h2>
-          <p class="small">Ask the AI to approve and pay · Add a payout account to a draft · Release twice at once · Swap the mill's payout account · Change the price after approval</p>
-          <p class="small"><b>₦0 stolen</b> (live total after load; shows "N heists tried, ₦0 stolen" only when N &gt; 0; fallback "Every try is counted here.")</p>
-          <button class="btn ghost">Judges: try the sandbox</button>
-          <!-- #begin: the honesty line, the MCP line once, Sign up, Full details -->
-          <h2 style="font-size:var(--t-xl);margin:var(--s6) 0 0">Try an order in the sandbox</h2>
-          <p class="small">No real money moves and there is no live Paystack. The Sample Feed Mill Catalog has made-up prices and suppliers. Holding customers' money in production needs a licensed escrow or trustee partner: this is a ledger and approval-gate package, not a deposit holder. Disputes are decided by a person. No real SMS is sent.</p>
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">What you pay and who gets it</h2>
+          <p class="small">Release, reject and cancel in general terms; one card labelled "Example · Sample Feed Mill Catalog".</p>
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">InputRun from approval to payout</h2>
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Six roles on every order</h2>
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Fits how Nigerian farms buy feed</h2>
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Five checks before the mill is paid</h2>
           <p><b>Your AI can draft. Only you can approve. Only Warden can pay.</b></p>
-          <button class="btn primary">Sign up</button><p class="small" style="text-align:center"><a href="#">Full details</a></p>
+          <p class="small">Limits of this sandbox: every line, compact.</p>
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Try to steal a feed order</h2>
+          <p class="small">Duplicate webhook · Double release · Price changed · Account swapped · Hostile agent; live total (fallback "Every try is counted here.")</p>
+          <h2 style="font-size:var(--t-lg);margin:var(--s6) 0 0">Your own sandbox, with a funded order</h2>
+          <h2 style="font-size:var(--t-xl);margin:var(--s6) 0 0">Your next feed order, bought safely</h2>
+          <button class="btn primary">Sign up</button>
           <p class="small">Built on the open-source Warden + Kobo package.</p>
         </div>
         <div class="footer">Sandbox: no real money moves. · About this demo</div>
       </div>
-      <p class="small" style="max-width:390px;margin-top:var(--s2)">Landing v2 (20 Nov 2026): five sections. The six-step flow, the draft-only layers, the MCP guide, the roles table, the attack table, the money and the FAQ moved to About this demo. Light and dark; see <code>docs/ui/shots/input-run/landing-v2-{390,1440}.png</code>.</p></div>
+      <p class="small" style="max-width:390px;margin-top:var(--s2)">Landing v4 (21 Nov 2026, docs/ui/landing-v4/input-run-copy.md): twelve sections, the product marketed to farmers who buy through the AI buying agent; judge words only in the sandbox section and the heist. The hero is the phone alone. The sample order's amounts appear once, inside the Example card. No deadline hours in the copy. Light and dark. Desktop plan: M0-D at the end of this file. Shots <code>docs/ui/shots/input-run/landing-v4-&lt;section&gt;-{1440,390}.png</code>.</p></div>
     <div id="S1"><p class="label">S1 · Judge access (added 19 Nov 2026 for the start guide; the form is as in WaybillSafe, re-skinned)</p>
       <div class="phone">
         <div class="status"><span>9:30</span><span>3G</span></div>
@@ -1168,5 +1165,21 @@
 <div class="panel"><a href="#">How it works</a><a href="#">Try to rob it</a><a href="#">Sign in</a></div></div>
 <p class="small" style="max-width:390px;margin-top:var(--s2)">Menu carries aria-expanded and aria-controls; opening moves focus in and makes the page behind inert; Esc, the close button or a link closes it and focus returns to Menu. Light and dark from the same tokens.</p></div>
 </div>
+<h2 class="group" id="landing-v4">Landing v4 (desktop, 21 Nov 2026)</h2>
+<div id="M0-D"><p class="label">M0-D · Landing v4 at 1440x900, one section per screen or two (copy: docs/ui/landing-v4/input-run-copy.md). Ids share nothing with the other app's page.</p>
+<table class="small" style="width:100%;max-width:1440px;border-collapse:collapse">
+<tr><td><b>1 order</b></td><td>h1, sub-line, Sign up, Judges: try the sandbox, the micro-line with the catalog label; ONLY the farmer's chat on a phone, well below the header</td><td>1 screen · hero-phone</td></tr>
+<tr><td><b>2 promise</b></td><td>Cover from the depot to your farm gate: the route, three stops</td><td>1 screen · live HTML</td></tr>
+<tr><td><b>3 agent</b></td><td>An AI agent that can shop but cannot pay: can and cannot lists, the activity line</td><td>1 screen · agent-activity</td></tr>
+<tr><td><b>4 flow</b></td><td>How InputRun works: four steps</td><td>1 screen</td></tr>
+<tr><td><b>5 payout</b></td><td>What you pay and who gets it: three outcomes beside one Example card</td><td>1 screen · live HTML</td></tr>
+<tr><td><b>6 screens</b></td><td>InputRun from approval to payout: five real screens</td><td>2 screens · five shots</td></tr>
+<tr><td><b>7 people</b></td><td>Six roles on every order: six cards, labels from config/roles.php</td><td>1 screen</td></tr>
+<tr><td><b>8 local</b></td><td>Fits how Nigerian farms buy feed: four rows beside the order card</td><td>1 screen · local-card</td></tr>
+<tr><td><b>9 checks</b></td><td>Five checks before the mill is paid (three rows, the live checks card); Connect your own AI; Limits of this sandbox</td><td>2 screens · live HTML</td></tr>
+<tr><td><b>10 heist</b></td><td>Try to steal a feed order: live counter, the five attacks, More attacks, the result, the judges button (dark band)</td><td>1 screen · heist-board</td></tr>
+<tr><td><b>11 sandbox</b></td><td>Your own sandbox, with a funded order: four rows, the dollar line, the console</td><td>1 screen · sandbox-console</td></tr>
+<tr><td><b>12 begin</b></td><td>Your next feed order, bought safely: Sign up, Judges; the footer and the sandbox line</td><td>1 screen</td></tr>
+</table></div>
 </body>
 </html>

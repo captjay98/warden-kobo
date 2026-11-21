@@ -104,7 +104,7 @@ test('three members run a deal from sign-up to release, and a second buyer is re
     // V6: My deals, with the vendor's role
     await vendor.goto('/deals');
     await expect(vendor.getByText('HP EliteBook 840 G8')).toBeVisible();
-    await expect(vendor.getByText('Chat vendor')).toBeVisible();
+    await expect(vendor.getByText('Online vendor')).toBeVisible();
 
     // V4: dispatch; D2: arrival
     await vendor.goto(`/deals/${ref}`);

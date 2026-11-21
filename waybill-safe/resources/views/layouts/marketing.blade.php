@@ -3,16 +3,16 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? 'WaybillSafe: the trust layer for chat-to-motor-park trade' }}</title>
+    <title>{{ $title ?? __('landing.title') }}</title>
     <meta name="description" content="{{ __('landing.meta_description') }}">
-    <meta property="og:title" content="{{ $title ?? 'WaybillSafe: the trust layer for chat-to-motor-park trade' }}">
+    <meta property="og:title" content="{{ $title ?? __('landing.title') }}">
     <meta property="og:description" content="{{ __('landing.meta_description') }}">
     <meta name="twitter:card" content="summary">
     <meta name="page-type" content="software">
     <meta name="site-kind" content="software">
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/app.css">
-    <link rel="preload" as="image" href="/images/landing/hero-console.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="/images/landing/hero-phone.webp" fetchpriority="high">
     <script src="/js/warm.js" async></script>
     <script src="/js/heist-total.js" defer></script>
     <script src="/js/site-menu.js" defer></script>

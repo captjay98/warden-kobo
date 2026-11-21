@@ -267,7 +267,7 @@ it('names each payout row of a release by its payee', function () {
     wkE2eCode($ref, 'release');
 
     $went = wkWent(Livewire::actingAs($this->judge)->test(DealTracking::class, ['ref' => $ref])->html());
-    expect($went)->toContain('Chat vendor ₦147,750')->toContain('Motor Park Driver ₦5,000')->toContain('Platform fee ₦2,250');
+    expect($went)->toContain(\App\Support\RoleLabel::for('seller').' ₦147,750')->toContain('Motor Park Driver ₦5,000')->toContain('Platform fee ₦2,250');
 });
 
 it('names the two driver legs of a returned parcel apart', function () {

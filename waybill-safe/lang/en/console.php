@@ -8,7 +8,7 @@ return [
         'title' => 'Start here',
         'new_deal' => 'New deal',
         'steps' => [
-            'Play each role from the tabs: Chat vendor, Buyer, Motor Park Driver, Origin Motor Park and the Platform Dispute Resolver.',
+            'Play each role from the tabs: Online vendor, Buyer, Motor Park Driver, Origin Motor Park and the Platform Dispute Resolver.',
             'Move the deal along: the Vendor hands the parcel to the Driver and records dispatch, the Driver marks arrival, then the Buyer\'s code decides the money.',
             'Then try the Time Machine and Break It in the bar below to see Warden and Kobo hold when things go wrong.',
         ],

@@ -30,7 +30,7 @@ async function fund(page: Page) {
     await expect(page.getByRole('heading', { name: /is held/ })).toBeVisible();
 }
 async function dispatch(page: Page) {
-    await refreshTo(page, 'Chat vendor'); // dispatch is the seller's event: V4 "Hand it to the driver" sits on the vendor tab
+    await refreshTo(page, 'Online vendor'); // dispatch is the seller's event: V4 "Hand it to the driver" sits on the vendor tab
     const up = page.waitForResponse((r) => r.url().includes('upload-file') && r.ok(), { timeout: 15_000 });
     await page.setInputFiles('#photo', { name: 'w.png', mimeType: 'image/png', buffer: png });
     await up;
@@ -84,7 +84,7 @@ for (const { w, h } of sizes) {
         await page.goto('/console');
         log.step('Vendor tab: create the deal from the form', `state ${await fresh(page)}`);
         await fund(page); log.step('Buyer tab: pay into hold', 'is held, state ' + await fresh(page));
-        await dispatch(page); log.step('Chat vendor tab (V4): upload the waybill photo, record dispatch', 'state ' + await fresh(page));
+        await dispatch(page); log.step('Online vendor tab (V4): upload the waybill photo, record dispatch', 'state ' + await fresh(page));
         await arrive(page); log.step('Driver tab: log arrival', 'state ' + await fresh(page));
         const codes = await reveal(page);
         log.step('Buyer tab: Show my codes (drawer-bar note appears)', 'two 4-digit codes visible in the drawer bar only', await log.shot(page, '02-codes-note'));
@@ -110,10 +110,10 @@ for (const { w, h } of sizes) {
         await page.getByRole('button', { name: /The parcel is back at/ }).click();
         await waitState(page, /return_at_origin|origin/);
         log.step('Origin Motor Park tab: parcel is back', 'state ' + await fresh(page));
-        await tab(page, 'Chat vendor');
+        await tab(page, 'Online vendor');
         await page.getByRole('button', { name: /I collected it/ }).click();
         await waitState(page, /completed|returned|refund/);
-        log.step('Chat vendor tab: collected, parcel is fine', 'state ' + await fresh(page) + '; tape ' + (await page.locator('#wk-ledger-tape').innerText()).includes('14,500,000'), await log.shot(page, '05-return-done'));
+        log.step('Online vendor tab: collected, parcel is fine', 'state ' + await fresh(page) + '; tape ' + (await page.locator('#wk-ledger-tape').innerText()).includes('14,500,000'), await log.shot(page, '05-return-done'));
 
         // Path 3: dispute, resolver.
         await newDeal(page, 'Walk dispute laptop'); await page.goto('/console');

@@ -77,7 +77,7 @@ const scenario = async (page, name, expects) => {
     });
     const tab = async (n) => page.getByRole('tab', { name: n }).click().catch(async () => page.getByRole('button', { name: n }).first().click());
     await shot(page, 'W3', 'record dispatch', async () => {
-        await tab('Chat vendor');
+        await tab('Online vendor');
         const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
         const up = page.waitForResponse((r) => r.url().includes('upload-file'), { timeout: 15000 });
         await page.locator('#photo').setInputFiles({ name: 'ticket.png', mimeType: 'image/png', buffer: png });

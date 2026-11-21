@@ -44,6 +44,7 @@
   /* app-only (InputRun) */
   --ir-on-brand: #ffffff;
   --ir-bubble: #e9eeeb;
+  --ir-bezel: #1b2420;
   --ir-brand-ink: #0d3d28;
   --ir-backdrop: #e6eae8;
   --ir-raised: #ffffff;
@@ -97,6 +98,7 @@
   --wk-focus-ring: 3px solid #7fd0a8;
   --ir-on-brand: #06130c;
   --ir-bubble: #242826;
+  --ir-bezel: #202322;
   --ir-brand-ink: #97dcb8;
   --ir-scroll-shadow: rgb(255 255 255 / 0.25);
   color-scheme: dark;
@@ -134,6 +136,7 @@
     --wk-focus-ring: 3px solid #7fd0a8;
     --ir-on-brand: #06130c;
     --ir-bubble: #242826;
+    --ir-bezel: #202322;
     --ir-brand-ink: #97dcb8;
     --ir-scroll-shadow: rgb(255 255 255 / 0.25);
   color-scheme: dark;

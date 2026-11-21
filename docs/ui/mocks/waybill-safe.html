@@ -506,7 +506,7 @@
   .appbar.hd3 .hd3-menu{width:44px;height:44px;display:inline-grid;align-content:center;justify-items:center;gap:4px;border:1px solid var(--edge);border-radius:var(--r);background:var(--paper)} .appbar.hd3 .hd3-menu i{display:block;width:18px;height:2px;background:var(--ink)}
   .v3shot{position:relative;padding:var(--s5) var(--s6) var(--s8) 0} .v3tag{position:absolute;top:0;left:0;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted)}
   .v3browser{min-height:150px;border:1px solid var(--edge);border-top:18px solid var(--bezel);border-radius:var(--r);background:var(--bezel);color:var(--on-bar);font-size:var(--t-xs);padding:var(--s2)} .v3phone{position:absolute;right:0;bottom:0;width:96px;height:150px;border:5px solid var(--bezel);border-radius:18px;background:var(--paper);font-size:var(--t-xs);padding:var(--s1)}
-  .v3proof{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)} .v3proof small{display:block;font-size:var(--t-xs);color:var(--muted)} .v3proof b{font-size:var(--t-sm)}
+  .v4phone{position:relative;padding-top:var(--s5);display:grid;justify-items:center} .v4phone .v3phone{position:static;width:160px;height:300px}
 </style>
 </head>
 <body>
@@ -694,7 +694,7 @@
         <span class="seg"><span class="on">₦</span><span>$</span></span>
         <span style="color:var(--board-muted);font-size:var(--t-xs)">Fixed display rate: ₦1,400 = $1</span>
       </div>
-      <div class="roles"><span>Buyer</span><span>Chat vendor</span><span class="on">Motor Park Driver</span><span>Origin Motor Park</span><span>Dispute Resolver</span><em>Deal WS-4821 · Laptop, Lagos → Kaduna</em></div>
+      <div class="roles"><span>Buyer</span><span>Online vendor</span><span class="on">Motor Park Driver</span><span>Origin Motor Park</span><span>Dispute Resolver</span><em>Deal WS-4821 · Laptop, Lagos → Kaduna</em></div>
       <div class="cbody">
         <div class="left">
           <div class="mini">
@@ -1152,31 +1152,31 @@
         </div>
         <div class="footer">Sandbox: no real money moves.</div>
       </div></div>
-    <div id="M0"><p class="label">M0 · Marketing landing v3 (21 Nov 2026, replaces v2 at <code>/</code>) · <span class="newtag">NEW LAYOUT, owner review</span></p>
+    <div id="M0"><p class="label">M0 · Marketing landing v4 (21 Nov 2026, the owner's review of v3; replaces v3 at <code>/</code>) · <span class="newtag">NEW LAYOUT, owner review</span></p>
       <div class="phone">
         <div class="status"><span>9:30</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
         <div class="appbar hd3"><div class="logo">W</div><b>WaybillSafe</b><span class="hd3-go">Sign up</span><span class="hd3-menu" aria-label="Menu"><i></i><i></i><i></i></span></div>
         <div class="scroll" style="overflow:auto">
-          <p class="item" style="font-size:var(--t-2xl);margin:0">The trust layer for Nigeria's chat-to-motor-park trade.</p>
-          <p class="note">WaybillSafe runs the whole deal between a chat vendor, a buyer and the motor parks in between: a locked deal link, the buyer's money in a hold, a handover and a deadline at every park, and one split payout when the buyer gives the code.</p>
+          <p class="item" style="font-size:var(--t-2xl);margin:var(--s4) 0 0">The trust layer for Nigeria's online trade.</p>
+          <p class="note">Your money waits in a hold while the parcel travels by motor park. The online vendor is paid only after you open the carton and say it's right.</p>
           <button class="btn primary">Sign up</button><button class="btn ghost">Judges: try the sandbox</button>
           <p class="note">Sandbox: no real money moves · Sign up with a phone number</p>
-          <div class="v3shot"><span class="v3tag">Real app · sandbox data</span><div class="v3browser">console-released-tape (judge console after release, cropped)</div><div class="v3phone">buyer-pay-390</div></div>
-          <div class="v3proof"><div><small>Buyer's money</small><b>Held until a code is given</b></div><div><small>Motor Park Driver</small><b>Paid ₦5,000 on either code</b></div><div><small>Wrong codes</small><b>Five tries, then a 15-minute lock</b></div><div><small>Platform fee</small><b>1.5% of the item price</b></div></div>
-          <p class="kicker" style="margin-top:var(--s3)">Three promises on every deal</p>
-          <p class="kicker">How a deal moves from chat to carton</p>
-          <p class="kicker">Six parts of every WaybillSafe deal</p>
+          <div class="v4phone"><span class="v3tag">Real app · sandbox data</span><div class="v3phone">hero-phone: the buyer's pay screen at 390</div></div>
+          <p class="kicker" style="margin-top:var(--s3)">Every side of the sale is covered (a route: origin park, on the road, destination park)</p>
+          <p class="kicker">How WaybillSafe works (four steps, a deadline on each)</p>
+          <p class="kicker">Where the money goes (release, reject, cancel; one card labelled Example)</p>
+          <p class="kicker">What WaybillSafe does on every deal (six member screens)</p>
           <p class="kicker">Five people. One waybill.</p>
           <p class="kicker">Built for how goods really move in Nigeria</p>
-          <p class="kicker">Hard limits on every payout · Connect your own AI · Limits of this sandbox</p>
-          <p class="kicker">A ₦155,000 vault judges can try to rob</p>
+          <p class="kicker">Checks before every payout · Connect your own AI · Limits of this sandbox</p>
+          <p class="kicker">Rob this deal if you can</p>
           <p class="kicker">A private sandbox for every judge</p>
-          <p class="kicker">A full deal, from chat link to payout</p>
+          <p class="kicker">Your next online sale, paid safely</p>
           <div class="clock" style="margin-top:var(--s2)"><span>© 2026 WaybillSafe · Sandbox demo: no real money moves · Built on the open-source Warden + Kobo package.</span></div>
         </div>
         <div class="footer">Sandbox demo: no real money moves. · About this demo</div>
       </div>
-      <p class="note" style="max-width:390px;margin-top:var(--s2)">Landing v3 (21 Nov 2026, docs/ui/landing-v3/waybill-safe-copy.md with the owner's hero line): the hero and its docked proof strip, then promises, how, product, roles, nigeria, safety, heist, judges, and the close joined to the footer. Real screenshots only, webp in <code>public/images/landing/</code>. The desktop page and the site header are drawn at the end of this file (H1 to H4, M0-D). Shots <code>docs/ui/shots/waybill-safe/landing-v3-{1440,390}.png</code>.</p></div>
+      <p class="note" style="max-width:390px;margin-top:var(--s2)">Landing v4 (21 Nov 2026, docs/ui/landing-v4/waybill-safe-copy.md): the product marketed to online vendors, buyers and drivers; judge material only in the judges section and the heist. The hero is the phone alone; no proof strip. The sample deal's amounts appear once, inside the Example card of Where the money goes. No deadline hours in the copy. Real member screens only outside the judges and heist sections (no console chrome). Desktop plan: M0-D at the end of this file. Shots <code>docs/ui/shots/waybill-safe/landing-v4-&lt;section&gt;-{1440,390}.png</code>.</p></div>
     <div id="S2"><p class="label">S2 · Sign up (from S1)</p>
       <div class="phone">
         <div class="status"><span>9:30</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
@@ -1376,7 +1376,7 @@
 <div id="A6"><p class="label">A6 · S1 Judge sign-in · desktop 1440</p><div class="a2"><div class="top"><b>WaybillSafe</b><nav><a href="#">Sign in</a><a href="#">Sign up</a></nav></div>
 <div class="col"><div><h3>Sign in</h3><p class="lead">Use the judge name and password you chose.</p></div><form><div class="fld"><label>Judge name</label><div class="box"></div></div><div class="fld"><label>Password</label><div class="box"></div></div><div class="go">Sign in</div></form><div class="foot"><a href="#">New here? Use the access code</a><a href="#">Not a judge? Create a member account</a></div></div>
 <div class="ft">Sandbox demo: no real money moves. About this demo</div></div></div>
-<h2 class="group" id="header-v3">Site header v3 and landing v3 (desktop, 21 Nov 2026)</h2>
+<h2 class="group" id="header-v3">Site header v3 and landing v4 (desktop, 21 Nov 2026)</h2>
 <style>
   /* site header v3: logo left, nav centred, actions right (Sign in a quiet link-button, Sign up the primary button). Tokens above only. */
   .h3{width:1440px;max-width:100%;background:var(--paper);border:1px solid var(--hair);margin:0 0 var(--s4)}
@@ -1409,18 +1409,19 @@
 <div class="panel"><a href="#">How it works</a><a href="#">What it does</a><a href="#">Who uses it</a><a href="#">Safety</a><a href="#">Try to rob it</a><a href="#">Sign in</a></div></div>
 <p class="note" style="max-width:390px;margin-top:var(--s2)">The Menu button carries aria-expanded and aria-controls. Opening moves focus to the first link and makes the page behind inert; Esc, the close button or a link closes it and focus returns to Menu. At 900px and up the panel never shows.</p></div>
 </div>
-<div id="M0-D"><p class="label">M0-D · Landing v3 at 1440x900: one section per screen or two (copy: docs/ui/landing-v3/waybill-safe-copy.md)</p>
+<div id="M0-D"><p class="label">M0-D · Landing v4 at 1440x900: one section per screen or two (copy: docs/ui/landing-v4/waybill-safe-copy.md)</p>
 <div class="m3">
-<div><b>1 hero</b><span>h1 "The trust layer for Nigeria's chat-to-motor-park trade." (lang hero.title), sub-line (hero.sub), Sign up, Judges: try the sandbox, the micro-line; the judge console after release in a browser frame with the buyer's pay screen in a phone frame over its lower right, one label "Real app · sandbox data"; the four proof pairs docked at the foot</span><code>1 screen · console-released-tape + buyer-pay-390</code></div>
-<div><b>2 promises</b><span>Three promises on every deal: one line per party, with the role icon</span><code>1 screen</code></div>
-<div><b>3 how</b><span>Four numbered steps; the release split card; the reject line; Read the return-fee rule</span><code>1 screen · payout-split-card</code></div>
-<div><b>4 product</b><span>Six parts of every WaybillSafe deal: three cards a screen, a real screenshot each</span><code>2 screens · six shots</code></div>
-<div><b>5 roles</b><span>Five people. One waybill. Five cards, labels from config/roles.php</span><code>1 screen · sprite icons</code></div>
-<div><b>6 nigeria</b><span>Built for how goods really move in Nigeria: five rows beside the pay screen at desktop</span><code>1 screen · buyer-pay-1440</code></div>
-<div><b>7 safety</b><span>Hard limits on every payout (two rows, the inspector); Connect your own AI and Limits of this sandbox (the honesty block, every line)</span><code>2 screens · inspector-checks-done</code></div>
-<div class="dark"><b>8 heist</b><span>A ₦155,000 vault judges can try to rob: the live counter, five attacks, the result line, the judges button</span><code>1 screen · heist-board-panel</code></div>
-<div><b>9 judges</b><span>A private sandbox for every judge: four rows and the dollar line beside the console</span><code>1 screen · console-funded (top, cropped)</code></div>
-<div class="dark"><b>10 close + footer</b><span>A full deal, from chat link to payout; Sign up, Judges; then Product, Account and About columns and the legal row</span><code>1 screen · footer.closing</code></div>
+<div><b>1 hero</b><span>h1 "The trust layer for Nigeria's online trade." (hero.title), the plain sub-line (hero.sub), Sign up, Judges: try the sandbox, the micro-line; ONLY the buyer's pay screen in a phone frame, set well below the header; no proof strip</span><code>1 screen · hero-phone</code></div>
+<div><b>2 promises</b><span>Every side of the sale is covered: a route with three stops (origin park, on the road, destination park), the person, a benefit set large, one line</span><code>1 screen · live HTML route</code></div>
+<div><b>3 how</b><span>How WaybillSafe works: four numbered steps in a row; the lede says every step has a deadline</span><code>1 screen</code></div>
+<div><b>4 money</b><span>Where the money goes: release, reject and cancel in general terms beside ONE waybill card labelled Example (item + driver's fee, the release split, the reject split); Read the return-fee rule</span><code>1 screen · live HTML card</code></div>
+<div><b>5 product</b><span>What WaybillSafe does on every deal: six member screens (pay, tracking, dispatch, codes, keypad, released), three a screen; no console chrome</span><code>2 screens · six shots</code></div>
+<div><b>6 roles</b><span>Five people. One waybill. Five cards, labels from config/roles.php</span><code>1 screen · sprite icons</code></div>
+<div><b>7 nigeria</b><span>Built for how goods really move in Nigeria: five rows beside the vendor's New deal form (the park pickers)</span><code>1 screen · nigeria-create</code></div>
+<div><b>8 safety</b><span>Checks before every payout (two rows beside a live checks card); Connect your own AI and Limits of this sandbox (compact honesty panel, every line)</span><code>2 screens · live HTML checks</code></div>
+<div class="dark"><b>9 rob</b><span>Rob this deal if you can: the live counter, the five Break It attacks by name, More attacks, the result, the judges button</span><code>1 screen · heist-board</code></div>
+<div><b>10 judges</b><span>A private sandbox for every judge: four rows and the dollar line beside the console (the only console screenshot)</span><code>1 screen · judges-console</code></div>
+<div class="dark"><b>11 close + footer</b><span>Your next online sale, paid safely; Sign up, Judges; Product, Account and About columns and the legal row</span><code>1 screen · footer.closing</code></div>
 </div></div>
 </body>
 </html>

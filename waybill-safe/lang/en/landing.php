@@ -3,17 +3,18 @@
 declare(strict_types=1);
 
 /*
- * Landing v3 (21 Nov 2026): docs/ui/landing-v3/waybill-safe-copy.md, with the owner's hero line. Order: hero (+ the docked proof
- * strip) -> promises -> how -> product -> roles -> nigeria -> safety -> heist -> judges -> start (the close, joined to the footer).
- * The images are real screenshots in public/images/landing/ (sandbox data).
+ * Landing v4 (21 Nov 2026): docs/ui/landing-v4/waybill-safe-copy.md, from the owner's line-by-line review of v3. Order: hero ->
+ * promises -> how -> money -> product -> roles -> nigeria -> safety -> rob -> judges -> start (the close, joined to the footer).
+ * The product is marketed to online vendors, buyers and drivers; judge words live only in `judges_section` and the heist.
+ * No deadline duration is typed here (they are config and some trips take longer). Amounts appear once, in `money.example`,
+ * labelled "Example"; MarketingLandingTest pins every figure to PayoutPlanner and config/escrow.php.
  */
 
 // Role words are placeholders filled from config/roles.php by the view (RoleLabel): :vendor, :buyer, :driver, :origin, :destination
-// and :resolver in a sentence ("chat vendor"), :vendor_label and :driver_label as written in the roles table ("Chat vendor").
-// Every number is true of this app: item ₦150,000 + driver fee ₦5,000 = ₦155,000; release ₦147,750 + ₦5,000 + ₦2,250 fee (1.5% of the
-// item price); reject ₦145,000 back + ₦10,000 to the driver for both trips; deadlines 24/72/48/72/48 hours.
+// and :resolver in a sentence ("online vendor"); :vendor_label and :driver_label as written in the roles table ("Online vendor"). The screenshots are real member screens
+// (sandbox data) in public/images/landing/; only the judges section shows the console.
 return [
-    'meta_description' => 'WaybillSafe runs a chat sale from deal link to payout: the buyer\'s money waits in a hold until the carton is opened at the destination motor park. A sandbox demo: no real money moves.',
+    'meta_description' => 'WaybillSafe holds the buyer\'s money while a parcel travels by motor park, and pays the online vendor once the buyer opens the carton. A sandbox demo: no real money moves.',
     'skip' => 'Skip to the page',
     'nav_label' => 'Main',
     'nav_how' => 'How it works',
@@ -28,70 +29,80 @@ return [
     'judges' => 'Judges: try the sandbox',
     'judge_sign_in' => 'Judge sign in',
     'shot_label' => 'Real app · sandbox data',
+    'title' => 'WaybillSafe: the trust layer for Nigeria\'s online trade',
 
-    // The owner's words, one key each, so they can be reworded without touching the view.
+    // The owner's h1 (kept, without "chat-to-motor-park") and the plain sub-line: one key each, so either can be reworded alone.
     'hero' => [
-        'title' => 'The trust layer for Nigeria\'s chat-to-motor-park trade.',
-        'sub' => 'WaybillSafe runs the whole deal between a :vendor, a :buyer and the motor parks in between: a locked deal link, the :buyer\'s money in a hold, a handover and a deadline at every park, and one split payout when the :buyer gives the code.',
+        'title' => 'The trust layer for Nigeria\'s online trade.',
+        'sub' => 'Your money waits in a hold while the parcel travels by motor park. The :vendor is paid only after you open the carton and say it\'s right.',
         'micro' => 'Sandbox: no real money moves · Sign up with a phone number',
-        'console_alt' => 'The judge console after release: deal state completed and released, where the ₦155,000 went (₦147,750, ₦5,000, ₦2,250), the timeline, three Warden checks done and the ledger tape.',
-        'phone_alt' => 'The buyer\'s pay screen on a phone: the waybill from Jibowu to Kawo, ₦150,000 plus a ₦5,000 driver fee, ₦155,000 to pay.',
-    ],
-
-    'proof_label' => 'The rules of every deal',
-    'proof' => [
-        ['label' => ':Buyer\'s money', 'value' => 'Held until a code is given'],
-        ['label' => ':driver_label', 'value' => 'Paid ₦5,000 on either code'],
-        ['label' => 'Wrong codes', 'value' => 'Five tries, then a 15-minute lock'],
-        ['label' => 'Platform fee', 'value' => '1.5% of the item price'],
+        'phone_alt' => 'The buyer\'s pay screen on a phone: the waybill with the item, the two parks, the price, the driver\'s fee and the total to pay.',
     ],
 
     'promises' => [
-        'title' => 'Three promises on every deal',
-        'items' => [
-            ['icon' => 'user', 'role' => 'buyer', 'text' => 'The :buyer pays into a hold, opens the carton, then decides.'],
-            ['icon' => 'message-square', 'role' => 'seller', 'text' => 'The :vendor ships to a stranger with the money already held.'],
-            ['icon' => 'truck', 'role' => 'carrier', 'text' => 'The driver is paid for the trip whatever the :buyer finds in the box.'],
+        'title' => 'Every side of the sale is covered',
+        'label' => 'The trip, from one motor park to another',
+        'stops' => [
+            ['role' => 'seller', 'where' => 'Origin park', 'icon' => 'message-square', 'title' => 'Ship to a buyer you have never met', 'body' => 'The money is already in the hold before you hand the parcel to a driver.'],
+            ['role' => 'carrier', 'where' => 'On the road', 'icon' => 'truck', 'title' => 'Get paid for every trip', 'body' => 'Your fee is fixed in the deal and paid whether the :buyer keeps the parcel or sends it back.'],
+            ['role' => 'buyer', 'where' => 'Destination park', 'icon' => 'user', 'title' => 'See the goods before anyone is paid', 'body' => 'Open the carton at the park. Wrong or broken? The reject code sends it back and refunds the price, less the return trip.'],
         ],
     ],
 
     'how' => [
-        'title' => 'How a deal moves from chat to carton',
-        'lede' => 'Every judge starts with this deal: a ₦150,000 item and a ₦5,000 driver fee, Jibowu to Kawo.',
+        'title' => 'How WaybillSafe works',
+        'lede' => 'Four steps from the chat to the carton. Every step has a deadline, and the deal says what happens when one passes.',
         'steps' => [
-            ['title' => 'Send the deal link', 'body' => 'The :vendor sets the price, the driver fee and both parks, then shares one link.'],
-            ['title' => 'Pay into the hold', 'body' => 'The :buyer pays ₦155,000. No driver handover in 24 hours, and all of it goes back.'],
-            ['title' => 'Hand it to the driver', 'body' => 'The vendor records dispatch with a photo of the waybill. The driver has 72 hours to arrive.'],
-            ['title' => 'Open the carton, then give a code', 'body' => 'With the driver watching, the :buyer checks the parcel and gives one of the two codes.'],
+            ['title' => 'Send a deal link', 'body' => 'The vendor sets the item price, the driver\'s fee and the two parks, then sends one link in the chat.'],
+            ['title' => 'Pay into the hold', 'body' => 'The :buyer checks the exact terms and pays. If the parcel is not handed to a driver in time, all of it goes back.'],
+            ['title' => 'Hand it to the driver', 'body' => 'At the origin park the vendor photographs the waybill and names the driver. The driver logs arrival at the other end.'],
+            ['title' => 'Open the carton, then give a code', 'body' => 'With the driver there, the :buyer checks the parcel and gives one code: release to pay, reject to send it back.'],
         ],
-        'split_title' => 'Where the ₦155,000 goes',
-        'split_alt' => 'The release split card: Where ₦155,000 went, ₦147,750 to the chat vendor, ₦5,000 to the Motor Park Driver and a ₦2,250 platform fee.',
-        'reject' => 'On a reject, the :buyer gets ₦145,000 once the parcel is back at the origin park, and the driver gets ₦10,000 for both trips.',
+    ],
+
+    'money' => [
+        'title' => 'Where the money goes',
+        'lede' => 'The :buyer pays the item price plus the driver\'s fee. Nothing leaves the hold until the deal ends.',
+        'outcomes' => [
+            ['icon' => 'circle-check', 'title' => 'On release', 'body' => 'The vendor gets the item price less a 1.5% platform fee. The driver gets the full fee.'],
+            ['icon' => 'x', 'title' => 'On reject', 'body' => 'The driver is paid for the trip there and back, from the hold. The :buyer gets the rest of the price back once the parcel is at the origin park.'],
+            ['icon' => 'clock', 'title' => 'On cancel', 'body' => 'Before the parcel is handed over, the :buyer can cancel and get everything back.'],
+        ],
         'rule_link' => 'Read the return-fee rule',
-        'reject_chip' => 'Reject',
+        // The one worked example on the page (owner, v4 rule 1). Amounts are the sample deal of config/escrow.php.
+        'example' => [
+            'label' => 'Example',
+            'held_title' => 'Paid into the hold',
+            'held' => [['Item price', '₦150,000'], ['Driver\'s fee', '₦5,000']],
+            'held_total' => ['The :buyer pays', '₦155,000'],
+            'release_title' => 'On release',
+            'release' => [[':vendor_label', '₦147,750'], [':driver_label', '₦5,000'], ['Platform fee, 1.5%', '₦2,250']],
+            'reject_title' => 'On reject',
+            'reject' => [[':driver_label, both trips', '₦10,000'], ['Back to the :buyer', '₦145,000']],
+        ],
     ],
 
     'product' => [
-        'title' => 'Six parts of every WaybillSafe deal',
+        'title' => 'What WaybillSafe does on every deal',
         'cards' => [
-            ['img' => 'product-pay', 'phone' => true, 'title' => 'Locks the terms with a fingerprint', 'body' => 'The :buyer sees a fingerprint of the exact terms. Change one naira and it no longer matches.', 'alt' => 'The lower half of the buyer\'s pay screen: the two steps at the park, the deal fingerprint and the button Pay ₦155,000 into hold.'],
-            ['img' => 'product-hold', 'phone' => false, 'title' => 'Holds the money until a code', 'body' => '₦155,000 waits where the :vendor cannot reach it. Before dispatch the :buyer can cancel for a full refund.', 'alt' => 'The buyer\'s tracking screen in the judge console: the money is held, 23 hours 59 minutes to dispatch, and Cancel and get ₦155,000 back.'],
-            ['img' => 'product-codes', 'phone' => true, 'title' => 'Gives the buyer two codes', 'body' => 'A four-digit release code and reject code, shown once and stored hashed.', 'alt' => 'The buyer\'s Your parcel is here screen with the release code and the reject code, both hidden as four dots.'],
-            ['img' => 'product-keypad', 'phone' => true, 'title' => 'Takes the code on a keypad', 'body' => 'The driver enters the :buyer\'s code at the destination park, in front of the :buyer.', 'alt' => 'The Motor Park Driver\'s copy: a ₦5,000 fee, an empty code box, the number keypad and the line about the 15-minute lock.'],
-            ['img' => 'product-split', 'phone' => true, 'title' => 'Pays everyone in one split', 'body' => '₦147,750 to the :vendor, ₦5,000 to the driver and the ₦2,250 platform fee, posted together or not at all.', 'alt' => 'The tracking screen after release on a phone: Released, and where ₦155,000 went in three lines.'],
-            ['img' => 'product-ledger', 'phone' => false, 'title' => 'Keeps a ledger that balances', 'body' => 'Every amount is a debit and a credit in whole kobo, and a refund is a new posting.', 'alt' => 'The ledger tape: six postings in kobo, from the processor clearing account through the hold to the seller, the carrier and the platform fee.'],
+            ['img' => 'product-pay', 'title' => 'Locks the terms before payment', 'body' => 'The :buyer pays against a fingerprint of the exact terms. Change one naira and it no longer matches, so nothing is paid.', 'alt' => 'The buyer\'s pay screen on a phone: the two steps at the park, the deal fingerprint and the pay button.'],
+            ['img' => 'product-hold', 'title' => 'Keeps the money out of reach', 'body' => 'The vendor cannot touch the hold. Until the parcel is handed over, the :buyer can cancel and get all of it back.', 'alt' => 'The buyer\'s tracking screen on a phone: the money is held, the time left for the vendor to send the parcel, and the cancel button.'],
+            ['img' => 'product-dispatch', 'title' => 'Records the handover', 'body' => 'The vendor photographs the waybill at the origin park and enters the driver\'s phone number.', 'alt' => 'The vendor\'s Hand it to the driver screen on a phone: a photo of the waybill ticket, the sealed box and the driver\'s phone.'],
+            ['img' => 'product-codes', 'title' => 'Gives the buyer two codes', 'body' => 'A release code and a reject code appear when the parcel reaches the park. Each pair is shown once and kept only in scrambled form.', 'alt' => 'The buyer\'s Your parcel is here screen: open the carton first, then the release code and the reject code, both hidden.'],
+            ['img' => 'product-keypad', 'title' => 'Takes the code on the driver\'s phone', 'body' => 'The driver types the :buyer\'s code at the destination park. Five wrong tries lock entry for 15 minutes.', 'alt' => 'The Motor Park Driver\'s code screen on a phone: the fee, an empty code box and the number keypad.'],
+            ['img' => 'product-split', 'title' => 'Pays everyone in one go', 'body' => 'The vendor, the driver and the platform fee are paid together: all of it goes through, or none of it does.', 'alt' => 'The tracking screen after release on a phone: Released, and where the money went in three lines.'],
         ],
     ],
 
     'roles' => [
         'title' => 'Five people. One waybill.',
-        'lede' => 'Each person sees only their own deals, and a role comes from the deal\'s records, never from the phone.',
+        'lede' => 'Each person sees only the deals they are part of.',
         'cards' => [
-            ['icon' => 'message-square', 'roles' => ['seller'], 'body' => 'Sends the deal link, hands the parcel to a driver in 24 hours and is paid ₦147,750 on release.'],
-            ['icon' => 'user', 'roles' => ['buyer'], 'body' => 'Pays ₦155,000 into the hold, opens the carton at the park and gives one code, or opens a dispute.'],
-            ['icon' => 'truck', 'roles' => ['carrier'], 'body' => 'Joins by a phone invite, logs arrival, enters the code and is paid ₦5,000 either way.'],
-            ['icon' => 'map-pin', 'roles' => ['origin', 'destination'], 'body' => 'Staff assigned to one park. The origin park logs a rejected parcel back before any refund.'],
-            ['icon' => 'scale', 'roles' => ['resolver'], 'body' => 'A person who splits a disputed hold by hand, to the last kobo.'],
+            ['icon' => 'message-square', 'roles' => ['seller'], 'body' => 'Invites drivers by phone, sends the deal link, hands the parcel over at the park and is paid on release.'],
+            ['icon' => 'user', 'roles' => ['buyer'], 'body' => 'Pays into the hold, opens the carton at the destination park and gives one code, or asks for a person to decide.'],
+            ['icon' => 'truck', 'roles' => ['carrier'], 'body' => 'Accepts the vendor\'s invite in the inbox, logs arrival, takes the buyer\'s code and is paid for the trip either way.'],
+            ['icon' => 'map-pin', 'roles' => ['origin', 'destination'], 'body' => 'Park staff see only the parcels for their own park. The origin park logs a returned parcel back in.'],
+            ['icon' => 'scale', 'roles' => ['resolver'], 'body' => 'A person who reads a disputed deal and splits the held money by hand, to the kobo.'],
         ],
         'park_title' => 'Origin and Destination Motor Park',
         'payout' => 'Vendors and drivers add a payout account first.',
@@ -99,28 +110,30 @@ return [
 
     'nigeria' => [
         'title' => 'Built for how goods really move in Nigeria',
-        'lede' => 'WaybillSafe follows a chat sale\'s trip: a waybill at one motor park, a driver on the road, a :buyer at another.',
+        'lede' => 'WaybillSafe follows the real trip: a sale made online, a waybill at one motor park and a :buyer waiting at another.',
         'rows' => [
-            ['title' => 'Six parks in five cities', 'body' => 'Jibowu and Ojota in Lagos, Kawo in Kaduna, Utako in Abuja, Naibawa in Kano and Iwo Road in Ibadan.'],
-            ['title' => 'Whole kobo, every time', 'body' => '₦155,000 is stored as 15,500,000 kobo, so a three-way split never gains or loses a kobo.'],
-            ['title' => 'A phone number, no email', 'body' => 'Sign up with a name, a phone number and a password.'],
-            ['title' => 'The deal link goes to the chat', 'body' => 'Share link opens your phone\'s share sheet with the :buyer\'s three steps already written.'],
-            ['title' => 'Laid out for small phones', 'body' => 'Designed at 390 pixels, checked at 360, buttons at least 44 pixels tall. Nothing to install.'],
+            ['title' => 'Six motor parks today', 'body' => ':parks.'],
+            ['title' => 'Naira to the last kobo', 'body' => 'Every amount is kept in whole kobo and every entry balances, so a split never gains or loses a kobo.'],
+            ['title' => 'A phone number, no email', 'body' => 'Sign up with your name, a phone number and a password.'],
+            ['title' => 'A link made for the chat', 'body' => 'Share link writes the message for you: the deal link and the :buyer\'s three steps.'],
+            ['title' => 'Made for small phones', 'body' => 'Works in your phone\'s browser, down to the smallest screens, with big buttons and nothing to install.'],
         ],
-        'alt' => 'The buyer\'s pay screen at desktop width: the steps at Kawo Park beside the waybill from Jibowu to Kawo, Lagos to Kaduna, ₦155,000 to pay.',
+        'alt' => 'The vendor\'s New deal form at desktop width: the item, the price, the driver\'s fee and the origin and destination motor parks.',
     ],
 
     'safety' => [
-        'title' => 'Hard limits on every payout',
-        'lede' => 'Warden, the approval gate inside WaybillSafe, checks the approved terms again at the moment of payout.',
+        'title' => 'Checks before every payout',
+        'lede' => 'Before any money leaves the hold, WaybillSafe checks the deal again against what the :buyer approved.',
         'rows' => [
-            ['icon' => 'circle-check', 'title' => 'Checks three things before paying', 'body' => 'Terms and payout accounts must match the approval, and every posting must balance. A change pays nothing and goes to a person.'],
-            ['icon' => 'clock', 'title' => 'Puts a clock on every step', 'body' => '24 hours to dispatch, 72 to arrive, 48 to pick up, 72 to return and 48 to collect, then a refund, a payout or a person.'],
+            ['icon' => 'circle-check', 'title' => 'Checks the terms at payout', 'body' => 'The terms and the payout accounts must match what the :buyer approved, and the money must add up to the kobo. If anything changed, nothing is paid and a person decides.'],
+            ['icon' => 'clock', 'title' => 'Puts a deadline on every step', 'body' => 'No handover in time: the :buyer gets everything back. No code in time: the vendor and the driver are paid. A parcel lost on the road goes to a person.'],
         ],
-        'alt' => 'The Warden inspector: drafted by the app, approved fingerprint matches, and three checks marked Done: payload unchanged, payout accounts unchanged, ledger balanced.',
+        'card_title' => 'Before every payout',
+        'checks' => ['The terms match the approval', 'The payout accounts are unchanged', 'The money adds up'],
+        'card_fail' => 'If one fails: nothing is paid, and a person decides.',
         'ai_title' => 'Connect your own AI',
         'ai_tagline' => 'Your AI can draft. Only you can approve. Only Warden can pay.',
-        'ai_body' => 'Eight MCP tools let your AI quote, draft, track and cancel deal links. None can approve, pay or touch a code.',
+        'ai_body' => 'Let your own AI assistant quote prices, draft deal links, track them and cancel them. It cannot approve, pay or see a code.',
         'limits_title' => 'Limits of this sandbox',
         'limits' => [
             'Payments run on a deterministic sandbox processor: no live Paystack and no real money.',
@@ -131,22 +144,23 @@ return [
         ],
     ],
 
+    // The one dare on the page. Attack names are the Break It buttons (the package's wk::heist.moves), read by the view.
     'heist' => [
-        'title' => 'A ₦155,000 vault judges can try to rob',
-        'lede' => 'Break It runs each attack on a naive wallet and on WaybillSafe, and reads every figure back from database rows.',
+        'title' => 'Rob this deal if you can',
+        'lede' => 'Break It throws real attacks at your sandbox deal, first at a naive wallet with no checks, then at WaybillSafe, and shows what each one paid out.',
         'total_fallback' => 'Every try is counted here.',
         'held' => 'Held',
         'moves_label' => 'The five attacks',
         'moves' => [
-            ['name' => 'Duplicate webhook', 'body' => 'one payment notice, sent twice.'],
-            ['name' => 'Double release', 'body' => 'two releases at the same moment.'],
-            ['name' => 'Price changed', 'body' => 'the price edited after approval.'],
-            ['name' => 'Account swapped', 'body' => 'the payout account changed after approval.'],
-            ['name' => 'Hostile agent', 'body' => 'a real AI client tries to approve and pay.'],
+            'duplicate_webhook' => 'the same payment notice, sent twice.',
+            'double_release' => 'two releases at the same moment.',
+            'price_changed' => 'the price edited after approval.',
+            'account_swapped' => 'the payout account changed after approval.',
+            'hostile_agent' => 'a real AI client tries to approve and pay.',
         ],
-        'more' => 'Under More attacks: guess the code, edit the approved text and add a fee at the door.',
-        'result' => 'On a duplicate notice the naive wallet shows ₦310,000 for one ₦155,000 payment. WaybillSafe writes no rows and still holds ₦155,000.',
-        'alt' => 'Break It after one attack: Stolen ₦0 of ₦155,000, the five attack buttons, and the duplicate webhook board with the naive wallet at ₦310,000 and Warden + Kobo holding ₦155,000.',
+        'more' => 'Under More attacks: :guess, :edit and :fee.',
+        'result' => 'A repeated payment notice doubles the naive wallet\'s balance. WaybillSafe writes nothing new and holds the payment once.',
+        'alt' => 'Break It after one attack: nothing stolen, the five attack buttons, and the board with the naive wallet beside Warden + Kobo.',
     ],
 
     'judges_section' => [
@@ -154,16 +168,16 @@ return [
         'lede' => 'The access code in the testing instructions opens your own workspace with a funded deal.',
         'rows' => [
             ['icon' => 'user', 'title' => 'Play all five roles', 'body' => 'Switch tabs between the :vendor, :buyer, :driver, :origin and :resolver.'],
-            ['icon' => 'hourglass', 'title' => 'Move time with the Time Machine', 'body' => 'Jump 24, 48 or 72 hours. Only your workspace\'s clock moves.'],
+            ['icon' => 'hourglass', 'title' => 'Move time with the Time Machine', 'body' => 'Jump 24, 48 or 72 hours to pass a deadline. Only your workspace\'s clock moves.'],
             ['icon' => 'message-square', 'title' => 'Read the SMS inbox', 'body' => 'Every deal message lands there; none is sent.'],
-            ['icon' => 'file-text', 'title' => 'Watch the checks and the ledger', 'body' => 'The Warden inspector shows each check; the ledger tape shows each posting in kobo.'],
+            ['icon' => 'file-text', 'title' => 'Watch the checks and the ledger', 'body' => 'The Warden inspector shows each check at payout; the ledger tape shows each posting in kobo.'],
         ],
         'dollars' => 'Show dollars uses a fixed rate of ₦1,400 = $1.',
-        'alt' => 'The judge console with the Chat vendor tab open on Hand it to the driver, the deal funded with 24 hours to dispatch and three Warden checks done.',
+        'alt' => 'The judge console: the role tabs, the deal state, the Warden inspector with its checks and the ledger tape.',
     ],
 
     'start' => [
-        'title' => 'A full deal, from chat link to payout',
+        'title' => 'Your next online sale, paid safely',
         'lede' => 'Sign up with your phone number to send or pay a deal link.',
         'micro' => 'Sandbox: no real money moves.',
     ],

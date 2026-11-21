@@ -725,3 +725,98 @@ html[data-wk-menu-open] { overflow: hidden; }
 
   .wb-v3-foot { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--wb-s6); }
 }
+
+/* ======================================================================================================================
+   Landing v4 (docs/ui/landing-v4/waybill-safe-copy.md, owner's review of v3, 21 Nov 2026): the hero is the phone alone and sits
+   lower under the header; promises are a route; the money section has one Example card; safety has a live checks card.
+   Grounds alternate: hero surface, promises ground, how surface, money ground, product surface, roles ground, nigeria surface,
+   safety ground, rob board, judges ground. Tokens only; 390px first.
+   ====================================================================================================================== */
+.wb-v4-hero { background: var(--wk-surface); padding: calc(61px + var(--wb-s8) * 1.5) 0 calc(var(--wb-s8) * 1.5); }
+.wb-v4-hero__in { display: grid; gap: var(--wb-s8); }
+.wb-v4-hero__copy { display: grid; gap: var(--wb-s5); align-content: start; justify-items: start; }
+.wb-v4-hero h1 { font-size: var(--wb-t-2xl); line-height: 1.02; }
+.wb-v4-hero__sub { margin: 0; font-size: var(--wb-t-lg); line-height: 1.45; max-width: 34ch; }
+.wb-v4-hero__art { display: grid; justify-items: center; gap: var(--wb-s2); }
+.wb-v4-hero__art .wb-v3-tag { justify-self: center; }
+.wb-v4-hero__art .wb-v3-phone { width: min(280px, 76vw); border-width: 8px; border-radius: 32px; }
+
+/* 2. promises: the trip as a route. At 390 the road runs down the left; from 1024 across the section. */
+.wb-v4-route { position: relative; list-style: none; margin: var(--wb-s8) 0 0; padding: 0; display: grid; gap: calc(var(--wb-s8) * 1.25); }
+/* the road: a dashed line from each stop's pin to the next one (down the left at 390, across from 1024) */
+.wb-v4-stop:not(:last-child)::after { content: ""; position: absolute; left: 25px; top: 60px; bottom: calc(var(--wb-s8) * -1.25 + 8px); border-left: 3px dashed var(--wb-edge); }
+.wb-v4-stop { position: relative; display: grid; gap: var(--wb-s2); align-content: start; padding-left: calc(52px + var(--wb-s5)); }
+.wb-v4-stop__pin { position: absolute; left: 0; top: 0; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 99px; background: var(--wb-board); color: var(--wk-brand); box-shadow: 0 0 0 6px var(--wk-bg); }
+.wb-v4-stop:last-child .wb-v4-stop__pin { background: var(--wk-brand); color: var(--wk-ink); }
+.wb-v4-stop__pin .wk-icon { width: 24px; height: 24px; }
+.wb-v4-stop__who { margin: 0; font-weight: 700; }
+.wb-v3 .wb-v4-stop h3 { margin: var(--wb-s1) 0 0; font-family: var(--wk-font-display); font-size: var(--wb-t-xl); font-weight: 700; line-height: 1.05; text-transform: uppercase; }
+.wb-v4-stop p:last-child { margin: 0; max-width: 40ch; }
+
+/* 3. how: four steps, a row of four from 1024 */
+.wb-v4-steps { gap: var(--wb-s6); }
+
+/* 4. money: the one worked example, a waybill-like card */
+.wb-v4-example { display: grid; gap: var(--wb-s5); padding: var(--wb-s5); background: var(--wk-surface); border: 1px solid var(--wb-edge); border-radius: var(--wk-radius); box-shadow: var(--wb-shadow); }
+.wb-v4-example__label { margin: 0; }
+.wb-v4-example__label .wk-chip { font-family: var(--wk-font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.wb-v4-example__group { display: grid; gap: var(--wb-s3); align-content: start; }
+.wb-v3 .wb-v4-example h3 { margin: 0; font-family: var(--wk-font-body); font-size: var(--wb-t-sm); font-weight: 600; text-transform: none; }
+.wb-v4-example dl { margin: 0; display: grid; gap: var(--wb-s2); }
+.wb-v4-example dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--wb-s3); }
+.wb-v4-example dt { color: var(--wk-muted); }
+.wb-v4-example dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.wb-v4-example__total { padding-top: var(--wb-s2); border-top: 1px solid var(--wb-edge); }
+.wb-v4-example__total dt, .wb-v4-example__total dd { color: var(--wk-ink); font-size: var(--wb-t-lg); font-weight: 700; }
+.wb-v4-example__split { display: grid; gap: var(--wb-s5); padding-top: var(--wb-s5); border-top: 2px dashed var(--wb-edge); }
+
+/* 5. product: every card is a phone screen; the media well takes the ground on the surface band */
+.wb-v3--surface .wb-v3-card__media { background: var(--wk-bg); }
+.wb-v3-card__media .wb-v3-phone { border-radius: 20px; }
+
+/* 6. roles on the ground: the cards take the surface */
+#roles .wb-v3-role { background: var(--wk-surface); }
+
+/* 8. safety: the live checks card on the board colours, the honesty panel on the surface */
+.wb-v4-checks { display: grid; gap: var(--wb-s4); padding: var(--wb-s6); background: var(--wb-board); color: var(--wb-board-text); border-radius: var(--wk-radius); box-shadow: var(--wb-shadow); }
+.wb-v4-checks .wb-v3-kicker { color: var(--wb-board-muted); }
+.wb-v4-checks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wb-s3); }
+.wb-v4-check .wk-chip { min-height: 40px; padding: 0 var(--wb-s3); font-size: var(--wb-t-md); }
+.wb-v4-check .wk-chip .wk-icon { width: 20px; height: 20px; }
+.wb-v4-checks__fail { display: flex; align-items: flex-start; gap: var(--wb-s2); margin: 0; padding-top: var(--wb-s4); border-top: 1px dashed var(--wb-board-line); line-height: 1.45; }
+.wb-v4-checks__fail .wk-icon { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--wk-brand); }
+#safety .wb-v3-honesty { background: var(--wk-surface); }
+
+@media (min-width: 700px) {
+  .wb-v4-example__split { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--wb-s6); }
+  .wb-v4-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  .wb-v4-hero { box-sizing: border-box; min-height: 100vh; min-height: 100svh; padding: calc(61px + var(--wb-s8) * 3) 0 calc(var(--wb-s8) * 2); display: grid; }
+  .wb-v4-hero__in { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--wb-s6); align-items: center; align-content: start; }
+  .wb-v4-hero__copy { grid-column: 1 / 8; gap: var(--wb-s6); }
+  .wb-v4-hero h1 { font-size: calc(var(--wb-t-2xl) * 1.75); line-height: .98; }
+  .wb-v4-hero__sub { font-size: var(--wb-t-xl); line-height: 1.35; }
+  .wb-v4-hero__art { grid-column: 8 / 13; }
+  .wb-v4-hero__art .wb-v3-phone { width: auto; height: min(620px, calc(100svh - 61px - var(--wb-s8) * 5)); }
+  .wb-v4-hero__art .wb-v3-phone img { width: auto; height: 100%; }
+
+  .wb-v4-route { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--wb-s8); margin-top: calc(var(--wb-s8) * 1.5); }
+  .wb-v4-stop:not(:last-child)::after { left: 60px; right: calc(var(--wb-s8) * -1 + 8px); top: 25px; bottom: auto; border-left: 0; border-top: 3px dashed var(--wb-edge); }
+  .wb-v4-stop { padding: calc(52px + var(--wb-s6)) 0 0; }
+  .wb-v3 .wb-v4-stop h3 { font-size: calc(var(--wb-t-2xl) * 1.1); }
+  .wb-v4-stop p:last-child { font-size: var(--wb-t-lg); }
+
+  .wb-v4-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--wb-s8); }
+
+  .wb-v4-example { padding: var(--wb-s8); gap: var(--wb-s6); }
+  .wb-v4-example dt, .wb-v4-example dd { font-size: var(--wb-t-lg); }
+  .wb-v4-example__total dt, .wb-v4-example__total dd { font-size: var(--wb-t-xl); }
+  .wb-v4-checks { padding: var(--wb-s8); gap: var(--wb-s5); }
+  .wb-v4-check .wk-chip { min-height: 48px; font-size: var(--wb-t-lg); }
+  .wb-v4-checks__fail { font-size: var(--wb-t-lg); }
+}
+
+/* the heist's judges button keeps its own width beside the attack list (v4) */
+@media (min-width: 700px) { .wb-v3-heist > .wb-button { width: auto; min-width: 240px; justify-self: start; } }

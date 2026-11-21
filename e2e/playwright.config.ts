@@ -53,8 +53,11 @@ export default defineConfig({
         use: { baseURL: `http://127.0.0.1:${a.port}` },
     })),
     webServer: [{ command: 'node support/mock-agent.mjs', env: { MOCK_AGENT_PORT: String(agentPort) }, url: `http://127.0.0.1:${agentPort}/`, reuseExistingServer: false, timeout: 20_000 }, ...Object.entries(apps).map(([name, a]) => ({
-        command: `php artisan serve --host=127.0.0.1 --port=${a.port} --no-reload`,
-        cwd: a.dir,
+        // PHP's own server with Laravel's router, run from public/ (what `php artisan serve` starts as its child). Without the artisan
+        // parent no pipe can break: when that parent was killed mid-run, every worker printed a "Broken pipe" notice above each page.
+        command: `php -S 127.0.0.1:${a.port} ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`,
+        cwd: `${a.dir}/public`,
+        stderr: 'ignore' as const, // php -S writes one access line per request to stderr; artisan serve kept them off the report too
         url: `http://127.0.0.1:${a.port}/up`,
         reuseExistingServer: false,
         timeout: 60_000,

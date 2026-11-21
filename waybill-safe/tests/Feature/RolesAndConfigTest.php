@@ -19,7 +19,7 @@ uses(DatabaseMigrations::class);
 it('labels every neutral role the WaybillSafe way', function (string $role, string $label) {
     expect(RoleLabel::for($role))->toBe($label);
 })->with([
-    ['proposer', 'Chat vendor'], ['approver', 'Buyer'], ['buyer', 'Buyer'], ['seller', 'Chat vendor'],
+    ['proposer', 'Online vendor'], ['approver', 'Buyer'], ['buyer', 'Buyer'], ['seller', 'Online vendor'],
     ['carrier', 'Motor Park Driver'], ['origin', 'Origin Motor Park'], ['destination', 'Destination Motor Park'], ['resolver', 'Platform Dispute Resolver'],
 ]);
 

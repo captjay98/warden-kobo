@@ -1,19 +1,19 @@
 import { expect, test } from '@playwright/test';
 import { checkScreen, type Finding } from '../support/ui';
 
-// M0 marketing landing (docs/ui/screens.md, R19.1), landing v3 (the hero, eight sections and the close): axe AA, no horizontal scroll, 44px targets at 390, 360
+// M0 marketing landing (docs/ui/screens.md, R19.1), landing v4 (the hero, nine sections and the close): axe AA, no horizontal scroll, 44px targets at 390, 360
 // and 1440; screenshots to docs/ui/shots/waybill-safe/M0-landing-<width>.png (full page); no request leaves the app's own host;
 // keyboard reaches the actions; motion stops when the visitor asks for less.
 
 const app = 'waybill-safe';
 const report = (f: Finding[]) => f.map((x) => `${x.screen}@${x.width} ${x.kind}: ${x.detail}`).join('\n');
-const sections = ['promises', 'how', 'product', 'roles', 'nigeria', 'safety', 'rob', 'judges', 'start'];
+const sections = ['promises', 'how', 'money', 'product', 'roles', 'nigeria', 'safety', 'rob', 'judges', 'start'];
 
 test('the WaybillSafe landing passes the UI checks at 390px, 360px and 1440px', async ({ page, baseURL }) => {
     const hosts = new Set<string>();
     page.on('request', (r) => { if (r.url().startsWith('http')) hosts.add(new URL(r.url()).host); });
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: "The trust layer for Nigeria's chat-to-motor-park trade." })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: "The trust layer for Nigeria's online trade." })).toBeVisible();
 
     await page.waitForTimeout(1200); // the entrance animation (once, on load) has finished
     const findings: Finding[] = [];
@@ -40,26 +40,29 @@ test('the sections after the hero are on the page in order, the footer names no 
     for (let i = 1; i < tops.length; i++) expect(tops[i], `${sections[i]} after ${sections[i - 1]}`).toBeGreaterThan(tops[i - 1]);
     await expect(page.locator('#built').getByRole('link', { name: 'InputRun' })).toHaveCount(0);
     await expect(page.locator('a', { hasText: 'InputRun' })).toHaveCount(0);
-    await expect(page.locator('main section')).toHaveCount(9);
+    await expect(page.locator('main section')).toHaveCount(10);
     await page.locator('#start').getByRole('link', { name: 'About this demo' }).click();
     await expect(page).toHaveURL(/\/about$/);
     await expect(page.locator('.wb-about-faq details')).toHaveCount(3);
 });
 
-test('the hero shows the real app, the console in a browser frame and the buyer\'s phone over it, inside the first screen at 1440', async ({ page }) => {
-    for (const [w, h] of [[1440, 900], [390, 844]] as const) {
+test('the hero shows only the buyer\'s phone, set well below the header, inside the first screen at 1440', async ({ page }) => {
+    for (const [w, h] of [[1440, 900], [1024, 768], [390, 844]] as const) {
         await page.setViewportSize({ width: w, height: h });
         await page.goto('/');
         const hero = page.locator('#top');
-        await expect(hero.locator('.wb-v3-browser img')).toBeVisible();
+        await expect(hero.locator('img')).toHaveCount(1);
         await expect(hero.locator('.wb-v3-phone img')).toBeVisible();
+        await expect(hero.locator('.wb-v3-browser')).toHaveCount(0);
+        await expect(hero.locator('dl')).toHaveCount(0);
         await expect(hero.getByText('Real app · sandbox data')).toHaveCount(1);
         expect(await hero.locator('img').evaluateAll((els) => els.every((e) => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0))).toBe(true);
-        if (w === 1440) {
-            const art = (await hero.locator('.wb-v3-hero__art').boundingBox())!;
-            const proof = (await hero.locator('.wb-v3-proof').boundingBox())!;
-            expect(art.y + art.height, 'the visual ends inside the first screen').toBeLessThan(900);
-            expect(proof.y + proof.height, 'the proof pairs end inside the first screen').toBeLessThan(900);
+        const bar = (await page.locator('header').first().boundingBox())!;
+        const h1 = (await hero.locator('h1').boundingBox())!;
+        expect(h1.y - (bar.y + bar.height), `space between the header and the h1 at ${w}`).toBeGreaterThanOrEqual(w >= 1024 ? 64 : 32);
+        if (w >= 1024) {
+            const art = (await hero.locator('.wb-v4-hero__art').boundingBox())!;
+            expect(art.y + art.height, `the phone ends inside the first screen at ${w}`).toBeLessThan(h);
             await expect(page.locator('#promises h2')).not.toBeInViewport();
         }
     }
