@@ -76,7 +76,8 @@ for (const [w, h] of widths) {
         out(`images-${w}`, { count: imgs.length, unique: new Set(imgs.map((i) => i.src)).size, broken });
         out(`failed-responses-${w}`, failed);
         out(`horizontal-overflow-${w}`, await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth));
-        if (app === 'waybill-safe') expect(imgs.length).toBeGreaterThanOrEqual(13);
+        // Landing v4 (21 Nov): WaybillSafe uses 10 screenshots (v3 had 13). Assert there are images and none is broken.
+        expect(imgs.length).toBeGreaterThanOrEqual(app === 'waybill-safe' ? 10 : 9);
         expect(broken).toEqual([]);
     });
 }
