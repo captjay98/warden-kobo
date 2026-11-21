@@ -51,3 +51,14 @@ review/
 
 # design-review scratch (taste skill)
 /.taste-skill/
+
+# review screenshots stay local (21 Nov): tours and copy-prep shots
+/docs/ui/tour-*/**/*.png
+/docs/ui/tour-*/*.png
+/docs/ui/landing-v*/shots/
+/.kiro/workflow-output/
+/docs/ui/tour-*/*.mjs
+/docs/ui/tour-*/*.json
+/docs/ui/tour-*/index.html
+/docs/ui/landing-v*/*.mjs
+/docs/ui/landing-v*/serve.sh
