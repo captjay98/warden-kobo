@@ -21,7 +21,7 @@ return [
         'title' => 'This link cannot be used',
         'help' => 'Ask the buying agent for a new order link. Nothing was paid.',
     ],
-    'nav' => ['label' => 'Account', 'my_orders' => 'My orders', 'inbox' => 'Inbox', 'account' => 'Account', 'drivers' => 'My drivers', 'buy' => 'Buy feed'],
+    'nav' => ['label' => 'Account', 'my_orders' => 'My orders', 'inbox' => 'Inbox', 'account' => 'Account', 'drivers' => 'My drivers', 'buy' => 'Buy feed', 'menu' => 'Menu', 'menu_close' => 'Close menu'],
     'orders' => [
         'title' => 'My orders',
         'open' => 'Open',

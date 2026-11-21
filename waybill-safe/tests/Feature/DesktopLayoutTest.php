@@ -13,8 +13,9 @@ it('no longer fixes the app column at a phone width', function () use ($css) {
 });
 
 it('lays the bars, nav and footer out at the full window width on a wide screen', function () use ($css) {
-    expect($css())->toContain('.wb-bar, .wb-nav, .wb-footer { padding-inline: var(--wb-gutter')
-        ->and($css())->toMatch('/@media \(min-width: 1024px\)\s*\{\s*\.wb-top \{ display: flex/');
+    // Header v3 (21 Nov 2026): the nav sits inside the header's one grid row (logo, nav, actions), so the bar is the full-width row.
+    expect($css())->toContain('.wb-bar, .wb-footer { padding-inline: var(--wb-gutter')
+        ->and($css())->toMatch('/\.wb-hd__row \{ display: grid; grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\)/');
 });
 
 it('sets the sign-up and sign-in forms alone in one centred column, with no example waybill beside them (in-app review 6)', function () {

@@ -1139,5 +1139,34 @@
 <div id="A6"><p class="label">A6 · S1 Judge sign-in · desktop 1440</p><div class="a2"><div class="top"><b>InputRun</b><nav><a href="#">Sign in</a><a href="#">Sign up</a></nav></div>
 <div class="col"><div><h3>Sign in</h3><p class="lead">Use the judge name and password you chose.</p></div><form><div class="fld"><label>Judge name</label><div class="box"></div></div><div class="fld"><label>Password</label><div class="box"></div></div><div class="go">Sign in</div></form><div class="foot"><a href="#">New here? Use the access code</a><a href="#">Not a judge? Create a member account</a></div></div>
 <div class="ft">Sandbox demo: no real money moves. About this demo</div></div></div>
+<h2 class="group" id="header-v3">Site header v3 (21 Nov 2026)</h2>
+<style>
+  /* site header v3: logo left, nav centred, actions right, the theme toggle at the far right. Tokens above only. */
+  .h3{width:1440px;max-width:100%;background:var(--card);border:1px solid var(--hair);margin:0 0 var(--s4)}
+  .h3 .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--s4);padding:var(--s3) 88px}
+  .h3 .brand{display:flex;align-items:center;gap:var(--s2);font-weight:700;font-size:var(--t-lg)}
+  .h3 nav{display:flex;gap:var(--s1)} .h3 nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 var(--s3);font-size:var(--t-sm);font-weight:600;color:var(--ink);text-decoration:none;border-radius:var(--r-sm,8px)}
+  .h3 nav a:hover{background:var(--green-soft);color:var(--green)}
+  .h3 .act{justify-self:end;display:flex;gap:var(--s2);align-items:center}
+  .h3 .act .in{min-height:44px;display:inline-flex;align-items:center;padding:0 var(--s3);font-weight:600;font-size:var(--t-sm);color:var(--ink)}
+  .h3 .act .up{min-height:44px;display:inline-flex;align-items:center;padding:0 var(--s4);border-radius:var(--r);background:var(--green);color:var(--on-green);font-weight:700;font-size:var(--t-sm)}
+  .h3 .tt{width:44px;height:44px;display:inline-grid;place-items:center;border:1px solid var(--hair);border-radius:99px}
+  .h3 .menu{width:44px;height:44px;display:inline-grid;align-content:center;justify-items:center;gap:4px;border:1px solid var(--hair);border-radius:var(--r)} .h3 .menu i{display:block;width:18px;height:2px;background:var(--ink)}
+  .h3.phone-w{width:390px} .h3.phone-w .bar{grid-template-columns:1fr auto;padding:var(--s2) var(--s4)}
+  .h3 .panel{border-top:1px solid var(--hair);padding:var(--s4);display:grid;gap:var(--s1);min-height:360px;align-content:start}
+  .h3 .panel a{min-height:56px;display:flex;align-items:center;font-weight:700;font-size:var(--t-xl);color:var(--ink);border-bottom:1px solid var(--hair)}
+</style>
+<div id="H1"><p class="label">H1 · Site header on the landing · 1440 (fixed; edges on the 1264px wrap)</p>
+<div class="h3"><div class="bar"><span class="brand"><span class="logo"><svg class="ic"><use href="#truck"/></svg></span>InputRun</span><nav aria-label="Main"><a href="#">How it works</a><a href="#">Try to rob it</a></nav><span class="act"><span class="in">Sign in</span><span class="up">Sign up</span><span class="tt"><svg class="ic"><use href="#sun"/></svg></span></span></div></div></div>
+<div id="H2"><p class="label">H2 · Pages with no nav (account screens) · logo left, actions and the toggle right; member pages put My orders, Inbox, My drivers, Account in the centre</p>
+<div class="h3"><div class="bar"><span class="brand"><span class="logo"><svg class="ic"><use href="#truck"/></svg></span>InputRun</span><span></span><span class="act"><span class="in">Sign in</span><span class="up">Sign up</span><span class="tt"><svg class="ic"><use href="#sun"/></svg></span></span></div></div></div>
+<div class="row">
+<div id="H3"><p class="label">H3 · Below 900px, closed: logo left; Sign up, Menu and the toggle right</p>
+<div class="h3 phone-w"><div class="bar"><span class="brand"><span class="logo"><svg class="ic"><use href="#truck"/></svg></span>InputRun</span><span class="act"><span class="up">Sign up</span><span class="menu" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></span><span class="tt"><svg class="ic"><use href="#sun"/></svg></span></span></div></div></div>
+<div id="H4"><p class="label">H4 · Below 900px, open: a full-screen panel with the nav and Sign in</p>
+<div class="h3 phone-w"><div class="bar"><span class="brand"><span class="logo"><svg class="ic"><use href="#truck"/></svg></span>InputRun</span><span class="act"><span class="menu" aria-label="Close menu" aria-expanded="true">×</span></span></div>
+<div class="panel"><a href="#">How it works</a><a href="#">Try to rob it</a><a href="#">Sign in</a></div></div>
+<p class="small" style="max-width:390px;margin-top:var(--s2)">Menu carries aria-expanded and aria-controls; opening moves focus in and makes the page behind inert; Esc, the close button or a link closes it and focus returns to Menu. Light and dark from the same tokens.</p></div>
+</div>
 </body>
 </html>

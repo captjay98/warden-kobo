@@ -14,7 +14,7 @@ return [
         'title' => 'This link cannot be used',
         'help' => 'Ask the vendor for a new link. Nothing was paid.',
     ],
-    'nav' => ['label' => 'Account', 'my_deals' => 'My deals', 'inbox' => 'Inbox', 'account' => 'Account', 'drivers' => 'My drivers'],
+    'nav' => ['label' => 'Account', 'my_deals' => 'My deals', 'inbox' => 'Inbox', 'account' => 'Account', 'drivers' => 'My drivers', 'menu' => 'Menu', 'menu_close' => 'Close menu'],
     'deals' => [
         'title' => 'My deals',
         'open' => 'Open',

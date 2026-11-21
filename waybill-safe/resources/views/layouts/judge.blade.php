@@ -12,13 +12,7 @@
 <body>
     @include('partials.icons')
     <div class="wb-app">
-        <header class="wb-bar">
-            <a class="wb-bar__brand" href="/">
-                <span class="wb-bar__logo"><x-wk::icon name="truck" /></span>
-                <span>WaybillSafe</span>
-            </a>
-            <x-wk::auth-links />
-        </header>
+        @include('partials.topbar')
         <main id="main" class="wb-main wk-judge">
             <div class="wb-solo wk-auth">
                 <section class="wb-ticket wb-account" aria-label="Judge access">

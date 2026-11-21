@@ -16,7 +16,6 @@ a { color: var(--wk-brand); }
 .ir-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--ir-s3); padding: var(--ir-s3) var(--ir-gutter, var(--ir-s4)); background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); }
 .ir-bar__brand { min-height: 44px; display: flex; align-items: center; gap: var(--ir-s2); font-weight: 700; font-size: var(--ir-t-lg); color: var(--wk-ink); text-decoration: none; }
 .ir-bar__logo { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--ir-radius-sm); background: var(--wk-brand-soft); color: var(--wk-brand); border: 1px solid var(--wk-brand); }
-.ir-bar__tools { display: flex; align-items: center; gap: var(--ir-s2); }
 .ir-theme { width: 44px; height: 44px; flex: none; padding: 0; display: inline-grid; place-items: center; border-radius: 99px; border: 1px solid var(--wk-line); background: var(--ir-ghost-bg); color: var(--wk-ink); cursor: pointer; }
 .ir-theme:focus-visible { outline: var(--wk-focus-ring); outline-offset: 2px; }
 .ir-theme__i { display: none; }
@@ -212,10 +211,6 @@ a { color: var(--wk-brand); }
 
 /* Member navigation, landing, tabs (18A.1): the clean and quiet look, drawn with this app's tokens. */
 /* Wraps to a second row on narrow phones rather than scrolling sideways, so no item is cut off (gate 10A.7 / 11A.7). */
-.ir-nav { display: flex; flex-wrap: wrap; gap: 0 var(--ir-s1); padding: 0 max(var(--ir-s1), calc(var(--ir-gutter, var(--ir-s4)) - var(--ir-s3))); background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); }
-.ir-nav a { display: inline-flex; align-items: center; gap: var(--ir-s1); min-height: var(--ir-tap); padding: 0 var(--ir-s3); color: var(--wk-ink); text-decoration: none; font-size: var(--ir-t-sm); font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; }
-.ir-nav a[aria-current="page"] { border-bottom-color: var(--wk-brand); color: var(--wk-brand); }
-.ir-nav .wk-icon, .ir-nav svg { width: 18px; height: 18px; }
 .ir-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ir-s1); }
 .ir-tab { min-height: var(--ir-tap); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); background: var(--wk-surface); color: var(--wk-ink); font: inherit; font-weight: 600; cursor: pointer; }
 .ir-tab[aria-current="true"] { background: var(--wk-brand); border-color: var(--wk-brand); color: var(--ir-on-brand); }
@@ -296,14 +291,6 @@ a { color: var(--wk-brand); }
 /* Sticky editorial top bar: subtle elevation shift on scroll, 44px+ targets */
 .ir-m-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; background: var(--wk-bg); border-bottom: 1px solid var(--wk-line); transition: background-color .15s ease-out, border-color .15s ease-out; }
 .ir-m-bar[data-scrolled="true"] { background: var(--wk-surface); }
-.ir-m-bar__in { display: flex; align-items: center; justify-content: space-between; gap: var(--ir-s2); padding-top: var(--ir-s2); padding-bottom: var(--ir-s2); }
-.ir-m-nav { display: flex; align-items: center; gap: var(--ir-s1); }
-.ir-m-nav > a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 var(--ir-s3); color: var(--wk-ink); font-size: var(--ir-t-sm); font-weight: 600; text-decoration: none; border-radius: var(--ir-radius-sm); white-space: nowrap; }
-.ir-m-nav > a:hover { background: var(--wk-brand-soft); color: var(--wk-brand); }
-.ir-m-nav .ir-m-nav__signin { color: var(--wk-muted); }
-.ir-m-nav .ir-m-nav__signup { background: var(--wk-brand); color: var(--ir-on-brand); border: 1px solid var(--wk-brand); padding: 0 var(--ir-s4); border-radius: var(--wk-radius); font-weight: 700; }
-.ir-m-nav .ir-m-nav__signup:hover { background: var(--ir-brand-ink); color: var(--ir-on-brand); }
-.ir-m-nav__anchor { display: none !important; }
 .ir-site .ir-button { transition: transform .12s, background-color .12s; }
 .ir-site .ir-button:hover { transform: translateY(-1px); }
 .ir-site .ir-button:active { transform: translateY(1px); }
@@ -377,12 +364,8 @@ a { color: var(--wk-brand); }
   .ir-site .ir-button, .ir-m-bar { transition: none; }
 }
 
-/* 360px: brand, Sign in, Sign up and the 44px theme button share one row without scrolling sideways */
+/* 360px: the brand, Sign up, Menu and the 44px theme button share one row without scrolling sideways */
 @media (max-width: 420px) {
-  .ir-m-nav { gap: var(--ir-s1); }
-  .ir-m-nav > a { padding: 0 var(--ir-s2); font-size: var(--ir-t-xs); }
-  .ir-m-nav .ir-m-nav__signup { padding: 0 var(--ir-s3); }
-  .ir-m-bar__in { gap: var(--ir-s1); }
   .ir-m-bar .ir-bar__brand { font-size: var(--ir-t-md); }
 }
 @media (min-width: 768px) {
@@ -394,9 +377,6 @@ a { color: var(--wk-brand); }
   .ir-approve { grid-template-columns: 1.15fr 1fr; gap: var(--ir-s5); padding: var(--ir-s4); }
   .ir-rule { padding: 88px 0; }
   .ir-rule__in { grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: start; }
-}
-@media (min-width: 1024px) {
-  .ir-m-nav__anchor { display: inline-flex !important; }
 }
 
 /* Gate 12A.4 first screen at 1366x768: the inspector leads with its verdict and three pills; the full hash opens on "Show hash". */
@@ -859,3 +839,53 @@ a { color: var(--wk-brand); }
 .wk-account__section { display: grid; gap: var(--ir-s1); }
 .wk-account__section h2, .wk-account__section p { margin: 0; }
 .wk-account__ai { display: grid; gap: var(--ir-s3); }
+
+/* ======================================================================================================================
+   Site header v3 (docs/ui/screens.md H1 to H4, 21 Nov 2026): logo left, nav centred, actions right with the theme toggle at the far
+   right, on one grid row. Below 900px a page with a nav shows the primary action, a Menu button and the toggle; the panel (behaviour
+   in /js/site-menu.js) fills the screen. Light and dark from the same tokens.
+   ====================================================================================================================== */
+.ir-hd__row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: var(--ir-s4); }
+.ir-hd__row > .ir-bar__brand { grid-column: 1; justify-self: start; }
+.ir-hd__nav { grid-column: 2; display: flex; align-items: center; gap: var(--ir-s1); }
+.ir-hd__actions { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: var(--ir-s2); }
+.ir-hd__nav a, .ir-hd__signin, .ir-hd .wk-auth-links a { min-height: 44px; min-width: 44px; justify-content: center; display: inline-flex; align-items: center; gap: var(--ir-s1); padding: 0 var(--ir-s3); color: var(--wk-ink); font-size: var(--ir-t-sm); font-weight: 600; text-decoration: none; border-radius: var(--ir-radius-sm); white-space: nowrap; transition: background-color .15s ease-out, color .15s ease-out, transform .15s ease-out, box-shadow .15s ease-out; }
+.ir-hd__nav a:hover, .ir-hd__signin:hover, .ir-hd .wk-auth-links a:first-child:hover { background: var(--wk-brand-soft); color: var(--wk-brand); }
+.ir-hd__nav a:active, .ir-hd__signin:active, .ir-hd .wk-auth-links a:active { transform: translateY(1px); }
+.ir-hd__nav a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--wk-brand); color: var(--wk-brand); }
+.ir-hd__nav .wk-icon { width: 18px; height: 18px; }
+.ir-hd__signup, .ir-hd .wk-auth-links a:last-child { min-height: 44px; display: inline-flex; align-items: center; padding: 0 var(--ir-s4); border: 1px solid var(--wk-brand); border-radius: var(--wk-radius); background: var(--wk-brand); color: var(--ir-on-brand); font-size: var(--ir-t-sm); font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform .15s ease-out, background-color .15s ease-out; }
+.ir-hd__signup:hover, .ir-hd .wk-auth-links a:last-child:hover { transform: translateY(-1px); background: var(--ir-brand-ink); color: var(--ir-on-brand); }
+.ir-hd__signup:active, .ir-hd .wk-auth-links a:last-child:active { transform: translateY(1px); }
+.ir-hd__menu, .ir-hd__close { width: 44px; height: 44px; flex: none; display: inline-grid; place-items: center; padding: 0; border: 1px solid var(--wk-line); border-radius: var(--wk-radius); background: var(--ir-ghost-bg); color: var(--wk-ink); cursor: pointer; transition: background-color .15s ease-out, transform .15s ease-out; }
+.ir-hd__menu:hover, .ir-hd__close:hover { background: var(--wk-brand-soft); }
+.ir-hd__menu:active, .ir-hd__close:active { transform: translateY(1px); }
+.ir-hd__menu:focus-visible, .ir-hd__close:focus-visible { outline: var(--wk-focus-ring); outline-offset: 2px; }
+.ir-hd__menu .wk-icon, .ir-hd__close .wk-icon { width: 22px; height: 22px; }
+.ir-hd__panel { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--wk-surface); color: var(--wk-ink); overflow-y: auto; }
+.ir-hd__panel[hidden] { display: none; }
+.ir-hd__panelbar { display: flex; align-items: center; justify-content: space-between; gap: var(--ir-s3); min-height: 61px; padding: var(--ir-s2) var(--ir-s4); border-bottom: 1px solid var(--wk-line); }
+.ir-hd__panelnav { display: grid; padding: var(--ir-s2) var(--ir-s4) var(--ir-s8); }
+.ir-hd__panelnav a { min-height: 56px; display: flex; align-items: center; gap: var(--ir-s3); padding: var(--ir-s2) 0; border-bottom: 1px solid var(--wk-line); color: var(--wk-ink); font-size: var(--ir-t-xl); font-weight: 700; text-decoration: none; }
+.ir-hd__panelnav a[aria-current="page"] { color: var(--wk-brand); box-shadow: inset 4px 0 0 var(--wk-brand); padding-left: var(--ir-s3); }
+.ir-hd__panelnav .wk-icon { width: 22px; height: 22px; }
+html[data-wk-menu-open] { overflow: hidden; }
+@media (max-width: 899px) {
+  .ir-hd__nav { display: none; }
+  .ir-hd__row { grid-template-columns: minmax(0, 1fr) auto; }
+  .ir-hd__actions { grid-column: 2; }
+  .ir-hd--menu .ir-hd__signin { display: none; }
+}
+@media (min-width: 900px) {
+  .ir-hd__menu, .ir-hd__panel { display: none !important; }
+}
+@media (max-width: 400px) {
+  .ir-hd__row { column-gap: var(--ir-s2); }
+  .ir-hd__actions { gap: var(--ir-s1); }
+  .ir-hd .wk-auth-links a, .ir-hd__signup { padding: 0 var(--ir-s2); }
+  .ir-hd .ir-bar__brand { font-size: var(--ir-t-md); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ir-hd__nav a, .ir-hd__signin, .ir-hd__signup, .ir-hd .wk-auth-links a, .ir-hd__menu, .ir-hd__close { transition: none; }
+}
+.ir-m-bar .ir-hd__row { padding-top: var(--ir-s2); padding-bottom: var(--ir-s2); }

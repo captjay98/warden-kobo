@@ -11,6 +11,7 @@
     <script src="/wk/wk-codes.js"></script>
     <script src="/wk/wk-token.js"></script>
     @livewireStyles
+    <script src="/js/site-menu.js" defer></script>
 </head>
 <body>
     @include('partials.icons')
