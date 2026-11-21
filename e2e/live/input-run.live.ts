@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { assertOnlyOwnHosts, base, connectToken, judgeSession, mcp, noCors, watchHosts } from './support';
+import { assertOnlyOwnHosts, base, connectToken, judgeSession, mcp, memberSession, noCors, watchHosts } from './support';
 
 // Runs only against input-run (WK_LIVE_APP); the other app has no such screens.
 test.skip((process.env.WK_LIVE_APP ?? 'waybill-safe') !== 'input-run', 'runs only with WK_LIVE_APP=input-run');
@@ -117,9 +117,6 @@ test('judge: real agent draft through Nova 2 Lite, approve, dispatch with an S3 
     out('judge', judge);
 });
 
-const password = 'live-check-password-1';
-const stamp = Date.now() % 100_000_000;
-const phone = () => `080${String(stamp).padStart(8, '0')}`;
 
 async function person(browser: Browser) {
     return (await browser.newContext({ baseURL: base() })).newPage();
@@ -139,42 +136,31 @@ async function savePayout(page: Page, number: string) {
     await expect(page.getByText('Saved')).toBeVisible({ timeout: 60_000 });
 }
 
-test('a new farmer, the owner-created mill account and the haulage driver run an order on the live workspace', async ({ browser }) => {
+test('the fixed live-check farmer, the owner-created mill account and the haulage driver run an order on the live workspace', async ({ browser }) => {
     test.setTimeout(420_000);
     const millPw = process.env.WK_LIVE_MILL_PASSWORD ?? '';
     const driverPw = process.env.WK_LIVE_HAULAGE_PASSWORD ?? '';
-    test.skip(!millPw || !driverPw, 'set WK_LIVE_MILL_PASSWORD and WK_LIVE_HAULAGE_PASSWORD to run the staff order');
+    const millPhone = process.env.WK_LIVE_MILL_PHONE ?? '';
+    const driverPhone = process.env.WK_LIVE_HAULAGE_PHONE ?? '';
+    test.skip(!millPw || !driverPw || !millPhone || !driverPhone, 'set WK_LIVE_MILL_PHONE, WK_LIVE_MILL_PASSWORD, WK_LIVE_HAULAGE_PHONE and WK_LIVE_HAULAGE_PASSWORD to run the staff order');
     const farmer = await person(browser);
     const mill = await person(browser);
     const driver = await person(browser);
 
-    // The farmer signs up and verifies through the inbox (simulated SMS)
-    const farmerPhone = phone();
-    await farmer.goto('/sign-up');
-    await farmer.getByLabel('Your name').fill('Live Farmer');
-    await farmer.getByLabel('Phone number').fill(farmerPhone);
-    await farmer.getByLabel(/^Password/).fill(password);
-    await farmer.getByRole('button', { name: 'Sign up' }).click();
-    await farmer.waitForURL(/verify-phone/, { timeout: 60_000 });
-    await farmer.goto('/inbox');
-    const code = /(\d{6})/.exec(await farmer.locator('.wk-inbox__body').first().innerText())?.[1];
-    expect(code).toBeTruthy();
-    await farmer.goto('/verify-phone');
-    await farmer.getByLabel('6-digit code').fill(code!);
-    await farmer.getByRole('button', { name: 'Verify' }).click();
-    await farmer.waitForURL(/\/orders/, { timeout: 60_000 });
-    out('member-signup', 'farmer verified through the inbox');
+    // The fixed live-check farmer (signed up once through the inbox if it does not exist yet; no new member per run)
+    await memberSession(farmer, 'farmer');
+    out('member-session', 'farmer signed in');
 
-    await signIn(mill, '08030000201', millPw);
+    await signIn(mill, millPhone, millPw);
     await savePayout(mill, '0123456789');
-    await signIn(driver, '08030000202', driverPw);
+    await signIn(driver, driverPhone, driverPw);
     await savePayout(driver, '0987654321');
     out('staff-sign-in', 'mill and haulage driver signed in with the owner-created accounts');
 
     // The mill invites the driver (idempotent: skip when already accepted)
     await mill.goto('/drivers');
     if (await mill.getByLabel('Driver phone number').count()) {
-        await mill.getByLabel('Driver phone number').fill('08030000202');
+        await mill.getByLabel('Driver phone number').fill(driverPhone);
         await mill.getByRole('button', { name: 'Send invite' }).click();
         await mill.waitForLoadState('networkidle');
         await driver.goto('/orders');
@@ -182,10 +168,14 @@ test('a new farmer, the owner-created mill account and the haulage driver run an
         if (await accept.count()) await accept.first().click();
     }
 
+    // The fixed farmer's chat keeps earlier runs' turns: wait for an 'Open the order' link that was not there before.
+    await farmer.goto('/chat');
+    const farmerLinks = farmer.getByRole('link', { name: 'Open the order' });
+    const farmerBefore = new Set(await farmerLinks.evaluateAll((as) => as.map((a) => a.getAttribute('href'))));
     await ask(farmer, REQUEST);
-    const open = farmer.getByRole('link', { name: 'Open the order' }).last();
-    await expect(open).toBeVisible({ timeout: 120_000 });
-    await farmer.goto((await open.getAttribute('href')) as string);
+    await expect.poll(async () => (await farmerLinks.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).some((h) => !farmerBefore.has(h)), { timeout: 120_000 }).toBe(true);
+    const farmerHref = (await farmerLinks.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).find((h) => !farmerBefore.has(h)) as string;
+    await farmer.goto(farmerHref);
     await farmer.getByRole('button', { name: 'Approve this exact order' }).click();
     await expect(farmer.getByRole('heading', { name: /is held/ })).toBeVisible({ timeout: 60_000 });
     await farmer.goto('/orders');

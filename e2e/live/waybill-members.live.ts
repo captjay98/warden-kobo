@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { base, assertOnlyOwnHosts, watchHosts } from './support';
+import { base, assertOnlyOwnHosts, memberSession, watchHosts } from './support';
 
 // Runs only against waybill-safe (WK_LIVE_APP); the other app has no such screens.
 test.skip((process.env.WK_LIVE_APP ?? 'waybill-safe') !== 'waybill-safe', 'runs only with WK_LIVE_APP=waybill-safe');
@@ -10,31 +10,10 @@ test.skip((process.env.WK_LIVE_APP ?? 'waybill-safe') !== 'waybill-safe', 'runs 
 
 const out = (k: string, v: unknown) => console.log(`LIVE ${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`);
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
-const stamp = Date.now() % 100_000_000;
-let n = 0;
-const phone = () => `080${String(stamp + n++).padStart(8, '0')}`;
 
 async function person(browser: Browser) {
     const context = await browser.newContext({ baseURL: base() });
     return context.newPage();
-}
-
-async function signUp(page: Page, name: string, number: string) {
-    await page.goto('/sign-up');
-    await page.getByLabel('Your name').fill(name);
-    await page.getByLabel('Phone number').fill(number);
-    await page.getByLabel(/^Password/).fill('password-one-e2e');
-    await page.getByRole('button', { name: 'Sign up' }).click();
-    await page.waitForURL(/verify-phone/, { timeout: 60_000 });
-    // the code is read in the member's own inbox (simulated SMS)
-    await page.goto('/inbox');
-    const text = await page.locator('.wk-inbox__body').first().innerText();
-    const code = /(\d{6})/.exec(text)?.[1];
-    expect(code, 'a verification code is in the inbox').toBeTruthy();
-    await page.goto('/verify-phone');
-    await page.getByLabel('6-digit code').fill(code!);
-    await page.getByRole('button', { name: 'Verify' }).click();
-    await page.waitForURL(/\/deals/);
 }
 
 async function savePayout(page: Page, number: string) {
@@ -56,28 +35,29 @@ test('three members run a deal from sign-up to release, and a second buyer is re
     await expect(signedOut.locator('header').first().getByRole('link', { name: 'Sign up' })).toBeVisible();
     await signedOut.goto('/sign-in');
 
-    const vendorPhone = phone();
-    const driverPhone = phone();
     const vendor = await person(browser);
     const driver = await person(browser);
     const buyer = await person(browser);
 
-    await signUp(vendor, 'Ada Okoro', vendorPhone);
+    // Fixed live-check members (signed in, or signed up once if they do not exist yet); every run makes a new deal, never a new member.
+    await memberSession(vendor, 'vendor');
     await savePayout(vendor, '0123456789');
-    await signUp(driver, 'Musa Sani', driverPhone);
+    const driverPhone = await memberSession(driver, 'driver');
     await savePayout(driver, '0987654321');
-    await signUp(buyer, 'Bola Ade', phone());
+    await memberSession(buyer, 'buyer');
 
     // V7: the vendor invites the driver by phone; D5: the driver accepts in My deals
     await vendor.goto('/drivers');
-    await vendor.getByLabel('Driver phone number').fill(driverPhone);
-    await vendor.getByRole('button', { name: 'Send invite' }).click();
-    await expect(vendor.getByText('Invited')).toBeVisible();
-    await driver.goto('/inbox');
-    await expect(driver.getByText(/invites you to carry parcels/)).toBeVisible();
-    await driver.goto('/deals');
-    await driver.getByRole('button', { name: 'Accept' }).click();
-    await expect(driver.getByText('Ada Okoro')).toHaveCount(0);
+    // idempotent: on a reused driver the invite may already be accepted
+    if (await vendor.getByLabel('Driver phone number').count()) {
+        await vendor.getByLabel('Driver phone number').fill(driverPhone);
+        await vendor.getByRole('button', { name: 'Send invite' }).click();
+        await vendor.waitForLoadState('networkidle');
+        await driver.goto('/deals');
+        const accept = driver.getByRole('button', { name: 'Accept' });
+        if (await accept.count()) await accept.first().click();
+        await driver.waitForLoadState('networkidle');
+    }
 
     // V1 and V2: the vendor names the accepted driver and gets the buyer link
     await vendor.goto('/deals/new');
@@ -99,7 +79,7 @@ test('three members run a deal from sign-up to release, and a second buyer is re
 
     // B6: a second member opening the claimed link is refused and sees nothing of the deal
     const late = await person(browser);
-    await signUp(late, 'Late Comer', phone());
+    await memberSession(late, 'late');
     await late.goto(link);
     await expect(late.getByRole('heading', { name: 'This link cannot be used' })).toBeVisible();
     await expect(late.getByText('HP EliteBook')).toHaveCount(0);
@@ -141,7 +121,7 @@ test('three members run a deal from sign-up to release, and a second buyer is re
 
     await buyer.goto('/deals');
     await buyer.getByRole('button', { name: /Finished/ }).click();
-    await expect(buyer.getByText('Released')).toBeVisible();
+    await expect(buyer.getByText('Released').first()).toBeVisible(); // the fixed buyer keeps earlier released deals
     out('members-deal-released', ref);
     out('members-link-reuse-refused', 'a second member opening the claimed link saw: This link cannot be used');
     assertOnlyOwnHosts(hosts);

@@ -1,6 +1,6 @@
 # Devpost submission: Warden + Kobo
 
-Paste-ready. Updated 20 Nov 2026 at HEAD 85cc708 (branch `build`), after the heist, the edge landing, landing v2, in-app v2, Power A/B test 2 and the move to a scoped IAM deploy user. Every field below is labelled with the Devpost field name and a word count (counted from the field body, not this note). The access code, tokens and staff passwords are never written in this file.
+Paste-ready. Updated 21 Nov 2026 at HEAD 936b595 (branch `build`), after per-deal delivery windows, the judge console fix, landing v4 with motion and haptics, the judge cap raised to 200 and live checks that reuse fixed accounts. Every field below is labelled with the Devpost field name and a word count (counted from the field body, not this note). The access code, tokens and staff passwords are never written in this file.
 
 The submission checklist (`.kiro/skills/submission-checklist/SKILL.md`) sets no word limit for any field. Devpost's own per-field limits were not re-read for this update, so the only limit I kept is the 200-character cap on the elevator pitch (UNVERIFIED against the live form).
 
@@ -16,7 +16,7 @@ A Laravel skeleton for money that moves only when the exact approved thing happe
 
 Skeleton Crew. One skeleton (the package `packages/warden-kobo/`) and two separate apps built on it: WaybillSafe and InputRun. Neither app imports, links to or names the other.
 
-## Field: About the project (1162 words)
+## Field: About the project (1368 words)
 
 ### Inspiration
 
@@ -32,9 +32,11 @@ Warden + Kobo is one Laravel package with three parts.
 - **Warden** is an approval gate. A draft is made, a person approves the exact payload hash, and at the moment money moves Warden checks the hash and the payout accounts again. A mismatch writes zero ledger rows.
 - **Escrow** is the deal state machine: a deadline on every state, Release and Reject codes, and a person who decides disputes.
 
-**WaybillSafe** (https://dxbgjfmwujnbl.cloudfront.net): a buyer pays ₦155,000 into a hold (₦150,000 item plus ₦5,000 driver fee) for goods from a chat vendor. The driver delivers. The buyer's codes decide. On release the vendor gets ₦147,750, the driver ₦5,000 and the platform ₦2,250 (1.5%), all in one step. On reject the driver is still paid, and the buyer is refunded when the carton is back.
+**WaybillSafe** (https://dxbgjfmwujnbl.cloudfront.net): a buyer pays ₦155,000 into a hold (₦150,000 item plus ₦5,000 driver fee) for goods from an online vendor. The driver delivers. The buyer's codes decide. On release the vendor gets ₦147,750, the driver ₦5,000 and the platform ₦2,250 (1.5%), all in one step. On reject the driver is still paid, and the buyer is refunded when the carton is back.
 
 **InputRun** (https://d3862plf5z5uoi.cloudfront.net): an AI agent drafts an order from a "Sample Feed Mill Catalog" (10 bags at ₦18,200 plus ₦5,000 delivery, ₦187,000). The farmer approves that exact order. Fee 0.
+
+Every deal carries its own delivery windows, agreed before anyone pays. In WaybillSafe they follow the route (24 hours in one city, 48 in one region, 96 across the country). Approval copies them onto the deal, and a database trigger refuses any later change.
 
 **Try to rob it.** Each app has a heist. You are the thief, with a funded vault and a naive wallet holding the same kobo. Moves include a duplicate payment notice, a changed price, a swapped payout account, guessing the code (it locks for 15 minutes after five wrong tries), moving the clock, editing the approved text, and adding a fee at the door. The counter reads "Stolen: ₦0 of ₦155,000" for WaybillSafe. In my local run of the old Break It scenarios (`docs/demo-script.md`), the naive wallet paid ₦154,000 from an edited price and ₦155,000 to a swapped account. Warden + Kobo paid ₦0 both times. On 20 Nov the live counters showed 3 heists tried and ₦0 stolen on WaybillSafe, 2 tried and ₦0 stolen on InputRun.
 
@@ -47,15 +49,17 @@ PHP 8.4.22, Laravel 13.42.0, Livewire 4.4.8, PostgreSQL 17.5, Pest 4.7.8. The pa
 ### Challenges, and the fix for each
 
 - **A first page that took 17.5 s.** After idle, WaybillSafe's landing took 17.5 s and InputRun's 4.3 s, because Aurora resumes (about 13 s) and sessions were in the database. Fix: serve the landing from the CloudFront cache, put guest pages on cookie sessions, and add a `/health/warm` call that wakes the database while the visitor reads. Now the landing takes about 0.9 s after 6 minutes idle. The first database action after an idle spell (sign-up, sign-in) probably still waits for Aurora. I did not measure it, because that needs the access code.
-- **Landings that said too much.** WaybillSafe's landing was 1,752 words over 10 sections, InputRun's 2,103 over 13. Fix: five sections each, 344 and 348 words, with the detail moved to About pages.
+- **Landings that said too much.** WaybillSafe's landing was 1,752 words, InputRun's 2,103, and they explained the demo to judges instead of the product to its users. Fix: market the product, keep judges to one section plus the heist, move detail to About pages. Now about 794 and 927 words.
+- **A judge console that answered 404.** When a judge's newest order was a cancelled or expired draft, the console mounted a deal screen with no deal behind it. The live checks found it. Fix, in the shared package: the console shows "This order was cancelled" or "This draft expired" with a New order link. Both apps had it.
+- **Live checks that used up the judge cap.** Each live run signed up a new judge, and WaybillSafe reached its cap of 40, which would have locked real judges out. Fix: the cap is now 200 judge accounts per app, and the live checks sign in as fixed judges and members instead of creating new ones.
 - **An MCP door that answered 500.** An unknown bearer token sent without `Accept: application/json` redirected to a missing login route. Fix: `UnknownTokenRefused`, written red first, returns 401 on both live apps.
 - **A heist drawer that read workspace 0.** A Livewire update has no current workspace. A browser run caught it, and I fixed the drawer.
 - **Deploying as the AWS root user.** Fix: an IAM user limited to `warden-kobo-*` resources in us-east-1. Its key went straight into a local profile and was never printed. Deploys now use it.
 
 ### Accomplishments
 
-- Three specs, 206 ticked task lines: main 179, heist 16 of 16, edge landing 11 of 11.
-- Last full gate recorded on 19 Nov (`docs/devlog.md`): package 1,003, WaybillSafe 308, InputRun 343 tests passing, plus Playwright 86 of 88 on the first run and the other 2 passing on rerun. I did not re-run them for this text.
+- Four specs, 220 ticked task lines: main 179, heist 16 of 16, edge landing 11 of 11, deal deadlines 14 of 14.
+- Tests on 21 Nov, on private databases: package 1,042 passed, WaybillSafe 363 passed (1 skipped), InputRun 381 passed (1 skipped), hook suite green. Local Playwright: 114 of 114 passed in one full run. Live checks against both deployed apps: WaybillSafe 12 passed, 0 failed, 9 skipped; InputRun 11 passed, 0 failed, 10 skipped (the skipped ones belong to the other app or are opt-in).
 - A pre-registered A/B test of my Kiro power: hand-built Warden/Escrow/Kobo in 4 of 5 runs without the power, 0 of 5 with it (one-sided Fisher p = 0.024). Detail under "How I used Kiro".
 
 ### What I learned
@@ -76,11 +80,11 @@ A test can come back all zeros and still teach nothing: my first A/B test scored
 
 A third app on the same package (rent through an agent) is an optional idea, not built, and I do not count it in this entry.
 
-## Field: How I used Kiro (774 words)
+## Field: How I used Kiro (782 words)
 
-Counted on 19 to 20 Nov 2026. Where something was configured and not seen working, I say so. The per-feature table is `docs/kiro-usage-tracker.md`.
+Counted on 19 to 20 Nov 2026 (specs and tasks re-counted 21 Nov). Where something was configured and not seen working, I say so. The per-feature table is `docs/kiro-usage-tracker.md`.
 
-**Specs.** Three specs under `.kiro/specs/` (the main one with requirements R1 to R29, the heist, the edge landing). 206 task lines are ticked. The `tick-gate` hook refuses a tick until tests are green on the exact tree, and it has refused once on record. Requirement numbers appear in hook messages, so a blocked write points at a rule, not at taste. I did not run a controlled spec versus vibe comparison.
+**Specs.** Four specs under `.kiro/specs/` (the main one with requirements R1 to R29, the heist, the edge landing, per-deal deadlines). 220 task lines are ticked. The `tick-gate` hook refuses a tick until tests are green on the exact tree, and it has refused once on record. Requirement numbers appear in hook messages, so a blocked write points at a rule, not at taste. I did not run a controlled spec versus vibe comparison.
 
 **Steering.** Eight files in `.kiro/steering/` (product, tech, structure, boundary always on; money, roles, ui by file match; mcp auto). `money.md` says every amount is an integer `*_minor` bigint.
 
@@ -133,7 +137,7 @@ Steps (about 5 minutes):
 
 1. Open an app, choose "Judges: try the sandbox", enter the access code, a name and a password. Each app needs its own sign-up.
 2. You land on the judge console with a private workspace and a seeded sample deal.
-3. Walk the deal with the role tabs: approve, dispatch, arrive, then the buyer reveals the Release Code and the driver enters it.
+3. Walk the deal with the role tabs: approve, dispatch, arrive, then the buyer reveals the Release Code and the driver enters it. Each deal shows its own delivery windows before you pay. On a phone, each code digit gives a short tap and a wrong code shakes the field; with reduced motion on, nothing moves or vibrates.
 4. Try to rob it: open Break It and try the five attacks. The counter stays at ₦0 stolen.
 5. Time Machine: add 24, 48 or 72 hours and watch a deadline fire.
 6. Optional: Connect your own AI, set `WK_MCP_TOKEN`, ask it to draft, and watch AI activity.
@@ -153,7 +157,7 @@ Sample staff logins (phone and password): [OWNER: paste from `.secrets/judge-acc
 **Explain how your project meets the main technology requirement:**
 
 Warden + Kobo was built in Kiro CLI, spec first.
-- **Specs:** three specs in `.kiro/specs/` (the main one, R1 to R29; the heist; the edge landing), 206 ticked tasks. A hook refuses a tick until the tests are green on that exact tree.
+- **Specs:** four specs in `.kiro/specs/` (the main one, R1 to R29; the heist; the edge landing; per-deal deadlines), 220 ticked tasks. A hook refuses a tick until the tests are green on that exact tree.
 - **Steering:** eight files in `.kiro/steering/` (product honesty rules, money as integer kobo, neutral roles, the skeleton boundary, UI, tech, structure, MCP).
 - **Hooks:** 17 hooks that block bad writes before they land: float money, a decimal money column, an app writing ledger tables, an MCP tool that could approve or pay, a tick without green tests. 153 refused writes are logged.
 - **Custom agents:** seven (builder, reviewer, auditor, security auditor, UI QA, deployer, spec keeper), each with its own write limits; the deployer now deploys as a scoped IAM user.
@@ -195,13 +199,15 @@ All code in this repo was written during the Submission Period (first commit 14 
 - Refresh, publish and paste the blog and social post URLs (both drafts predate the heist and landing v2).
 - Paste the judge access code and staff logins into the private testing field only.
 
-## Verified on 20 Nov 2026 (internal note, do not paste)
+## Verified on 21 Nov 2026 (internal note, do not paste)
 
-- Tests, re-run on private databases at 85cc708: package 1,003 passed (2 warnings), WaybillSafe 308 passed (1 skipped), InputRun 343 passed (1 skipped). Playwright full run 86 of 88: the same two InputRun dark member-screen tests fail in every full run and pass when run alone (an order or load flake, not fixed).
+- Tests, re-run on private databases at eab3b4f (21 Nov): package 1,042 passed, WaybillSafe 363 passed (1 skipped), InputRun 381 passed (1 skipped), hook suite green. (20 Nov at 85cc708: 1,003, 308, 343.)
+- Local Playwright full run, 21 Nov at 936b595 plus the live-check edits: 114 passed, 0 failed, one run.
+- Live checks (`e2e/live/`), 21 Nov, second of two runs in a row per app: WaybillSafe 12 passed, 0 failed, 9 skipped; InputRun 11 passed, 0 failed, 10 skipped (skips are the other app's specs and the opt-in ones: judge sign-up, the three sweep phases, the no-AI check). Both runs per app made 0 judge and 0 member sign-up POSTs (request logging); the checks sign in as fixed judges and members and make a new deal each run. Earlier runs the same day failed on spec bugs with reused accounts (fixed) and on the waking checks when both apps ran at once; the passing pairs ran one app at a time. Judge cap: 200 judge accounts per app.
 - Judge sign-up with the access code, live, both apps: sign-up 6.1 s and 6.6 s, console with the sample deal, Break It duplicate webhook "Stolen: ₦0 of ₦155,000" and "₦0 of ₦187,000", sign-out and sign-in again. Judges have no sign-out button (sign-out is a POST).
 - First database action after idle, live: WaybillSafe sign-in after about 10 idle minutes 17.1 s and 18.4 s (18 to 19.5 s to the console), next page 0.8 s; InputRun right after on the woken cluster 2.5 s. The sign-in and sign-up forms now show a waking-up line after 1.5 s (added 20 Nov). Aurora's 0 ACU state was inferred, not read (the scoped deploy user cannot read CloudWatch).
-- Live counters at 20 Nov: WaybillSafe 3 tried, ₦0 stolen; InputRun 2 tried, ₦0 stolen.
-- 206 ticked task lines (179 + 16 + 11); only 15.4 and 15.5 are open.
+- Live counters at 20 Nov (not re-read 21 Nov): WaybillSafe 3 tried, ₦0 stolen; InputRun 2 tried, ₦0 stolen.
+- 220 ticked task lines (179 + 16 + 11 + 14); only 15.4 and 15.5 are open.
 - IAM: `warden-kobo-deployer` exists with the `warden-kobo-deployer` policy and one active key; that user itself is refused `iam:GetUser`, as scoped.
 - Blog and social posts: drafts, not published. The social draft starts with `#KiroweenHackathon26`; the blog says Kiroween 2026. Both predate the heist and landing v2 and need a refresh.
 - Kiro IDE: no IDE workspace has opened this repo; all work was in Kiro CLI.

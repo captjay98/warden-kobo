@@ -12,9 +12,11 @@ test('after Aurora pauses, the first action shows the waking-up line and then an
     // sign-in, so this uses InputRun's agent send as a judge.
     await judgeSession(page);
     await page.goto('/chat');
-    const searched = page.getByText('Searched the Sample Feed Mill Catalog');
-    const searchedBefore = await searched.count(); // the fixed judge's chat keeps earlier turns
-    await page.getByLabel('What do you need?').fill('10 bags of layer feed under ₦190,000');
+    // The chat shows only the last turns, so a growing count proves nothing: wait for a new order link instead.
+    const lastLink = async () => (await page.getByRole('link', { name: 'Open the order' }).last().getAttribute('href', { timeout: 2_000 }).catch(() => null)) ?? '';
+    const linkBefore = await lastLink();
+    // a request that always ends in a draft, so the answer is a new order link
+    await page.getByLabel('What do you need?').fill('Draft the order now: 10 bags of layer feed from Kano Feed Mill, standard delivery, under ₦190,000. Do not ask me questions, just draft it.');
     await page.waitForTimeout(Number(process.env.WK_LIVE_IDLE_MS ?? 540_000));
     const started = Date.now();
     await page.getByRole('button', { name: 'Ask the agent' }).click();
@@ -23,5 +25,5 @@ test('after Aurora pauses, the first action shows the waking-up line and then an
     console.log(`LIVE waking-line-visible-after-ms: ${Date.now() - started}`);
     await expect(waking.first()).toBeHidden({ timeout: 60_000 });
     console.log(`LIVE action-answered-after-ms: ${Date.now() - started}`);
-    await expect(searched.nth(searchedBefore)).toBeVisible({ timeout: 60_000 });
+    await expect.poll(lastLink, { timeout: 120_000 }).not.toBe(linkBefore);
 });

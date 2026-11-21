@@ -346,6 +346,12 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 21 Nov 13:40 UTC.** 1 commit, tasks ticked 179 of 181.
 - Polish: InputRun landing sections, account foot, fresh landing shots, motion and haptics in both apps
 
+**[auto] 21 Nov 14:27 UTC.** 1 commit, tasks ticked 179 of 181.
+- Console never 404s on a cancelled or expired newest order (both apps); live checks reuse one judge per app
+
+**[auto] 21 Nov 15:03 UTC.** 1 commit, tasks ticked 179 of 181.
+- Live InputRun spec: wait for a new order link, not a growing count (the chat now shows only the last turns)
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:

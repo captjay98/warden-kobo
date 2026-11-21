@@ -7,6 +7,10 @@
  *   WK_LIVE_JUDGE_NAME     the fixed judge's name, default "Live checks"
  *   WK_LIVE_JUDGE_PASSWORD its password, default "live-check-password-1"
  *   WK_LIVE_SIGNUP=1       runs the specs whose purpose is sign-up itself (signup-measure); they use judgeSignUp and make new judges
+ * Members (phone + password, no email) work the same way through memberSession(page, role): one fixed member per role and app.
+ *   WK_LIVE_<ROLE>_PHONE   ROLE is VENDOR, DRIVER, BUYER, LATE (waybill-safe) or FARMER (input-run); default 0803110000N
+ *   WK_LIVE_<ROLE>_NAME    default is a fixed name per role (e.g. "Live Vendor")
+ *   WK_LIVE_MEMBER_PASSWORD  the fixed members' password, default "live-member-password-1"
  * Specs reuse the workspace: they draft their own deals/orders (MCP or the agent) and never depend on the seeded sample deal.
  */
 import { expect, type Page } from '@playwright/test';
@@ -33,6 +37,64 @@ export function assertOnlyOwnHosts(hosts: Set<string>) {
 /** Prints one line per sign-up POST the page makes, so a run can be counted: grep 'LIVE signup-post'. */
 function countSignups(page: Page) {
     page.on('request', (r) => { if (r.method() === 'POST' && /\/judge\/signup$/.test(new URL(r.url()).pathname)) console.log('LIVE signup-post'); });
+}
+
+/**
+ * Member sign-up is a Livewire form, so its submit is a POST to /livewire/update carrying the wk-sign-up component, not a POST to
+ * /sign-up. Prints one line per such POST (and per plain POST to /sign-up): grep 'LIVE signup-post'.
+ */
+function countMemberSignups(page: Page) {
+    page.on('request', (r) => {
+        if (r.method() !== 'POST') return;
+        const path = new URL(r.url()).pathname;
+        if (/\/sign-up$/.test(path) || (/\/livewire[^/]*\/update$/.test(path) && (r.postData() ?? '').includes('sign-up'))) console.log('LIVE signup-post member');
+    });
+}
+
+const MEMBERS: Record<string, { phone: string; name: string }> = {
+    vendor: { phone: '08031100001', name: 'Live Vendor' },
+    driver: { phone: '08031100002', name: 'Live Driver' },
+    buyer: { phone: '08031100003', name: 'Live Buyer' },
+    late: { phone: '08031100004', name: 'Live Latecomer' },
+    farmer: { phone: '08031100005', name: 'Live Farmer' },
+};
+
+/** The fixed live-check member for a role: phone and name from env, with the defaults above. */
+export function memberFor(role: string): { phone: string; name: string } {
+    const d = MEMBERS[role] ?? { phone: '08031100099', name: `Live ${role}` };
+    const key = role.toUpperCase();
+    return { phone: process.env[`WK_LIVE_${key}_PHONE`] ?? d.phone, name: process.env[`WK_LIVE_${key}_NAME`] ?? d.name };
+}
+
+/**
+ * Sign in as the fixed live-check member for a role; sign up once (verifying through the in-app inbox, as a member does) only if
+ * that member does not exist yet. A normal run makes no member sign-up POST. Returns the member's phone number.
+ */
+export async function memberSession(page: Page, role: string): Promise<string> {
+    countMemberSignups(page);
+    const { phone, name } = memberFor(role);
+    const password = process.env.WK_LIVE_MEMBER_PASSWORD ?? 'live-member-password-1';
+    const landing = (process.env.WK_LIVE_APP ?? 'waybill-safe') === 'input-run' ? /\/orders/ : /\/deals/;
+    await page.goto('/sign-in');
+    await page.getByLabel('Phone number').fill(phone);
+    await page.getByLabel(/^Password/).fill(password);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.waitForLoadState('networkidle');
+    if (landing.test(page.url())) return phone;
+    await page.goto('/sign-up');
+    await page.getByLabel('Your name').fill(name);
+    await page.getByLabel('Phone number').fill(phone);
+    await page.getByLabel(/^Password/).fill(password);
+    await page.getByRole('button', { name: 'Sign up' }).click();
+    await page.waitForURL(/verify-phone/, { timeout: 60_000 });
+    await page.goto('/inbox');
+    const code = /(\d{6})/.exec(await page.locator('.wk-inbox__body').first().innerText())?.[1];
+    expect(code, 'a verification code is in the inbox').toBeTruthy();
+    await page.goto('/verify-phone');
+    await page.getByLabel('6-digit code').fill(code!);
+    await page.getByRole('button', { name: 'Verify' }).click();
+    await page.waitForURL(landing, { timeout: 60_000 });
+    return phone;
 }
 
 let n = 0;
