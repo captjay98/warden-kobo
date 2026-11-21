@@ -135,8 +135,10 @@ for (const { w, h } of sizes) {
         await advance(page, 24); await waitState(page, /expired|cancel|refund/);
         log.step('Time Machine +24h on a funded deal (24h dispatch deadline)', 'state ' + await fresh(page));
         await newDeal(page, 'Walk expire dispatched'); await page.goto('/console'); await fund(page); await dispatch(page);
-        await advance(page, 72); await waitState(page, /dispute|completed|expired|released|cancel/);
-        log.step('Time Machine +72h on a dispatched deal (72h arrival deadline)', 'state ' + await fresh(page));
+        await advance(page, 72);
+        log.step('Time Machine +72h on a dispatched deal (Jibowu to Kawo has a 96h arrival window, so it is still dispatched)', 'state ' + await fresh(page));
+        await advance(page, 24); await waitState(page, /dispute|completed|expired|released|cancel/);
+        log.step('Time Machine +24h more on the dispatched deal (96h route window)', 'state ' + await fresh(page));
         await newDeal(page, 'Walk auto release'); await page.goto('/console'); await fund(page); await dispatch(page); await arrive(page);
         await advance(page, 48);
         const after48 = await fresh(page);

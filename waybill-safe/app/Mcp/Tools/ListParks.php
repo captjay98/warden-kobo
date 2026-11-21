@@ -23,7 +23,7 @@ final class ListParks extends ReadTool
     protected function run(ToolContext $context, array $input): ToolResult
     {
         $parks = [];
-        foreach ((array) config('parks') as $id => $park) {
+        foreach ((array) config('parks.list') as $id => $park) {
             $parks[] = ['id' => (string) $id, 'name' => (string) $park['name'], 'city' => (string) $park['city']];
         }
 

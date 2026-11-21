@@ -53,7 +53,7 @@ it('share_message returns the text V2 shares, with the link and the three steps'
         ->and($r->data['text'])->toContain($d['link'])
         ->and($r->data['steps'])->toHaveCount(3)
         ->and($r->data['whatsapp_url'])->toBe(ShareMessage::whatsappUrl($d['link']));
-    expect((string) view('livewire.create-deal', ['link' => $d['link'], 'ref' => $d['deal_ref'], 'plan' => null, 'problem' => null, 'parks' => config('parks'), 'error' => null, 'item' => '', 'price_naira' => '', 'carrier_fee_naira' => '', 'origin' => 'jibowu', 'destination' => 'kawo']))
+    expect((string) view('livewire.create-deal', ['link' => $d['link'], 'ref' => $d['deal_ref'], 'plan' => null, 'problem' => null, 'parks' => config('parks.list'), 'error' => null, 'item' => '', 'price_naira' => '', 'carrier_fee_naira' => '', 'origin' => 'jibowu', 'destination' => 'kawo', 'windows' => \WardenKobo\Escrow\DealWindows::defaults(), 'bounds' => ['dispatch' => ['min' => 12, 'max' => 72], 'transit' => ['min' => 12, 'max' => 168]]]))
         ->toContain(e(ShareMessage::whatsappUrl($d['link'])));
 });
 

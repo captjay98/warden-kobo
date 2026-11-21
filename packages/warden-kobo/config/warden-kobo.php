@@ -24,6 +24,12 @@ return [
         'collection' => 48,
     ],
 
+    // Hours a proposer may choose per step (deal-deadlines DL-R3). A step not listed is fixed at its default.
+    'deadline_bounds' => [
+        'dispatch' => ['min' => 12, 'max' => 72],
+        'transit' => ['min' => 12, 'max' => 168],
+    ],
+
     // Judge access (design 12, R16.9-R16.11). Judges cannot change any of this; the owner does, through the environment.
     'judge' => [
         'access_code' => (string) env('JUDGE_ACCESS_CODE', ''),

@@ -29,7 +29,8 @@ final class DepotReturn extends Component
     public function mount(string $ref, Engine $engine): void
     {
         $this->ref = $ref;
-        $this->dealOrFail($engine);
+        // Only the party that may log the return sees this screen; any other party is refused here, never at the button (tour B2).
+        $this->authorizeEvent($this->dealOrFail($engine), EscrowEvent::ReturnLogged);
     }
 
     public function logReturn(Engine $engine): void
@@ -48,6 +49,6 @@ final class DepotReturn extends Component
         $draft = $this->draftOrFail($engine);
         $park = $this->parks($draft->payload['locations'] ?? [])[$draft->payload['locations']['origin']] ?? ['name' => '', 'short' => ''];
 
-        return view('livewire.depot-return', ['draft' => $draft, 'park' => $park])->title('Return IR-'.$this->ref);
+        return view('livewire.depot-return', ['draft' => $draft, 'park' => $park, 'windows' => $this->windows($this->dealOrFail($engine))])->title('Return IR-'.$this->ref);
     }
 }

@@ -29,10 +29,10 @@ final class DeadlineRules
     }
 
     /** @return array{0: ?string, 1: ?CarbonImmutable} kind and instant, both null when no deadline runs */
-    public static function on(DealState $state, CarbonImmutable $now): array
+    public static function on(DealState $state, CarbonImmutable $now, ?DealWindows $windows = null): array
     {
         $kind = self::kindFor($state);
 
-        return $kind === null ? [null, null] : [$kind, $now->addHours(self::hours($kind))];
+        return $kind === null ? [null, null] : [$kind, $now->addHours(DealWindows::hoursFor($windows, $kind))];
     }
 }

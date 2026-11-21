@@ -89,6 +89,7 @@ final class OrderApproval extends Component implements NextStep
             'aiLabel' => $draft->origin === 'mcp' ? (string) $draft->originLabel : null,
             'step' => $this->nextStep(),
             'now' => $engine->clock()->now(),
+            'windows' => \WardenKobo\Escrow\DealWindows::fromPayload($payload) ?? \WardenKobo\Escrow\DealWindows::defaults(),
             'limit' => (int) (\App\Catalog\FarmProfiles::current($engine->workspaceId(), $this->actor())->limit_minor ?? 0),
             'payee' => PayoutAccounts::forParty($engine->workspaceId(), (string) ($payload['parties']['seller'] ?? '')),
         ])->title('Order IR-'.$draft->ref);

@@ -129,3 +129,20 @@ it('a payee whose account changed needs the resolver\'s confirmation, and the ev
     $c->set('confirm', ['seller'])->call('resolve')->assertSee('Resolved');
     expect(wkState())->toBe('resolved');
 });
+
+it('B4: after the buyer opens a dispute the parcel screen offers no codes and says who decides', function () {
+    $judge = \Tests\Support\Judge::make();
+    \Tests\Support\Judge::enter($judge);
+    $draft = app(\App\Deals\DealDrafting::class)->draft(['item' => 'Lamp', 'price_naira' => '9000', 'carrier_fee_naira' => '1000', 'origin' => 'jibowu', 'destination' => 'ojota'], \WardenKobo\Mcp\Context\DraftOrigin::App);
+    $deal = app(\WardenKobo\Workspace\Engine::class)->warden()->approve($draft, $draft->payloadHash, (string) $draft->payload['parties']['approver']);
+    $engine = app(\WardenKobo\Workspace\Engine::class);
+    $engine->escrow()->apply($deal->id, \WardenKobo\Escrow\EscrowEvent::Dispatch, 'seller', 'b4-d');
+    $engine->escrow()->apply($deal->id, \WardenKobo\Escrow\EscrowEvent::Arrive, 'carrier', 'b4-a');
+
+    $c = \Livewire\Livewire::actingAs($judge)->test(\App\Livewire\ParcelArrived::class, ['ref' => $draft->ref]);
+    $c->assertSee('Show my codes')->call('dispute');
+    $c->assertDontSee('Show my codes')->assertDontSee('open a dispute')->assertSee('The platform dispute resolver decides');
+    // a fresh load of the screen, as after a reload
+    \Livewire\Livewire::actingAs($judge)->test(\App\Livewire\ParcelArrived::class, ['ref' => $draft->ref])
+        ->assertDontSee('Show my codes')->assertDontSee('Get new codes')->assertSee('Dispute open')->assertSee('The platform dispute resolver decides');
+});

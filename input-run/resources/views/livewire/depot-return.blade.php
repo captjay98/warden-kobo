@@ -6,7 +6,7 @@
         <p>A rejected load is coming back to {{ $park['name'] }}: {{ $draft->payload['item']['description'] }}.</p>
     </section>
     @if ($logged)
-        <p class="ir-card" aria-live="polite"><x-wk::status-chip kind="done" label="Back at the depot" /> The feed mill has 48 hours to collect it.</p>
+        <p class="ir-card" aria-live="polite"><x-wk::status-chip kind="done" label="Back at the depot" /> {{ __('outcomes.windows.collection', ['duration' => \WardenKobo\Escrow\WindowWords::duration($windows->hours('collection'))]) }}</p>
     @else
         <button type="button" class="ir-button" wire:click="logReturn">The load is back at {{ $park['short'] }}</button>
     @endif

@@ -34,13 +34,13 @@ test('the actions are reachable by keyboard, skip link first', async ({ page }) 
     await expect(page).toHaveURL(/sign-up/);
 });
 
-const SECTIONS = ['order', 'promise', 'agent', 'flow', 'payout', 'screens', 'people', 'local', 'checks', 'heist', 'sandbox', 'begin'];
+const SECTIONS = ['order', 'promise', 'agent', 'flow', 'screens', 'checks', 'heist', 'begin'];
 
-test('the page has twelve sections in order; no other app is named or linked; the details sit on About', async ({ page }) => {
+test('the page has eight sections in order; no other app is named or linked; the details sit on About', async ({ page }) => {
     await page.goto('/');
     const tops = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)!.getBoundingClientRect().top + window.scrollY), SECTIONS);
     for (let i = 1; i < tops.length; i++) expect(tops[i], `${SECTIONS[i]} follows ${SECTIONS[i - 1]}`).toBeGreaterThan(tops[i - 1]);
-    await expect(page.locator('main section')).toHaveCount(12);
+    await expect(page.locator('main section')).toHaveCount(8);
     await expect(page.locator('a', { hasText: 'WaybillSafe' })).toHaveCount(0);
     await page.locator('#built').getByRole('link', { name: 'About this demo' }).click();
     await expect(page).toHaveURL(/\/about$/);

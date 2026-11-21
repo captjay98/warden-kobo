@@ -10,6 +10,7 @@
             ':origin' => RoleLabel::inSentence('origin'),
             ':destination' => RoleLabel::inSentence('destination'),
             ':resolver' => RoleLabel::inSentence('resolver'),
+            ':pickup' => \WardenKobo\Escrow\WindowWords::duration(\WardenKobo\Escrow\DealWindows::defaults()->hours('pickup')),
         ];
     @endphp
     <div class="wb-split">
@@ -22,6 +23,13 @@
                         <li>{{ __('about.sms') }}</li>
                         <li>{{ __('about.mcp') }}</li>
                     </x-wk::honesty-notes>
+
+                    <h2>{{ __('about.people.title') }}</h2>
+                    <p>{{ strtr(__('about.people.body'), $r) }}</p>
+                    <h2>{{ __('about.ai.title') }}</h2>
+                    <p>{{ __('about.ai.body') }}</p>
+                    <h2>{{ __('about.ledger.title') }}</h2>
+                    <p>{{ __('about.ledger.body') }}</p>
 
                     <h2 id="numbers">{{ __('about.numbers.title') }}</h2>
                     <div class="wb-about-split">

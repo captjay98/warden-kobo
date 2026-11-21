@@ -16,8 +16,10 @@ use WardenKobo\Members\MemberLimitException;
 use WardenKobo\Members\MemberLimits;
 use WardenKobo\Parties\Parties;
 use WardenKobo\Parties\PartyRefusedException;
+use WardenKobo\Escrow\DealWindows;
 use WardenKobo\Escrow\PayoutPlanner;
 use WardenKobo\Escrow\PlainWords;
+use WardenKobo\Escrow\WindowWords;
 use WardenKobo\Mcp\Context\DraftOrigin;
 use WardenKobo\Mcp\DraftGateway;
 use WardenKobo\Money\InvalidNairaInputException;
@@ -143,7 +145,7 @@ final class DealDrafting
         if ($item === '' || mb_strlen($item) > 120) {
             throw new InvalidArgumentException('Say what you are selling in up to 120 characters.');
         }
-        $parks = config('parks');
+        $parks = config('parks.list');
         $origin = (string) ($input['origin'] ?? '');
         $destination = (string) ($input['destination'] ?? '');
         if (! isset($parks[$origin], $parks[$destination])) {
@@ -158,8 +160,9 @@ final class DealDrafting
             throw new InvalidArgumentException('The price and the driver fee must both be more than ₦0.');
         }
 
+        $windows = $this->windows($input, $origin, $destination);
         if ($member !== null) {
-            return $this->memberTerms($member, $input, $item, $origin, $destination, $price, $fee);
+            return $this->memberTerms($member, $input, $item, $origin, $destination, $price, $fee) + ['windows_hours' => $windows];
         }
 
         $ws = $this->engine->workspaceId();
@@ -172,11 +175,43 @@ final class DealDrafting
             'item' => ['description' => $item, 'amount_minor' => $price],
             'carrier_fee_minor' => $fee,
             'fee_bps' => (int) config('escrow.fee_bps'),
+            'windows_hours' => $windows,
             'payout_accounts' => [
                 'seller' => (string) (PayoutAccounts::forParty($ws, $seller)->fingerprint ?? 'none'),
                 'carrier' => (string) (PayoutAccounts::forParty($ws, $carrier)->fingerprint ?? 'none'),
             ],
         ];
+    }
+
+    /**
+     * The vendor's handover and delivery times, or the route's defaults. Only these two steps are sent; previewPayload fills the fixed three
+     * and the package refuses a value outside its bounds (deal-deadlines DL-R3).
+     *
+     * @param  array<string, mixed>  $input
+     * @return array{dispatch: int, transit: int}
+     */
+    private function windows(array $input, string $origin, string $destination): array
+    {
+        $out = Routes::defaultWindows($origin, $destination);
+        foreach (['dispatch' => ['dispatch_hours', 'handover'], 'transit' => ['transit_hours', 'delivery']] as $step => [$field, $word]) {
+            if (! array_key_exists($field, $input) || $input[$field] === '' || $input[$field] === null) {
+                continue;
+            }
+            $v = $input[$field];
+            $v = is_string($v) && ctype_digit($v) ? (int) $v : $v;
+            $b = DealWindows::bounds($step);
+            if (! is_int($v) || $v < $b['min'] || $v > $b['max']) {
+                throw new InvalidArgumentException("Choose a {$word} time between {$this->hoursInWords($b['min'])} and {$this->hoursInWords($b['max'])}.");
+            }
+            $out[$step] = $v;
+        }
+
+        return $out;
+    }
+
+    private function hoursInWords(int $hours): string
+    {
+        return WindowWords::duration($hours);
     }
 
     /**

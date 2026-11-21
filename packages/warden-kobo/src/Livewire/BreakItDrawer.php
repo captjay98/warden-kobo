@@ -42,6 +42,9 @@ final class BreakItDrawer extends Component
     /** @var array<string, array<string, mixed>> the last result of each move that has a detail card */
     public array $results = [];
 
+    /** The move whose full result card is shown; earlier results are one line each in the board (tour C2). */
+    public ?string $latest = null;
+
     public ?string $error = null;
 
     /** One sentence when the vault was replaced. */
@@ -144,6 +147,7 @@ final class BreakItDrawer extends Component
         $rig = $this->savedRig();
 
         return view('wk::livewire.break-it-drawer', [
+            'latest' => $this->latest,
             'amountMinor' => $rig?->amountMinor ?? 0,
             'stolenMinor' => Board::stolenTotal($this->workspaceId()),
             'board' => array_reverse(Board::lines($this->workspaceId())),
@@ -213,6 +217,7 @@ final class BreakItDrawer extends Component
 
                 return;
             }
+            $this->latest = $move === 'hostile_agent' ? 'hostile_agent' : ($resultKey ?? $this->latest);
             if ($move === 'hostile_agent') {
                 $this->hostile = is_array($line['detail']) ? $line['detail'] : null;
             } elseif ($resultKey !== null && is_array($line['detail'])) {

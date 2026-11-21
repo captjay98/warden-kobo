@@ -34,6 +34,37 @@ return [
         'buyer_none' => 'You get nothing back; the parcel was not returned in time',
     ],
 
+    // The deal's own windows (deal-deadlines). :duration comes from WindowWords; role words come from config/roles.php.
+    'windows' => [
+        'summary' => 'Hand it to a :driver within :dispatch. It arrives within :transit.',
+        'dispatch' => 'The :vendor hands it to a :driver within :duration, or you get all :amount back.',
+        'dispatch_vendor' => 'Hand the parcel to the :driver within :duration, or the :buyer gets everything back.',
+        'transit' => 'It reaches :park within :duration of the handover.',
+        'pickup' => 'After the arrival message you have :duration to check it and give a code.',
+        'pickup_vendor' => 'You are paid when the :buyer gives the release code, or :duration after arrival if they do nothing.',
+        'collection' => 'The vendor has :duration to collect it.',
+        'change' => 'Change the times',
+        'dispatch_label' => 'Hand it to a driver within',
+        'transit_label' => 'It arrives within',
+        'heading' => 'The times you agree to',
+    ],
+    'duration' => [
+        'hours' => '{1} :count hour|[2,*] :count hours',
+        'days' => '{1} :count day|[2,*] :count days',
+    ],
+
+    'blocked' => ['payout_account' => 'The payout account on this deal changed after it was approved, so the payout was stopped and nothing was paid out. Your money stays held and a person will decide.'],
+
+    // A party with a view of the deal and nothing to do on it (destination park staff).
+    'viewer' => ['nothing' => 'Nothing for you to do on this deal. The :driver logs the arrival, and the buyer is told.'],
+
+    // The parcel screen when no code can act (a dispute is open, or the deal is finished).
+    'closed' => [
+        'title' => 'No code is needed now',
+        'disputed' => 'The clocks are stopped and the money stays held. The :resolver decides.',
+        'other' => 'This deal is no longer waiting at the park, so no code can act on it. Track it to see where it stands.',
+    ],
+
     'origin' => ['mcp' => 'Drafted by your connected AI (:client)'],
 
     'nothing' => 'Nothing is paid to you in this outcome',

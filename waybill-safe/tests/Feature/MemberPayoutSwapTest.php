@@ -77,3 +77,24 @@ it('lets the driver change an account that is not on the deal without blocking a
     Livewire::actingAs($driver)->test(CodeEntryPanel::class, ['ref' => $draft->ref])->set('code', $codes['release'])->call('submit')->assertSee('Released');
     expect(DB::table('escrow_deals')->value('state'))->toBe('completed_released');
 });
+
+// Tour B7 (rows 74, 75): a payout account change after the link existed. The rule: the account fingerprint approved in the payload is
+// compared with the live one at release (R5.3). Paying into the hold is not blocked; the payout is, and the tracking screen says so.
+it('B7: a vendor who changes the payout account after the link existed, but before the buyer pays, has the payout stopped at release', function () {
+    $w = Members::trio();
+    $draft = Members::draft($w['vendor'], $w['driver']);
+    Members::claim($w['buyer'], $draft);
+    Livewire::actingAs($w['vendor'])->test(Profile::class)->set('bank', '033')->set('number', '9999999999')->call('save'); // after the link, before payment
+    Livewire::actingAs($w['buyer'])->test(DealApproval::class, ['ref' => $draft->ref])->call('approve');
+    Livewire::actingAs($w['vendor'])->test(DispatchProof::class, ['ref' => $draft->ref])
+        ->set('photo', UploadedFile::fake()->image('t.jpg'))->set('sealed', true)->set('carrier_phone', '08012345678')->call('submit');
+    Livewire::actingAs($w['driver'])->test(ArrivalPanel::class, ['ref' => $draft->ref])->call('logArrival');
+    $deal = Deal::findByDraft((int) $w['buyer']->workspace_id, $draft->id);
+    $codes = app(PartyGate::class)->issueCodes($w['buyer'], $deal);
+    $entries = DB::table('kobo_entries')->count();
+
+    Livewire::actingAs($w['driver'])->test(CodeEntryPanel::class, ['ref' => $draft->ref])->set('code', $codes['release'])->call('submit')->assertSee('payment was stopped');
+
+    expect(DB::table('escrow_deals')->value('state'))->toBe('disputed_pending_resolution')->and(DB::table('kobo_entries')->count())->toBe($entries);
+    Livewire::actingAs($w['buyer'])->test(\App\Livewire\DealTracking::class, ['ref' => $draft->ref])->assertSee('Payment stopped')->assertSee('the payout was stopped and nothing was paid out');
+});

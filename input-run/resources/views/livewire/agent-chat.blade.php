@@ -21,6 +21,9 @@
 
     <div class="ir-stack ir-primary">
     <div class="ir-chat" aria-live="polite">
+        @if ($earlier > 0)
+            <button type="button" class="ir-button ir-button--secondary" wire:click="showEarlier">{{ __('outcomes.chat.earlier', ['count' => $earlier]) }}</button>
+        @endif
         @foreach ($messages as $m)
             @if ($m['role'] === 'user')
                 <p class="ir-bubble">{{ $m['body'] }}</p>

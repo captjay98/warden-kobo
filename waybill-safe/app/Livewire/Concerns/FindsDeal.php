@@ -61,6 +61,12 @@ trait FindsDeal
         }
     }
 
+    /** The deal's own approved windows; a legacy deal shows the config defaults (DL-R6.4). */
+    protected function windows(Deal $deal): \WardenKobo\Escrow\DealWindows
+    {
+        return $deal->windows ?? \WardenKobo\Escrow\DealWindows::defaults();
+    }
+
     protected function gate(): PartyGate
     {
         return app(PartyGate::class);
@@ -77,6 +83,6 @@ trait FindsDeal
     /** @return array<string, array{name: string, short: string, city: string}> */
     protected function parks(): array
     {
-        return config('parks');
+        return config('parks.list');
     }
 }

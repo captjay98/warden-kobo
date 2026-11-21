@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\Deals\DealDrafting;
+use App\Deals\Routes;
 use Illuminate\View\View;
 use InvalidArgumentException;
 use Livewire\Attributes\Layout;
@@ -13,6 +14,7 @@ use Livewire\Component;
 use WardenKobo\Accounts\InvalidPhoneException;
 use WardenKobo\Accounts\PhoneNumber;
 use WardenKobo\Auth\WkUser;
+use WardenKobo\Escrow\DealWindows;
 use WardenKobo\Escrow\PayoutPlanner;
 use WardenKobo\Invites\CarrierLinks;
 use WardenKobo\Invites\InviteRefusedException;
@@ -34,6 +36,11 @@ final class CreateDeal extends Component
 
     public string $destination = 'kawo';
 
+    /** Hours to hand over and to deliver; reset to the route's defaults when a park changes (DL-R7.3). The server checks them again. */
+    public string $dispatch_hours = '';
+
+    public string $transit_hours = '';
+
     /** A member names one of their accepted drivers by id; a judge in the sandbox has none to choose (R23.9). */
     public string $driver = '';
 
@@ -46,6 +53,30 @@ final class CreateDeal extends Component
     public ?string $ref = null;
 
     public ?string $error = null;
+
+    public function mount(): void
+    {
+        $this->resetTimes();
+    }
+
+    public function updatedOrigin(): void
+    {
+        $this->resetTimes();
+    }
+
+    public function updatedDestination(): void
+    {
+        $this->resetTimes();
+    }
+
+    private function resetTimes(): void
+    {
+        if (isset(config('parks.list')[$this->origin], config('parks.list')[$this->destination]) && $this->origin !== $this->destination) {
+            $w = Routes::defaultWindows($this->origin, $this->destination);
+            $this->dispatch_hours = (string) $w['dispatch'];
+            $this->transit_hours = (string) $w['transit'];
+        }
+    }
 
     public function create(DealDrafting $drafting): void
     {
@@ -93,9 +124,20 @@ final class CreateDeal extends Component
         $member = $this->member();
 
         return view('livewire.create-deal', [
-            'plan' => $plan, 'problem' => $problem, 'parks' => config('parks'),
+            'plan' => $plan, 'problem' => $problem, 'parks' => config('parks.list'),
+            'windows' => $this->shownWindows(), 'bounds' => ['dispatch' => DealWindows::bounds('dispatch'), 'transit' => DealWindows::bounds('transit')],
             'isMember' => $member !== null, 'drivers' => $member === null ? [] : app(CarrierLinks::class)->acceptedFor($member->id),
         ]);
+    }
+
+    /** The times shown beside the form: the vendor's if they are valid, else the route's defaults. */
+    private function shownWindows(): DealWindows
+    {
+        try {
+            return DealWindows::fromInput(['dispatch' => (int) $this->dispatch_hours, 'transit' => (int) $this->transit_hours]);
+        } catch (\WardenKobo\Escrow\InvalidWindowException) {
+            return DealWindows::defaults();
+        }
     }
 
     private function member(): ?WkUser
@@ -111,6 +153,7 @@ final class CreateDeal extends Component
         return array_filter([
             'item' => $this->item, 'price_naira' => $this->price_naira, 'carrier_fee_naira' => $this->carrier_fee_naira,
             'origin' => $this->origin, 'destination' => $this->destination, 'driver' => $this->driver,
+            'dispatch_hours' => $this->dispatch_hours, 'transit_hours' => $this->transit_hours,
         ], fn (string $v): bool => $v !== '');
     }
 }

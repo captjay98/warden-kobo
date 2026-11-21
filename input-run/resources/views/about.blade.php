@@ -9,7 +9,8 @@
             'agent' => \App\Support\RoleLabel::inSentence('proposer'),
             'catalog' => config('inputrun.catalog_label'),
         ];
-        $sub = [':catalog' => $p['catalog'], ':mill' => $p['mill'], ':driver' => $p['driver'], ':farmer' => $p['farmer'], ':agent' => $p['agent']];
+        $p['arbiter'] = \App\Support\RoleLabel::inSentence('resolver');
+        $sub = [':dispatch' => \WardenKobo\Escrow\WindowWords::duration(\WardenKobo\Escrow\DealWindows::defaults()->hours('dispatch')), ':arbiter' => $p['arbiter'], ':catalog' => $p['catalog'], ':mill' => $p['mill'], ':driver' => $p['driver'], ':farmer' => $p['farmer'], ':agent' => $p['agent']];
     @endphp
     <div class="ir-page">
         <section class="ir-ticket ir-stack ir-page__main ir-primary ir-about" aria-labelledby="about-title">
@@ -20,6 +21,9 @@
                 <li>{{ __('about.rule_motto') }}</li>
             </x-wk::honesty-notes>
 
+
+            <h2>{{ __('about.who.title') }}</h2>
+            <p>{{ strtr(__('about.who.body'), $sub) }}</p>
 
             <h2 id="flow">{{ __('about.flow.title') }}</h2>
             <ol class="ir-line">

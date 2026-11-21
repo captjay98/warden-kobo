@@ -319,3 +319,13 @@ it('keeps the approval link token out of the order card snapshot', function () {
     $c = Livewire::actingAs($this->judge)->test(OrderApproval::class, ['token' => $token]);
     expect(json_encode($c->snapshot))->not->toContain($token);
 });
+
+it('B4: after the farmer opens a dispute the gate screen offers no codes and says who decides', function () {
+    $f = \Tests\Support\Orders::arrived($this->judge);
+    $ref = (string) $f['draft']->ref;
+    $c = Livewire::actingAs($this->judge)->test(FarmGate::class, ['ref' => $ref]);
+    $c->assertSee('Show my codes')->call('dispute');
+    $c->assertDontSee('Show my codes')->assertDontSee('open a dispute')->assertSee('platform arbiter decides');
+    Livewire::actingAs($this->judge)->test(FarmGate::class, ['ref' => $ref])
+        ->assertDontSee('Show my codes')->assertDontSee('Get new codes')->assertSee('Dispute open')->assertSee('platform arbiter decides');
+});

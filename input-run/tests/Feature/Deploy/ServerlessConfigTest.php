@@ -79,7 +79,7 @@ it('puts the CloudFront distribution in front: HTTPS only, PriceClass_100, 60 s 
         ->and($cdn['Origins'][0]['CustomOriginConfig']['OriginProtocolPolicy'])->toBe('https-only');
     $paths = array_column($cdn['CacheBehaviors'], 'PathPattern');
     // The landing and the warm-up call come from the edge (EDGE-R1, R2); the rest are static files from the assets bucket.
-    expect($paths)->toBe(['/', '/health/warm', '/build/*', '/fonts/*', '/css/*', '/js/*', '/favicon.ico', '/robots.txt']);
+    expect($paths)->toBe(['/', '/health/warm', '/build/*', '/fonts/*', '/css/*', '/js/*', '/images/*', '/favicon.ico', '/robots.txt']);
     foreach (array_slice($cdn['CacheBehaviors'], 2) as $b) {
         expect($b['TargetOriginId'])->toBe('assets')->and($b['CachePolicyId'])->toBe('658327ea-f89d-4fab-a63d-7e88639e58f6');
     }

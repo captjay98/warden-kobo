@@ -83,3 +83,15 @@ it('shows a single Buy feed button on an empty My orders page', function () {
     expect(substr_count($view, "__('accounts.orders.create')"))->toBe(2)
         ->and($view)->toMatch('/@if \(count\(\$rows\) > 0\)\s*<a class="ir-button"[^>]*>\{\{ __\(\'accounts\.orders\.create\'\) \}\}<\/a>\s*@endif/');
 });
+
+it('B5: a never-approved draft sits under "Drafts waiting for you", not under Open, and an expired one is gone from Open', function () {
+    Members::mill();
+    $farmer = Members::farmer();
+    $fresh = Members::order($farmer);
+    $stale = Members::order($farmer);
+    DB::table('warden_drafts')->where('id', $stale->id)->update(['expires_at' => now()->subHour()]);
+
+    $page = Livewire::actingAs($farmer)->test(OrdersPage::class);
+    $page->assertSee('Drafts waiting for you')->assertSee('href="'.route('orders.track', ['ref' => $fresh->ref]).'"', false)
+        ->assertDontSee('href="'.route('orders.track', ['ref' => $stale->ref]).'"', false)->assertSee('Open · 0');
+});

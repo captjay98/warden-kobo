@@ -5,7 +5,7 @@
         <p>{{ $draft->payload['item']['description'] }} is at {{ $park['name'] }}.</p>
         @foreach ($mine as $s) <p>{{ $s->text }}.</p> @endforeach
         <p class="ir-muted">The farmer gets <span class="wk-mono">{{ \WardenKobo\Money\NairaFormatter::forRole($buyer) }}</span> back.</p>
-        @include('partials.return-fee-rule')
+        @include('partials.return-fee-deal', ['payload' => $draft->payload])
     </section>
     @if ($done === 'Collected')
         <p class="ir-card" aria-live="polite"><x-wk::status-chip kind="done" label="Collected" /> The refund and the return fee have been paid.</p>

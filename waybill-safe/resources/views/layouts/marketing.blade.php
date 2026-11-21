@@ -22,7 +22,7 @@
     <a class="wb-m-skip" href="#main">{{ __('landing.skip') }}</a>
 
     @php
-        $anchors = ['#how' => __('landing.nav_how'), '#product' => __('landing.nav_product'), '#roles' => __('landing.nav_roles'), '#safety' => __('landing.nav_safety'), '#rob' => __('landing.nav_rob')];
+        $anchors = ['#how' => __('landing.nav_how'), '#product' => __('landing.nav_product'), '#safety' => __('landing.nav_safety'), '#rob' => __('landing.nav_rob')];
     @endphp
     {{-- Site header v3 (screens.md H1, H3, H4): logo left, nav centred, actions right; below 900px Sign up and Menu. --}}
     <header class="nav wb-m-bar wb-hd wb-hd--menu">

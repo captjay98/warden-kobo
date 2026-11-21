@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { checkScreen, type Finding } from '../support/ui';
 
-// M0 marketing landing (docs/ui/screens.md, R19.1), landing v4 (the hero, nine sections and the close): axe AA, no horizontal scroll, 44px targets at 390, 360
+// M0 marketing landing (docs/ui/screens.md, R19.1), landing v5 (the hero, five sections and the close): axe AA, no horizontal scroll, 44px targets at 390, 360
 // and 1440; screenshots to docs/ui/shots/waybill-safe/M0-landing-<width>.png (full page); no request leaves the app's own host;
 // keyboard reaches the actions; motion stops when the visitor asks for less.
 
 const app = 'waybill-safe';
 const report = (f: Finding[]) => f.map((x) => `${x.screen}@${x.width} ${x.kind}: ${x.detail}`).join('\n');
-const sections = ['promises', 'how', 'money', 'product', 'roles', 'nigeria', 'safety', 'rob', 'judges', 'start'];
+const sections = ['promises', 'how', 'product', 'safety', 'rob', 'start'];
 
 test('the WaybillSafe landing passes the UI checks at 390px, 360px and 1440px', async ({ page, baseURL }) => {
     const hosts = new Set<string>();
@@ -40,7 +40,7 @@ test('the sections after the hero are on the page in order, the footer names no 
     for (let i = 1; i < tops.length; i++) expect(tops[i], `${sections[i]} after ${sections[i - 1]}`).toBeGreaterThan(tops[i - 1]);
     await expect(page.locator('#built').getByRole('link', { name: 'InputRun' })).toHaveCount(0);
     await expect(page.locator('a', { hasText: 'InputRun' })).toHaveCount(0);
-    await expect(page.locator('main section')).toHaveCount(10);
+    await expect(page.locator('main section')).toHaveCount(6);
     await page.locator('#start').getByRole('link', { name: 'About this demo' }).click();
     await expect(page).toHaveURL(/\/about$/);
     await expect(page.locator('.wb-about-faq details')).toHaveCount(3);

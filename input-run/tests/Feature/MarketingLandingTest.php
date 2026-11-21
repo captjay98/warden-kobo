@@ -6,7 +6,7 @@ use App\Support\RoleLabel;
 use WardenKobo\Testing\ThirdPartyFonts;
 use WardenKobo\Ui\IconLint;
 
-// M0 landing v4 (docs/ui/screens.md, docs/ui/landing-v4/input-run-copy.md, R19.1): InputRun marketed to farmers who buy through the
+// M0 landing v5 (owner, 21 Nov: roles to About, local as a strip, judges folded into the heist, flow and payout merged, own-AI inside the agent section). Landing v4 (docs/ui/screens.md, docs/ui/landing-v4/input-run-copy.md, R19.1): InputRun marketed to farmers who buy through the
 // AI buying agent; judge words only in #sandbox and the heist. Copy and links; the look, light and dark, is checked in
 // e2e/marketing-input-run.spec.ts. Amounts appear once, inside the Example card of #payout, pinned to the catalog and the planner.
 
@@ -26,7 +26,7 @@ $example = function (string $html): string {
 
     return $m[0];
 };
-$ids = ['order', 'promise', 'agent', 'flow', 'payout', 'screens', 'people', 'local', 'checks', 'heist', 'sandbox', 'begin'];
+$ids = ['order', 'promise', 'agent', 'flow', 'screens', 'checks', 'heist', 'begin'];
 
 it('names the category and the market in the hero, a plain sub-line, Sign up and the judges button', function () use ($page, $text, $section) {
     $html = $page();
@@ -51,7 +51,7 @@ it('shows only the farmer\'s phone in the hero: one image, loaded first, no proo
         ->and($hero)->toContain('ir-v4-phone')->not->toContain('<dl')->not->toContain('ir-approve');
 });
 
-it('has twelve sections in the planned order, each with its own heading', function () use ($page, $ids) {
+it('has eight sections in the planned order, each with its own heading', function () use ($page, $ids) {
     $html = $page();
     preg_match_all('/<section[^>]*\bid="([^"]+)"/', $html, $m);
 
@@ -61,33 +61,29 @@ it('has twelve sections in the planned order, each with its own heading', functi
     }
 });
 
-it('never states the sample order as product fact: amounts only inside the one Example card, no judge framing outside #sandbox', function () use ($page, $text, $section, $example) {
+it('never states the sample order as product fact: amounts only inside the one Example card, no judge framing outside #heist', function () use ($page, $text, $section, $example) {
     $html = $page();
-    preg_match('/<div class="ir-v4-catalog" data-catalog>.*?<\/ul>/s', $html, $catalog);
-    $rest = $text(str_replace([$example($html), $catalog[0], $section($html, 'sandbox')], '', $html));
+    $rest = $text(str_replace([$example($html)], '', $html));
     preg_match_all('/\balt="([^"]*)"/', $html, $alts);
 
     expect($rest)->not->toContain('₦')->not->toContain('Kano Feed Mill')->not->toMatch('/\b10 bags\b/')
         ->and(implode(' ', $alts[1]))->not->toContain('₦')
         ->and(strtolower($text($html)))->not->toMatch('/every judge starts|judge console/')
-        ->and($text($example($html)))->toStartWith('Example · Sample Feed Mill Catalog')
-        ->and($text($catalog[0]))->toStartWith('Sample Feed Mill Catalog')->not->toContain('₦');
+        ->and($text($example($html)))->toStartWith('Example · Sample Feed Mill Catalog');
 });
 
-it('types no deadline duration outside the Time Machine line', function () use ($page, $text, $section) {
+it('types no deadline duration: every step has a deadline and the page names no hour or day count', function () use ($page, $text, $section) {
     $html = $page();
-    $outside = $text(str_replace($section($html, 'sandbox'), '', $html));
 
-    expect($outside)->not->toMatch('/\b\d+\s*(hours?|hrs?|days?|h)\b/i')
-        ->and($text($section($html, 'flow')))->toContain('Every step has a deadline')
-        ->and($text($section($html, 'sandbox')))->toContain('Jump 24, 48 or 72 hours');
+    expect($text($html))->not->toMatch('/\b\d+\s*(hours?|hrs?|days?|h)\b/i')
+        ->and($text($section($html, 'flow')))->toContain('Every step has a deadline');
 });
 
 it('gives every image width, height, alt text and the webp file it names, lazy below the fold, under 600 KB in total', function () use ($page) {
     preg_match_all('/<img\b[^>]*>/', $page(), $imgs);
     $files = [];
 
-    expect(count($imgs[0]))->toBe(9);
+    expect(count($imgs[0]))->toBe(6);
     foreach ($imgs[0] as $i => $tag) {
         expect($tag)->toMatch('/\bwidth="\d+"/')->and($tag)->toMatch('/\bheight="\d+"/')->and($tag)->toMatch('/\balt="[^"]{12,}"/')
             ->and($tag)->toMatch('/src="\/images\/landing\/[a-z0-9-]+\.webp"/');
@@ -118,53 +114,40 @@ it('keeps the agent story: it can shop but cannot pay, the catalog named, a refu
 
     expect($text($s))->toContain('An AI agent that can shop but cannot pay')->toContain('Search the Sample Feed Mill Catalog')
         ->and(substr_count($s, '<li'))->toBe(7)->and($text($s))->toContain('Approve an order')->toContain('Change a payout account')
-        ->and($s)->toContain('src="/images/landing/agent-activity.webp"');
+        ->and($s)->toContain('src="/images/landing/agent-activity.webp"')
+        ->and($text($s))->toContain('Connect your own AI')->toContain('Your AI can draft. Only you can approve. Only Warden can pay.')
+        ->toContain('none can approve, pay or see a code');
 });
 
-it('explains how InputRun works in four numbered steps', function () use ($page, $text, $section) {
-    $s = $section($page(), 'flow');
-
-    expect($s)->toContain('<ol')->and(substr_count($s, 'class="ir-v-step"'))->toBe(4)
-        ->and($text($s))->toContain('Sample Feed Mill Catalog')->toContain('haulage truck driver');
-});
-
-it('explains what the farmer pays and who gets it, with one example from the catalog and no platform fee', function () use ($page, $text, $section, $example) {
+it('explains how InputRun works in four numbered steps, with what you pay and who gets it, one example from the catalog and no platform fee', function () use ($page, $text, $section, $example) {
     $html = $page();
-    $s = $section($html, 'payout');
+    $s = $section($html, 'flow');
     $card = $text($example($html));
 
-    expect($text($s))->toContain('On release')->toContain('On reject')->toContain('On cancel')->toContain('InputRun takes no platform fee.')
-        ->and($s)->toContain('href="'.url('/about').'#money"');
+    expect($s)->toContain('<ol')->and(substr_count($s, 'class="ir-v-step"'))->toBe(4)
+        ->and($text($s))->toContain('Sample Feed Mill Catalog')->toContain('haulage truck driver')->toContain('InputRun takes no platform fee.')
+        ->toContain('Release pays the mill and the driver.')->and($s)->toContain('href="'.url('/about').'#money"')->and(substr_count($html, 'data-example'))->toBe(1);
     foreach (['₦18,200', '₦182,000', '₦5,000', '₦187,000', '₦0', '₦10,000', '₦177,000'] as $amount) {
         expect($card)->toContain($amount);
     }
 });
 
-it('shows five things InputRun does, each with a real screen', function () use ($page, $text, $section) {
+it('shows three things InputRun does, each with a real screen that opens on tap', function () use ($page, $text, $section) {
     $s = $section($page(), 'screens');
 
-    expect(substr_count($s, '<li class="ir-v4-card'))->toBe(5)->and(substr_count($s, '<img'))->toBe(5);
-    foreach (['Locks the order before you pay', 'Holds the money where the mill cannot reach it', 'Records the dispatch', 'Puts the count before the code', 'Pays the mill and the driver at once'] as $needle) {
+    expect(substr_count($s, '<li class="ir-v4-card'))->toBe(3)->and(substr_count($s, '<img'))->toBe(3)->and(substr_count($s, '<details class="ir-v5-shot">'))->toBe(3);
+    foreach (['Locks the order before you pay', 'Puts the count before the code', 'Pays the mill and the driver at once'] as $needle) {
         expect($text($s))->toContain($needle);
     }
 });
 
-it('names the six roles from config/roles.php', function () use ($page, $text, $section) {
-    $s = $section($page(), 'people');
-
-    expect(substr_count($s, 'class="ir-v4-role"'))->toBe(6)
-        ->and($text($s))->toContain(RoleLabel::for('proposer'))->toContain(RoleLabel::for('seller'))->toContain(RoleLabel::for('carrier'))
-        ->toContain(RoleLabel::for('origin'))->toContain(RoleLabel::for('resolver'))->toContain('Mills and drivers add a payout account first.');
-});
-
-it('fits how Nigerian farms buy feed: the catalog\'s mills by city, labelled, in a card with no prices', function () use ($page, $text, $section) {
-    $s = $section($page(), 'local');
+it('shrinks the local fit to a strip of three facts under the promise: the catalog\'s mills by city, phone sign-up, a spending limit', function () use ($page, $text, $section) {
+    $s = $section($page(), 'promise');
     $mills = (new ReflectionClassConstant(App\Catalog\SampleSeeder::class, 'SUPPLIERS'))->getValue();
 
-    expect($text($s))->toContain('Three mills in the Sample Feed Mill Catalog')->and(count($mills))->toBe(3)
-        ->and($s)->toContain('data-catalog');
+    expect($text($s))->toContain('Three mills in the Sample Feed Mill Catalog')->toContain('Sign up with your phone')->and(count($mills))->toBe(3)->and(substr_count($s, 'class="ir-v5-strip"'))->toBe(1);
     foreach ($mills as $mill) {
-        expect($text($s))->toContain($mill['city'])->toContain($mill['name']);
+        expect($text($s))->toContain($mill['city']);
     }
 });
 
@@ -183,7 +166,7 @@ it('keeps every honesty line, the MCP line once, and the five checks', function 
     ] as $line) {
         expect($words)->toContain($line);
     }
-    expect(substr_count($text($html), 'Your AI can draft. Only you can approve. Only Warden can pay.'))->toBe(1)
+    expect(substr_count($text($html), 'Your AI can draft. Only you can approve. Only Warden can pay.'))->toBe(1) // once, in the agent section
         ->and(preg_match_all('/escrow/i', $text($html)))->toBe(1)
         ->and(substr_count($s, 'class="ir-v4-check"'))->toBe(5);
 });
@@ -203,16 +186,12 @@ it('dares the reader to steal an order: the live counter, the Break It attack na
     }
 });
 
-it('offers every judge a sandbox: the console\'s six tabs, the Time Machine and the fixed dollar rate', function () use ($page, $text, $section) {
-    $s = $section($page(), 'sandbox');
-    $words = $text($s);
-    $tabs = (array) config('warden-kobo.console.roles');
+it('folds the judge sandbox into the heist: one line and the judges button, no console shot', function () use ($page, $text, $section) {
+    $s = $section($page(), 'heist');
 
-    expect(count($tabs))->toBe(6)->and($words)->toContain('Play all six roles')->and(substr_count($s, '<h3'))->toBe(4)
-        ->and($words)->toContain('Show dollars uses a fixed rate of ₦1,400 = $1.')->and($s)->toContain('src="/images/landing/sandbox-console.webp"');
-    foreach ($tabs as $tab) {
-        expect(strtolower($words))->toContain(strtolower($tab['label']));
-    }
+    expect($text($s))->toContain('Judges get a private sandbox: a funded order, all six roles, a Time Machine and the ledger.')
+        ->and($s)->toContain('href="'.route('warden-kobo.judge.signup').'"')->and($s)->not->toContain('sandbox-console')
+        ->and(count((array) config('warden-kobo.console.roles')))->toBe(6)->and(\WardenKobo\Money\Fx::LABEL)->toContain('₦1,400 = $1');
 });
 
 it('closes with Sign up and the judges button', function () use ($page, $text, $section) {
@@ -226,7 +205,7 @@ it('keeps the honesty block, the flow, the money and two short questions on Abou
     $html = (string) test()->get('/about')->assertOk()->getContent();
     $words = $text($html);
 
-    foreach (['within 24 hours', 'Platform fee ₦0', '₦187,000', '₦182,000', '₦177,000', 'all ₦187,000 back', 'Sample Feed Mill Catalog', 'licensed escrow or trustee partner',
+    foreach (['within 1 day', 'Platform fee ₦0', '₦187,000', '₦182,000', '₦177,000', 'Sample Feed Mill Catalog', 'licensed escrow or trustee partner',
         'Disputes are decided by a person', 'no real SMS is sent', 'no live Paystack', 'Your AI can draft. Only you can approve. Only Warden can pay.'] as $needle) {
         expect($words)->toContain($needle);
     }

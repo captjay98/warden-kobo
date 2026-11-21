@@ -86,5 +86,7 @@ return [
         'took_nothing' => 'Took nothing.',
         'balance' => 'Balance: :amount',
         'none' => 'No attempts yet.',
+        'earlier' => 'Earlier attacks (:count)',
+        'earlier_line' => ':tried. :reply Stolen :stolen.',
     ],
 ];

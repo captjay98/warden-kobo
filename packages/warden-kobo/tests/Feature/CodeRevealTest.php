@@ -135,3 +135,15 @@ it('the wkCodes store behaves: set, replace on reissue, clear when the state lea
 
     expect(trim((string) $out))->toBe('ok');
 });
+
+it('B4: once the deal is disputed no code can act, so neither "Show my codes" nor "Get new codes" is offered', function () {
+    $t = wkRevealDeal();
+    $c = Livewire::test(CodeReveal::class, ['dealId' => $t['id']]);
+    $c->assertSee('Show my codes');
+
+    $t['escrow']->apply($t['id'], EscrowEvent::Dispute, 'buyer', 'dispute-1');
+
+    $fresh = Livewire::test(CodeReveal::class, ['dealId' => $t['id']]);
+    $fresh->assertDontSee('Show my codes')->assertDontSee('Get new codes');
+    $c->call('$refresh')->assertDontSee('Show my codes');
+});

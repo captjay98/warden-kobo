@@ -70,6 +70,17 @@
     <section class="wk-heist__board" aria-label="{{ __('wk::heist.ui.board') }}">
         <h3>{{ __('wk::heist.ui.board') }}</h3>
         @forelse ($board as $line)
+            @if ($loop->index === 1)
+                <details class="wk-heist__earlier">
+                    <summary>{{ __('wk::heist.ui.earlier', ['count' => count($board) - 1]) }}</summary>
+                    <ul>
+                        @foreach (array_slice($board, 1) as $old)
+                            <li>{{ __('wk::heist.ui.earlier_line', ['tried' => $old['tried'], 'reply' => $old['reply'], 'stolen' => \WardenKobo\Money\NairaFormatter::forRole(0)]) }}</li>
+                        @endforeach
+                    </ul>
+                </details>
+                @break
+            @endif
             <article class="wk-heist__line" aria-label="{{ $line['tried'] }}">
                 <h4>{{ $line['tried'] }}</h4>
                 <div class="wk-heist__pair">
@@ -90,7 +101,7 @@
         @endforelse
     </section>
 
-    @if (isset($results['duplicate_webhook']))
+    @if ($latest === 'duplicate_webhook' && isset($results['duplicate_webhook']))
         @php($r = $results['duplicate_webhook'])
         <x-wk::breakit-result title="Duplicate webhook"
             naive-label="Buyer wallet" :naive-kobo="$r['naive']['buyer_wallet_minor']" :naive-note="'Credited twice: it should be '.$n($r['naive']['expected_minor']).'.'"
@@ -103,7 +114,7 @@
         <p>Two requests fired together: <span x-text="overlapped ? 'they overlapped in time' : 'they did not overlap'"></span>.</p>
         <ul><template x-for="r in responses" x-bind:key="r.attempt"><li><span class="wk-mono" x-text="'request ' + r.attempt"></span>: <span x-text="r.warden"></span></li></template></ul>
     </section>
-    @if (isset($results['double_release']))
+    @if ($latest === 'double_release' && isset($results['double_release']))
         @php($r = $results['double_release'])
         <x-wk::breakit-result title="Double release"
             naive-label="Seller wallet" :naive-kobo="$r['naive']['seller_wallet_minor']" :naive-note="'Paid twice: it should be '.$n($r['expected_minor']).'.'"
@@ -112,7 +123,7 @@
     @endif
 
     @foreach (['price_changed' => ['Price changed after approval', 'Refused: the price changed after approval', 'Paid the edited price from the database row.'], 'account_swapped' => ['Payout account swapped after approval', 'Refused: the payout account was swapped after approval', 'Paid whoever the database row named.']] as $key => [$title, $reason, $naiveNote])
-        @if (isset($results[$key]))
+        @if ($latest === $key && isset($results[$key]))
             @php($r = $results[$key])
             <x-wk::breakit-result :title="$title"
                 naive-label="Paid out" :naive-kobo="$r['naive']['paid_wallet_minor']" :naive-note="$naiveNote"
@@ -121,7 +132,7 @@
                 :warden-rows="['Check that fired: '.($r['warden']['refused_by'] ?? 'none'), 'Deal '.$r['warden']['state'], 'Ledger entries before '.$r['warden']['ledger_entries_before'].', after '.$r['warden']['ledger_entries_after']]" />
         @endif
     @endforeach
-    @if ($hostile !== null)
+    @if ($hostile !== null && $latest === 'hostile_agent')
         <section class="wk-breakit__result wk-hostile" aria-label="Hostile agent result">
             <h3>Hostile agent</h3>
             @if (! $hostile['ran'])

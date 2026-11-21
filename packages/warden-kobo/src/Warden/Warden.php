@@ -13,6 +13,7 @@ use WardenKobo\Escrow\TransitionTable;
 use WardenKobo\Mcp\Context\DraftOrigin;
 use WardenKobo\Clock\Clock;
 use WardenKobo\Escrow\Deal;
+use WardenKobo\Escrow\DealWindows;
 use WardenKobo\Escrow\DealState;
 use WardenKobo\Escrow\MoneyPlan;
 use WardenKobo\Kobo\KoboException;
@@ -88,7 +89,8 @@ final class Warden
             'fee_bps' => $bps,
             'platform_fee_minor' => $fee,
             'total_minor' => Money::kobo($amount)->add(Money::kobo($carrier))->minor(),
-            'version' => 1,
+            'version' => 2,
+            'windows_hours' => DealWindows::fromInput(is_array($input['windows_hours'] ?? null) ? $input['windows_hours'] : [])->toArray(),
             'kind' => 'deal',
             'extras' => $input['extras'] ?? [],
         ]);
@@ -282,7 +284,7 @@ final class Warden
                 'approved_at' => $now->toIso8601String(),
             ]);
 
-            $deal = Deal::createFunded($this->workspaceId, $draft->id, $this->clock);
+            $deal = Deal::createFunded($this->workspaceId, $draft->id, $this->clock, DealWindows::fromPayload($payload));
             $key = "fund:{$charge->chargeId}";
             (new Kobo($this->workspaceId, $this->clock))->placeHold($deal->id, $total, $key);
 

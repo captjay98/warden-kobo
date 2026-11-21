@@ -12,11 +12,17 @@ return [
     'sms' => 'Messages are simulated: a verification code or an order notice goes to your in-app inbox and no real SMS is sent.',
     'rule_motto' => 'Your AI can draft. Only you can approve. Only Warden can pay.',
 
+    // Moved off the landing page (owner, 21 Nov): who does what, one short block.
+    'who' => [
+        'title' => 'Who does what',
+        'body' => 'The :farmer approves and counts at the gate, the :mill ships, the :driver takes the code, depot staff log a return and the :arbiter settles disputes.',
+    ],
+
     'flow' => [
         'chapter' => '02',
         'eyebrow' => 'The flow',
         'title' => 'How an order works',
-        'lede' => 'Six steps. At every step, the screen tells each person what they have to do next and by when.',
+        'lede' => 'Six steps. Every screen says what to do next and by when.',
         'gate_preview' => [
             'title' => 'At the farm gate',
             'note' => 'Count the bags first, then give one code.',
@@ -28,10 +34,10 @@ return [
             'reject_digits' => '2 0 9 3',
         ],
         'steps' => [
-            ['title' => 'Ask', 'body' => 'Tell the :agent what you need: "10 bags of layer feed under ₦190,000".'],
+            ['title' => 'Ask', 'body' => 'Tell the :agent what you need.'],
             ['title' => 'The agent drafts', 'body' => 'It searches the :catalog and drafts one order. A draft cannot move money.'],
-            ['title' => 'You approve the exact order', 'body' => 'You read the order and its fingerprint, then approve. The money is held.'],
-            ['title' => 'The mill sends the load', 'body' => 'The :mill hands it to the :driver within 24 hours, or you get everything back.'],
+            ['title' => 'You approve the exact order', 'body' => 'You read the order, then approve. The money is held.'],
+            ['title' => 'The mill sends the load', 'body' => 'The :mill hands it to the :driver within :dispatch, or you get everything back.'],
             ['title' => 'You count at your gate', 'body' => 'Count every bag with the driver watching, then give one code.'],
             ['title' => 'The code decides', 'body' => 'Release pays the mill and the driver. Reject sends the load back and refunds you.'],
         ],
@@ -136,7 +142,7 @@ return [
         'release' => [['Feed mill', '₦182,000'], ['Haulage truck driver', '₦5,000']],
         'reject_title' => 'If the farmer gives the reject code',
         'reject' => [['Back to the farmer', '₦177,000'], ['Haulage truck driver, delivery fee', '₦5,000'], ['Haulage truck driver, return trip', '₦5,000']],
-        'note' => 'No dispatch within 24 hours: the farmer gets all ₦187,000 back. The ₦5,000 return trip comes out of the feed money.',
+        'note' => 'The default handover time is :dispatch; an order shows its own before you approve. The return trip comes out of the feed money.',
     ],
 
     'honest' => [

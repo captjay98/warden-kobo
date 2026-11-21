@@ -59,7 +59,10 @@ final class CodeReveal extends Component implements NextStep
 
     public function render(): View
     {
-        return view('wk::livewire.code-reveal', ['step' => $this->nextStep(), 'now' => WorkspaceContext::clock()->now()]);
+        $state = DB::table('escrow_deals')->where('id', $this->dealId)->where('workspace_id', WorkspaceContext::id())->value('state');
+
+        // A code can act only while the parcel waits at the destination (state `arrived`): in dispute or any other state the buttons are gone (tour B4).
+        return view('wk::livewire.code-reveal', ['step' => $this->nextStep(), 'now' => WorkspaceContext::clock()->now(), 'codesOpen' => $state === DealState::Arrived->value]);
     }
 
     private function issueAndSend(): void

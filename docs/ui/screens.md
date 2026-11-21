@@ -222,3 +222,26 @@ Layout, wording and disclosure only; every Livewire action is unchanged. The moc
 - **S1 to S4 and the judge screens.** No side panel. One column, centred, 34rem wide.
 - **A0 About.** The honesty block (sandbox, no live Paystack, licensed escrow or trustee partner, simulated SMS, disputes by a person, the MCP line; InputRun adds the Sample Feed Mill Catalog line), how it works, the example numbers, a few short questions and the return-fee rule (WaybillSafe, verbatim). About 350 words a page.
 - **Judge on a member page.** `/deals`, `/inbox`, `/drivers` (`/orders` in InputRun) send a judge to `/console`.
+
+## 21 Nov 2026: deal-deadlines and the Details disclosure (deal-deadlines D0.1, owner decision C1)
+
+Every time on these screens is the deal's own window, read from the approved payload (a legacy deal shows the config defaults). Mocks: `docs/ui/mocks/waybill-safe.html` (`DW:V1`, `DW:B1`, `DW:B2`, `DW:B3`) and `docs/ui/mocks/input-run.html` (`DW:F2`).
+
+- **V1 New deal.** One line under the two parks: "Hand it to a motor park driver within 1 day. It arrives within 4 days." (route defaults, updated when a park changes). A closed "Change the times" disclosure holds two selects (handover 12 hours to 3 days, delivery 12 hours to 7 days). The payout line names the deal's pickup window.
+- **B1 Buyer pays.** Keeps the waybill card, the amount, one line on what happens at the park, the "You're agreeing to exactly these terms" line and the pay button. The deadlines, the return-fee line (the deal's own fee) and the fingerprint sit in one closed "Details" disclosure above the button, on the page and reachable by keyboard and screen reader.
+- **B2 Tracking.** "The times you agree to" card beside the next step.
+- **B3 Parcel is here.** Before the arrival message is delivered the pickup window is shown; after it, the countdown as before.
+- **F2 InputRun approve.** The order card, the amount, one line on what happens at the gate and the approve button; deadlines, the return-back line and the fingerprint sit in one closed "Details" disclosure. "Your AI cannot approve, even with the link" stays outside it.
+
+## 21 Nov 2026: tour fixes and shorter pages (owner decisions C1 to C5 and the desktop extension)
+
+- **M0 landing v5, WaybillSafe.** Seven blocks: hero; "Every side of the sale is covered" with a strip of three facts under it (parks today, phone sign-up, small phones); "How WaybillSafe works" with where the money goes as the last step and its one labelled Example; "What WaybillSafe does on every deal" as three cards (terms locked, two codes, everyone paid at once), each screenshot behind "See the screen" below 900px and open beside the card above it; "Checks before every payout" with the compact honesty block; "Rob this deal if you can" with one judge line and the judges button; the close. Removed: "Five people. One waybill." (now one paragraph on About), the six-card grid, the judge sandbox section and the console shot, "Connect your own AI" (now on About). Nav: How it works, What it does, Safety, Try to rob it.
+- **M0 landing v5, InputRun.** Eight blocks: hero; the promise with a strip of three facts (catalog mills by city, phone sign-up, a limit on every farm); the agent, with "Connect your own AI" and the MCP line inside it; "How InputRun works" with what you pay as the last step and its one labelled Example; three cards (order locked, count before code, mill and driver paid at once); the five checks and the honesty block; the heist with one judge line; the close. Roles moved to About; the local section became the strip; the sandbox section merged into the heist.
+- **A0 About (both).** About 300 words: the honesty block unchanged, then "Who does what" (one paragraph), WaybillSafe adds "Connect your own AI" and "The ledger"; the numbers (labelled example), questions, and the verbatim return-fee rule. Durations come from the config default, called out as such.
+- **C2 Break It.** The board shows the latest attack in full; earlier ones sit in one closed "Earlier attacks (N)" disclosure, one line each: attack, Warden's answer, stolen ₦0. Only the latest attack's result card shows.
+- **C1 console ledger tape.** The disclosure keeps its open state across the 2s poll until the judge closes it.
+- **F1 agent chat.** The last six messages, with "Show earlier messages (N)" above them.
+- **B3 / F4 codes screens when no code can act.** In a dispute (or any state but arrived) the codes, "Show my codes", "Get new codes" and the dispute button are gone; the screen says "No code is needed now" and who decides (the resolver label from config/roles.php).
+- **My deals / My orders.** Open drafts sit in their own group "Drafts waiting for you" under the Open list; expired drafts are in no list.
+- **D2 Arrival, destination park staff.** Staff with a destination grant see the waybill, the route, the state and "Nothing for you to do on this deal"; the driver's job card and button are not shown to them.
+- **B2 Tracking, payout stopped.** When a payout account changed after approval the stopped line says so in plain words.

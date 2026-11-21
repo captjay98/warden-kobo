@@ -820,3 +820,59 @@ html[data-wk-menu-open] { overflow: hidden; }
 
 /* the heist's judges button keeps its own width beside the attack list (v4) */
 @media (min-width: 700px) { .wb-v3-heist > .wb-button { width: auto; min-width: 240px; justify-self: start; } }
+
+/* Details disclosure and the deal's times (deal-deadlines D0.1, landing C1): closed by default, still on the page. */
+.wb-details { border: 1px solid var(--wk-line); border-radius: var(--wk-radius); background: var(--wk-surface); }
+.wb-details > summary { display: flex; align-items: center; min-height: 44px; padding: 0 var(--wb-s3); cursor: pointer; font-weight: 600; }
+.wb-details[open] > summary { border-bottom: 1px solid var(--wk-line); }
+.wb-details > :not(summary) { margin: var(--wb-s3); }
+.wb-windows { margin: 0; padding-left: var(--wb-s4); display: grid; gap: var(--wb-s2); }
+.wb-park-line { margin: 0; }
+
+/* Landing v5 (owner, 21 Nov): seven sections, the page about six screens at 1440 and under ten at 390. Overrides of v3/v4 spacing and size only. */
+.wb-v3.wb-v5 { padding: var(--wb-s8) 0; }
+.wb-v5 .wb-v3-head { margin-bottom: var(--wb-s4); gap: var(--wb-s2); }
+.wb-v5 .wb-v3-h2 { font-size: var(--wb-t-xl); margin: 0 0 var(--wb-s4); }
+.wb-v5 .wb-v3-lede { margin: 0; }
+.wb-v5-strip { display: grid; gap: var(--wb-s2); margin-top: var(--wb-s5); padding-top: var(--wb-s4); border-top: 1px solid var(--wb-edge); }
+.wb-v5-strip p { margin: 0; line-height: 1.4; }
+.wb-v5-steps .wb-v3-step { padding: var(--wb-s3) 0; }
+.wb-v5-steps h3 { margin: 0; }
+.wb-v5-cards { gap: var(--wb-s4); }
+.wb-v5-shot > summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
+.wb-v5-shot .wb-v3-card__media { margin-top: var(--wb-s3); max-width: 240px; }
+#how .wb-v4-example { padding: var(--wb-s4); gap: var(--wb-s3); }
+#how .wb-v4-example__group h3 { margin: 0; }
+#safety .wb-v3-limits { margin-top: var(--wb-s4); }
+#rob.wb-v3 { padding: var(--wb-s8) 0; }
+.wb-v3-close { padding-top: var(--wb-s8); padding-bottom: var(--wb-s6); }
+
+@media (max-width: 899px) {
+  .wb-v4-hero { padding: calc(61px + var(--wb-s8) + var(--wb-s2)) 0 var(--wb-s6); }
+  .wb-v4-hero__in { gap: var(--wb-s5); }
+  .wb-v4-hero__art .wb-v3-phone { width: min(180px, 52vw); }
+  .wb-v4-hero h1 { font-size: calc(var(--wb-t-2xl) * .85); }
+  .wb-v4-route { gap: var(--wb-s3); }
+  .wb-v4-stop { padding-top: 0; }
+  .wb-v4-stop__pin { display: none; }
+  .wb-v4-stop h3 { font-size: var(--wb-t-md); margin: 0; }
+  .wb-v4-stop p { margin: 0; }
+  .wb-v3-moves { gap: var(--wb-s1); }
+  .wb-v5 .wb-v4-check .wk-chip { min-height: 36px; }
+}
+
+@media (min-width: 900px) {
+  /* The screenshot sits open beside its card; the summary is only for phones. */
+  .wb-v5-shot::details-content { content-visibility: visible; display: block; }
+  .wb-v5-shot > summary { display: none; }
+  .wb-v5-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .wb-v5-shot .wb-v3-card__media { max-width: 200px; margin-inline: auto; }
+  .wb-v5 .wb-v4-stop h3 { font-size: calc(var(--wb-t-2xl) * .8); }
+  .wb-v5 .wb-v4-route { margin-top: var(--wb-s5); }
+  .wb-v5-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wb-s6); }
+  .wb-v3.wb-v5 { padding: calc(var(--wb-s8) * 1.25) 0; }
+  #how .wb-v3-pair { align-items: start; }
+  .wb-v5-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.wb-v3--board .wb-v3-micro { color: var(--wb-board-text); }

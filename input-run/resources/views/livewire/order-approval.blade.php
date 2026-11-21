@@ -44,18 +44,17 @@
         </section>
         <x-wk::next-step :step="$step" :now="$now" />
     @else
-        <ol class="ir-list">
-            <li>At the farm gate, <b>count the bags</b> in front of the driver.</li>
-            <li>Right count? Give the driver the <b>release code</b>. Wrong or short? Give the <b>reject code</b>.</li>
-        </ol>
-        <p class="ir-muted">No dispatch within 24 hours? You get all {{ $naira($payload['total_minor']) }} back.</p>
-        {{-- One computed line; the full return-fee explanation is in the README (bin/readme-return-fee, from partials/return-fee-rule). --}}
-        <p class="ir-money"><span><span class="wk-mono">{{ $naira($rejectRefund) }}</span> back if rejected</span><span class="ir-muted"><span class="wk-mono">{{ $naira($payload['carrier_fee_minor']) }}</span> pays the driver's return trip</span></p>
-        <p><x-wk::fingerprint :hash="$draft->payloadHash" /> <span class="ir-muted">You're agreeing to exactly this order.</span></p>
+        <p class="ir-gate-line">{{ __('outcomes.approve.gate_line') }}</p>
+        <p class="ir-muted">You're agreeing to exactly this order. Your AI cannot approve, even with the link.</p>
+        <details class="ir-details">
+            <summary>{{ __('outcomes.approve.details') }}</summary>
+            @include('partials.windows', ['windows' => $windows, 'payload' => $payload, 'to' => $to])
+            <p class="ir-money"><span>{{ __('outcomes.approve.return_back', ['refund' => $naira($rejectRefund)]) }}</span><span class="ir-muted">{{ __('outcomes.approve.return_pays', ['fee' => $naira($payload['carrier_fee_minor'])]) }}</span></p>
+            <p><x-wk::fingerprint :hash="$draft->payloadHash" /></p>
+        </details>
         @if ($error !== null)
             <p class="ir-error" role="alert"><x-wk::status-chip kind="blocked" /> {{ $error }}</p>
         @endif
-        <p class="ir-muted">Your AI cannot approve, even with the link.</p>
         <button type="button" class="ir-button" wire:click="approve">Approve this exact order</button>
         <x-wk::waking-up target="approve" class="ir-muted" />
     @endif

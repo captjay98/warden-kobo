@@ -21,6 +21,12 @@ use WardenKobo\Workspace\Engine;
  */
 trait FindsDeal
 {
+    /** The order's own approved windows; a legacy deal shows the config defaults (DL-R9.3). */
+    protected function windows(\WardenKobo\Escrow\Deal $deal): \WardenKobo\Escrow\DealWindows
+    {
+        return $deal->windows ?? \WardenKobo\Escrow\DealWindows::defaults();
+    }
+
     protected function draftOrFail(Engine $engine): Draft
     {
         $draft = $engine->warden()->draftByRef($this->ref);

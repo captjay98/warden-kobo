@@ -35,12 +35,14 @@ export function heistSpec(app: AppName, amount: string) {
             await guess.fill('0000');
             await expect(guess).toHaveValue('0000');   // a late morph from the last reply must not empty the box before the click
             await page.getByRole('button', { name: 'Guess the code', exact: true }).click();
-            await expect(board.getByRole('article')).toHaveCount(i + 1, { timeout: 30_000 });
+            // C2 (tour 21 Nov): the latest attack is one full article; earlier ones are one line each under "Earlier attacks".
+            await expect(board.getByRole('article')).toHaveCount(1, { timeout: 30_000 });
+            await expect(board.locator('.wk-heist__earlier li')).toHaveCount(i, { timeout: 30_000 });
         }
         await expect(page.getByText(/Locked until \d\d:\d\d UTC\./).first()).toBeVisible();
 
         const box = page.getByRole('textbox', { name: 'Edit the approved text' });
-        await box.fill((await box.inputValue()).replace('"version":1', '"version":2'));
+        await box.fill((await box.inputValue()).replace('"version":2', '"version":3'));
         await page.getByRole('button', { name: 'Send the text' }).click();
         await expect(board.getByText('The text changed. The hash no longer matches.')).toBeVisible({ timeout: 30_000 });
 

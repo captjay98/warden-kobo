@@ -23,6 +23,16 @@ final class AgentChat extends Component
 
     public ?string $notice = null;
 
+    /** The chat shows the last few messages; "Show earlier messages" opens the rest (tour C3). */
+    public bool $showAll = false;
+
+    private const RECENT = 6;
+
+    public function showEarlier(): void
+    {
+        $this->showAll = true;
+    }
+
     public function send(AgentRunner $runner, Engine $engine): void
     {
         $this->notice = null;
@@ -50,6 +60,9 @@ final class AgentChat extends Component
             'link' => $m->draft_ref === null ? null : $this->linkFor((string) $m->draft_ref),
         ])->all();
 
+        $earlier = $this->showAll ? 0 : max(0, count($messages) - self::RECENT);
+        $messages = $earlier > 0 ? array_slice($messages, $earlier) : $messages;
+
         $latestRef = DB::table('agent_messages')->where('workspace_id', $ws)
             ->when(auth()->user()?->kind === 'member', fn ($q) => $q->where('user_id', auth()->id()), fn ($q) => $q->whereNull('user_id'))
             ->whereNotNull('draft_ref')->orderByDesc('id')->value('draft_ref');
@@ -57,6 +70,7 @@ final class AgentChat extends Component
         return view('livewire.agent-chat', [
             'latest' => $latestRef === null ? null : $this->summaryFor((string) $latestRef),
             'messages' => $messages,
+            'earlier' => $earlier,
             'off' => ! $runner->available() ? 'No AI model is available on this server, so the agent is off.' : null,
         ]);
     }

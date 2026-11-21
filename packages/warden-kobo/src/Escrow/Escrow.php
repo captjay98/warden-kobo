@@ -138,7 +138,7 @@ final class Escrow
     {
         $this->memberNoticed = false;
         $now = $this->clock->now();
-        [$kind, $at] = DeadlineRules::on($to, $now);
+        [$kind, $at] = DeadlineRules::on($to, $now, $deal->windows);
         DB::table('escrow_deals')->where('id', $deal->id)->update([
             'state' => $to->value,
             'deadline_kind' => $kind,

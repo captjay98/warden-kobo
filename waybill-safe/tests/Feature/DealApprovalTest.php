@@ -115,5 +115,5 @@ it('separates the fingerprint from the sentence that follows it', function () {
 
     $html = Livewire::actingAs($judge)->test(DealApproval::class, ['token' => $draft->token])->html();
 
-    expect($html)->toMatch('/<\/span>\s*<\/span>\s*<\/p>\s*<p class="wb-muted wb-agree">/');
+    expect($html)->toMatch('/<\/span>\s*<\/span>\s*<\/p>\s*<\/details>/');
 });

@@ -62,3 +62,16 @@ it('says the daily ceiling was reached and calls nothing', function () {
     $c->assertSee('daily limit')->assertDontSee('Searched');
     expect(DB::table('agent_messages')->count())->toBe(0);
 });
+
+it('C3: the chat shows the last few messages and "Show earlier messages" opens the rest', function () {
+    $judge = Judge::make();
+    Judge::enter($judge);
+    $ws = (int) $judge->workspace_id;
+    for ($i = 1; $i <= 10; $i++) {
+        DB::table('agent_messages')->insert(['workspace_id' => $ws, 'user_id' => null, 'role' => $i % 2 ? 'user' : 'agent', 'body' => "message number {$i}", 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    $c = Livewire::actingAs($judge)->test(\App\Livewire\AgentChat::class);
+    $c->assertSee('message number 10')->assertSee('message number 5')->assertDontSee('message number 4')->assertSee('Show earlier messages (4)');
+    $c->call('showEarlier')->assertSee('message number 1')->assertDontSee('Show earlier messages');
+});

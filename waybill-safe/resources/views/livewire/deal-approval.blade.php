@@ -19,14 +19,14 @@
         </section>
         <x-wk::next-step :step="$step" :now="$now" />
     @else
-        <ol class="wb-steps">
-            <li>At {{ $to['short'] ?? 'the destination' }} Park, <b>open the carton</b> in front of the driver.</li>
-            <li>Right item? Give the driver the <b>release code</b>. Wrong or empty? Give the <b>reject code</b> and get <span class="wk-mono">{{ $naira($rejectRefund) }}</span> back.</li>
-        </ol>
-        <p class="wb-muted">No driver handover within 24 hours? You get all {{ $naira($payload['total_minor']) }} back.</p>
-        <p class="wb-muted wb-return-fee">{{ __('approve.return_fee_short') }} <a href="{{ url('/about') }}#return-fee">{{ __('approve.return_fee_more') }}</a></p>
-        <p><x-wk::fingerprint :hash="$draft->payloadHash" /></p>
+        <p class="wb-park-line">{{ __('approve.park_line', ['park' => $to['short'] ?? 'the destination', 'refund' => $naira($rejectRefund)]) }}</p>
         <p class="wb-muted wb-agree">{{ __('approve.agree') }}</p>
+        <details class="wb-details">
+            <summary>{{ __('approve.details') }}</summary>
+            @include('partials.windows', ['windows' => $windows, 'payload' => $payload, 'parks' => $parks, 'viewer' => 'buyer'])
+            <p class="wb-muted wb-return-fee">{{ __('approve.return_fee_short', ['fee' => $naira($payload['return_fee_minor'])]) }} <a href="{{ url('/about') }}#return-fee">{{ __('approve.return_fee_more') }}</a></p>
+            <p><x-wk::fingerprint :hash="$draft->payloadHash" /></p>
+        </details>
         @if ($error !== null)
             <p class="wb-error" role="alert"><x-wk::status-chip kind="blocked" /> {{ $error }}</p>
         @endif

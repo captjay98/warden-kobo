@@ -44,6 +44,9 @@ final class Console extends Component implements NextStep
 
     public ?string $notice = null;
 
+    /** The ledger tape disclosure: kept here so the 2s poll's re-render does not close it (tour B3). */
+    public bool $tapeOpen = false;
+
     public function mount(): void
     {
         $this->role = (string) (config('warden-kobo.console.roles.0.key') ?? '');

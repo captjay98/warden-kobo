@@ -140,3 +140,13 @@ it('shows a drafted deal on My deals without a raw translation key', function ()
 
     $this->actingAs($vendor)->get('/deals')->assertOk()->assertDontSee('next::')->assertDontSee('next.drafted');
 });
+
+it('B5: a never-approved draft sits under "Drafts waiting for you", not under Open, and an expired one is gone from Open', function () {
+    ['vendor' => $vendor, 'driver' => $driver] = Members::trio();
+    $fresh = Members::draft($vendor, $driver);
+    $stale = Members::draft($vendor, $driver);
+    DB::table('warden_drafts')->where('id', $stale->id)->update(['expires_at' => now()->subHour()]);
+
+    Livewire::actingAs($vendor)->test(DealsPage::class)->assertSee('Drafts waiting for you')->assertSee('href="'.route('deals.track', ['ref' => $fresh->ref]).'"', false)
+        ->assertDontSee('href="'.route('deals.track', ['ref' => $stale->ref]).'"', false)->assertSee('Open · 0');
+});

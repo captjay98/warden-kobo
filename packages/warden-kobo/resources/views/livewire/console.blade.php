@@ -76,7 +76,7 @@
                 @endif
             </section>
             <section id="wk-ledger-tape" class="wk-console__panel" aria-label="Ledger tape">
-                <details class="wk-console__disclosure">
+                <details class="wk-console__disclosure"{{ $tapeOpen ? ' open' : '' }} x-on:toggle="$wire.tapeOpen = $el.open">
                     <summary><h2>Ledger tape <span class="wk-console__count">({{ count($tape) }} {{ count($tape) === 1 ? 'row' : 'rows' }})</span></h2></summary>
                     <x-wk::ledger-tape :rows="$tape" />
                 </details>

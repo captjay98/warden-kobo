@@ -137,3 +137,14 @@ it('a Livewire update has no request middleware, so the board and the rate limit
         ->and(Illuminate\Support\Facades\RateLimiter::attempts('wk-heist:'.$this->ws->id))->toBe(1)
         ->and(Illuminate\Support\Facades\RateLimiter::attempts('wk-heist:0'))->toBe(0);
 });
+
+it('C2: the latest attack result is shown in full and earlier ones are one line each, stolen ₦0', function () {
+    $c = Livewire::actingAs($this->user)->test(BreakItDrawer::class)->call('open');
+    $c->call('duplicateWebhook')->call('priceChanged')->call('accountSwapped');
+
+    $html = $c->html();
+    expect(substr_count($html, '<article class="wk-heist__line"'))->toBe(1)
+        ->and($html)->toContain('wk-heist__earlier')->toContain('Earlier attacks (2)')->toContain('Stolen ₦0.')
+        ->and(substr_count($html, 'wk-breakit__result'))->toBeLessThanOrEqual(2); // the result card and its inner parts, not three cards
+    $c->assertSee('Payout account swapped after approval');
+});

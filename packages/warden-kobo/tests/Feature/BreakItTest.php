@@ -70,3 +70,4 @@ it('scenario 2: two release attempts, the naive side pays twice and Escrow gives
         ->and($rows['naive']['seller_wallet_minor'])->toBe(2 * $rig['total_minor'])->and($rows['naive']['buyer_wallet_minor'])->toBe(-$rig['total_minor'])
         ->and($rows['warden']['state'])->toBe('completed_released')->and($rows['warden']['hold_remaining_minor'])->toBe(0);
 });
+

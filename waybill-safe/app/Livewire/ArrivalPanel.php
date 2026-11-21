@@ -53,6 +53,7 @@ final class ArrivalPanel extends Component
         return view('livewire.arrival-panel', [
             'draft' => $draft,
             'parks' => $this->parks(),
+            'canAct' => in_array('carrier', $this->rolesOn($draft), true),
             'fee' => PlainWords::legsFor(PayoutPlanner::projectDraft($draft->payload, 'release'), 'carrier')[0] ?? 0,
             'status' => DealStatusQuery::forRef($engine->workspaceId(), $this->ref, 'carrier'),
         ])->title('Job WS-'.$this->ref);

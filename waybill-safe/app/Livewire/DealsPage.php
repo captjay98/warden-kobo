@@ -53,11 +53,12 @@ final class DealsPage extends Component
     public function render(MyDeals $deals, Engine $engine): View
     {
         $rows = $deals->for($this->member());
-        $finished = fn (DealRow $r): bool => $r->kind === 'deal' && $r->state !== 'drafted' && DealState::from($r->state)->isTerminal();
-        $open = array_values(array_filter($rows, fn (DealRow $r): bool => ! $finished($r)));
-        $done = array_values(array_filter($rows, $finished));
+        $now = $engine->clock()->now();
+        $groups = MyDeals::groups($rows, $now);
+        $open = $groups['live'];
+        $done = $groups['finished'];
 
-        return view('livewire.deals-page', ['open' => $open, 'done' => $done, 'rows' => $this->tab === 'finished' ? $done : $open, 'now' => $engine->clock()->now()]);
+        return view('livewire.deals-page', ['open' => $open, 'drafts' => $groups['drafts'], 'done' => $done, 'rows' => $this->tab === 'finished' ? $done : $open, 'now' => $now]);
     }
 
     private function refusal(InviteRefusedException $e): string

@@ -109,3 +109,12 @@ it('never gives a non-buyer the Release or Reject Code screen, whatever grant th
     Livewire::actingAs($kawo)->test(ParcelArrived::class, ['ref' => $draft->ref])->assertNotFound();
     expect(DB::table('escrow_codes')->count())->toBe(0);
 });
+
+it('B6: destination staff see the deal, its state and "nothing for you to do", never a blank page', function () {
+    ['draft' => $draft] = wkRolesDeal(false);
+    $kawo = Members::make('Kawo staff', account: false);
+    Members::grant($kawo, 'destination', 'kawo');
+
+    $this->actingAs($kawo)->get("/deals/{$draft->ref}/arrival")->assertOk()->assertSee('Destination Motor Park')->assertSee('HP EliteBook')->assertSee('Nothing for you to do on this deal')
+        ->assertSee('On the way')->assertDontSee('Your fee');
+});

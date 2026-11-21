@@ -31,7 +31,7 @@ $panel = function (string $html): string {
     return $m[0];
 };
 
-it('puts the logo first, the five page anchors in the centre and Sign in then Sign up on the right of the landing header', function () use ($header) {
+it('puts the logo first, the four page anchors in the centre and Sign in then Sign up on the right of the landing header', function () use ($header) {
     $h = $header((string) $this->get('/')->assertOk()->getContent());
     $brand = strpos($h, 'wb-bar__brand');
     $nav = strpos($h, 'class="wb-hd__nav"');
@@ -41,7 +41,7 @@ it('puts the logo first, the five page anchors in the centre and Sign in then Si
 
     expect($brand)->toBeLessThan($nav)->and($nav)->toBeLessThan($actions)
         ->and($n[0])->toContain('aria-label="Main"')
-        ->and($anchors[1])->toBe(['#how', '#product', '#roles', '#safety', '#rob'])
+        ->and($anchors[1])->toBe(['#how', '#product', '#safety', '#rob'])
         ->and($h)->toMatch('/<a class="wb-hd__signin" href="[^"]*sign-in">\s*Sign in\s*<\/a>/')
         ->and($h)->toMatch('/<a class="wb-hd__signup" data-warm href="[^"]*sign-up">\s*Sign up\s*<\/a>/')
         ->and(strpos($h, 'wb-hd__signin'))->toBeLessThan(strpos($h, 'wb-hd__signup'));

@@ -34,6 +34,27 @@
                 </select>
             </div>
 
+            <p class="wb-muted" id="route-times">{{ __('outcomes.windows.summary', ['driver' => \App\Support\RoleLabel::inSentence('carrier'), 'dispatch' => \WardenKobo\Escrow\WindowWords::duration($windows->hours('dispatch')), 'transit' => \WardenKobo\Escrow\WindowWords::duration($windows->hours('transit'))]) }}</p>
+            <details class="wb-details">
+                <summary>{{ __('outcomes.windows.change') }}</summary>
+                <div class="wb-field">
+                    <label for="dispatch_hours">{{ __('outcomes.windows.dispatch_label') }}</label>
+                    <select id="dispatch_hours" wire:model.live="dispatch_hours">
+                        @foreach (array_unique([$bounds['dispatch']['min'], ...range(24, $bounds['dispatch']['max'], 24)]) as $h)
+                            <option value="{{ $h }}">{{ \WardenKobo\Escrow\WindowWords::duration($h) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="wb-field">
+                    <label for="transit_hours">{{ __('outcomes.windows.transit_label') }}</label>
+                    <select id="transit_hours" wire:model.live="transit_hours">
+                        @foreach (array_unique([$bounds['transit']['min'], ...range(24, $bounds['transit']['max'], 24)]) as $h)
+                            <option value="{{ $h }}">{{ \WardenKobo\Escrow\WindowWords::duration($h) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </details>
+
             @if ($isMember)
                 <div class="wb-field">
                     <label for="driver">{{ \App\Support\RoleLabel::for('carrier') }}</label>
@@ -69,7 +90,7 @@
                         @endforeach
                     </div>
                 </section>
-                <p class="wb-muted">You get paid when the buyer gives the driver the release code, or 48 hours after the parcel arrives if they do nothing.</p>
+                <p class="wb-muted">@include('partials.windows', ['windows' => $windows, 'payload' => ['total_minor' => 0, 'locations' => ['destination' => $destination]], 'parks' => $parks, 'viewer' => 'vendor', 'only' => ['pickup']])</p>
             @elseif ($problem !== null)
                 <p class="wb-error" role="alert">{{ $problem }}</p>
             @endif
@@ -97,7 +118,7 @@
                 <ol class="wb-steps">
                     <li>The buyer opens the link, signs in and sees the exact terms.</li>
                     <li>They pay into the hold. You cannot touch it yet.</li>
-                    <li>You hand the parcel to the driver within 24 hours, or the buyer gets everything back.</li>
+                    <li>{{ __('outcomes.windows.dispatch_vendor', ['vendor' => '', 'driver' => \App\Support\RoleLabel::inSentence('carrier'), 'buyer' => \App\Support\RoleLabel::inSentence('buyer'), 'duration' => \WardenKobo\Escrow\WindowWords::duration($windows->hours('dispatch'))]) }}</li>
                 </ol>
             </section>
         </div>

@@ -9,7 +9,7 @@ use WardenKobo\Testing\ThirdPartyFonts;
 use WardenKobo\Ui\IconLint;
 use WardenKobo\Warden\Warden;
 
-// M0 landing v4 (docs/ui/screens.md, docs/ui/landing-v4/waybill-safe-copy.md, R19.1): the product marketed to online vendors, buyers
+// M0 landing v5 (owner, 21 Nov: seven sections, no roles, judges folded into the heist, AI line on About). Landing v4 (docs/ui/screens.md, docs/ui/landing-v4/waybill-safe-copy.md, R19.1): the product marketed to online vendors, buyers
 // and drivers, with judge material only in #judges and the heist. Copy, sections, images and links; the look is checked in
 // e2e/marketing-waybill-safe.spec.ts. Amounts appear once, inside the Example card of #money, and are pinned to the planner.
 
@@ -32,7 +32,7 @@ $example = function (string $html): string {
 
     return $m[0];
 };
-$sections = ['top', 'promises', 'how', 'money', 'product', 'roles', 'nigeria', 'safety', 'rob', 'judges', 'start'];
+$sections = ['top', 'promises', 'how', 'product', 'safety', 'rob', 'start'];
 
 it('frames WaybillSafe as a platform in the hero with a plain sub-line, both in single lang keys', function () use ($page, $text, $section) {
     $html = $page();
@@ -65,23 +65,22 @@ it('shows only the buyer\'s phone in the hero: one image, loaded first, no conso
         ->and($hero)->not->toContain('Held until a code is given')->not->toContain('Five tries, then a 15-minute lock');
 });
 
-it('has the hero, nine sections and the close in the order of the plan, each with its own heading', function () use ($page, $sections) {
+it('has the hero, five sections and the close in the order of the plan, each with its own heading', function () use ($page, $sections) {
     $html = $page();
     $at = array_map(fn (string $id): int|false => strpos($html, 'id="'.$id.'"'), $sections);
 
     expect(in_array(false, $at, true))->toBeFalse()
         ->and($at)->toBe(collect($at)->sort()->values()->all())
-        ->and(substr_count(explode('</main>', $html)[0], '<section'))->toBe(10)
+        ->and(substr_count(explode('</main>', $html)[0], '<section'))->toBe(6)
         ->and($html)->toMatch('/<footer class="closing[^"]*" id="start" aria-labelledby="start-title"/');
     foreach (array_slice($sections, 1) as $id) {
         expect($html)->toContain('aria-labelledby="'.$id.'-title"')->and($html)->toMatch('/<h2 id="'.$id.'-title"/');
     }
 });
 
-it('never states the demo deal as product fact: amounts only inside the one Example card, no demo route, no judge framing outside #judges', function () use ($page, $text, $section, $example) {
+it('never states the demo deal as product fact: amounts only inside the one Example card, no demo route, no judge framing outside #rob', function () use ($page, $text, $section, $example) {
     $html = $page();
-    $judges = $section($html, 'judges');
-    $rest = $text(str_replace([$example($html), $judges], '', $html));
+    $rest = $text(str_replace([$example($html)], '', $html));
     preg_match_all('/\balt="([^"]*)"/', $html, $alts);
 
     expect($rest)->not->toContain('₦')
@@ -91,20 +90,18 @@ it('never states the demo deal as product fact: amounts only inside the one Exam
         ->and($text($example($html)))->toStartWith('Example');
 });
 
-it('types no deadline duration: every step has a deadline, and the hours live only on the Time Machine buttons in #judges', function () use ($page, $text, $section) {
+it('types no deadline duration: every step has a deadline and the page names no hour or day count', function () use ($page, $text, $section) {
     $html = $page();
-    $outside = $text(str_replace($section($html, 'judges'), '', $html));
 
-    expect($outside)->not->toMatch('/\b\d+\s*(hours?|hrs?|days?|h)\b/i')
-        ->and($text($section($html, 'how')))->toContain('Every step has a deadline')
-        ->and($text($section($html, 'judges')))->toContain('Jump 24, 48 or 72 hours');
+    expect($text($html))->not->toMatch('/\b\d+\s*(hours?|hrs?|days?|h)\b/i')
+        ->and($text($section($html, 'how')))->toContain('Every step has a deadline');
 });
 
 it('gives every image width, height, alt text and the webp file it names, lazy below the fold, under 600 KB in total', function () use ($page) {
     preg_match_all('/<img\b[^>]*>/', $page(), $imgs);
     $files = [];
 
-    expect(count($imgs[0]))->toBe(10);
+    expect(count($imgs[0]))->toBe(5);
     foreach ($imgs[0] as $i => $tag) {
         expect($tag)->toMatch('/\bwidth="\d+"/')->and($tag)->toMatch('/\bheight="\d+"/')->and($tag)->toMatch('/\balt="[^"]{12,}"/')
             ->and($tag)->toMatch('/src="\/images\/landing\/[a-z0-9-]+\.webp"/');
@@ -140,57 +137,43 @@ it('shows how WaybillSafe works for a real sale in four numbered steps', functio
     }
 });
 
-it('explains where the money goes in general terms, with one labelled worked example and the return-fee rule', function () use ($page, $text, $section, $example) {
+it('explains where the money goes inside How it works: the outcomes in the last step, one labelled Example and the return-fee rule', function () use ($page, $text, $section, $example) {
     $html = $page();
-    $s = $section($html, 'money');
+    $s = $section($html, 'how');
     $card = $text($example($html));
 
-    expect($text($s))->toContain('Where the money goes')->toContain('On release')->toContain('On reject')->toContain('On cancel')
-        ->toContain('1.5% platform fee')->toContain('The driver is paid for the trip there and back, from the hold.')
-        ->and($s)->toContain('data-example')->and($s)->toContain('href="'.url('/about').'#return-fee"');
+    expect($text($s))->toContain('Release pays the vendor (less a 1.5% platform fee) and the driver.')->toContain('the driver is paid for the trip there and back')
+        ->and($s)->toContain('data-example')->and($s)->toContain('href="'.url('/about').'#return-fee"')->and(substr_count($html, 'data-example'))->toBe(1);
     foreach (['₦150,000', '₦5,000', '₦155,000', '₦147,750', '₦2,250', '₦10,000', '₦145,000'] as $amount) {
         expect($card)->toContain($amount);
     }
 });
 
-it('shows six things WaybillSafe does, each with a real member screen, no console chrome', function () use ($page, $text, $section) {
+it('shows three things WaybillSafe does, each with a real member screen that opens on tap, no console chrome', function () use ($page, $text, $section) {
     $s = $section($page(), 'product');
 
-    expect(substr_count($s, '<li class="wb-v3-card'))->toBe(6)->and(substr_count($s, '<img'))->toBe(6)->and($s)->not->toContain('wb-v3-browser__bar');
-    foreach (['Locks the terms before payment', 'Keeps the money out of reach', 'Records the handover', 'Gives the buyer two codes', 'Takes the code on the driver\'s phone', 'Pays everyone in one go'] as $needle) {
+    expect(substr_count($s, '<li class="wb-v3-card'))->toBe(3)->and(substr_count($s, '<img'))->toBe(3)->and(substr_count($s, '<details class="wb-v5-shot">'))->toBe(3)
+        ->and($s)->not->toContain('wb-v3-browser__bar');
+    foreach (['Locks the terms', 'Gives the buyer two codes', 'Pays everyone in one go'] as $needle) {
         expect($text($s))->toContain($needle);
     }
-    foreach (['product-pay', 'product-hold', 'product-dispatch', 'product-codes', 'product-keypad', 'product-split'] as $img) {
+    foreach (['product-pay', 'product-codes', 'product-split'] as $img) {
         expect($s)->toContain('src="/images/landing/'.$img.'.webp"');
     }
 });
 
-it('names the five people with the labels from config/roles.php and no jargon', function () use ($page, $text, $section) {
-    $s = $section($page(), 'roles');
+it('shrinks the local fit to a strip of three facts under the promises: the parks from config/parks.php, phone sign-up, small phones', function () use ($page, $text, $section) {
+    $s = $section($page(), 'promises');
     $words = $text($s);
 
-    expect($words)->toContain('Five people. One waybill.')->and(substr_count($s, 'class="wb-v3-role"'))->toBe(5)
-        ->and($words)->toContain(RoleLabel::for('seller'))->toContain(RoleLabel::for('buyer'))->toContain(RoleLabel::for('carrier'))
-        ->and($words)->toContain(RoleLabel::for('resolver'))->toContain('Vendors and drivers add a payout account first.')
-        ->and($words)->toContain('Accepts the vendor\'s invite in the inbox')->toContain('Park staff see only the parcels for their own park.')
-        ->and($words)->not->toContain('never from the phone')
-        ->and(RoleLabel::for('seller'))->toBe('Online vendor')->and(RoleLabel::for('proposer'))->toBe('Online vendor')->and(RoleLabel::for('carrier'))->toBe('Motor Park Driver');
-});
-
-it('fits how goods move in Nigeria: the parks from config/parks.php as where it works today, beside the vendor\'s New deal form', function () use ($page, $text, $section) {
-    $s = $section($page(), 'nigeria');
-    $words = $text($s);
-
-    expect(substr_count($s, '<h3'))->toBe(5)->and($words)->toContain('Six motor parks today')
-        ->and(count(config('parks')))->toBe(6)
-        ->and($words)->not->toContain('kobo is stored')->not->toContain('share sheet')
-        ->and($s)->toContain('src="/images/landing/nigeria-create.webp"');
-    foreach (config('parks') as $park) {
+    expect(substr_count($s, 'class="wb-v5-strip"'))->toBe(1)->and($words)->toContain('Six motor parks today')->toContain('A phone number, no email')->toContain('Made for small phones')
+        ->and(count(config('parks.list')))->toBe(6);
+    foreach (config('parks.list') as $park) {
         expect($words)->toContain($park['short'])->toContain($park['city']);
     }
 });
 
-it('keeps every line of the honesty block, the MCP rule once in user terms, the checks card, and "escrow" only in the honesty line', function () use ($page, $text, $section) {
+it('keeps every line of the honesty block, the checks card, and "escrow" only in the honesty line', function () use ($page, $text, $section) {
     $html = $page();
     $s = $section($html, 'safety');
     $words = $text($s);
@@ -204,8 +187,7 @@ it('keeps every line of the honesty block, the MCP rule once in user terms, the 
     ] as $line) {
         expect($words)->toContain($line);
     }
-    expect(substr_count($text($html), 'Your AI can draft. Only you can approve. Only Warden can pay.'))->toBe(1)
-        ->and($words)->toContain('Let your own AI assistant quote prices, draft deal links, track them and cancel them. It cannot approve, pay or see a code.')
+    expect(substr_count($text($html), 'Your AI can draft. Only you can approve. Only Warden can pay.'))->toBe(0) // moved to About (owner, 21 Nov)
         ->and(preg_match_all('/escrow/i', $text($html)))->toBe(1)
         ->and($words)->not->toContain('the approval gate inside')
         ->and(substr_count($s, 'class="wb-v4-check"'))->toBe(3)->and($words)->toContain('If one fails: nothing is paid, and a person decides.');
@@ -229,18 +211,12 @@ it('dares the reader to rob a deal: no amount in the heading, the live counter, 
     }
 });
 
-it('offers every judge a private sandbox: the console\'s own role tabs, the Time Machine buttons and the fixed dollar rate', function () use ($page, $text, $section) {
-    $s = $section($page(), 'judges');
-    $words = $text($s);
-    $tabs = (array) config('warden-kobo.console.roles');
+it('folds the judge sandbox into the heist: one line and the judges button, no console shot', function () use ($page, $text, $section) {
+    $s = $section($page(), 'rob');
 
-    expect(substr_count($s, '<h3'))->toBe(4)->and($words)->toContain('Show dollars uses a fixed rate of ₦1,400 = $1.')
-        ->and(count($tabs))->toBe(5)->and($words)->toContain('Play all five roles')
-        ->and($words)->toContain('Real app · sandbox data')->and($s)->toContain('src="/images/landing/judges-console.webp"')
+    expect($text($s))->toContain('Judges get a private sandbox: a funded deal, all five roles, a Time Machine and the ledger.')
+        ->and($s)->toContain('href="'.route('warden-kobo.judge.signup').'"')->and($s)->not->toContain('judges-console')
         ->and(\WardenKobo\Money\Fx::LABEL)->toContain('₦1,400 = $1');
-    foreach ($tabs as $tab) {
-        expect($words)->toContain(strtolower($tab['label']));
-    }
 });
 
 it('closes with Sign up and the judges button and a footer of real links only, with the unlinked built-on line', function () use ($page, $text, $section) {
@@ -338,5 +314,5 @@ it('keeps the honesty block, the numbers and three short questions on About (in-
         expect($words)->toContain(RoleLabel::inSentence($role));
     }
     expect(substr_count($html, '<details'))->toBe(3)->and(substr_count($html, '<summary'))->toBe(3)
-        ->and(str_word_count(strip_tags(explode('</main>', explode('<main', $html)[1])[0])))->toBeLessThan(360);
+        ->and(str_word_count(strip_tags(explode('</main>', explode('<main', $html)[1])[0])))->toBeLessThan(380)->and($words)->toContain('Connect your own AI')->toContain('Who does what')->toContain('The ledger');
 });

@@ -11,6 +11,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use WardenKobo\Escrow\DealState;
+use WardenKobo\Escrow\DealWindows;
 use WardenKobo\Escrow\PayoutPlanner;
 use WardenKobo\Escrow\PlainWords;
 use WardenKobo\Queries\DealStatusQuery;
@@ -83,7 +84,8 @@ final class DealApproval extends Component implements NextStep
             'payload' => $payload,
             'cancelled' => $status !== null && $status['state'] === 'cancelled',
             'funded' => $status !== null && ! in_array($status['state'], ['drafted', 'cancelled'], true),
-            'parks' => config('parks'),
+            'parks' => config('parks.list'),
+            'windows' => DealWindows::fromPayload($payload) ?? DealWindows::defaults(),
             'rejectRefund' => PlainWords::legsFor(PayoutPlanner::projectDraft($payload, 'reject_returned'), 'buyer')[0] ?? 0,
             'aiLabel' => $draft->origin === 'mcp' ? (string) $draft->originLabel : null,
             'step' => $this->nextStep(),

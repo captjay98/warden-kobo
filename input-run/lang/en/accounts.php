@@ -27,6 +27,8 @@ return [
         'open' => 'Open',
         'finished' => 'Finished',
         'empty' => 'No orders here yet.',
+        'drafts' => 'Drafts waiting for you',
+        'drafts_help' => 'Nothing is paid until you approve one. A draft that is not approved in time is dropped.',
         'create' => 'Buy feed',
         'invite_not_yours' => 'This invite is not for you.',
         'state' => [

@@ -98,6 +98,8 @@ final class OrderTracking extends Component
             'now' => $engine->clock()->now(),
             'paid' => $paid,
             'payer' => Warden::payerReference($ws, $draft->id),
+            'windows' => $this->windows($deal),
+            'to' => $this->parks($draft->payload['locations'] ?? [])[$draft->payload['locations']['destination'] ?? ''] ?? null,
             'accountNow' => $this->accountNow($draft->payload, $ws),
         ])->title('Order IR-'.$this->ref);
     }

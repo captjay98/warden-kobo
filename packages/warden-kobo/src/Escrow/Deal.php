@@ -23,14 +23,15 @@ final class Deal
         public readonly int $version,
         public readonly ?string $deadlineKind,
         public readonly ?CarbonImmutable $deadlineAt,
+        public readonly ?DealWindows $windows = null,
     ) {
     }
 
     /** Insert a funded deal with a 24h dispatch deadline from the Clock. escrow_deals.draft_id is unique: one deal per draft. */
-    public static function createFunded(int $workspaceId, int $draftId, Clock $clock): self
+    public static function createFunded(int $workspaceId, int $draftId, Clock $clock, ?DealWindows $windows = null): self
     {
         $now = $clock->now();
-        $deadline = $now->addHours(DeadlineRules::hours('dispatch'));
+        $deadline = $now->addHours(DealWindows::hoursFor($windows, 'dispatch'));
 
         $id = (int) DB::table('escrow_deals')->insertGetId([
             'workspace_id' => $workspaceId,
@@ -38,12 +39,13 @@ final class Deal
             'state' => DealState::Funded->value,
             'deadline_at' => $deadline->toIso8601String(),
             'deadline_kind' => 'dispatch',
+            'windows_hours' => $windows === null ? null : json_encode($windows->toArray(), JSON_THROW_ON_ERROR),
             'version' => 0,
             'created_at' => $now->toIso8601String(),
             'updated_at' => $now->toIso8601String(),
         ]);
 
-        return new self($id, $workspaceId, $draftId, DealState::Funded, 0, 'dispatch', $deadline);
+        return new self($id, $workspaceId, $draftId, DealState::Funded, 0, 'dispatch', $deadline, $windows);
     }
 
     public static function find(int $workspaceId, int $id): ?self
@@ -70,6 +72,7 @@ final class Deal
             (int) $row->version,
             $row->deadline_kind,
             $row->deadline_at === null ? null : CarbonImmutable::parse($row->deadline_at),
+            DealWindows::forDeal($row),
         );
     }
 }

@@ -101,6 +101,8 @@ final class DealTracking extends Component
             'now' => $engine->clock()->now(),
             'paid' => $paid,
             'payer' => Warden::payerReference($ws, $draft->id),
+            'windows' => $this->windows($deal),
+            'parks' => $this->parks(),
         ])->title('Deal WS-'.$this->ref);
     }
 

@@ -28,6 +28,31 @@ final class MyDeals
     {
     }
 
+    /**
+     * Split rows for the list screen (tour B5): live deals and invites; open drafts still waiting for the member's approval;
+     * finished deals. An expired draft is in none of them: it can no longer be approved, and the sweeper cancels it.
+     *
+     * @param  list<DealRow>  $rows
+     * @return array{live: list<DealRow>, drafts: list<DealRow>, finished: list<DealRow>}
+     */
+    public static function groups(array $rows, CarbonImmutable $now): array
+    {
+        $out = ['live' => [], 'drafts' => [], 'finished' => []];
+        foreach ($rows as $r) {
+            if ($r->kind === 'deal' && $r->state === 'drafted') {
+                if ($r->deadline !== null && $r->deadline->greaterThan($now)) {
+                    $out['drafts'][] = $r;
+                }
+            } elseif ($r->kind === 'deal' && DealState::from($r->state)->isTerminal()) {
+                $out['finished'][] = $r;
+            } else {
+                $out['live'][] = $r;
+            }
+        }
+
+        return $out;
+    }
+
     /** @return list<DealRow> */
     public function for(WkUser $user): array
     {

@@ -89,7 +89,7 @@ final class SimulatedSmsGateway
         $update = ['sms_delivered_at' => $at->toIso8601String()];
         if ($deal->state === DealState::Arrived->value && $deal->deadline_at === null) {
             $update['deadline_kind'] = 'pickup';
-            $update['deadline_at'] = $at->addHours(DeadlineRules::hours('pickup'))->toIso8601String();
+            $update['deadline_at'] = $at->addHours(DealWindows::hoursFor(DealWindows::forDeal($deal), 'pickup'))->toIso8601String();
         }
         DB::table('escrow_deals')->where('id', $deal->id)->update($update);
     }

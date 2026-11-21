@@ -64,6 +64,7 @@ final class ParcelArrived extends Component
             'releaseCarrier' => array_sum(PlainWords::legsFor($release, 'carrier')),
             'rejectBuyer' => PlainWords::for($reject, 'buyer', 'reject_returned'),
             'now' => $engine->clock()->now(),
+            'windows' => $this->windows($deal),
         ])->title('Your parcel is here');
     }
 }

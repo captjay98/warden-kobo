@@ -12,7 +12,7 @@
             @endif
         </section>
         @if (in_array($state, ['completed_returned_refunded'], true))
-            @include('partials.return-fee-rule')
+            @include('partials.return-fee-deal', ['payload' => $draft->payload])
         @endif
     @else
         @if ($status['payment_blocked'] ?? false)
@@ -39,6 +39,10 @@
             <h1>Tracking</h1>
         @endif
         <x-wk::next-step :step="$step" :now="$now" />
+        <section class="ir-card" aria-label="{{ __('outcomes.windows.heading') }}">
+            <h2>{{ __('outcomes.windows.heading') }}</h2>
+            @include('partials.windows', ['windows' => $windows, 'payload' => $draft->payload, 'to' => $to])
+        </section>
         @if ($state === 'funded')
             <button type="button" class="ir-button ir-button--secondary" wire:click="cancel">Cancel and get {{ $naira($draft->payload['total_minor']) }} back</button>
         @endif

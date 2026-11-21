@@ -158,10 +158,12 @@ it('auto-release 48h after the SMS is delivered, and the outcome says the parcel
     Livewire::actingAs($this->judge)->test(DealTracking::class, ['ref' => $ref])->assertSeeText('The parcel stays at the destination park at your risk');
 });
 
-it('transit expired after 72h goes to a person, who resolves it', function () {
+it('transit expired after the route window (96h, Jibowu to Kawo) goes to a person, who resolves it', function () {
     $ref = wkE2eFund();
     wkE2eDispatch($ref);
     wkE2eSweep(72);
+    expect(wkE2eState())->toBe('dispatched');
+    wkE2eSweep(24);
     expect(wkE2eState())->toBe('disputed_pending_resolution');
 
     Livewire::actingAs($this->judge)->test(ResolverPanel::class, ['ref' => $ref])->set('buyer', '155000')->call('resolve')->assertSee('Resolved');

@@ -14,9 +14,19 @@
     @else
         <h1>Tracking</h1>
         @if ($status['payment_blocked'] ?? false)
-            <p class="wb-card wb-card--stop"><x-wk::status-chip kind="blocked" label="Payment stopped" /> Nothing was paid. A person will decide.</p>
+            <p class="wb-card wb-card--stop"><x-wk::status-chip kind="blocked" label="Payment stopped" />
+                @if (($status['blocked_reason'] ?? '') === 'payout_account')
+                    {{ __('outcomes.blocked.payout_account') }}
+                @else
+                    Nothing was paid. A person will decide.
+                @endif
+            </p>
         @endif
         <x-wk::next-step :step="$step" :now="$now" />
+        <section class="wb-card" aria-label="{{ __('outcomes.windows.heading') }}">
+            <h2>{{ __('outcomes.windows.heading') }}</h2>
+            @include('partials.windows', ['windows' => $windows, 'payload' => $draft->payload, 'parks' => $parks, 'viewer' => 'buyer'])
+        </section>
         @if ($state === 'funded')
             <button type="button" class="wb-button wb-button--secondary" wire:click="cancel">Cancel and get {{ $naira($draft->payload['total_minor']) }} back</button>
         @endif
@@ -36,7 +46,7 @@
             </div>
         </section>
         @if (in_array($state, ['completed_returned_refunded'], true))
-            @include('partials.return-fee-rule')
+            @include('partials.return-fee-deal', ['payload' => $draft->payload])
         @endif
     @endif
     @if (count($events) > 0)

@@ -25,7 +25,7 @@ final class DraftDealLink extends DraftTool
 
     public function fields(): array
     {
-        $ids = array_keys((array) config('parks'));
+        $ids = array_keys((array) config('parks.list'));
 
         return $this->termFields() + [
             'origin_park' => Field::enum('The park where the driver collects the parcel.', $ids),

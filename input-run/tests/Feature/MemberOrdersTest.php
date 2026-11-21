@@ -185,3 +185,16 @@ it('lets the agent draft only for its farmer, and hides other farmers\' orders f
         ->and(app(\App\Mcp\Tools\CancelDraft::class)->invoke($ctx($b), ['order_ref' => $ref])->isError)->toBeTrue()
         ->and(DB::table('warden_drafts')->where('ref', $ref)->value('cancelled_at'))->toBeNull();
 });
+
+it('B2: feed mill staff opening the return screen get not-allowed, never a 500, and the exception maps to 403', function () {
+    $team = Members::mill();
+    $farmer = Members::farmer();
+    $draft = Members::order($farmer);
+    Livewire::actingAs($farmer)->test(OrderApproval::class, ['ref' => $draft->ref])->call('approve');
+
+    $this->actingAs($team['mill'])->get("/orders/{$draft->ref}/return")->assertForbidden();
+    $this->actingAs($team['driver'])->get("/orders/{$draft->ref}/return")->assertOk(); // the carrier may log the return
+    $deal = \WardenKobo\Escrow\Deal::findByDraft((int) $farmer->workspace_id, $draft->id);
+    expect(app(\Illuminate\Contracts\Debug\ExceptionHandler::class)->render(request(), new UnauthorizedActorException(EscrowEvent::ReturnLogged, 'seller'))->getStatusCode())->toBe(403)
+        ->and(DB::table('escrow_deals')->where('id', $deal->id)->value('state'))->toBe('funded');
+});

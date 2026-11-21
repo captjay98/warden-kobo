@@ -21,7 +21,7 @@ final class VendorProfileResource extends GuardedResource
     {
         $member = $context->member();
         $lines = ['# Vendor profile', '', '## Motor parks'];
-        foreach ((array) config('parks') as $id => $park) {
+        foreach ((array) config('parks.list') as $id => $park) {
             $lines[] = "- `{$id}`: {$park['name']}, {$park['city']}";
         }
         $lines[] = '';

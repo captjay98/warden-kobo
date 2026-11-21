@@ -13,9 +13,23 @@ return [
     'mcp' => 'Your AI can draft. Only you can approve. Only Warden can pay.',
     'park_rule' => 'The :driver\'s ₦5,000 is paid whichever code the :buyer gives. Five wrong codes lock entry for 15 minutes.',
 
+    // Moved off the landing page (owner, 21 Nov): who does what, the AI line and the ledger, one short block each.
+    'people' => [
+        'title' => 'Who does what',
+        'body' => 'The :vendor sends the link, the :buyer pays and gives a code, the :driver takes it, the :resolver settles disputes.',
+    ],
+    'ai' => [
+        'title' => 'Connect your own AI',
+        'body' => 'Your AI can quote, draft, track and cancel deal links. It cannot approve, pay or see a code.',
+    ],
+    'ledger' => [
+        'title' => 'The ledger',
+        'body' => 'Whole kobo, balanced postings, entries added and never edited.',
+    ],
+
     'numbers' => [
         'title' => 'The numbers, in plain naira',
-        'intro' => 'One example deal: a ₦150,000 laptop and a ₦5,000 driver fee.',
+        'intro' => 'A ₦150,000 laptop and a ₦5,000 driver fee.',
         'pay' => 'The :buyer pays',
         'pay_value' => '₦155,000',
         'pay_note' => 'The :buyer pays ₦155,000, held until a code is given.',
@@ -23,16 +37,16 @@ return [
         'release_rows' => [['seller', 'receives', '₦147,750'], ['carrier', 'is paid', '₦5,000'], [null, 'Platform fee', '₦2,250']],
         'reject_title' => 'If the :buyer gives the reject code and the parcel comes back',
         'reject_rows' => [['buyer', 'is refunded', '₦145,000'], ['carrier', 'is paid, both trips', '₦10,000'], [null, 'Platform fee', '₦0']],
-        'rule' => 'The platform fee is 1.5% of the item price, ₦2,250 here, taken from the :vendor\'s share. A returned parcel has no fee.',
+        'rule' => 'The fee is 1.5% of the item price, taken from the :vendor\'s share. A returned parcel has no fee.',
         'total' => 'Total',
     ],
 
     'faq' => [
         'title' => 'Questions',
         'items' => [
-            ['Why is the driver paid when the parcel is rejected?', 'The driver carried it. Paid either way, the :driver has no reason to push the :buyer to give the release code before the carton is open.'],
-            ['What if I do nothing after the parcel arrives?', 'After 48 hours the :vendor and the :driver are paid, and the parcel stays at the :destination at your risk.'],
-            ['Who decides a dispute?', 'A person: the :resolver. They decide the split by hand, and it must add up exactly.'],
+            ['Why is the driver paid when the parcel is rejected?', 'The driver carried it, and is paid either way.'],
+            ['What if I do nothing after the parcel arrives?', 'After :pickup the :vendor and the :driver are paid; the parcel waits at the :destination.'],
+            ['Who decides a dispute?', 'A person: the :resolver. The split is decided by hand and must add up exactly.'],
         ],
     ],
 ];

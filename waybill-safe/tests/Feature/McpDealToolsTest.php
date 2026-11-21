@@ -53,16 +53,16 @@ it('list_parks returns ids and names of the configured parks', function () {
     $result = (new ListParks)->invoke(wkMcpContext((int) $judge->workspace_id, false), []);
 
     expect($result->isError)->toBeFalse()
-        ->and(collect($result->data['parks'])->pluck('id')->all())->toBe(array_keys(config('parks')))
+        ->and(collect($result->data['parks'])->pluck('id')->all())->toBe(array_keys(config('parks.list')))
         ->and($result->data['parks'][0])->toHaveKeys(['id', 'name', 'city']);
 });
 
 it('advertises the parks as an enum on the draft tool', function () {
     $fields = (new DraftDealLink)->fields();
 
-    expect($fields['origin_park']->options)->toBe(array_keys(config('parks')))
-        ->and($fields['destination_park']->options)->toBe(array_keys(config('parks')))
-        ->and(array_keys($fields))->toBe(['item', 'price_naira', 'carrier_fee_naira', 'origin_park', 'destination_park']);
+    expect($fields['origin_park']->options)->toBe(array_keys(config('parks.list')))
+        ->and($fields['destination_park']->options)->toBe(array_keys(config('parks.list')))
+        ->and(array_keys($fields))->toBe(['item', 'price_naira', 'carrier_fee_naira', 'dispatch_hours', 'transit_hours', 'origin_park', 'destination_park']);
 });
 
 it('quote_deal gives buyer pays 155,000 and vendor receives 147,750 and writes no row anywhere', function () {

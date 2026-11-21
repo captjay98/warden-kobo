@@ -6,7 +6,10 @@ use WardenKobo\Escrow\DealState;
 use WardenKobo\Escrow\MoneyPlan;
 use WardenKobo\Escrow\PayoutPlanner;
 use WardenKobo\Escrow\PlanInput;
+use WardenKobo\Tests\TestCase;
 use WardenKobo\Warden\Warden;
+
+uses(TestCase::class); // previewPayload reads the deadline config for the deal windows
 
 // 9A.6 (R19.6, design 18.5): planner functions take a plan input; projections reuse them.
 
@@ -41,7 +44,7 @@ it('previewPayload builds the payload in memory: total 15,500,000, fee 225,000',
         ->and($payload['platform_fee_minor'])->toBe(225_000)
         ->and($payload['return_fee_minor'])->toBe(500_000)
         ->and($payload['fee_bps'])->toBe(150)
-        ->and($payload['version'])->toBe(1)
+        ->and($payload['version'])->toBe(2)
         ->and($payload['kind'])->toBe('deal')
         ->and($payload['extras'])->toBe([]);
 });

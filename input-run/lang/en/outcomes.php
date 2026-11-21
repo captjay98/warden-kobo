@@ -44,6 +44,35 @@ return [
         'you_get' => 'You receive :amount',
     ],
     // "Where the money went" (B5, F3): each paid-out row, named by its payee (WardenKobo\Queries\PayoutRows). Display only.
+    // The order's own windows (deal-deadlines). :duration comes from WindowWords; role words come from config/roles.php.
+    'windows' => [
+        'heading' => 'The times you agree to',
+        'dispatch' => 'The :mill hands it to the :driver within :duration, or you get all :amount back.',
+        'transit' => 'It reaches :place within :duration of the handover.',
+        'pickup' => 'After the arrival message you have :duration to count the bags and give a code.',
+        'collection' => 'The feed mill has :duration to collect it.',
+    ],
+    'duration' => [
+        'hours' => '{1} :count hour|[2,*] :count hours',
+        'days' => '{1} :count day|[2,*] :count days',
+    ],
+    'approve' => [
+        'details' => 'Details',
+        'gate_line' => 'At your gate, count the bags with the driver watching. Right count: give the release code. Wrong or short: give the reject code.',
+        'return_fee_deal' => 'To keep ordering frictionless (no upfront deposit from the feed mill), the :fee return haulage fee on a rejected load is taken from the :item feed hold (:refund refunded to the farmer, :fee to the driver on return to the depot). In production with vetted mills, mills would lock a :fee return bond so the farmer gets the full :item back.',
+        'return_back' => ':refund back if rejected',
+        'return_pays' => ':fee pays the driver\'s return trip',
+    ],
+
+    // The gate screen when no code can act (a dispute is open, or the order is finished).
+    'closed' => [
+        'title' => 'No code is needed now',
+        'disputed' => 'The clocks are stopped and the money stays held. The :resolver decides.',
+        'other' => 'This order is no longer waiting at the gate, so no code can act on it. Track it to see where it stands.',
+    ],
+
+    'chat' => ['earlier' => 'Show earlier messages (:count)'],
+
     'went' => [
         'refund' => 'You (refund)',
         'platform' => 'Platform fee',

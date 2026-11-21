@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WardenKobo\Queries;
 
 use WardenKobo\Escrow\DeadlineRules;
+use WardenKobo\Escrow\DealWindows;
 use WardenKobo\Escrow\DealState;
 use WardenKobo\Escrow\PayoutPlanner;
 use WardenKobo\Escrow\PlainWords;
@@ -49,9 +50,12 @@ final class DealRules
         $lines[] = '## Deadlines';
         $lines[] = '';
         foreach (self::DEADLINE_WORDS as $kind => [$state, $words]) {
-            $lines[] = "- {$state->value}: ".DeadlineRules::hours($kind)." hours {$words}";
+            $b = DealWindows::bounds($kind);
+            $note = $b === null ? '(fixed)' : "(default; a deal may set {$b['min']} to {$b['max']} hours)";
+            $lines[] = "- {$state->value}: ".DeadlineRules::hours($kind)." hours {$words} {$note}";
         }
         $lines[] = '- disputed_pending_resolution: no deadline; a person decides';
+        $lines[] = 'Each deal carries its own approved windows.';
 
         $payload = Warden::previewPayload([
             'parties' => ['approver' => 'buyer', 'proposer' => 'seller', 'seller' => 'seller', 'carrier' => 'carrier'],

@@ -29,7 +29,7 @@ return [
     'title' => 'AI procurement for Nigerian farms, from feed mill to farm gate.',
     'lede' => 'Tell the :agent what your farm needs. It drafts the order, you approve it, and the mill is paid only after you count the bags at your gate.',
     'micro' => 'Sandbox: no real money moves · Prices from the :catalog',
-    'phone_alt' => 'The farmer\'s chat with the AI buying agent on a phone: the request, the agent\'s search of the catalog, its reply and the drafted order marked Draft only: not paid.',
+    'phone_alt' => 'The farmer\'s approval screen on a phone: the order card from the Sample Feed Mill Catalog, the total, the limit meter and Approve this exact order.',
 
     'promise' => [
         'title' => 'Cover from the depot to your farm gate',
@@ -37,42 +37,35 @@ return [
         'stops' => [
             ['role' => 'seller', 'where' => 'Depot', 'icon' => 'file-text', 'title' => 'Load the truck with the money already held', 'body' => 'The farmer has paid into the hold before the load leaves your depot.'],
             ['role' => 'carrier', 'where' => 'On the road', 'icon' => 'truck', 'title' => 'Paid for the trip, whatever the count', 'body' => 'Your fee is fixed in the order and paid whether the farmer keeps the load or sends it back.'],
-            ['role' => 'approver', 'where' => 'Farm gate', 'icon' => 'user', 'title' => 'Count every bag before the mill is paid', 'body' => 'Short or damaged? The reject code sends the load back and refunds the feed price, less the return trip.'],
+            ['role' => 'approver', 'where' => 'Farm gate', 'icon' => 'user', 'title' => 'Count every bag before the mill is paid', 'body' => 'Short or damaged? The reject code sends it back and refunds the feed price, less the return trip.'],
         ],
     ],
 
     'agent' => [
         'title' => 'An AI agent that can shop but cannot pay',
-        'lede' => 'The agent does the searching and the paperwork. Every step that moves money stays with you.',
+        'lede' => 'The agent searches and drafts. Every step that moves money stays with you.',
         'can_title' => 'The agent can',
         'can' => ['Search the :catalog', 'Compare mills on price and delivery', 'Draft, change or cancel an open order'],
         'cannot_title' => 'The agent cannot',
         'cannot' => ['Approve an order', 'Move or release money', 'See or enter a release or reject code', 'Change a payout account'],
-        'activity' => 'Every call shows in your AI activity feed. Ask it to add a payout account and the call is refused by name.',
+        'ai_title' => 'Connect your own AI',
+        'motto' => 'Your AI can draft. Only you can approve. Only Warden can pay.',
+        'ai_body' => 'Connect your own AI with a token shown once. Its tools only search, compare, draft and track; none can approve, pay or see a code.',
+        'activity' => 'Every call shows in your AI activity feed.',
         'alt' => 'The AI activity feed: a draft_order call with a payout_account field refused by name, then the same call without it, done.',
     ],
 
     'flow' => [
         'title' => 'How InputRun works',
-        'lede' => 'Four steps from your request to the farm gate. Every step has a deadline, and the order says what happens when one passes.',
+        'lede' => 'Every step has a deadline, and the order says what happens when one passes. InputRun takes no platform fee.',
         'steps' => [
-            ['title' => 'Ask the agent', 'body' => 'Say what you need and what you can spend. The agent compares mills in the :catalog and drafts one order.'],
+            ['title' => 'Ask the agent', 'body' => 'Say what you need and what you can spend. The agent drafts one order from the :catalog.'],
             ['title' => 'Approve the exact order', 'body' => 'You check the items, the price and the mill, then approve. Your money moves into a hold.'],
             ['title' => 'The mill sends the load', 'body' => 'The mill photographs the delivery ticket and hands the load to a :driver.'],
-            ['title' => 'Count the bags at your gate', 'body' => 'With the driver there, you count every bag and give one code: release to pay, reject to send it back.'],
-        ],
-    ],
-
-    'payout' => [
-        'title' => 'What you pay and who gets it',
-        'lede' => 'You pay the feed price plus the mill\'s delivery fee. InputRun takes no platform fee.',
-        'outcomes' => [
-            ['icon' => 'circle-check', 'title' => 'On release', 'body' => 'The mill gets the full feed price and the driver gets the delivery fee.'],
-            ['icon' => 'x', 'title' => 'On reject', 'body' => 'The driver is paid for the trip there and back, from the hold. You get the rest of the feed price back once the load is at the mill\'s depot.'],
-            ['icon' => 'clock', 'title' => 'On cancel', 'body' => 'Before the load leaves, you can cancel and get everything back.'],
+            ['title' => 'Count the bags at your gate', 'body' => 'Release pays the mill and the driver. Reject sends the load back: the driver is paid for the trip there and back and you get the rest.'],
         ],
         'details' => 'See the full numbers',
-        // The one worked example on the page: the sample order of config/escrow.php from the Sample Feed Mill Catalog.
+        // The one worked example on the page, the last step's picture: the sample order of config/escrow.php from the Sample Feed Mill Catalog.
         'example' => [
             'label' => 'Example · :catalog',
             'held_title' => 'Paid into the hold',
@@ -86,56 +79,35 @@ return [
     ],
 
     'screens' => [
-        'title' => 'InputRun from approval to payout',
+        'title' => 'What InputRun does on every order',
+        'see' => 'See the screen',
         'cards' => [
-            ['img' => 'screen-approve', 'phone' => true, 'title' => 'Locks the order before you pay', 'body' => 'You approve a fingerprint of the exact order. Change one bag or one naira and it no longer matches, so nothing is paid.', 'alt' => 'The approval screen on a phone: the order card from the Sample Feed Mill Catalog, the limit meter, the two steps at the farm gate, the deal fingerprint and Approve this exact order.'],
-            ['img' => 'screen-hold', 'phone' => true, 'title' => 'Holds the money where the mill cannot reach it', 'body' => 'Until the load leaves, you can cancel and get all of it back.', 'alt' => 'The farmer\'s tracking screen on a phone: the money is held, the time left for the mill to send the load, and the cancel button.'],
-            ['img' => 'screen-dispatch', 'phone' => true, 'title' => 'Records the dispatch', 'body' => 'The mill photographs the delivery ticket and enters the driver\'s phone number.', 'alt' => 'The mill\'s Hand it to the driver screen on a phone: the delivery-ticket photo chosen, the sealed box ticked, the driver\'s phone and Record dispatch.'],
-            ['img' => 'screen-gate', 'phone' => true, 'title' => 'Puts the count before the code', 'body' => 'You count against the order, then show one of two codes. Each pair is shown once and kept only in scrambled form.', 'alt' => 'The farm-gate screen on a phone: the bag counter matching the order, and the release and reject codes, both hidden.'],
+            ['img' => 'screen-approve', 'phone' => true, 'title' => 'Locks the order before you pay', 'body' => 'You approve a fingerprint of the exact order. Change one bag or one naira and nothing is paid.', 'alt' => 'The approval screen on a phone: the order card from the Sample Feed Mill Catalog, the limit meter and Approve this exact order.'],
+            ['img' => 'screen-gate', 'phone' => true, 'title' => 'Puts the count before the code', 'body' => 'You count against the order, then show one of two codes, shown once and stored scrambled.', 'alt' => 'The farm-gate screen on a phone: the bag counter matching the order, and the release and reject codes, both hidden.'],
             ['img' => 'screen-split', 'phone' => true, 'title' => 'Pays the mill and the driver at once', 'body' => 'Both are paid together: all of it goes through, or none of it does.', 'alt' => 'The tracking screen after release on a phone: Released, and where the money went.'],
         ],
     ],
 
-    'people' => [
-        'title' => 'Six roles on every order',
-        'lede' => 'Each person sees only the orders they are part of.',
-        'cards' => [
-            ['icon' => 'search', 'roles' => ['proposer'], 'body' => 'Searches, compares and drafts. It holds no money and has no approve button.'],
-            ['icon' => 'user', 'roles' => ['approver', 'destination'], 'body' => 'Signs up by phone, approves the exact order and gives one code at the gate.'],
-            ['icon' => 'file-text', 'roles' => ['seller'], 'body' => 'Set up by the platform for one mill in the catalog. Invites drivers and records each dispatch.'],
-            ['icon' => 'truck', 'roles' => ['carrier'], 'body' => 'Accepts the mill\'s invite in the inbox, takes the farmer\'s code and is paid for the trip either way.'],
-            ['icon' => 'lock', 'roles' => ['origin'], 'body' => 'Logs a rejected load back in before the farmer\'s refund.'],
-            ['icon' => 'shield-check', 'roles' => ['resolver'], 'body' => 'A person who reads a disputed order and splits the held money by hand, to the kobo.'],
-        ],
-        'payout' => 'Mills and drivers add a payout account first.',
-    ],
-
-    'local' => [
+    // A strip of three facts under the promise (owner, 21 Nov).
+    'strip' => [
         'title' => 'Fits how Nigerian farms buy feed',
-        'lede' => 'InputRun prices by the bag, adds the mill\'s delivery fee and holds the money while the truck is on the road.',
-        'rows' => [
-            ['title' => 'Three mills in the :catalog', 'body' => ':cities, with layer, broiler and fish feed and maize bran, each priced by the bag.'],
-            ['title' => 'A spending limit on every farm', 'body' => 'The agent cannot draft an order over your limit, and the limit is checked again before any payout.'],
-            ['title' => 'Sign up with your phone', 'body' => 'Sign up with your name, a phone number and a password. No email.'],
-            ['title' => 'Light or dark, on any phone', 'body' => 'Works in your phone\'s browser, down to the smallest screens, in light or dark, with nothing to install.'],
+        'facts' => [
+            ['title' => 'Three mills in the :catalog', 'body' => ':cities, priced by the bag.'],
+            ['title' => 'Sign up with your phone', 'body' => 'A name, a phone number and a password. No email.'],
+            ['title' => 'A limit on every farm', 'body' => 'The agent cannot draft an order over your limit.'],
         ],
-        'catalog_foot' => 'Each mill adds its own delivery fee to the order.',
     ],
 
     'checks' => [
         'title' => 'Five checks before the mill is paid',
-        'lede' => 'Before any money leaves the hold, InputRun checks the order again against what you approved.',
+        'lede' => 'Before money leaves the hold, the order is checked again against what you approved.',
         'rows' => [
-            ['icon' => 'shield-check', 'title' => 'Five checks at payout', 'body' => 'The order, the mill\'s account, your limit, the approved mills and the hold. If one fails, nothing is paid and a person decides.'],
-            ['icon' => 'lock', 'title' => 'A swapped payee pays nothing', 'body' => 'If the mill\'s payout account changes after you approve, the payout stops and a person sees both accounts side by side.'],
-            ['icon' => 'clock', 'title' => 'A clock on every step', 'body' => 'No dispatch in time: you get everything back. No code in time: the mill and the driver are paid. A load lost on the road goes to a person.'],
+            ['icon' => 'shield-check', 'title' => 'Five checks at payout', 'body' => 'The order, the mill\'s account, your limit, the approved mills and the hold. One fails: nothing is paid.'],
+            ['icon' => 'lock', 'title' => 'A swapped payee pays nothing', 'body' => 'If the mill\'s payout account changes after you approve, the payout stops and a person decides.'],
         ],
         'card_title' => 'Before every payout',
         'list' => ['The order is the one you approved', 'The mill\'s account is unchanged', 'The total is within your limit', 'The mill is still approved', 'The hold is still there'],
         'card_fail' => 'If one fails: nothing is paid, and a person decides.',
-        'ai_title' => 'Connect your own AI',
-        'motto' => 'Your AI can draft. Only you can approve. Only Warden can pay.',
-        'ai_body' => 'Connect your own AI assistant with a token that is shown once. It gets eight draft-only tools to search, compare, draft and track orders, and none of them can approve, pay or see a code.',
         'limits_title' => 'Limits of this sandbox',
         'limits' => [
             'Payments run on a deterministic sandbox processor: no live Paystack and no real money.',
@@ -166,18 +138,7 @@ return [
         'alt' => 'Break It after the account-swap attack: nothing stolen, the naive wallet paid the new account and Warden + Kobo paid nothing.',
     ],
 
-    'sandbox' => [
-        'title' => 'Your own sandbox, with a funded order',
-        'lede' => 'The access code in the testing instructions opens your own workspace with a funded order.',
-        'rows' => [
-            ['icon' => 'user', 'title' => 'Play all six roles', 'body' => 'Switch tabs between the :agent, :farmer, :mill, :driver, :origin and :resolver.'],
-            ['icon' => 'hourglass', 'title' => 'Move time with the Time Machine', 'body' => 'Jump 24, 48 or 72 hours to pass a deadline. Only your workspace\'s clock moves.'],
-            ['icon' => 'message-square', 'title' => 'Read the SMS inbox', 'body' => 'Every order message lands there; none is sent.'],
-            ['icon' => 'file-text', 'title' => 'Watch the checks and the ledger', 'body' => 'The Warden inspector shows each check at payout; the ledger tape shows each posting in kobo.'],
-        ],
-        'dollars' => 'Show dollars uses a fixed rate of ₦1,400 = $1.',
-        'alt' => 'The judge console after release: the role tabs, the deal state, the timeline, the Warden inspector and the ledger tape.',
-    ],
+    'judges_line' => 'Judges get a private sandbox: a funded order, all six roles, a Time Machine and the ledger.',
 
     'start' => [
         'title' => 'Your next feed order, bought safely',

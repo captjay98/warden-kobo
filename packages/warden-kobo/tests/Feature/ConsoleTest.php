@@ -176,3 +176,13 @@ it('opens on the configured default role once a deal exists, and on the first ta
     $w = wkConsoleWorld();
     expect(Livewire::actingAs($w['user'])->test(Console::class)->get('role'))->toBe('seller');
 });
+
+it('B3: the ledger tape stays open across re-renders until the user closes it', function () {
+    $w = wkConsoleWorld();
+    $c = Livewire::actingAs($w['user'])->test(Console::class);
+    $c->assertDontSeeHtml('<details class="wk-console__disclosure" open')->assertSeeHtml('x-on:toggle');
+
+    $c->set('tapeOpen', true)->assertSeeHtml('<details class="wk-console__disclosure" open');
+    $c->call('$refresh')->assertSeeHtml('<details class="wk-console__disclosure" open'); // the 2s poll is a re-render
+    $c->set('tapeOpen', false)->assertDontSeeHtml('<details class="wk-console__disclosure" open');
+});

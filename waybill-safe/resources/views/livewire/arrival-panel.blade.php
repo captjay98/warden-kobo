@@ -3,6 +3,18 @@
     $to = $parks[$draft->payload['locations']['destination']] ?? null;
 @endphp
 <div class="wb-split">
+@if (! $canAct)
+    <div class="wb-split__main">
+        <h1>{{ \App\Support\RoleLabel::for('destination') }}</h1>
+        <section class="wb-card" aria-live="polite">
+            <p class="wb-muted">Waybill <span class="wk-mono">WS-{{ $draft->ref }}</span></p>
+            <p>{{ $draft->payload['item']['description'] }}</p>
+            <p class="wb-ticket__route">{{ $from['short'] ?? '' }} <span aria-hidden="true">&rarr;</span><span class="sr-only">to</span> {{ $to['short'] ?? '' }}</p>
+            <p><x-wk::status-chip kind="waiting" :label="__('accounts.deals.state.'.($status['state'] ?? 'funded'))" /></p>
+            <p>{{ __('outcomes.viewer.nothing', ['driver' => \App\Support\RoleLabel::inSentence('carrier')]) }}</p>
+        </section>
+    </div>
+@else
     <div class="wb-split__main">
     @if ($logged)
         <p class="wb-card" aria-live="polite"><x-wk::status-chip kind="done" label="Arrival logged" /> The buyer has been sent a message.</p>
@@ -25,4 +37,5 @@
         </div>
     </section>
     </div>
+@endif
 </div>

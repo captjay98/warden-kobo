@@ -507,6 +507,12 @@
   .v3shot{position:relative;padding:var(--s5) var(--s6) var(--s8) 0} .v3tag{position:absolute;top:0;left:0;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted)}
   .v3browser{min-height:150px;border:1px solid var(--edge);border-top:18px solid var(--bezel);border-radius:var(--r);background:var(--bezel);color:var(--on-bar);font-size:var(--t-xs);padding:var(--s2)} .v3phone{position:absolute;right:0;bottom:0;width:96px;height:150px;border:5px solid var(--bezel);border-radius:18px;background:var(--paper);font-size:var(--t-xs);padding:var(--s1)}
   .v4phone{position:relative;padding-top:var(--s5);display:grid;justify-items:center} .v4phone .v3phone{position:static;width:160px;height:300px}
+  /* DW: deal-deadlines (V1, B1, B2, B3). Tokens only. */
+  .dw-details{border:1px solid var(--edge);background:var(--paper)}
+  .dw-sum{display:flex;align-items:center;min-height:44px;padding:0 var(--s3);font-weight:600;font-size:var(--t-sm)}
+  .dw-body{padding:var(--s3);display:grid;gap:var(--s2);border-top:1px solid var(--edge);font-size:var(--t-sm);color:var(--muted)}
+  .dw-body ul{margin:0;padding-left:var(--s4);display:grid;gap:var(--s2)}
+  .dw-btn{min-height:44px}
 </style>
 </head>
 <body>
@@ -580,8 +586,14 @@
               <div class="money total"><span>You receive</span><span class="num">₦147,750</span></div>
             </div>
           </div>
-          <p class="note">You get paid when the buyer gives the driver the release code, or 48 hours after the parcel arrives if they do nothing.</p>
-          <div style="margin-top:auto"><button class="btn primary">Create deal link</button></div>
+          <!-- DW:V1 -->
+          <p class="note">Hand it to a motor park driver within 1 day. It arrives within 4 days.</p>
+          <details class="dw-details"><summary class="dw-sum">Change the times</summary>
+            <div class="dw-body"><div class="field"><label>Hand it to a driver within</label><div class="in">1 day</div></div><div class="field"><label>It arrives within</label><div class="in">4 days</div></div></div>
+          </details>
+          <p class="note">You are paid when the buyer gives the release code, or 2 days after arrival if they do nothing.</p>
+          <!-- /DW:V1 -->
+          <div style="margin-top:auto"><button class="btn primary dw-btn">Create deal link</button></div>
         </div>
         <div class="footer">Sandbox: no real money moves.</div>
       </div>
@@ -611,16 +623,47 @@
               <div class="money total"><span>You pay</span><span class="num">₦155,000</span></div>
             </div>
           </div>
-          <div class="steps">
-            <div class="step"><i>1</i><span>Your money is <b>held</b>. The vendor can't touch it yet.</span></div>
-            <div class="step"><i>2</i><span>At Kawo Park, <b>open the carton</b> in front of the driver.</span></div>
-            <div class="step"><i>3</i><span>Right item? Give the driver the <b>release code</b>. Wrong or empty? Give the <b>reject code</b> and get ₦145,000 back.</span></div>
-          </div>
-          <p class="note">No driver handover within 24 hours? You get all ₦155,000 back.</p>
-          <div class="fp">Deal fingerprint 3f9a 71c0 … 0b2e c21e · you're agreeing to exactly these terms</div>
-          <div style="margin-top:auto"><button class="btn primary">Pay ₦155,000 into hold</button></div>
+          <!-- DW:B1 -->
+          <p class="note">At Kawo Park, open the carton with the driver watching. Right item: give the release code. Wrong or empty: give the reject code and get ₦145,000 back.</p>
+          <p class="note">You're agreeing to exactly these terms.</p>
+          <details class="dw-details"><summary class="dw-sum">Details</summary>
+            <div class="dw-body">
+              <ul>
+                <li>The vendor hands it to a motor park driver within 1 day, or you get all ₦155,000 back.</li>
+                <li>It reaches Kawo Park within 4 days of the handover.</li>
+                <li>After the arrival message you have 2 days to check it and give a code.</li>
+              </ul>
+              <p class="note">A rejected parcel costs a ₦5,000 return fee, taken from the hold.</p>
+              <div class="fp">Deal fingerprint 3f9a 71c0 … 0b2e c21e</div>
+            </div>
+          </details>
+          <!-- /DW:B1 -->
+          <div style="margin-top:auto"><button class="btn primary dw-btn">Pay ₦155,000 into hold</button></div>
         </div>
         <div class="footer">Sandbox: no real money moves. Disputes are decided by a person.</div>
+      </div>
+    </div>
+
+    <!-- B2 -->
+    <div id="B2">
+      <p class="label">B2 · Buyer tracks the deal</p>
+      <div class="phone">
+        <div class="status"><span>9:51</span><span><svg class="ic" style="width:16px;height:16px"><use href="#signal"/></svg>4G</span></div>
+        <div class="appbar"><div class="logo">W</div><b>Tracking</b><span class="no">WS-4821</span></div>
+        <div class="scroll">
+          <div class="clock"><span>Waiting for the vendor to hand it to a driver, by Fri 09:44</span></div>
+          <!-- DW:B2 -->
+          <div class="waybill"><div class="wb-head"><span>The times you agree to</span></div>
+            <div class="wb-body"><ul class="dw-body" style="border:0;padding:0;margin:0">
+              <li>The vendor hands it to a motor park driver within 1 day, or you get all ₦155,000 back.</li>
+              <li>It reaches Kawo Park within 4 days of the handover.</li>
+              <li>After the arrival message you have 2 days to check it and give a code.</li>
+            </ul></div>
+          </div>
+          <!-- /DW:B2 -->
+          <div style="margin-top:auto"><button class="btn ghost dw-btn">Cancel and get ₦155,000 back</button></div>
+        </div>
+        <div class="footer">Sandbox: no real money moves.</div>
       </div>
     </div>
 
@@ -647,6 +690,9 @@
             <p>The driver takes it back to Jibowu Park. You get ₦145,000 back when it arrives there.</p>
           </div>
           <div class="clock"><span>If you do nothing, the vendor is paid in</span><span class="num">47h 53m</span></div>
+          <!-- DW:B3 -->
+          <p class="note">Before the arrival message is delivered, this line reads: After the arrival message you have 2 days to check it and give a code.</p>
+          <!-- /DW:B3 -->
           <p class="note" style="font-size:var(--t-sm)">Give the driver one code before Thu 14:05.</p>
           <button class="btn ghost">Get new codes (the old ones stop working)</button>
           <div style="margin-top:auto"><button class="btn ghost">Something's wrong: open a dispute</button></div>

@@ -1,9 +1,23 @@
 @php
+    $open = $deal->state === \WardenKobo\Escrow\DealState::Arrived;
     $from = $parks[$draft->payload['locations']['origin']] ?? null;
     $naira = fn (int $kobo): string => \WardenKobo\Money\NairaFormatter::forRole($kobo);
 @endphp
 <div class="ir-page">
     <div class="ir-page__main ir-primary">
+    @if (! $open)
+    <h1>{{ __('outcomes.closed.title') }}</h1>
+    <p class="ir-card" aria-live="polite">
+        @if ($deal->state === \WardenKobo\Escrow\DealState::DisputedPendingResolution)
+            <x-wk::status-chip kind="waiting" label="Dispute open" /> {{ __('outcomes.closed.disputed', ['resolver' => \App\Support\RoleLabel::inSentence('resolver')]) }}
+        @else
+            {{ __('outcomes.closed.other') }}
+        @endif
+    </p>
+    @if ($disputed !== null)
+        <p class="ir-muted" role="status">{{ $disputed }}</p>
+    @endif
+    @else
     <h1>Your load is here</h1>
     <div class="ir-banner">
         <p><b>Count the bags first</b></p>
@@ -35,6 +49,8 @@
         </div>
     </div>
 
+    @endif
+    @if ($open)
     @if ($deal->deadlineAt !== null)
         <p class="ir-muted">If you do nothing, the feed mill is paid in <x-wk::countdown :until="$deal->deadlineAt" :now="$now" /></p>
     @endif
@@ -43,6 +59,7 @@
         <p class="ir-card" aria-live="polite"><x-wk::status-chip kind="waiting" label="Dispute open" /> {{ $disputed }}</p>
     @else
         <button type="button" class="ir-button ir-button--secondary" wire:click="dispute">Something's wrong: open a dispute</button>
+    @endif
     @endif
     </div>
     <div class="ir-page__side">
