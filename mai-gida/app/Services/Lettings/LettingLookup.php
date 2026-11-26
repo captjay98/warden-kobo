@@ -84,6 +84,17 @@ final class LettingLookup
         return $listing ?? throw (new ModelNotFoundException)->setModel(Listing::class, [$listingId]);
     }
 
+    /**
+     * A judge's sandbox: every listing in the judge's own workspace is theirs.
+     *
+     * @throws ModelNotFoundException
+     */
+    public function sandboxListing(int $workspaceId, int $listingId): Listing
+    {
+        return Listing::query()->where('id', $listingId)->where('workspace_id', $workspaceId)->first()
+            ?? throw (new ModelNotFoundException)->setModel(Listing::class, [$listingId]);
+    }
+
     /** The letting's escrow state word (`funded`, `arrived`, `completed_released`, …), null on a draft. */
     public function dealState(Letting $letting): ?string
     {

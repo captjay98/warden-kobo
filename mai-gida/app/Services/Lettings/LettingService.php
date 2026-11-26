@@ -103,7 +103,7 @@ final class LettingService
      *
      * @throws LettingRefusedException
      */
-    public function draftOpen(DraftGateway $gateway, DraftOrigin $origin, WkUser $actor, Listing $listing, int $rent, int $agency, int $legal): Draft
+    public function draftOpen(DraftGateway $gateway, DraftOrigin $origin, ?WkUser $actor, Listing $listing, int $rent, int $agency, int $legal, ?int $tenantId = null): Draft
     {
         if ($listing->owner_user_id === null) {
             throw new LettingRefusedException('listing_unowned');
@@ -116,11 +116,14 @@ final class LettingService
         $ref = sprintf('MG-%s-%s', strtoupper((string) $listing->state), strtoupper(bin2hex(random_bytes(3))));
         $agentId = $listing->agent_user_id !== null ? (int) $listing->agent_user_id : null;
 
-        $draft = $gateway->draft($this->payloadFor($listing, $rent, $agency, $legal, null, $agentId, $ref, 0), $origin, $ref);
+        $draft = $gateway->draft($this->payloadFor($listing, $rent, $agency, $legal, $tenantId, $agentId, $ref, 0), $origin, $ref);
 
         // The proposer and the landlord see the open deed (VisibleDeals reads party rows). No tenant, buyer or agent row yet.
-        $this->parties->add($draft, 'proposer', $actor);
-        $this->parties->add($draft, 'seller', WkUser::query()->findOrFail((int) $listing->owner_user_id));
+        // A judge's sandbox has no member actor: the judge holds every role there, so no party rows are written.
+        if ($actor !== null) {
+            $this->parties->add($draft, 'proposer', $actor);
+            $this->parties->add($draft, 'seller', WkUser::query()->findOrFail((int) $listing->owner_user_id));
+        }
 
         return $draft;
     }
@@ -133,7 +136,8 @@ final class LettingService
     public function approveDeed(WkUser $landlord, LettingModel $letting): void
     {
         $kyc = $this->lockedKyc($letting);
-        $this->assertPropertyProof($letting);
+        $proof = $this->assertPropertyProof($letting);
+        $this->linkProof($letting, $proof);
         $draft = $this->openDraft($letting);
 
         DB::table('landlord_approvals')->insert([
@@ -154,6 +158,11 @@ final class LettingService
     {
         return DB::transaction(function () use ($tenant, $letting): Deal {
             $this->assertLandlordLocked($letting);
+            // The flat must be free before the tenant's money is held, not only when it is paid out (MG-R5.2, MGP3).
+            app(PropertyDoubleLettingGuard::class)->assertAvailable(
+                (int) $letting->workspace_id, (string) $letting->property_fingerprint,
+                (string) $letting->tenancy_start_date, (string) $letting->tenancy_end_date, (int) $letting->id,
+            );
 
             $draft = $this->openDraft($letting);
             $deal = app(PartyGate::class)->approve($tenant, $draft, $draft->payloadHash);
@@ -223,18 +232,39 @@ final class LettingService
     }
 
     /** Any ONE of the three Property Proof paths, verified for the letting's landlord (MG-R4.2). */
-    private function assertPropertyProof(LettingModel $letting): void
+    private function assertPropertyProof(LettingModel $letting): PropertyVerification
     {
-        $onFile = $letting->property_verification_id !== null
-            || PropertyVerification::query()
+        $proof = $letting->property_verification_id !== null
+            ? PropertyVerification::query()->find((int) $letting->property_verification_id)
+            : PropertyVerification::query()
                 ->where('workspace_id', $letting->workspace_id)
                 ->where('user_id', $letting->landlord_user_id)
                 ->where('status', 'verified')
-                ->exists();
+                ->orderByDesc('id')
+                ->first();
 
-        if (! $onFile) {
+        if ($proof === null) {
             throw LettingRefusedException::propertyProofMissing();
         }
+
+        return $proof;
+    }
+
+    /**
+     * The proof the landlord signs on becomes the letting's own: its fingerprint is what `PropertyDoubleLettingCondition`
+     * reads at commit time (MG-R5.2). Without this a proof verified after the draft never reached the letting row and
+     * the double-letting guard saw an empty fingerprint.
+     */
+    private function linkProof(LettingModel $letting, PropertyVerification $proof): void
+    {
+        if ((string) $letting->property_fingerprint !== '' && $letting->property_verification_id !== null) {
+            return;
+        }
+
+        $letting->forceFill([
+            'property_verification_id' => (int) $proof->id,
+            'property_fingerprint' => (string) $proof->property_fingerprint,
+        ])->save();
     }
 
     /**

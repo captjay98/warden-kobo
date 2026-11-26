@@ -38,18 +38,22 @@ final class DraftLetting extends DraftTool
     protected function run(ToolContext $context, array $input): ToolResult
     {
         $member = $context->member();
-        if ($member === null) {
-            return ToolResult::error('Sign in as a member to draft a deed.');
+        // A judge's token has no member: the judge holds every role in their own sandbox and drafts for its own workspace.
+        if ($member === null && $context->userId === null) {
+            return ToolResult::error('Sign in to draft a deed.');
         }
 
         try {
-            $listing = app(LettingLookup::class)->draftableListing($member, (int) $input['listing_id']);
+            $listing = $member !== null
+                ? app(LettingLookup::class)->draftableListing($member, (int) $input['listing_id'])
+                : app(LettingLookup::class)->sandboxListing($context->workspaceId, (int) $input['listing_id']);
             if ((string) $listing->state !== (string) $input['jurisdiction']) {
                 return ToolResult::error('That listing is in a different state. Use its own state rule pack.');
             }
             $gateway = $context->gateway() ?? throw new \LogicException('draft tool without a gateway');
             $draft = app(LettingService::class)->draftOpen(
                 $gateway, $context->origin, $member, $listing, (int) $input['rent_naira'], (int) $input['agency_fee_naira'], (int) $input['legal_fee_naira'],
+                $member === null ? $context->userId : null,
             );
         } catch (ModelNotFoundException) {
             return ToolResult::error('Not found.');

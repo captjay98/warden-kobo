@@ -9,6 +9,8 @@ use App\Contracts\ListingFeedInterface;
 use App\Contracts\MeterVerifierInterface;
 use App\Contracts\QuoteParserInterface;
 use App\Contracts\VirtualAccountInterface;
+use App\Deals\BreakItDemo;
+use App\Deals\HostileDemo;
 use App\Mcp\MaiGidaServer;
 use App\Services\Ai\BillExtractorInterface;
 use App\Services\Ai\DeedExplainerInterface;
@@ -30,6 +32,8 @@ use App\Services\Verification\SandboxMeterVerifier;
 use App\Services\Verification\VtpassMeterVerifier;
 use Illuminate\Support\ServiceProvider;
 use WardenKobo\Accounts\MemberPayoutAccountResolver;
+use WardenKobo\Demo\BreakItAdapter;
+use WardenKobo\Demo\Hostile\HostileScript;
 use WardenKobo\Warden\PayoutAccountResolver;
 use WardenKobo\Warden\Warden;
 
@@ -91,6 +95,8 @@ class AppServiceProvider extends ServiceProvider
             ],
         ]);
         MaiGidaServer::registerAs('mai-gida', MaiGidaServer::REVIEWED_TOOLS);
+        $this->app->bind(BreakItAdapter::class, BreakItDemo::class);
+        $this->app->bind(HostileScript::class, HostileDemo::class);
 
         // Every Warden built in this app runs MaiGida's commit-time guards (R5.4).
         $this->app->singleton(PropertyDoubleLettingCondition::class);
