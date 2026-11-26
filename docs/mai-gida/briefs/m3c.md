@@ -16,3 +16,8 @@ Worktree `.worktrees/m3c`, branch `mg/m3c`. Work in `mai-gida/mobile/`.
 
 ## Verify before `complete`
 - `cd mai-gida/mobile && flutter analyze && flutter test` clean; web and debug APK builds succeed.
+
+## Shared files (lane m3b edits the same app)
+- Lane m3b writes screens 01-11 in parallel. Only touch the route entries for screens 12-23 in the GoRouter shell and keep every route change as small as possible; Kiro resolves the merge. Do not reformat or reorder the router, the theme or `ApiClient`.
+- M3.6 needs all 23 screens. Do not start M3.6 until its card is unblocked; Kiro merges `mg/m3b` into your lane first. Then build and commit `mai-gida/public/app/` only if `build` already tracks that directory (if not, report the build size and path and do not commit the output).
+- The API already exists on `build` (`mai-gida/tests/Feature/ApiV1ContractTest.php` shows real requests and responses). Do not invent endpoints; if one is missing, `block` the card. Note: only the carrier (agent) can enter a code; the tenant reads codes out. The agent keypad screen is the one that submits both the release and the reject code.

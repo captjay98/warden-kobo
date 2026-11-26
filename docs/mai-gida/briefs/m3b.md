@@ -15,3 +15,8 @@ Worktree `.worktrees/m3b`, branch `mg/m3b`. Work in `mai-gida/mobile/`.
 
 ## Verify before `complete`
 - `cd mai-gida/mobile && flutter analyze && flutter test` clean.
+
+## Shared files (lane m3c edits the same app)
+- Lane m3c writes screens 12-23 in parallel. Only touch the route entries for screens 01-11 in the GoRouter shell and keep every route change as small as possible; Kiro resolves the merge. Do not reformat or reorder the router, the theme or `ApiClient`.
+- Read `.kiro/specs/mai-gida/design.md` §8 for the API envelope. The API already exists on `build` (`mai-gida/tests/Feature/ApiV1ContractTest.php` shows real requests and responses). Do not invent endpoints; if one is missing, `block` the card.
+- Lessons in `_common.md` apply (no `now()`-style shortcuts; here: no literal colours, no direct HTTP in screens).
