@@ -62,3 +62,7 @@ review/
 /docs/ui/tour-*/index.html
 /docs/ui/landing-v*/*.mjs
 /docs/ui/landing-v*/serve.sh
+
+# design-review scratch inside the apps (taste skill)
+/input-run/.taste-skill/
+/waybill-safe/.taste-skill/

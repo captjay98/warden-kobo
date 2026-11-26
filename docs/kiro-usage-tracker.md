@@ -5,8 +5,8 @@ Evidence is a file you can open. "Seen live" means a real `kiro-cli` 3.3.0 sessi
 The full Kiro narrative is in `kiro-writeup.md`; the day-by-day story is in `devlog.md`.
 
 Generated evidence (written by hooks, not by hand):
-- `.kiro/hooks/logs/blocks.jsonl`: every write a guard hook refused.
-- `.kiro/hooks/logs/sessions.jsonl`: one line per finished agent turn, with tasks ticked and open and blocks so far.
+- `.kiro/hooks/logs/blocks.jsonl`: every write a guard hook refused (162 lines on 25 Nov 2026; the 21 Nov figure in the Devpost draft was 153, and the file keeps growing).
+- `.kiro/hooks/logs/sessions.jsonl`: one line per finished agent turn, with tasks ticked and open and blocks so far (482 lines on 25 Nov 2026).
 - `[auto]` entries in `docs/devlog.md`: commit subjects and tasks ticked, appended by a Stop hook.
 - `.kiro/hooks/logs/live-session-2026-11-15.txt`: the transcript of the first live block session.
 - `.kiro/hooks/logs/live-session-2026-11-17.txt`: the transcript of the live check of tick-gate, protect-kiro, guard-shell and build-state (scratch copy). Its six block rows are also in `blocks.jsonl`, labelled `"context":"deliberate live check"`.
@@ -50,7 +50,7 @@ Generated evidence (written by hooks, not by hand):
 - `protect-kiro` was registered with a defect (see the table row and `.kiro/README.md`). Neither the 17 Nov live session nor the tests used a chained interpreter command, so it was missed; it showed up as refusals of `python3` and `node` inline commands from another session in `blocks.jsonl`, and was then reproduced with `php artisan test && php .kiro/hooks/tests/run.php`.
 - The power (`powers/warden-kobo/`) is used and installed (see the Power row), but its `warden` MCP server is not verified live: it needs a Laravel project that uses the package, and the scratch directory had none. The 17 Nov A/B test (six runs) found zero violations in both conditions, so it does not show the power prevents them; it shows only a difference in how the package was used, found after the runs.
 
-- 19 Nov 2026 finish run: the delivery workflow (tasks A to J, `.agents/tasks/finish-2026-11-18/`) ran the hook suite, `ready.php` (PASS 214, FAIL 0, MANUAL 1) and the three suites on a private database. Several steps saw red runs that came from other kiro-cli sessions sharing the `wk_*_test` databases, not from code; each went green on its own `DB_DATABASE`. There is no `docs/kiro-usage-log.md`; this tracker is the usage log.
+- 19 Nov 2026 finish run: the delivery workflow (tasks A to J) ran the hook suite, `ready.php` (PASS 214, FAIL 0, MANUAL 1) and the three suites on a private database. Several steps saw red runs that came from other kiro-cli sessions sharing the `wk_*_test` databases, not from code; each went green on its own `DB_DATABASE`. There is no `docs/kiro-usage-log.md`; this tracker is the usage log.
 
 ## How to check it yourself
 
