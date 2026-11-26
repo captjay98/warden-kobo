@@ -19,6 +19,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Invisible AI drivers (MG-R9.3)
+    |--------------------------------------------------------------------------
+    |
+    | The deterministic RegexQuoteParser is the default everywhere (local, CI, sandbox).
+    | Setting MAIGIDA_QUOTE_AI_ENDPOINT opts a live deployment into the optional LLM quote
+    | parser; its output is allowlist-validated and any failure falls back to the regex.
+    |
+    */
+    'ai' => [
+        'quote_endpoint' => env('MAIGIDA_QUOTE_AI_ENDPOINT'),
+        'quote_api_key' => env('MAIGIDA_QUOTE_AI_KEY'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | NIP checkout drivers (dedicated virtual accounts)
     |--------------------------------------------------------------------------
     |

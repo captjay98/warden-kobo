@@ -10,6 +10,7 @@ use App\Contracts\MeterVerifierInterface;
 use App\Contracts\QuoteParserInterface;
 use App\Contracts\VirtualAccountInterface;
 use App\Services\Ai\BillExtractorInterface;
+use App\Services\Ai\LlmQuoteParser;
 use App\Services\Ai\MetadataBillExtractor;
 use App\Services\Lettings\LandlordApprovalCondition;
 use App\Services\Lettings\PropertyDoubleLettingCondition;
@@ -37,7 +38,12 @@ class AppServiceProvider extends ServiceProvider
 
         // Sandbox drivers are the defaults (MG-R9.3, design §5); the live HTTP adapters bind later lanes.
         $this->app->bind(ListingFeedInterface::class, SeededExternalFeedAdapter::class);
-        $this->app->bind(QuoteParserInterface::class, RegexQuoteParser::class);
+
+        // Quote parsing: the deterministic RegexQuoteParser is the default; the optional LLM
+        // driver only binds when a deployment configures an endpoint (MG-R9.3a).
+        $this->app->bind(QuoteParserInterface::class, fn ($app) => ((string) config('mai-gida.ai.quote_endpoint')) !== ''
+            ? $app->make(LlmQuoteParser::class)
+            : $app->make(RegexQuoteParser::class));
 
         // Verification drivers: deterministic Sandbox by default; Live HTTP only when a deployment opts in.
         $this->app->bind(MeterVerifierInterface::class, fn ($app) => config('mai-gida.verification.live')
