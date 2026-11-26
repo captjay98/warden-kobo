@@ -6,6 +6,7 @@ namespace App\Services\Quotes;
 
 use App\Models\StateRulePack;
 use Illuminate\Support\Facades\DB;
+use WardenKobo\Clock\Clocks;
 use WardenKobo\Money\Money;
 
 /**
@@ -82,7 +83,7 @@ final class QuoteCheckService
             'verdict' => $verdict,
             'blocked_fees_minor' => $blocked->minor(),
             'violations_json' => json_encode($violations, JSON_THROW_ON_ERROR),
-            'created_at' => now(),
+            'created_at' => ($workspaceId === null ? Clocks::base() : Clocks::forWorkspace($workspaceId))->now(),
         ]);
 
         return [

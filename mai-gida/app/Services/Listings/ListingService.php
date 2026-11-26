@@ -124,7 +124,7 @@ final class ListingService
 
                 Listing::query()->create([
                     'workspace_id' => $this->liveWorkspaceId(),
-                    'owner_user_id' => $this->systemBridgeOwnerId(),
+                    'owner_user_id' => null,
                     'source' => ListingSource::ExternalFeed,
                     'verification_status' => ListingVerificationStatus::ExternalUnverified,
                     'state' => $dto->state,
@@ -158,26 +158,5 @@ final class ListingService
         }
 
         return (int) $id;
-    }
-
-    /** External feed rows have no in-app owner yet; the listing sits unowned until an agent claims it. */
-    private function systemBridgeOwnerId(): int
-    {
-        $phone = '+2348000000000';
-        $existing = DB::table('users')->where('phone', $phone)->value('id');
-        if ($existing !== null) {
-            return (int) $existing;
-        }
-
-        return (int) DB::table('users')->insertGetId([
-            'name' => 'External Listing Bridge',
-            'password' => 'x',
-            'kind' => 'member',
-            'phone' => $phone,
-            'phone_verified_at' => now(),
-            'workspace_id' => $this->liveWorkspaceId(),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
     }
 }

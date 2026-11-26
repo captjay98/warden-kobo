@@ -3,20 +3,14 @@
 Board: `hermes kanban --board mai-gida list`. Profile `farmhand`; model per card (DeepSeek-V4.1-Flash or FW-GLM-5.3-Flash on `custom:azure-foundry`).
 
 ## Done on `build`
-- M0.1 to M0.5 ticked. Row 18 package commit `8562a88`, briefs commit `b5c051c`. Package suite 1,048 green.
+- M0.1 to M0.5 and M1.1 to M1.4 ticked and merged (`mg/m1a` and `mg/m1b`).
+- Batch 1 run times: M1.1 797s and M1.2 590s (DeepSeek), M1.3 788s and M1.4 965s (GLM). All four exit 0, one run each.
+- Review fixes by Kiro on `build`: unowned external listings (no fake user, `owner_user_id` nullable, letting refuses `listing_unowned`), `QuoteCheckService` uses `Clocks`. `mai-gida` suite 30 green.
+- Defect tally for model choice: DeepSeek 0 rule violations (renamed columns, documented, and a broken `DatabaseSeeder`); GLM 2 on M1.3 (users insert, `now()`), 0 found on M1.4.
 
-## Batch 1 (lanes created, cards dispatched 26 Nov)
-| card | task | lane | model | parents |
-|---|---|---|---|---|
-| t_f59a4bbf | M1.1 | m1a | DeepSeek | none (running) |
-| t_4dad3f18 | M1.2 | m1a | DeepSeek | M1.1 |
-| t_401497de | M1.3 | m1b | GLM | M1.1 |
-| t_565f78ea | M1.4 | m1b | GLM | M1.3, M1.2 |
+## Batch 2 (next): lanes m2a (M1.5, DeepSeek) and m2b (M2.1 then M2.3, GLM). See the board for card ids.
 
-Batch 1 is mostly serial at the start because M1.3 needs the M1.1 migrations; m1a and m1b overlap after M1.1.
-
-## Next
-1. Review checkpoint when M1.4 completes: diff `mg/m1a` and `mg/m1b` against `_common.md`, run the arch test, Pest, `post-task-verify.php`, merge both into `build`, tick M1.1 to M1.4.
-2. Batch 2: `_lane-setup.sh m2a`, `_lane-setup.sh m2b` (off the merged `build`), create cards, review, merge, tick M1.5, M2.1, M2.3.
-3. Kiro direct: M2.2 and M2.4.
-4. Batch 3 (m3a, m3b, m3c), Batch 4 (m4). Stop after M4.2. No M4.3 deploy and no push without owner go-ahead.
+## After Batch 2
+1. Review, merge, tick M1.5, M2.1, M2.3.
+2. Kiro direct: M2.2 (MCP) and M2.4 (BreakItDemo, MGP1 to MGP10).
+3. Batch 3 (m3a GLM, m3b and m3c DeepSeek), Batch 4 (m4 GLM). Stop after M4.2. No M4.3 deploy and no push without owner go-ahead.

@@ -89,7 +89,7 @@ return new class extends Migration
         Schema::create('listings', function (Blueprint $table) {
             $table->id();
             $table->foreignId('workspace_id')->constrained('workspaces');
-            $table->foreignId('owner_user_id')->constrained('users');
+            $table->foreignId('owner_user_id')->nullable()->constrained('users'); // null: an external feed row nobody has claimed
             $table->foreignId('agent_user_id')->nullable()->constrained('users');
             $table->string('source', 32);              // direct | external_feed | imported
             $table->string('verification_status', 32); // pending_verification | verified | external_unverified

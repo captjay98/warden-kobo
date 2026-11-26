@@ -45,3 +45,10 @@ Read `.kiro/specs/mai-gida/{requirements.md,design.md,tasks.md}` before writing 
 - Red first: put the failing test output in a card comment, then implement. One commit per task (`MaiGida M1.1: ...`) on `mg/<lane>`. Never push. Never edit `packages/warden-kobo/`; if you need a package change, `block` the card and say what and why.
 - Do not tick the spec task list, and do not touch `.kiro/`, `docs/devlog.md` or hooks.
 - Finish with `hermes kanban complete`. The summary lists: commit SHA(s), the exact test commands you ran and their pass counts, the `SkeletonBoundaryArchTest` result, and anything you did not do. If a spec section is ambiguous, `block` with the question; do not guess on money, party or MCP rules.
+
+## Lessons from the Batch 1 review (checked mechanically by Kiro; do not repeat)
+
+- Never call `now()` or `Carbon::now()` in `app/`. Use `Clocks::forWorkspace($workspaceId)->now()` (or `Clocks::base()` with no workspace).
+- Never insert into `users`, or any package table, from the app. Accounts come from the package `Accounts`. An external or unclaimed listing has a null owner; do not invent a placeholder user.
+- Renamed design columns in migrations (`state` for `state_code`, `disco` for `disco_code`, `bank` for `bank_code`, and so on) are fixed. Use the migration's names, never the design's, and never rename a column without a card comment first.
+- Final greps that must return nothing for your diff: `now()`, `Carbon::now`, `DB::table('users')`, `Escrow::apply`, `Warden::approve`, `WaybillSafe`, `InputRun`.

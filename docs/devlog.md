@@ -377,6 +377,10 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - MaiGida M0: Package Row 18 (reject_no_return), 23-screen blueprint, mai-gida Laravel + Flutter shells, briefs
 - MaiGida: lane briefs and lane setup script
 
+**[auto] 26 Nov 20:30 UTC.** 2 commits, tasks ticked 179 of 181.
+- MaiGida: untrack compiled views, commit build state
+- mai-gida: ignore compiled views
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:
@@ -470,3 +474,5 @@ Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10
 [live] 26 Nov. Hostile agent figure confirmed on the live site. Ran Break It, then Hostile agent, on live InputRun with the fixed "Live checks" judge: the naive side shows the attacker's wallet at ₦374,000 (37,400,000 kobo), Warden + Kobo ₦0 paid to the attacker. The blog post and demo script now state it and the "confirm at rehearsal" notes are gone; the demo-script shot times still add up to 178 s. What surprised me: no test had ever asserted ₦374,000 (the test only checks more than ₦187,000), so the figure rested on arithmetic until this run; WaybillSafe's equivalent is ₦310,000, so the two apps must not share a number. Failure: the live judge cap of 200 could not be observed (no page exposes it and the AWS read was refused), so it stays "set in the deploy config, not re-confirmed today".
 
 [live] 26 Nov. MaiGida M0.2 and M0.3: package Row 18 (`reject_no_return`, arrived to `completed_rejected_refunded`, refundAll) is in; the table has 18 rows and the package suite is 1,048 green (1,044 + 4). Red first on MGP1 (undefined enum case, 17 rows), then the existing tests that pin the row, state and event counts failed on purpose (24 legal pairs, 20 events, 16 states) and were changed in the same commit. Surprise: the refund lands on the charge's payer reference, not the party ref `buyer`, so my first MGP1 assertion "no credit outside buyer" failed until it used `Warden::payerReference`. The heist-edge-and-planned-shapes skill now says Row 18 is BUILT; state rule packs stay PLANNED. The hook blocked a `sed` tick of tasks.md as designed, so the ticks went in after post-task-verify was green.
+
+[live] 26 Nov. MaiGida Batch 1 (M1.1 to M1.4) reviewed and merged. Hermes ran four cards on Azure in about 35 minutes of wall time, one run each, no retries; `mai-gida` is 30 Pest tests green. Review caught two things the worker tests did not: the external listing bridge inserted a fake user with password `x` straight into `users`, and two services used `now()` instead of `Clocks`. Fixed by making the owner of an external listing null and refusing a letting on an unowned listing. Surprise: one worker renamed design columns (`state_code` to `state`, `disco_code` to `disco`, `bank_code` to `bank`) because a package hook denies those words; it documented the change, and the briefs now say so.

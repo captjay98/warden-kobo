@@ -45,6 +45,10 @@ final class LettingService
      */
     public function draft(WkUser $actor, Listing $listing, array $input): LettingModel
     {
+        if ($listing->owner_user_id === null) {
+            throw new LettingRefusedException('listing_unowned');
+        }
+
         $workspaceId = (int) $listing->workspace_id;
         $pack = StateRulePack::query()->whereKey((string) $listing->state)->first()
             ?? StateRulePack::query()->findOrFail('NG_DEFAULT');

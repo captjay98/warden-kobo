@@ -227,3 +227,17 @@ test('funded hold flips listing status to held', function (): void {
     );
     expect($titles)->toContain('2-bed flat, Barnawa GRA');
 });
+
+test('external listings are unowned: no bridge user is created and no letting can be drafted on them', function (): void {
+    app(ListingService::class)->syncExternalFeed(app(ListingFeedInterface::class)->fetch());
+
+    $external = Listing::query()->where('source', 'external_feed')->get();
+    expect($external->count())->toBeGreaterThan(0);
+    foreach ($external as $listing) {
+        expect($listing->owner_user_id)->toBeNull();
+    }
+    expect(DB::table('users')->where('name', 'External Listing Bridge')->exists())->toBeFalse();
+
+    expect(fn () => app(\App\Services\Lettings\LettingService::class)->draft($this->landlord, $external->first(), ['tenant_id' => $this->landlord->id]))
+        ->toThrow(\App\Services\Lettings\LettingRefusedException::class, 'listing_unowned');
+});
