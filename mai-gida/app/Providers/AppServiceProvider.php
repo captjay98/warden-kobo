@@ -10,7 +10,11 @@ use App\Contracts\MeterVerifierInterface;
 use App\Contracts\QuoteParserInterface;
 use App\Contracts\VirtualAccountInterface;
 use App\Services\Ai\BillExtractorInterface;
+use App\Services\Ai\DeedExplainerInterface;
+use App\Services\Ai\DisputeSummarizerInterface;
 use App\Services\Ai\MetadataBillExtractor;
+use App\Services\Ai\TemplateDeedExplainer;
+use App\Services\Ai\TimelineDisputeSummarizer;
 use App\Services\Lettings\LandlordApprovalCondition;
 use App\Services\Lettings\PropertyDoubleLettingCondition;
 use App\Services\Lettings\StateRulePackCondition;
@@ -49,6 +53,11 @@ class AppServiceProvider extends ServiceProvider
             : $app->make(SandboxBankIdentity::class));
 
         $this->app->bind(BillExtractorInterface::class, MetadataBillExtractor::class);
+
+        // Invisible AI helpers (MG-R9.3c/d, design §9): the deterministic template drivers are the
+        // default everywhere, so a deed explanation and a resolver summary never need a model call.
+        $this->app->bind(DeedExplainerInterface::class, TemplateDeedExplainer::class);
+        $this->app->bind(DisputeSummarizerInterface::class, TimelineDisputeSummarizer::class);
 
         // NIP checkout: the deterministic Sandbox DVA driver by default; the live Paystack
         // adapter only when a deployment opts in (MG-R6.1).
