@@ -23,7 +23,8 @@
                 @error('carrier_phone') <p class="wb-error" role="alert">{{ $message }}</p> @enderror
             </div>
             @if ($error !== null) <p class="wb-error" role="alert">{{ $error }}</p> @endif
-            <button type="submit" class="wb-button">Record dispatch</button>
+            <button type="submit" class="wb-button" wire:loading.attr="disabled" wire:target="photo">Record dispatch</button>
+            <p class="wb-muted" role="status" aria-live="polite"><span wire:loading wire:target="photo">Uploading the photo. Record dispatch unlocks when it is done.</span></p>
             <x-wk::waking-up target="submit" class="wb-muted" />
         </form>
     @endif

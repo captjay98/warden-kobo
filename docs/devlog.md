@@ -355,6 +355,11 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 21 Nov 20:39 UTC.** 1 commit, tasks ticked 179 of 181.
 - Live checks reuse fixed members; staff phones from env in e2e/live; Devpost draft and testing doc updated to today's verified facts
 
+**[auto] 21 Nov 21:01 UTC.** 1 commit, tasks ticked 179 of 181.
+- Untrack review screenshots and capture scripts (about 70 MB); ignore workflow output
+
+**[live] 25 Nov. Final polish pass.** Checked that the Lambdas (last modified 21 Nov 14:28/14:30 UTC) match a39e482's app code: the later commits touched only e2e, docs and screenshots. Live probes showed the waking note and the 401 on a bad MCP token on both apps. Fixed two of the three rehearsal defects: InputRun /chat row gap (red at 1440/1024) and the WaybillSafe dispatch button, which stayed enabled during the photo upload. The Deal state clipping was already fixed. Docs were synced (220 ticks, cap 200, Hostile agent clip in the script, still 178 s). Surprises: my first Deal-state tests failed on my own event count, not on the product. The Hostile "Naive ₦374,000" figure is not asserted anywhere in the repo, so it stays "confirm at rehearsal". The waking text says "up to 20 seconds" because the measured cold start is 17-19 s. Review fixes (25 Nov): demo-script word counts recounted (3 were wrong, total 409), W3 made consistent, kiro-writeup now lists all 17 hooks, 7 agents and the real skill counts (4 project, 5 in the power), and the package's stale judge-cap default 40 became 200 (red first; the deployed cap was already 200 from serverless.yml).
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:

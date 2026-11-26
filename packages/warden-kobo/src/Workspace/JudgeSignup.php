@@ -54,7 +54,7 @@ final class JudgeSignup
 
         try {
             return DB::transaction(function () use ($name, $password): JudgeAccount {
-                if (DB::table('users')->where('kind', 'judge')->count() >= (int) config('warden-kobo.judge.max_accounts', 40)) {
+                if (DB::table('users')->where('kind', 'judge')->count() >= (int) config('warden-kobo.judge.max_accounts', 200)) {
                     throw new AccountCapReachedException();
                 }
                 if (DB::table('users')->where('kind', 'judge')->whereRaw('lower(name) = ?', [mb_strtolower($name)])->exists()) {

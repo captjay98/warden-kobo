@@ -35,7 +35,7 @@ return [
         'access_code' => (string) env('JUDGE_ACCESS_CODE', ''),
         // Real clock, never the Time Machine. Not earlier than the end of the Kiroween judging period (R16.10).
         'access_until' => (string) env('JUDGE_ACCESS_UNTIL', '2027-01-30T00:00:00Z'),
-        'max_accounts' => (int) env('JUDGE_MAX_ACCOUNTS', 40),
+        'max_accounts' => (int) env('JUDGE_MAX_ACCOUNTS', 200),
         'max_live_deals' => (int) env('JUDGE_MAX_LIVE_DEALS', 3),
         'max_console_actions_per_day' => (int) env('JUDGE_MAX_CONSOLE_ACTIONS', 300),
         'home' => '/console',

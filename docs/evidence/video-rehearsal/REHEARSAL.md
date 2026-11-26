@@ -34,3 +34,11 @@ Visible issues for the builder (not blockers for the script):
 4. I4.png showed a throwaway token and was deleted; W5.png showed codes and was deleted too. The other PNGs are git-ignored.
 
 Not run: the real-model reply speed for I1, the two-day stopwatch rehearsal, and the live signed-in path (needs the access code).
+
+## Defect status (25 Nov 2026)
+
+| # | Defect | Status | Evidence |
+|---|---|---|---|
+| 1 | Console Deal state card clips the last transition | Already fixed, no code change. A full release flow (create, fund, dispatch, arrive, release) shows all 3 transitions whole, with no scroll inside the list, at 1440, 1024, 390 and 360 px. Guard test added. | `e2e/specs/rehearsal-waybill-safe.spec.ts` |
+| 2 | InputRun `/chat` user bubble touches the line above | Fixed: `.ir-chat-cols` had no row gap from 768 px up; added `row-gap: var(--ir-s5)` in `input-run/resources/css/app.css` (built CSS regenerated). Red at 1440 and 1024 (gap 0), green at all four widths. | `e2e/specs/rehearsal-input-run.spec.ts` |
+| 3 | WaybillSafe Record dispatch submits before the photo upload ends | Fixed: the button is disabled while the `photo` upload runs, with a status line (`dispatch-proof.blade.php`). Red first: button enabled during a held 2.5 s upload. | `e2e/specs/rehearsal-waybill-safe.spec.ts` |

@@ -70,10 +70,10 @@ it('closes at the configured instant on the real clock, not the Time Machine', f
     expect(fn () => wkSignup()->signUp('kiroween-sample-code', 'Bo', 'password-one', '10.0.0.1'))->toThrow(AccessClosedException::class);
 });
 
-it('defaults to closing on 30 Jan 2027 00:00 UTC and to 40 accounts', function () {
+it('defaults to closing on 30 Jan 2027 00:00 UTC and to 200 accounts', function () {
     $defaults = require dirname(__DIR__, 2).'/config/warden-kobo.php';
 
-    expect($defaults['judge']['access_until'])->toBe('2027-01-30T00:00:00Z')->and($defaults['judge']['max_accounts'])->toBe(40);
+    expect($defaults['judge']['access_until'])->toBe('2027-01-30T00:00:00Z')->and($defaults['judge']['max_accounts'])->toBe(200);
 });
 
 it('refuses the account over the cap', function () {

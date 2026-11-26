@@ -471,7 +471,7 @@ a { color: var(--wk-brand); }
   .ir-drivers .wk-deal-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) auto auto; align-items: center; gap: var(--ir-s4); }
 
   /* The chat: a wide conversation, the drafted order card beside it. */
-  .ir-chat-cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: var(--ir-s8); align-items: start; }
+  .ir-chat-cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: var(--ir-s8); row-gap: var(--ir-s5); align-items: start; }
   .ir-chat-cols > .ir-chat-head { grid-column: 1 / -1; }
   .ir-chat-cols > .ir-chat-side { position: sticky; top: var(--ir-s4); }
   .ir-bubble { max-width: 70%; }

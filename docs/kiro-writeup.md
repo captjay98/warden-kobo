@@ -1,7 +1,7 @@
 # How Warden + Kobo was built with Kiro
 
 Skeleton Crew entry, Kiroween 2026. Every claim below points at a file, a log line, a commit or a command you can run.
-Numbers were read on 16 Nov 2026. The per-feature table is `docs/kiro-usage-tracker.md`; the day-by-day record, failures included, is `docs/devlog.md`.
+Numbers were synced on 25 Nov 2026 to the verified 21 Nov figures in `docs/devpost-draft.md` (task ticks re-counted from the four spec task files; test and Playwright figures are the 21 Nov runs on private databases). The per-feature table is `docs/kiro-usage-tracker.md`; the day-by-day record, failures included, is `docs/devlog.md`.
 
 ## The skeleton and its two apps
 
@@ -9,7 +9,7 @@ One package (`packages/warden-kobo/`: Kobo ledger, Warden approval gate, Escrow 
 
 ## Spec
 
-- `.kiro/specs/warden-kobo/` holds `requirements.md` (R1 to R29), `design.md` and `tasks.md`. On 18 Nov 2026 `tasks.md` has 181 task lines (counted with `grep -cE '^\s*- \[[x ]\]'`): 173 ticked and 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). R29 (members connect their own AI, draft-only) was re-included in the first release on 17 Nov and is built (19.1 and 19.2 ticked). Every open task needs the owner, a host or AWS credentials: the screenshot gates, the hand-run walkthrough, the final redeploy, the production-config check (not done: no AWS login in the last session), the public push and the video.
+- Four specs under `.kiro/specs/`: `warden-kobo` (`requirements.md` R1 to R29, `design.md`, `tasks.md`), `heist`, `edge-landing` and `deal-deadlines`. **220 task lines are ticked**: main 179, heist 16 of 16, edge landing 11 of 11, deal deadlines 14 of 14 (counted with `grep -cE '^\s*- \[x\]'` on each `tasks.md`). Still open in the main spec: 15.4 (make the repository public) and 15.5 (record the demo video); both need the owner. R29 (members connect their own AI, draft-only) is built.
 - A task is ticked only after its tests are green. Commit subjects carry the check that was run, for example `feat(demo): hostile-agent scenario engine ... Ran: package pest 595 passed, waybill-safe pest 132, input-run pest 128, playwright 21 passed`.
 - Errors found while building were logged as spec issues (`git show 86c69fb:docs/spec-issues.md`), for example a Pest 4.7.8 and PHPUnit pin conflict and an `.env.testing` file the root `.gitignore` would have hidden. Where tests and spec disagreed, the devlog records that we followed the tests.
 
@@ -27,12 +27,15 @@ The tracker records the fileMatch and auto behaviour as seen in a live `kiro-cli
 
 ## Hooks
 
-Thirteen hook definitions in `.kiro/hooks/*.json`, scripts in `.kiro/hooks/scripts/`, and a test runner (`php .kiro/hooks/tests/run.php` prints "All hook checks passed."; `php .kiro/hooks/tests/ready.php` ends `PASS 152 FAIL 0 MANUAL 1`).
+Seventeen hook definitions in `.kiro/hooks/*.json`, scripts in `.kiro/hooks/scripts/`, and a test runner (`php .kiro/hooks/tests/run.php` prints "All hook checks passed."; the hook suite was green on the 21 Nov tree).
 
-Guards (PreToolUse, fail closed): `no-float-money`, `skeleton-boundary`, `migration-check`, `mcp-draft-only`, `package-vocabulary`.
-Lifecycle: `stop-gate`, `session-log`, `devlog-auto` (Stop), `session-rules` (SessionStart), `red-first-reminder` (PostFileCreate), `pint-on-save` (PostFileSave), `pre-task-reminder` and `post-task-verify` (task boundaries).
+All 17, by the `trigger` field of each definition:
+- PreToolUse guards, fail closed (8): `no-float-money`, `skeleton-boundary`, `migration-check`, `mcp-draft-only`, `package-vocabulary`, `protect-kiro` (agents cannot edit hooks, their scripts or tests, `.kiroignore`, or a spec's `tasks.md` through the shell), `guard-shell` (force pushes, pushes to main, `--no-verify`, `reset --hard`, `rm -rf`, SQL DROP/TRUNCATE, destructive AWS commands) and `tick-gate` (a task is ticked only when the tests were green on this exact tree).
+- Stop (3): `stop-gate`, `session-log`, `devlog-auto`.
+- SessionStart (2): `session-rules`, `build-state`.
+- File and task events (4): `red-first-reminder` (PostFileCreate), `pint-on-save` (PostFileSave), `pre-task-reminder` (PreTaskExec) and `post-task-verify` (PostTaskExec).
 
-Real blocks are in `.kiro/hooks/logs/blocks.jsonl`: 22 lines, 16 of them from `mcp-draft-only`, 2 from `migration-check`, 2 from `skeleton-boundary`, 1 from `no-float-money`, 1 from `package-vocabulary`. Two examples, verbatim:
+Refused writes are in `.kiro/hooks/logs/blocks.jsonl`: **153** on 21 Nov (`protect-kiro` 94, `guard-shell` 31, `mcp-draft-only` 16, `skeleton-boundary` 5, `migration-check` 2, `no-float-money` 2, `package-vocabulary` 2, `tick-gate` 1). Six are deliberate checks of the hooks themselves, and most `protect-kiro` blocks are the guard working, not 94 coding mistakes. The log grows as hooks fire (it was longer on 25 Nov), so recount before quoting. Two examples, verbatim:
 
 ```
 {"hook":"mcp-draft-only","rule":"R20.4","file":"waybill-safe/app/Mcp/Tools/ApproveOrderTool.php:5","message":"MCP code must not reference Warden, Escrow, Kobo, CodeIssuer, CodeEntry or Workspace::advance. Use DraftGateway."}
@@ -43,8 +46,9 @@ The second one is a block I hit while writing InputRun's `compare_offers` tool; 
 
 ## Agents and skills
 
-- Agents (`.kiro/agents/`): `builder` (red first, read/write/shell/spec and the workspace MCP servers), `reviewer` (read and shell only), `auditor` (read and shell only; checks ticks and claims against test runs). The tracker records that the builder wrote a file and the reviewer refused the same write.
-- Skills (`.kiro/skills/`): `warden-mcp-tool` (add an MCP tool without breaking draft-only), `kiro-writeup` (this document is built from its source list), `submission-checklist`.
+- Agents (`.kiro/agents/`, seven): `builder` (red first, read/write/shell/spec and the workspace MCP servers), `reviewer` (read and shell only), `auditor` (read and shell only; checks ticks and claims against test runs), `security-auditor`, `ui-qa`, `deployer` and `spec-keeper`. The tracker records that the builder wrote a file and the reviewer refused the same write.
+- Project skills (`.kiro/skills/`, four): `warden-mcp-tool` (add an MCP tool without breaking draft-only), `kiro-writeup` (this document is built from its source list), `submission-checklist`, `browser-qa-matrix` (the browser UI gate).
+- The power (`powers/warden-kobo/skills/`) ships five more, for a developer's own project: `build-an-app-on-warden-kobo`, `money-rules`, `warden-mcp-tool`, `deploy-to-aws`, `heist-edge-and-planned-shapes`.
 
 ## MCP, two ways
 
@@ -62,14 +66,14 @@ The hostile agent (`packages/warden-kobo/src/Demo/Hostile/`) is the demonstratio
 
 ## Property tests
 
-`giorgiosironi/eris` 1.3.0 under Pest 4.7.8, with `tests/Support/Gen.php` for seeded generators; the seed is printed on failure and set with `WK_SEED`. The files are `EscrowPropertiesTest.php`, `LedgerPropertiesTest.php` and `WardenTamperPropertyTest.php`; they cover P1 (ledger and escrow invariants after random sequences, with clock advances), P2 (idempotency: the same key N times writes once), P4 (the resolver's allocation must sum to the remaining hold) and P9 (a changed payee is refused). On 16 Nov 2026 the whole package suite ran with `WK_SEED` set to 1, 424242 and 1999999999: 595 passed and 1 todo each time (7,725, 7,654 and 7,901 assertions).
+`giorgiosironi/eris` 1.3.0 under Pest 4.7.8, with `tests/Support/Gen.php` for seeded generators; the seed is printed on failure and set with `WK_SEED`. The files are `EscrowPropertiesTest.php`, `LedgerPropertiesTest.php` and `WardenTamperPropertyTest.php`; they cover P1 (ledger and escrow invariants after random sequences, with clock advances), P2 (idempotency: the same key N times writes once), P4 (the resolver's allocation must sum to the remaining hold) and P9 (a changed payee is refused). On 16 Nov 2026 the then-595-test package suite ran with `WK_SEED` set to 1, 424242 and 1999999999 and passed each time. On 21 Nov, on private databases, the suites read: package **1,042** passed, WaybillSafe **363** passed (1 skipped), InputRun **381** passed (1 skipped), hook suite green; local Playwright **114 of 114** passed in one full run. Live checks on the deployed apps: WaybillSafe 12 passed, InputRun 11 passed, 0 failed (the skipped ones belong to the other app or are opt-in).
 
 ## What was not done in Kiro, and what did not work
 
 - Writes through the shell skip every PreToolUse hook. The Pest arch tests are the second gate. Several early files were written through the shell for that reason (noted in the build's usage log, `git show 86c69fb:docs/kiro-usage-log.md`).
 - `pre-task-reminder` and `post-task-verify` were not seen firing under headless `/spec run`; the agent ran the tasks inline. The Stop and SessionStart hooks carry the same checks (tracker, "Hooks: PreTaskExec, PostTaskExec").
 - The SessionStart hook output in this session reported `Module not found ".agents/scripts/kiro-hook-adapter.mjs"`: a hook adapter path from a different tool configuration. It did not affect the work.
-- The power (`powers/warden-kobo/`) was installed and activated live from its local path, and its three skills were listed; its `warden` MCP server showed no tools in the scratch directory (no Laravel project there), so that part is not verified live (`docs/kiro-usage-tracker.md`, "Power").
-- Both apps are deployed (16 Nov) and the live MCP and order checks were recorded under task 11.7 (`git show 86c69fb:docs/spec-issues.md`). Still open: the public push (15.4) and the demo video (15.5).
-- Power A/B (17 Nov, six runs): both conditions scored zero on every pre-set rule and all six runs' tests passed, so the test does not show that the power prevents the violations the hooks look for. What differed was how the package was used (the runs without the power hand-built Warden/Escrow/Kobo); that was found after the runs and is a lead, not a pre-registered result.
+- The power (`powers/warden-kobo/`) was installed and activated live from its local path, and its skills were listed (the tracker records three in that session; the directory now holds five, named above, and the five were not re-listed live); its `warden` MCP server showed no tools in the scratch directory (no Laravel project there), so that part is not verified live (`docs/kiro-usage-tracker.md`, "Power").
+- Both apps are deployed and the live MCP and order checks were recorded under task 11.7 (`git show 86c69fb:docs/spec-issues.md`); the 21 Nov live checks are in the test line above. Still open: the public push (15.4) and the demo video (15.5).
+- Power A/B, twice. Test 1 (17 Nov, 3 runs each): zero on every rule in both conditions, so no prevention shown; that all 3 runs without the power hand-built Warden, Escrow and Kobo was a lead found after the runs. Test 2 (pre-registered before run 1, 5 runs each, yearly rent through an agent): hand-built `new Warden/Escrow(...)` in **4 of 5** runs without the power and **0 of 5** with it, one-sided Fisher **p = 0.024**. Self-approval hit 3 runs without the power and none with it, but all three hits matched a helper that reloads a saved draft (0 real cases); the other two counters were 0 vs 0. Five per condition is small, four counters were tested with no correction, and it was one prompt.
 - The workflow `deploy-and-verify` completed its first headless run on 17 Nov; its auditor's open point on 11.7 was resolved (a live order is recorded; the Bedrock-denied path is pinned by a test, not re-run live).
