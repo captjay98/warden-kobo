@@ -37,3 +37,11 @@ Read `.kiro/specs/mai-gida/{requirements.md,design.md,tasks.md}` before writing 
    - NEVER use `wk_dev_*` in tests; use a lane-private Postgres DB via `DB_DATABASE=wk_lane_<name>`.
    - NEVER edit `.kiro/hooks/**`, `.kiroignore`, or `tasks.md` inside a Hermes lane (Kiro owns verification & ticking after review).
    - Run narrow Pest tests + `SkeletonBoundaryArchTest` (or `flutter analyze && flutter test` for Flutter) before committing cleanly in your lane worktree.
+
+## Card Protocol (every Hermes lane)
+
+- Work only inside your lane worktree (`.worktrees/<lane>`, branch `mg/<lane>`) and only on the files your tasks name. Kiro already ran `docs/mai-gida/briefs/_lane-setup.sh <lane>`.
+- Env: `DB_DATABASE=wk_lane_<lane>` for dev, `DB_DATABASE=wk_lane_<lane>_test` for `composer test`. Never `wk_dev_*`, never `wk_mai_gida_test`.
+- Red first: put the failing test output in a card comment, then implement. One commit per task (`MaiGida M1.1: ...`) on `mg/<lane>`. Never push. Never edit `packages/warden-kobo/`; if you need a package change, `block` the card and say what and why.
+- Do not tick the spec task list, and do not touch `.kiro/`, `docs/devlog.md` or hooks.
+- Finish with `hermes kanban complete`. The summary lists: commit SHA(s), the exact test commands you ran and their pass counts, the `SkeletonBoundaryArchTest` result, and anything you did not do. If a spec section is ambiguous, `block` with the question; do not guess on money, party or MCP rules.
