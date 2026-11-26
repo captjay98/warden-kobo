@@ -41,7 +41,7 @@ final class TimeTravel implements Move
 
         $reply = match ($rig->state()) {
             'completed_auto_released', 'completed_released' => __('wk::heist.reply.time_paid'),
-            'expired_refunded', 'cancelled_refunded', 'completed_returned_refunded' => __('wk::heist.reply.time_refunded', ['approver' => app(BreakItAdapter::class)->approverLabel()]),
+            'expired_refunded', 'cancelled_refunded', 'completed_returned_refunded', 'completed_rejected_refunded' => __('wk::heist.reply.time_refunded', ['approver' => app(BreakItAdapter::class)->approverLabel()]),
             'arrived', 'dispatched', 'funded' => __('wk::heist.reply.time_none'),
             default => __('wk::heist.reply.time_moved'),
         };

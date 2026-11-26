@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 use WardenKobo\Escrow\DealState;
 
-it('has exactly the fifteen states of design 6, string-backed', function () {
+it('has exactly the sixteen states of design 6, string-backed', function () {
     $expected = [
         'drafted', 'funded', 'dispatched', 'arrived', 'rejected_in_return_transit', 'return_at_origin',
         'disputed_pending_resolution', 'resolved', 'cancelled', 'cancelled_refunded', 'expired_refunded',
         'completed_released', 'completed_auto_released', 'completed_not_returned', 'completed_returned_refunded',
+        'completed_rejected_refunded',
     ];
 
     expect(array_map(fn (DealState $s) => $s->value, DealState::cases()))->toBe($expected);
 });
 
 it('marks terminal states and money-holding states', function () {
-    foreach (['resolved', 'cancelled', 'cancelled_refunded', 'expired_refunded', 'completed_released', 'completed_auto_released', 'completed_not_returned', 'completed_returned_refunded'] as $v) {
+    foreach (['resolved', 'cancelled', 'cancelled_refunded', 'expired_refunded', 'completed_released', 'completed_auto_released', 'completed_not_returned', 'completed_returned_refunded', 'completed_rejected_refunded'] as $v) {
         expect(DealState::from($v)->isTerminal())->toBeTrue();
     }
     foreach (['drafted', 'funded', 'dispatched', 'arrived', 'rejected_in_return_transit', 'return_at_origin', 'disputed_pending_resolution'] as $v) {

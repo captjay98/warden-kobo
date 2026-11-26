@@ -137,6 +137,7 @@ Stack: current stable Laravel, PHP and Livewire (versions pinned at scaffold tim
 | return_at_origin | seller contests within 48h | disputed_pending_resolution |
 | disputed_pending_resolution (all clocks stop) | resolver allocates | resolved |
 | funded, dispatched, arrived, rejected_in_return_transit or return_at_origin | a payout is blocked by `WardenTamperException` | disputed_pending_resolution |
+| arrived | buyer or carrier applies `reject_no_return` (**[AMENDED 26 Nov 2026, MaiGida MG-R1, Row 18]**: no return leg; 100% of the hold refunded to the buyer, nothing to carrier, seller or platform) | completed_rejected_refunded |
 
 6.2 `sms_delivered_at` SHALL be an event timestamp recorded when the simulated SMS is delivered, not a state.
 6.3 Payouts per transition, using waybill-safe amounts (hold 155,000 = item 150,000 + carrier fee 5,000):

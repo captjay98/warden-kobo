@@ -22,13 +22,14 @@ enum DealState: string
     case CompletedAutoReleased = 'completed_auto_released';
     case CompletedNotReturned = 'completed_not_returned';
     case CompletedReturnedRefunded = 'completed_returned_refunded';
+    case CompletedRejectedRefunded = 'completed_rejected_refunded';
 
     public function isTerminal(): bool
     {
         return match ($this) {
             self::Resolved, self::Cancelled, self::CancelledRefunded, self::ExpiredRefunded,
             self::CompletedReleased, self::CompletedAutoReleased, self::CompletedNotReturned,
-            self::CompletedReturnedRefunded => true,
+            self::CompletedReturnedRefunded, self::CompletedRejectedRefunded => true,
             default => false,
         };
     }

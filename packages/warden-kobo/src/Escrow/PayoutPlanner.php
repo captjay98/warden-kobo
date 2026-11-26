@@ -21,7 +21,8 @@ final class PayoutPlanner
             [DealState::Arrived, 'release'],
             [DealState::Arrived, 'pickup_expired'] => self::payAll($in),
             [DealState::Funded, 'cancel'],
-            [DealState::Funded, 'dispatch_expired'] => self::refundAll($in),
+            [DealState::Funded, 'dispatch_expired'],
+            [DealState::Arrived, 'reject_no_return'] => self::refundAll($in),
             [DealState::Arrived, 'reject_parcel'],
             [DealState::Arrived, 'dispute'] => self::carrierThenFreezeItem($in),
             [DealState::Dispatched, 'transit_expired'],
@@ -59,6 +60,7 @@ final class PayoutPlanner
         return match ($outcome) {
             'release' => self::plan(DealState::Arrived, 'release', new PlanInput($payload, $total)),
             'cancel' => self::plan(DealState::Funded, 'cancel', new PlanInput($payload, $total)),
+            'reject_no_return' => self::plan(DealState::Arrived, 'reject_no_return', new PlanInput($payload, $total)),
             'reject_returned' => self::rejectThen($payload, $total, $item, 'seller_confirm', DealState::ReturnAtOrigin),
             'reject_not_returned', 'not_returned' => self::rejectThen($payload, $total, $item, 'return_expired', DealState::RejectedInReturnTransit),
             default => throw new PayoutPlanException("Unknown outcome '{$outcome}'."),

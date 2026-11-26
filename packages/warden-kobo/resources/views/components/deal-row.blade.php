@@ -4,7 +4,7 @@
         $row->kind === 'invite' => 'waiting',
         $row->state === 'disputed_pending_resolution' => 'blocked',
         in_array($row->state, ['completed_released', 'completed_auto_released'], true) => 'release',
-        in_array($row->state, ['rejected_in_return_transit', 'return_at_origin', 'completed_returned_refunded', 'completed_not_returned'], true) => 'reject',
+        in_array($row->state, ['rejected_in_return_transit', 'return_at_origin', 'completed_returned_refunded', 'completed_rejected_refunded', 'completed_not_returned'], true) => 'reject',
         in_array($row->state, ['resolved', 'cancelled', 'cancelled_refunded', 'expired_refunded'], true) => 'done',
         $row->state === 'funded' => 'paid',
         default => 'waiting',

@@ -31,6 +31,7 @@ $root = dirname(__DIR__);
 $apps = [
     'waybill-safe' => ['commands' => ['migrate --force', 'warden:live', 'warden:staff']],
     'input-run' => ['commands' => ['migrate --force', 'warden:live', 'inputrun:live', 'warden:staff']],
+    'mai-gida' => ['commands' => ['migrate --force', 'warden:live', 'warden:staff']],
 ];
 
 $o = getopt('', ['app:', 'stage:', 'with:', 'region:', 'profile:', 'db-host:', 'budgets:', 'render', 'secrets-only', 'skip-assets', 'skip-migrate', 'help']);
@@ -49,7 +50,7 @@ USAGE
 $selected = ! isset($o['app']) ? [] : ($o['app'] === 'all' ? array_keys($apps) : [(string) $o['app']]);
 foreach ($selected as $a) {
     if (! isset($apps[$a])) {
-        fail("Unknown app '{$a}'. Use waybill-safe, input-run or all.");
+        fail("Unknown app '{$a}'. Use waybill-safe, input-run, mai-gida or all.");
     }
 }
 $stage = (string) ($o['stage'] ?? 'prod');

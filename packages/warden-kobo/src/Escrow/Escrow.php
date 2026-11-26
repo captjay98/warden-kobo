@@ -28,6 +28,7 @@ final class Escrow
     private const PLANNED = [
         'release', 'pickup_expired', 'cancel', 'dispatch_expired', 'reject_parcel', 'dispute', 'transit_expired',
         'return_expired', 'seller_confirm', 'collection_expired', 'seller_contest', 'payment_blocked',
+        'reject_no_return',
     ];
 
     public const ARRIVAL_SMS = 'Your parcel arrived. Open your link to see your release and reject codes.';

@@ -19,7 +19,8 @@ $paths = hook_paths($input); // never empty: blocks when no path is found
 $rel = hook_rel_path($paths[0]);
 $inWaybill = str_starts_with($rel, 'waybill-safe/');
 $inInputRun = str_starts_with($rel, 'input-run/');
-if (hook_exempt($rel) || (!$inWaybill && !$inInputRun) || !str_ends_with($rel, '.php') || str_contains($rel, '/tests/')) {
+$inMaiGida = str_starts_with($rel, 'mai-gida/');
+if (hook_exempt($rel) || (!$inWaybill && !$inInputRun && !$inMaiGida) || !str_ends_with($rel, '.php') || str_contains($rel, '/tests/')) {
     exit(0);
 }
 $text = hook_added_text($input);

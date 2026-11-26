@@ -165,3 +165,13 @@ it('refuses a (state, event) pair that has no 6.3 row', function (DealState $sta
     [DealState::Arrived, 'cancel'],
     [DealState::Dispatched, 'dispatch'],
 ]);
+
+it('row 18 reject_no_return refunds item plus carrier fee and pays no leg', function () {
+    $plan = PayoutPlanner::plan(DealState::Arrived, 'reject_no_return', wkWs());
+
+    expect($plan->refundMinor)->toBe(15_500_000)
+        ->and($plan->refundRef)->toBe('buyer:1')
+        ->and($plan->captures)->toBe([])
+        ->and($plan->freezeMinor)->toBe(0);
+    expect(PayoutPlanner::projectDraft(wkPlanPayload(15_000_000, 500_000, 225_000), 'reject_no_return')->refundMinor)->toBe(15_500_000);
+});

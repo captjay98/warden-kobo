@@ -1,6 +1,6 @@
 ---
 name: "heist-edge-and-planned-shapes"
-description: "Use the package's heist (fee at the door), the MCP 401 for an unknown token, and the edge-landing pattern; and know which MaiGida shapes (reject with no carrier leg, state rule packs) are PLANNED and not yet in the package. Use when adding a heist to an app, a static landing, or when designing a rent or agent-paid flow."
+description: "Use the package's heist (fee at the door), the MCP 401 for an unknown token, and the edge-landing pattern; and know the MaiGida shapes: reject with no carrier leg (BUILT, Row 18), landlord and double-letting conditions (app patterns), state rule packs (PLANNED). Use when adding a heist to an app, a static landing, or when designing a rent or agent-paid flow."
 license: "MIT"
 metadata:
   author: "Jamal Ibrahim Umar"
@@ -9,7 +9,7 @@ metadata:
 
 # Heist, MCP 401, edge landing, and planned shapes
 
-Sections 1 to 3 are built in the package. Section 4 is PLANNED: do not call or invent any API for it.
+Sections 1 to 3 are built in the package. Section 4: Row 18 is built; condition patterns live in the app; state rule packs are still planned, so do not invent a package API for them.
 
 ## 1. Heist (built): `WardenKobo\Heist`
 
@@ -35,10 +35,10 @@ A cold start must not block the first page.
 - Serverless config sessions: `SESSION_DRIVER=cookie`, `SESSION_ENCRYPT=true`. Keep the cookie under 4 KB (store ids only).
 - CloudFront: two extra cache behaviours (`/` and `/health/warm`, GET and HEAD) using the managed `CachingOptimized` policy. Every other path stays `CachingDisabled`.
 
-## 4. PLANNED, not in the package yet (MaiGida, yearly rent through an agent)
+## 4. BUILT for MaiGida (Row 18) and app-level condition patterns
 
-Source: `docs/next-apps-plan.md` section 2. Roles: tenant = buyer, landlord = seller, agent = carrier. These are plans. Check the package source before relying on any of them. If one is needed, amend the spec first (R6.1, `docs/spec-issues.md`), then write the tests, then the code.
-
-- **PLANNED: reject with no carrier leg.** Planned: on a reject at key handover the tenant gets everything back and the agent gets nothing. The carrier leg is paid on release only (landlord and agent in one capture). Reason: the agent may be the one who misdescribed the house, so paying on a reject would reward fake listings. It needs a check that the payout plan allows a carrier leg on release only, possibly new `TransitionTable` rows, and a property test that a rejected letting never pays the agent. Until it is built, do not assume it.
-- **PLANNED: state rule packs as live conditions.** A pack (Kaduna, FCT Abuja, a Lagos reference, any other state) would be a `LiveCondition` (section 5 of `build-an-app-on-warden-kobo`) that re-reads the agency fee and refused fee lines at the moment of payment. Each rule carries a source and a status shown on screen: `law`, `proposed` or `platform rule`. Copy must match the status: "over the 10% rule for Kaduna (platform rule)", never "illegal" unless the pack says law. The packs and their sources are not verified yet.
-- Also planned for MaiGida: one active letting per property per period (a live condition), and rent paid only to the landlord's own confirmed payout account.
+- **BUILT: reject with no carrier leg (`reject_no_return`).** `EscrowEvent::RejectNoReturn` takes a deal from `arrived` to `DealState::CompletedRejectedRefunded` (terminal; actors `carrier` and `buyer`). `PayoutPlanner` maps it to `refundAll`: 100% of item + carrier fee back to the buyer, nothing to carrier, seller or platform. The table now has 18 rows (R6.1 amended, `docs/notes/spec-issues.md`); property test MGP1 proves it. Package vocabulary stays neutral. Use `reject_parcel` when a return leg is wanted.
+- **Pattern: `LandlordApprovalCondition` and `PropertyDoubleLettingCondition` (app-level, MaiGida).** Both are `LiveCondition`s (section 5 of `build-an-app-on-warden-kobo`) that live in the app, never the package, and are re-read at commit time through `Warden::execute()`:
+  - `LandlordApprovalCondition`: the seller-role party has approved this exact letting (set through `PartyGate`) and the rent is paid only to that party's confirmed payout account. A missing approval or an unconfirmed account blocks payment.
+  - `PropertyDoubleLettingCondition`: one active letting per property per period; a second funded letting for the same property and period is refused. Cancel or `reject_no_return` frees the property again.
+- **PLANNED: state rule packs.** `StateRulePackCondition` (agency fee and refused fee lines per state, each rule with a source and a status `law`, `proposed` or `platform rule`) lives in the app (MaiGida M1.1/M1.4) and is not in the package. Copy must match the status; never say "illegal" unless the pack says law.

@@ -370,6 +370,9 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 26 Nov 14:59 UTC.** 1 commit, tasks ticked 179 of 181.
 - chore(final): fresh green runs, live re-probe, Hostile-agent figure confirmed
 
+**[auto] 26 Nov 15:06 UTC.** 1 commit, tasks ticked 179 of 181.
+- Devpost draft: 25 Nov counts (1,044 + 381 + 363 = 1,788 Pest, 123 Playwright, hooks green), live heist and Hostile-agent figures; devlog and hook logs
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:
@@ -461,3 +464,5 @@ Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10
 [live] 21 Nov. Repo cleanup before publishing: review screenshots and capture scripts untracked (the 21 Nov surface tour, landing v3 and v4 shots and scripts; about 70 MB) and ignored with `.kiro/workflow-output/`; the copy docs and the tour README stay. The files remain on disk and in git history (squash when the repo goes public). Sample staff phone numbers stay in both apps' `config/warden-kobo.php` as seed data; their passwords live only in SSM.
 
 [live] 26 Nov. Hostile agent figure confirmed on the live site. Ran Break It, then Hostile agent, on live InputRun with the fixed "Live checks" judge: the naive side shows the attacker's wallet at ₦374,000 (37,400,000 kobo), Warden + Kobo ₦0 paid to the attacker. The blog post and demo script now state it and the "confirm at rehearsal" notes are gone; the demo-script shot times still add up to 178 s. What surprised me: no test had ever asserted ₦374,000 (the test only checks more than ₦187,000), so the figure rested on arithmetic until this run; WaybillSafe's equivalent is ₦310,000, so the two apps must not share a number. Failure: the live judge cap of 200 could not be observed (no page exposes it and the AWS read was refused), so it stays "set in the deploy config, not re-confirmed today".
+
+[live] 26 Nov. MaiGida M0.2 and M0.3: package Row 18 (`reject_no_return`, arrived to `completed_rejected_refunded`, refundAll) is in; the table has 18 rows and the package suite is 1,048 green (1,044 + 4). Red first on MGP1 (undefined enum case, 17 rows), then the existing tests that pin the row, state and event counts failed on purpose (24 legal pairs, 20 events, 16 states) and were changed in the same commit. Surprise: the refund lands on the charge's payer reference, not the party ref `buyer`, so my first MGP1 assertion "no credit outside buyer" failed until it used `Warden::payerReference`. The heist-edge-and-planned-shapes skill now says Row 18 is BUILT; state rule packs stay PLANNED. The hook blocked a `sed` tick of tasks.md as designed, so the ticks went in after post-task-verify was green.

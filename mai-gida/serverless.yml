@@ -1,0 +1,342 @@
+# MaiGida on AWS serverless (MG-R12, R28). Single CloudFront origin serving Laravel Lambda + S3 Flutter Web (/app/*).
+#
+# Deploys with open-source Serverless CLI:
+#   bin/deploy --app mai-gida --with osls --db-host <aurora-endpoint> [--stage prod]
+#   bin/deploy --app mai-gida --render   (local CloudFormation render & lint; zero AWS calls)
+#
+# Cost & connection rules: no VPC, no NAT, no RDS Proxy, no provisioned concurrency; reserved concurrency caps
+# web 20, worker 2, console 2 (3 apps x 24 = 72 max connections against Aurora's 411).
+
+service: warden-kobo-mai-gida
+
+provider:
+    name: aws
+    region: us-east-1
+    stage: ${opt:stage, 'prod'}
+    logRetentionInDays: 14
+    environment:
+        APP_NAME: MaiGida
+        APP_ENV: production
+        APP_DEBUG: 'false'
+        APP_KEY: bref-ssm:/warden-kobo/mai-gida/${sls:stage}/APP_KEY
+        JUDGE_ACCESS_CODE: bref-ssm:/warden-kobo/mai-gida/${sls:stage}/JUDGE_ACCESS_CODE
+        DB_PASSWORD: bref-ssm:/warden-kobo/mai-gida/${sls:stage}/DB_PASSWORD
+        APP_URL: ${param:appUrl}
+        MCP_SELF_URL: ${param:appUrl}
+        JUDGE_ACCESS_UNTIL: ${param:judgeUntil}
+        JUDGE_MAX_ACCOUNTS: '200'
+        LOG_CHANNEL: stderr
+        LOG_LEVEL: info
+        LOG_STDERR_FORMATTER: Bref\Monolog\CloudWatchFormatter
+        DB_CONNECTION: pgsql
+        DB_HOST: ${param:dbHost}
+        DB_PORT: '5432'
+        DB_DATABASE: mai_gida
+        DB_USERNAME: mai_gida
+        DB_SSLMODE: require
+        DB_CONNECT_TIMEOUT: '30'
+        DB_RESUME_RETRY_TIMEOUT: '20'
+        SESSION_DRIVER: cookie
+        SESSION_ENCRYPT: 'true'
+        SESSION_SECURE_COOKIE: 'true'
+        CACHE_STORE: database
+        QUEUE_CONNECTION: sqs
+        SQS_QUEUE: ${construct:jobs.queueUrl}
+        PROOFS_DISK: s3
+        LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK: s3
+        AWS_BUCKET: ${construct:storage.bucketName}
+        VIEW_COMPILED_PATH: /tmp/storage/framework/views
+        VIEW_WARM_FROM: /var/task/bootstrap/cache/views
+        VIEW_RELATIVE_HASH: 'true'
+        VIEW_CHECK_TIMESTAMPS: 'false'
+        MAIGIDA_METER_DRIVER: sandbox
+        MAIGIDA_BANK_DRIVER: sandbox
+        MAIGIDA_VA_DRIVER: sandbox
+        MAIGIDA_AI_DRIVER: deterministic
+    iam:
+        role:
+            statements:
+                -   Effect: Allow
+                    Action: ssm:GetParameters
+                    Resource:
+                        Fn::Join:
+                            - ''
+                            - - 'arn:aws:ssm:'
+                              - Ref: AWS::Region
+                              - ':'
+                              - Ref: AWS::AccountId
+                              - ':parameter/warden-kobo/mai-gida/${sls:stage}/*'
+
+functions:
+    web:
+        handler: public/index.php
+        runtime: php-84-fpm
+        timeout: 60
+        memorySize: 1769
+        reservedConcurrency: 20
+        url: true
+
+    artisan:
+        handler: artisan
+        runtime: php-84-console
+        timeout: 300
+        memorySize: 1024
+        reservedConcurrency: 2
+        environment:
+            STAFF_PASSWORD_ORIGIN: bref-ssm:/warden-kobo/mai-gida/${sls:stage}/STAFF_PASSWORD_ORIGIN
+            STAFF_PASSWORD_DESTINATION: bref-ssm:/warden-kobo/mai-gida/${sls:stage}/STAFF_PASSWORD_DESTINATION
+            STAFF_PASSWORD_RESOLVER: bref-ssm:/warden-kobo/mai-gida/${sls:stage}/STAFF_PASSWORD_RESOLVER
+        events:
+            -   schedule:
+                    rate: cron(0 * * * ? *)
+                    input: '"warden:sweep"'
+
+constructs:
+    jobs:
+        type: queue
+        worker:
+            handler: Bref\LaravelBridge\Queue\QueueHandler
+            runtime: php-84
+            timeout: 60
+            memorySize: 512
+            reservedConcurrency: 2
+
+    storage:
+        type: storage
+        allowAcl: true
+        lifecycleRules:
+            -   prefix: livewire-tmp/
+                expirationInDays: 1
+        cors:
+            -   allowedOrigins:
+                    - ${param:appUrl}
+                allowedMethods:
+                    - GET
+                    - HEAD
+                    - PUT
+                    - POST
+                allowedHeaders:
+                    - '*'
+                exposedHeaders:
+                    - ETag
+                maxAge: 3000
+
+params:
+    default:
+        appUrl: https://pending.invalid
+        judgeUntil: '2027-01-30T00:00:00Z'
+        dbHost: ''
+
+package:
+    patterns:
+        - '!.env'
+        - '!.env.*'
+        - '!mobile/**'
+        - '!node_modules/**'
+        - '!package.json'
+        - '!package-lock.json'
+        - '!tests/**'
+        - '!storage/**'
+        - '!public/storage'
+        - '!resources/css/**'
+        - '!resources/assets/**'
+        - '!public/app/**'
+        - '!public/css/**'
+        - '!public/fonts/**'
+        - '!public/js/**'
+        - '!public/images/**'
+        - '!public/favicon.ico'
+        - '!public/robots.txt'
+        - '!database/*.sqlite'
+        - '!.build/**'
+        - '!.serverless/**'
+
+plugins:
+    - ./vendor/bref/bref
+    - serverless-lift
+
+resources:
+    Description: MaiGida, annual Nigerian rent escrow on Warden + Kobo (sandbox, fake data)
+    Resources:
+        AssetsBucket:
+            Type: AWS::S3::Bucket
+            Properties:
+                PublicAccessBlockConfiguration:
+                    BlockPublicAcls: true
+                    BlockPublicPolicy: true
+                    IgnorePublicAcls: true
+                    RestrictPublicBuckets: true
+                BucketEncryption:
+                    ServerSideEncryptionConfiguration:
+                        -   ServerSideEncryptionByDefault:
+                                SSEAlgorithm: AES256
+        AssetsBucketPolicy:
+            Type: AWS::S3::BucketPolicy
+            Properties:
+                Bucket:
+                    Ref: AssetsBucket
+                PolicyDocument:
+                    Statement:
+                        -   Effect: Allow
+                            Principal:
+                                Service: cloudfront.amazonaws.com
+                            Action: s3:GetObject
+                            Resource:
+                                Fn::Join: ['', [{'Fn::GetAtt': [AssetsBucket, Arn]}, '/*']]
+                            Condition:
+                                StringEquals:
+                                    AWS:SourceArn:
+                                        Fn::Join: ['', ['arn:aws:cloudfront::', {Ref: 'AWS::AccountId'}, ':distribution/', {Ref: Cdn}]]
+                        -   Effect: Deny
+                            Principal: '*'
+                            Action: s3:*
+                            Resource:
+                                - Fn::GetAtt: [AssetsBucket, Arn]
+                                - Fn::Join: ['', [{'Fn::GetAtt': [AssetsBucket, Arn]}, '/*']]
+                            Condition:
+                                Bool:
+                                    aws:SecureTransport: 'false'
+        AssetsOriginAccess:
+            Type: AWS::CloudFront::OriginAccessControl
+            Properties:
+                OriginAccessControlConfig:
+                    Name:
+                        Fn::Join: ['-', [{Ref: 'AWS::StackName'}, assets]]
+                    OriginAccessControlOriginType: s3
+                    SigningBehavior: always
+                    SigningProtocol: sigv4
+        ForwardHostFunction:
+            Type: AWS::CloudFront::Function
+            Properties:
+                Name:
+                    Fn::Join: ['-', [{Ref: 'AWS::StackName'}, forward-host]]
+                AutoPublish: true
+                FunctionConfig:
+                    Comment: Sets X-Forwarded-Host from the viewer Host
+                    Runtime: cloudfront-js-2.0
+                FunctionCode: |
+                    function handler(event) {
+                        var r = event.request;
+                        r.headers['x-forwarded-host'] = { value: r.headers.host.value };
+                        return r;
+                    }
+        Cdn:
+            Type: AWS::CloudFront::Distribution
+            Properties:
+                DistributionConfig:
+                    Enabled: true
+                    Comment: MaiGida
+                    HttpVersion: http2and3
+                    IPV6Enabled: true
+                    PriceClass: PriceClass_100
+                    Origins:
+                        -   Id: web
+                            DomainName:
+                                Fn::Select:
+                                    - 2
+                                    -   Fn::Split:
+                                            - /
+                                            -   Fn::GetAtt: [WebLambdaFunctionUrl, FunctionUrl]
+                            CustomOriginConfig:
+                                OriginProtocolPolicy: https-only
+                                OriginSSLProtocols: [TLSv1.2]
+                                OriginReadTimeout: 60
+                                OriginKeepaliveTimeout: 5
+                        -   Id: assets
+                            DomainName:
+                                Fn::GetAtt: [AssetsBucket, RegionalDomainName]
+                            OriginAccessControlId:
+                                Fn::GetAtt: [AssetsOriginAccess, Id]
+                            S3OriginConfig:
+                                OriginAccessIdentity: ''
+                    DefaultCacheBehavior:
+                        TargetOriginId: web
+                        ViewerProtocolPolicy: https-only
+                        AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+                        CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+                        OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+                        Compress: true
+                        FunctionAssociations:
+                            -   EventType: viewer-request
+                                FunctionARN:
+                                    Fn::GetAtt: [ForwardHostFunction, FunctionMetadata.FunctionARN]
+                    CacheBehaviors:
+                        -   PathPattern: /
+                            TargetOriginId: web
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+                            Compress: true
+                            FunctionAssociations:
+                                -   EventType: viewer-request
+                                    FunctionARN:
+                                        Fn::GetAtt: [ForwardHostFunction, FunctionMetadata.FunctionARN]
+                        -   PathPattern: /health/warm
+                            TargetOriginId: web
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+                            Compress: true
+                            FunctionAssociations:
+                                -   EventType: viewer-request
+                                    FunctionARN:
+                                        Fn::GetAtt: [ForwardHostFunction, FunctionMetadata.FunctionARN]
+                        -   PathPattern: /app/*
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
+                        -   PathPattern: /build/*
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
+                        -   PathPattern: /fonts/*
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
+                        -   PathPattern: /css/*
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
+                        -   PathPattern: /js/*
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
+                        -   PathPattern: /images/*
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
+                        -   PathPattern: /favicon.ico
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
+                        -   PathPattern: /robots.txt
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
+    Outputs:
+        CdnDomain:
+            Description: The public address, without https:// (APP_URL is https:// plus this)
+            Value:
+                Fn::GetAtt: [Cdn, DomainName]
+        AssetsBucketName:
+            Description: Where bin/deploy syncs public/ (app, css, fonts, js, images, favicon, robots.txt)
+            Value:
+                Ref: AssetsBucket

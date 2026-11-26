@@ -1,0 +1,41 @@
+/* MaiGida — Northern Nigerian Tubali architectural design tokens (MG-R11) */
+:root {
+    --ground: #f4ece0;
+    --paper: #fcf8f2;
+    --paper-warm: #efe3d2;
+    --ink: #24160e;
+    --muted: #6b5649;
+    --hair: #dfd0bc;
+    --edge: #ccb89e;
+
+    --brand: #8d3314;
+    --brand-deep: #6b240c;
+    --brand-soft: #f7e4da;
+    --on-brand: #fcf8f2;
+
+    --brass: #e5c158;
+    --brass-soft: #f9f1d6;
+
+    --ok: #15623a;
+    --ok-soft: #e3f2ea;
+    --on-ok: #fcf8f2;
+
+    --stop: #b42318;
+    --stop-soft: #fce8e6;
+    --on-stop: #fcf8f2;
+
+    --board: #1c120c;
+    --board-2: #281a12;
+    --board-line: #432d20;
+    --board-text: #f4ece0;
+    --board-muted: #b7a290;
+
+    --font-display: 'Besley', Georgia, serif;
+    --font-sans: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 18px;
+    --r-pill: 999px;
+}

@@ -59,8 +59,8 @@ it('a legacy deal follows config exactly as today', function () {
     expect(wkDeadline($u['id'])->equalTo(CarbonImmutable::parse('2026-11-15T12:00:00Z')->addHours(10)))->toBeTrue();
 });
 
-it('the TransitionTable still has 17 rows', function () {
-    expect(TransitionTable::rows())->toHaveCount(17);
+it('the TransitionTable has 18 rows (row 18 is the reject with no return leg)', function () {
+    expect(TransitionTable::rows())->toHaveCount(18);
 });
 
 it('no now() or Carbon::now() in the changed files', function () {

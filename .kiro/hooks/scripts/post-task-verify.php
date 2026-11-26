@@ -24,7 +24,7 @@ $dry = in_array('--dry-run', $argv, true);
 
 $changed = [];
 exec('git status --porcelain 2>/dev/null', $changed);
-$projects = ['packages/warden-kobo', 'waybill-safe', 'input-run'];
+$projects = ['packages/warden-kobo', 'waybill-safe', 'input-run', 'mai-gida'];
 $touched = [];
 foreach ($projects as $p) {
     foreach ($changed as $line) {

@@ -8,7 +8,8 @@ use WardenKobo\Escrow\DealState as S;
 use WardenKobo\Escrow\EscrowEvent as E;
 
 /**
- * The escrow state machine of R6.1 (design 6.1): exactly 17 rows, the 17th being the blocked-payment row.
+ * The escrow state machine of R6.1 (design 6.1): exactly 18 rows, the 17th being the blocked-payment row and the 18th
+ * the reject with no return leg (everything back to the buyer, nothing to the carrier).
  * Payout plans (5.2) and deadline rules (5.4) are attached by their own tasks; this class answers only
  * "where does this event lead from this state" and "who may trigger it". Anything not listed is refused.
  */
@@ -35,6 +36,7 @@ final class TransitionTable
         'seller_contest' => ['seller'],
         'resolve' => ['resolver'],
         'payment_blocked' => ['system'],
+        'reject_no_return' => ['carrier', 'buyer'],
     ];
 
     /** @var list<TransitionRow>|null */
@@ -69,6 +71,7 @@ final class TransitionTable
                 [E::PaymentBlocked],
                 S::DisputedPendingResolution,
             ),
+            new TransitionRow(18, [S::Arrived], [E::RejectNoReturn], S::CompletedRejectedRefunded),
         ];
     }
 

@@ -26,4 +26,6 @@ enum EscrowEvent: string
     case SellerContest = 'seller_contest';
     case Resolve = 'resolve';
     case PaymentBlocked = 'payment_blocked';
+    /** Row 18: the buyer's reject at arrival with no return leg; everything goes back to the buyer. */
+    case RejectNoReturn = 'reject_no_return';
 }

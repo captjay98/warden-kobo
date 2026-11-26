@@ -1,0 +1,112 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "warden-kobo/mai-gida",
+    "type": "project",
+    "description": "MaiGida: Annual Nigerian rent escrow (Web & Flutter mobile) on the Warden + Kobo skeleton.",
+    "keywords": [
+        "laravel",
+        "framework"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "aws/aws-sdk-php": "3.403.6",
+        "bref/bref": "3.0.16",
+        "bref/laravel-bridge": "3.1.8",
+        "bref/secrets-loader": "1.3.0",
+        "laravel/framework": "13.42.0",
+        "laravel/tinker": "3.1.0",
+        "league/flysystem-aws-s3-v3": "3.35.3",
+        "livewire/livewire": "4.4.8",
+        "warden-kobo/warden-kobo": "0.1.0"
+    },
+    "require-dev": {
+        "fakerphp/faker": "1.24.1",
+        "giorgiosironi/eris": "1.3.0",
+        "laravel/boost": "2.10.4",
+        "laravel/pail": "1.3.0",
+        "laravel/pao": "1.1.5",
+        "laravel/pint": "1.32.3",
+        "mockery/mockery": "1.6.15",
+        "nunomaduro/collision": "8.9.6",
+        "pestphp/pest": "4.7.8",
+        "pestphp/pest-plugin-laravel": "4.1.0",
+        "phpunit/phpunit": "12.5.33"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "pre-autoload-dump": "Aws\\Script\\Composer\\Composer::removeUnusedServices",
+        "css": [
+            "@php -r \"@mkdir('public/css'); copy('resources/css/theme.css', 'public/css/theme.css'); copy('resources/css/app.css', 'public/css/app.css'); @mkdir('public/js'); copy('../packages/warden-kobo/resources/js/warm.js', 'public/js/warm.js'); copy('../packages/warden-kobo/resources/js/heist-total.js', 'public/js/heist-total.js'); copy('../packages/warden-kobo/resources/js/site-menu.js', 'public/js/site-menu.js'); copy('../packages/warden-kobo/resources/css/wk-motion.css', 'public/css/wk-motion.css'); copy('../packages/warden-kobo/resources/js/wk-motion.js', 'public/js/wk-motion.js');\""
+        ],
+        "setup": [
+            "composer install",
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+            "@php artisan key:generate",
+            "@php artisan migrate --force",
+            "npm install --ignore-scripts"
+        ],
+        "test": [
+            "@php tests/pgsql-guard.php",
+            "@php artisan config:clear --ansi",
+            "@php artisan migrate:fresh --env=testing --force --ansi",
+            "@php vendor/bin/pest"
+        ],
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@putenv PHP_CLI_SERVER_WORKERS=8",
+            "@php artisan serve --host=127.0.0.1"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        },
+        "aws/aws-sdk-php": [
+            "S3",
+            "Sqs"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "repositories": [
+        {
+            "name": "warden-kobo",
+            "type": "path",
+            "url": "../packages/warden-kobo",
+            "options": {
+                "symlink": true
+            }
+        }
+    ]
+}

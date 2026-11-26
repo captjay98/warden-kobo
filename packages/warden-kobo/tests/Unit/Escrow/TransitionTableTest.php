@@ -31,6 +31,7 @@ dataset('r61_rows', [
     'row 15 return_at_origin -contest-> disputed' => [15, [S::ReturnAtOrigin], [E::SellerContest], S::DisputedPendingResolution, ['seller']],
     'row 16 disputed -resolve-> resolved' => [16, [S::DisputedPendingResolution], [E::Resolve], S::Resolved, ['resolver']],
     'row 17 money-holding -payment_blocked-> disputed' => [17, [S::Funded, S::Dispatched, S::Arrived, S::RejectedInReturnTransit, S::ReturnAtOrigin], [E::PaymentBlocked], S::DisputedPendingResolution, ['system']],
+    'row 18 arrived -reject, no return-> completed_rejected_refunded' => [18, [S::Arrived], [E::RejectNoReturn], S::CompletedRejectedRefunded, ['carrier', 'buyer']],
 ]);
 
 it('reaches the R6.1 target state for each row', function (int $row, array $froms, array $events, S $to, ?array $actors) {
@@ -46,14 +47,14 @@ it('reaches the R6.1 target state for each row', function (int $row, array $from
     }
 })->with('r61_rows');
 
-it('holds exactly the 17 rows of R6.1, in order', function () {
+it('holds exactly the 18 rows of R6.1, in order', function () {
     $rows = TransitionTable::rows();
-    expect($rows)->toHaveCount(17);
+    expect($rows)->toHaveCount(18);
     expect(array_map(fn ($r) => $r->to, $rows))->toBe([
         S::Funded, S::Cancelled, S::Dispatched, S::CancelledRefunded, S::ExpiredRefunded, S::Arrived,
         S::DisputedPendingResolution, S::CompletedReleased, S::CompletedAutoReleased, S::RejectedInReturnTransit,
         S::DisputedPendingResolution, S::ReturnAtOrigin, S::CompletedNotReturned, S::CompletedReturnedRefunded,
-        S::DisputedPendingResolution, S::Resolved, S::DisputedPendingResolution,
+        S::DisputedPendingResolution, S::Resolved, S::DisputedPendingResolution, S::CompletedRejectedRefunded,
     ]);
 });
 
@@ -94,7 +95,7 @@ it('throws IllegalTransitionException for every (state, event) pair not in R6.1'
             }
         }
     }
-    expect($legal)->toHaveCount(23);
+    expect($legal)->toHaveCount(24);
 
     $checked = 0;
     foreach (S::cases() as $state) {
@@ -111,7 +112,7 @@ it('throws IllegalTransitionException for every (state, event) pair not in R6.1'
             $checked++;
         }
     }
-    expect($checked)->toBe(count(S::cases()) * count(E::cases()) - 23);
+    expect($checked)->toBe(count(S::cases()) * count(E::cases()) - 24);
 });
 
 it('has no exit from any terminal state', function () {
@@ -122,10 +123,10 @@ it('has no exit from any terminal state', function () {
     }
 });
 
-it('knows the 19 events of design 6.1', function () {
+it('knows the 20 events of design 6.1', function () {
     expect(array_map(fn (E $e) => $e->value, E::cases()))->toBe([
         'approve', 'reject_draft', 'draft_expired', 'dispatch', 'cancel', 'dispatch_expired', 'arrive',
         'transit_expired', 'release', 'pickup_expired', 'reject_parcel', 'dispute', 'return_logged',
-        'return_expired', 'seller_confirm', 'collection_expired', 'seller_contest', 'resolve', 'payment_blocked',
+        'return_expired', 'seller_confirm', 'collection_expired', 'seller_contest', 'resolve', 'payment_blocked', 'reject_no_return',
     ]);
 });

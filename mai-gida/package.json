@@ -1,0 +1,10 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {},
+    "devDependencies": {
+        "osls": "3.81.0",
+        "serverless-lift": "1.38.0"
+    }
+}

@@ -1,0 +1,73 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:maigida_mobile/app/theme/design_tokens.dart';
+
+/// Ergonomic thumb-zone primary action dock pinned to the bottom of mobile screens.
+class TubaliThumbDock extends StatelessWidget {
+  const TubaliThumbDock({
+    super.key,
+    required this.primaryLabel,
+    required this.onPrimaryPressed,
+    this.secondaryLabel,
+    this.onSecondaryPressed,
+    this.helperText,
+  });
+
+  final String primaryLabel;
+  final VoidCallback? onPrimaryPressed;
+  final String? secondaryLabel;
+  final VoidCallback? onSecondaryPressed;
+  final String? helperText;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(
+          TubaliTokens.s4,
+          TubaliTokens.s3,
+          TubaliTokens.s4,
+          TubaliTokens.s3,
+        ),
+        decoration: const BoxDecoration(
+          color: TubaliTokens.paper,
+          border: Border(top: BorderSide(color: TubaliTokens.hair)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (helperText != null) ...[
+              Text(
+                helperText!,
+                style: Theme.of(context).textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: TubaliTokens.s2),
+            ],
+            FilledButton(
+              onPressed: onPrimaryPressed == null
+                  ? null
+                  : () {
+                      HapticFeedback.mediumImpact();
+                      onPrimaryPressed!();
+                    },
+              child: Text(primaryLabel),
+            ),
+            if (secondaryLabel != null && onSecondaryPressed != null) ...[
+              const SizedBox(height: TubaliTokens.s2),
+              OutlinedButton(
+                onPressed: () {
+                  HapticFeedback.selectionClick();
+                  onSecondaryPressed!();
+                },
+                child: Text(secondaryLabel!),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

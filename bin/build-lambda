@@ -17,7 +17,7 @@
 set -euo pipefail
 
 APP="${1:-}"
-case "$APP" in waybill-safe | input-run) ;; *) echo "usage: bin/build-lambda waybill-safe|input-run" >&2; exit 64 ;; esac
+case "$APP" in waybill-safe | input-run | mai-gida) ;; *) echo "usage: bin/build-lambda waybill-safe|input-run|mai-gida" >&2; exit 64 ;; esac
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/.build/$APP"
@@ -26,7 +26,7 @@ mkdir -p "$OUT" "$PKG_OUT"
 
 echo "==> copying $APP and the shared package into .build/"
 rsync -a --delete \
-  --exclude='/vendor' --exclude='/node_modules' --exclude='/tests' --exclude='/.env*' --exclude='/.serverless' --exclude='/storage/logs/*' \
+  --exclude='/vendor' --exclude='/node_modules' --exclude='/mobile' --exclude='/tests' --exclude='/.env*' --exclude='/.serverless' --exclude='/storage/logs/*' \
   --exclude='/storage/framework/views/*' --exclude='/storage/framework/testing' --exclude='/storage/framework/cache/*' --exclude='/storage/framework/sessions/*' --exclude='/bootstrap/cache/*.php' "$ROOT/$APP/" "$OUT/"
 rsync -a --delete --exclude='/vendor' --exclude='/node_modules' --exclude='/tests' --exclude='/.env*' "$ROOT/packages/warden-kobo/" "$PKG_OUT/"
 mkdir -p "$OUT/storage/framework/views" "$OUT/storage/framework/cache" "$OUT/storage/framework/sessions" "$OUT/storage/logs" "$OUT/bootstrap/cache"
