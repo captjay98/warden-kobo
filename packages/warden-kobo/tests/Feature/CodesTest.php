@@ -158,3 +158,22 @@ it('P8: codes verify only once, only in arrived, and five wrong tries lock', fun
         }
     }
 });
+
+it('a reject code can apply the no-return reject: whole hold refunded, code single-use, nothing paid out', function () {
+    $t = wkCodeDeal();
+    $c = $t['issuer']->issue($t['id']);
+    $t['entry']->enter($t['id'], $c['reject'], 'e', null, EscrowEvent::RejectNoReturn);
+
+    expect(DB::table('escrow_deals')->where('id', $t['id'])->value('state'))->toBe('completed_rejected_refunded');
+    expect((int) DB::table('kobo_holds')->where('deal_id', $t['id'])->value('remaining_minor'))->toBe(0);
+    expect(DB::table('escrow_codes')->where('deal_id', $t['id'])->where('kind', 'reject')->whereNotNull('consumed_at')->count())->toBe(1);
+    expect(fn () => $t['entry']->enter($t['id'], $c['reject'], 'e2', null, EscrowEvent::RejectNoReturn))->toThrow(CodesNotOpenException::class);
+});
+
+it('the release code still releases when the reject event is overridden', function () {
+    $t = wkCodeDeal();
+    $c = $t['issuer']->issue($t['id']);
+    $t['entry']->enter($t['id'], $c['release'], 'e', null, EscrowEvent::RejectNoReturn);
+
+    expect(DB::table('escrow_deals')->where('id', $t['id'])->value('state'))->toBe('completed_released');
+});

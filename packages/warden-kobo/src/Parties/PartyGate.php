@@ -127,12 +127,12 @@ final class PartyGate
      *
      * @return array<string, mixed>
      */
-    public function enterCode(WkUser $user, Deal $deal, string $code, string $key): array
+    public function enterCode(WkUser $user, Deal $deal, string $code, string $key, EscrowEvent $rejectEvent = EscrowEvent::RejectParcel): array
     {
         $actor = $this->actor($user, $deal, ['carrier'], EscrowEvent::Release);
         $clock = $this->clock($deal->workspaceId);
 
-        return (new CodeEntry($deal->workspaceId, $clock, $this->escrow($deal->workspaceId)))->enter($deal->id, $code, $key, $actor->userId);
+        return (new CodeEntry($deal->workspaceId, $clock, $this->escrow($deal->workspaceId)))->enter($deal->id, $code, $key, $actor->userId, $rejectEvent);
     }
 
     /**

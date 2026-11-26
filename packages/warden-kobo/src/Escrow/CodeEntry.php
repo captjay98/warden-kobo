@@ -10,7 +10,7 @@ use RuntimeException;
 use WardenKobo\Clock\Clock;
 
 /**
- * The carrier enters a code (design 6.5). A match applies `release` or `reject_parcel` through Escrow::apply; a wrong
+ * The carrier enters a code (design 6.5). A match applies `release`, or the reject event (default `reject_parcel`; a caller may pass `reject_no_return`, Row 18), through Escrow::apply; a wrong
  * entry is counted and committed before the exception is thrown; the fifth in a row locks entry for 15 minutes.
  */
 final class CodeEntry
@@ -24,13 +24,14 @@ final class CodeEntry
     }
 
     /**
+     * @param  EscrowEvent  $rejectEvent  what a matching Reject Code applies: RejectParcel (return leg) or RejectNoReturn (Row 18)
      * @return array<string, mixed> the stored result of the release or reject event
      *
      * @throws CodesNotOpenException
      * @throws CodeLockedException
      * @throws InvalidCodeException
      */
-    public function enter(int $dealId, string $code, string $key, ?int $actorUserId = null): array
+    public function enter(int $dealId, string $code, string $key, ?int $actorUserId = null, EscrowEvent $rejectEvent = EscrowEvent::RejectParcel): array
     {
         $stored = DB::table('escrow_events')->where('workspace_id', $this->workspaceId)->where('idempotency_key', $key)->first();
         if ($stored !== null) {
@@ -42,7 +43,7 @@ final class CodeEntry
             throw $verdict['error'];
         }
 
-        $event = $verdict['kind'] === 'release' ? EscrowEvent::Release : EscrowEvent::RejectParcel;
+        $event = $verdict['kind'] === 'release' ? EscrowEvent::Release : $rejectEvent;
         $result = $this->escrow->apply($dealId, $event, 'carrier', $key, [], $actorUserId);
 
         DB::table('escrow_codes')->where('id', $verdict['code_id'])->update(['consumed_at' => $this->clock->now()->toIso8601String()]);

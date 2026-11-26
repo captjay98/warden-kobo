@@ -14,3 +14,13 @@ Board: `hermes kanban --board mai-gida list`. Profile `farmhand`; model per card
 1. Review, merge, tick M1.5, M2.1, M2.3.
 2. Kiro direct: M2.2 (MCP) and M2.4 (BreakItDemo, MGP1 to MGP10).
 3. Batch 3 (m3a GLM, m3b and m3c DeepSeek), Batch 4 (m4 GLM). Stop after M4.2. No M4.3 deploy and no push without owner go-ahead.
+
+## Batch 2 cards (dispatched 26 Nov)
+| card | task | lane | model | parents |
+|---|---|---|---|---|
+| t_436029b0 | M1.5 | m2a | DeepSeek | none |
+| t_a2be1fdd | M2.1 | m2b | GLM | none |
+| t_2af8c10c | M2.3 | m2b | GLM | M1.5, M2.1 |
+
+Lanes m2a and m2b branched from `a090223`; `build` has since gained `11e0f15` (storage dirs tracked). Both lane worktrees already have those dirs untracked, so at merge time delete `mai-gida/storage/framework/*/.gitignore` and `mai-gida/storage/logs/.gitignore` in the lane (or the merge will refuse), then merge.
+Leftover databases `wk_lane_review` and `wk_lane_review_test` need the owner to drop them (the shell guard blocks `dropdb`).
