@@ -1,6 +1,6 @@
 # Devpost submission: Warden + Kobo
 
-Paste-ready. Updated 21 Nov 2026 at HEAD 936b595 (branch `build`), after per-deal delivery windows, the judge console fix, landing v4 with motion and haptics, the judge cap raised to 200 and live checks that reuse fixed accounts. Every field below is labelled with the Devpost field name and a word count (counted from the field body, not this note). The access code, tokens and staff passwords are never written in this file.
+Paste-ready. Updated 26 Nov 2026 at HEAD 576ada2 (branch `build`); test counts re-run on 25 Nov, live figures read on 25 Nov, other figures as dated. Covers per-deal delivery windows, the judge console fix, landing v4 with motion and haptics, the judge cap raised to 200 and live checks that reuse fixed accounts. Every field below is labelled with the Devpost field name and a word count (counted from the field body, not this note). The access code, tokens and staff passwords are never written in this file.
 
 The submission checklist (`.kiro/skills/submission-checklist/SKILL.md`) sets no word limit for any field. Devpost's own per-field limits were not re-read for this update, so the only limit I kept is the 200-character cap on the elevator pitch (UNVERIFIED against the live form).
 
@@ -59,7 +59,7 @@ PHP 8.4.22, Laravel 13.42.0, Livewire 4.4.8, PostgreSQL 17.5, Pest 4.7.8. The pa
 ### Accomplishments
 
 - Four specs, 220 ticked task lines: main 179, heist 16 of 16, edge landing 11 of 11, deal deadlines 14 of 14.
-- Tests on 21 Nov, on private databases: package 1,042 passed, WaybillSafe 363 passed (1 skipped), InputRun 381 passed (1 skipped), hook suite green. Local Playwright: 114 of 114 passed in one full run. Live checks against both deployed apps: WaybillSafe 12 passed, 0 failed, 9 skipped; InputRun 11 passed, 0 failed, 10 skipped (the skipped ones belong to the other app or are opt-in).
+- Tests on 25 Nov, on private databases: package 1,044 passed, WaybillSafe 363 passed (1 skipped), InputRun 381 passed (1 skipped), 1,788 Pest tests in all, and every hook check passed. Local Playwright: 123 tests; the full run after the last fix had 122 passing and one load-sensitive timeout that passed alone. Live checks on 21 Nov against both deployed apps: WaybillSafe 12 passed, 0 failed, 9 skipped; InputRun 11 passed, 0 failed, 10 skipped (the skipped ones belong to the other app or are opt-in).
 - A pre-registered A/B test of my Kiro power: hand-built Warden/Escrow/Kobo in 4 of 5 runs without the power, 0 of 5 with it (one-sided Fisher p = 0.024). Detail under "How I used Kiro".
 
 ### What I learned
@@ -199,14 +199,14 @@ All code in this repo was written during the Submission Period (first commit 14 
 - Refresh, publish and paste the blog and social post URLs (both drafts predate the heist and landing v2).
 - Paste the judge access code and staff logins into the private testing field only.
 
-## Verified on 21 Nov 2026 (internal note, do not paste)
+## Verified on 21 and 25 Nov 2026 (internal note, do not paste)
 
-- Tests, re-run on private databases at eab3b4f (21 Nov): package 1,042 passed, WaybillSafe 363 passed (1 skipped), InputRun 381 passed (1 skipped), hook suite green. (20 Nov at 85cc708: 1,003, 308, 343.)
-- Local Playwright full run, 21 Nov at 936b595 plus the live-check edits: 114 passed, 0 failed, one run.
+- Tests, re-run on private databases on 25 Nov (current tree, before commit 576ada2): package 1,044 passed, WaybillSafe 363 passed (1 skipped), InputRun 381 passed (1 skipped), total 1,788 Pest tests, hook suite green. (21 Nov: 1,042 / 363 / 381. 20 Nov at 85cc708: 1,003, 308, 343.)
+- Local Playwright, 25 Nov: 123 tests. First full run 119 passed, 4 failed (one real regression, a clipped line in the WaybillSafe console from the dispatch-proof status line, fixed; three timeouts that passed on re-run). Second full run after the fix: 122 passed, 1 timeout (`members-waybill-safe`) that passed alone in 21 s; the timeouts appeared while composer suites ran alongside. (21 Nov: 114 of 114, one run.)
 - Live checks (`e2e/live/`), 21 Nov, second of two runs in a row per app: WaybillSafe 12 passed, 0 failed, 9 skipped; InputRun 11 passed, 0 failed, 10 skipped (skips are the other app's specs and the opt-in ones: judge sign-up, the three sweep phases, the no-AI check). Both runs per app made 0 judge and 0 member sign-up POSTs (request logging); the checks sign in as fixed judges and members and make a new deal each run. Earlier runs the same day failed on spec bugs with reused accounts (fixed) and on the waking checks when both apps ran at once; the passing pairs ran one app at a time. Judge cap: 200 judge accounts per app.
 - Judge sign-up with the access code, live, both apps: sign-up 6.1 s and 6.6 s, console with the sample deal, Break It duplicate webhook "Stolen: ₦0 of ₦155,000" and "₦0 of ₦187,000", sign-out and sign-in again. Judges have no sign-out button (sign-out is a POST).
 - First database action after idle, live: WaybillSafe sign-in after about 10 idle minutes 17.1 s and 18.4 s (18 to 19.5 s to the console), next page 0.8 s; InputRun right after on the woken cluster 2.5 s. The sign-in and sign-up forms now show a waking-up line after 1.5 s (added 20 Nov). Aurora's 0 ACU state was inferred, not read (the scoped deploy user cannot read CloudWatch).
-- Live counters at 20 Nov (not re-read 21 Nov): WaybillSafe 3 tried, ₦0 stolen; InputRun 2 tried, ₦0 stolen.
+- Live counters read from `/wk/heist-total` on 25 Nov: WaybillSafe 19 tried, ₦0 stolen; InputRun 14 tried, ₦0 stolen. Hostile MCP Agent on live InputRun, 25 Nov: naive attacker wallet ₦374,000, Warden + Kobo ₦0 (WaybillSafe: ₦310,000 and ₦0). The judge cap of 200 is set in the deploy config; it could not be observed from outside.
 - 220 ticked task lines (179 + 16 + 11 + 14); only 15.4 and 15.5 are open.
 - IAM: `warden-kobo-deployer` exists with the `warden-kobo-deployer` policy and one active key; that user itself is refused `iam:GetUser`, as scoped.
 - Blog and social posts: drafts, not published. The social draft starts with `#KiroweenHackathon26`; the blog says Kiroween 2026. Both predate the heist and landing v2 and need a refresh.
