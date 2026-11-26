@@ -13,19 +13,29 @@ use App\Contracts\QuoteParserInterface;
  */
 final class RegexQuoteParser implements QuoteParserInterface
 {
+    /** The Pidgin copula "na" ("agency fee na 15%") — optional and harmless in English quotes. */
+    private const NA = '(?:\s+na)?';
+
+    /**
+     * A currency token that must be genuinely one: the ₦/N sign, "ngn" or "naira", immediately
+     * (or one space) before the digits. Prevents the "n" of the Pidgin copula "na" from being
+     * read as a naira sign in "agency fee na 15%".
+     */
+    private const NAIRA = '(?:₦|ngn|naira|n)\s*(?=\d)';
+
     public function parse(string $rawText): array
     {
         $text = preg_replace('/\s+/', ' ', trim($rawText)) ?? $rawText;
         $squished = strtolower(preg_replace('/\s+/', ' ', $rawText) ?? $rawText);
 
         return [
-            'rent_naira' => $this->moneyAfter($squished, '(?:asking\s+|rent\s+)?n[^\d]{0,3}([\d][\d,\. ]*)\s*(?:per year|per annum|yearly|/year|p\.?a\.?\.?)'),
-            'agency_pct' => $this->pctAfter($squished, 'agency(?:\s+fee)?\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*%'),
-            'agency_naira' => $this->moneyAfter($squished, 'agency(?:\s+fee)?\s*[:\-]?\s*n[^\d]{0,3}([\d][\d,\. ]*)'),
-            'legal_pct' => $this->pctAfter($squished, '(?:legal(?:\s+fee)?|lawyer(?:\s+fee)?)\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*%'),
-            'legal_naira' => $this->moneyAfter($squished, '(?:legal(?:\s+fee)?|lawyer(?:\s+fee)?)\s*[:\-]?\s*n[^\d]{0,3}([\d][\d,\. ]*)'),
-            'caution_naira' => $this->moneyAfter($squished, 'caution(?:\s+(?:fee|deposit))?\s*[:\-]?\s*n[^\d]{0,3}([\d][\d,\. ]*)'),
-            'inspection_naira' => $this->moneyAfter($squished, 'inspection(?:\s+fee)?\s*[:\-]?\s*n[^\d]{0,3}([\d][\d,\. ]*)'),
+            'rent_naira' => $this->moneyAfter($squished, '(?:asking\s+|rent\s+)?'.self::NAIRA.'([\d][\d,\. ]*)\s*(?:per year|per annum|yearly|/year|p\.?a\.?\.?)'),
+            'agency_pct' => $this->pctAfter($squished, 'agency(?:\s+fee)?'.self::NA.'\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*%'),
+            'agency_naira' => $this->moneyAfter($squished, 'agency(?:\s+fee)?'.self::NA.'\s*[:\-]?'.self::NAIRA.'([\d][\d,\. ]*)'),
+            'legal_pct' => $this->pctAfter($squished, '(?:legal(?:\s+fee)?|lawyer(?:\s+fee)?)'.self::NA.'\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*%'),
+            'legal_naira' => $this->moneyAfter($squished, '(?:legal(?:\s+fee)?|lawyer(?:\s+fee)?)'.self::NA.'\s*[:\-]?'.self::NAIRA.'([\d][\d,\. ]*)'),
+            'caution_naira' => $this->moneyAfter($squished, 'caution(?:\s+(?:fee|deposit))?'.self::NA.'\s*[:\-]?'.self::NAIRA.'([\d][\d,\. ]*)'),
+            'inspection_naira' => $this->moneyAfter($squished, 'inspection(?:\s+fee)?'.self::NA.'\s*[:\-]?'.self::NAIRA.'([\d][\d,\. ]*)'),
             'advance_months' => $this->advanceMonths($squished),
             'bedrooms' => $this->bedrooms($squished),
             'neighborhood' => $this->place($text, 0),
@@ -92,10 +102,10 @@ final class RegexQuoteParser implements QuoteParserInterface
         return null;
     }
 
-    /** "flat for rent at Barnawa GRA, Kaduna" → [0] neighborhood, [1] city. */
+    /** "flat for rent at Barnawa GRA, Kaduna" / Pidgin "for Yaba, Lagos" → [0] neighborhood, [1] city. */
     private function place(string $text, int $index): ?string
     {
-        if (preg_match('/\b(?:at|in)\s+([A-Z][A-Za-z0-9 ]+?),\s*([A-Z][A-Za-z0-9 ]+)/', $text, $m) !== 1) {
+        if (preg_match('/\b(?:at|in|for)\s+([A-Z][A-Za-z0-9 ]+?),\s*([A-Z][A-Za-z0-9 ]+)/', $text, $m) !== 1) {
             return null;
         }
 

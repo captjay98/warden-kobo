@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Requests\Api\BankVerificationRequest;
+use App\Http\Requests\Api\BillVerificationRequest;
+use App\Http\Requests\Api\LiveVideoVerificationRequest;
+use App\Http\Requests\Api\MeterVerificationRequest;
+use App\Http\Resources\VerificationResource;
+use App\Services\Verification\BankIdentityService;
+use App\Services\Verification\PropertyAddress;
+use App\Services\Verification\PropertyVerificationService;
+use Illuminate\Http\JsonResponse;
+
+/** The verification endpoints over /api/v1 (MG-R4, design §8): the 3-path property proof + KYC. */
+final class VerificationController extends ApiController
+{
+    public function __construct(
+        private readonly BankIdentityService $identity,
+        private readonly PropertyVerificationService $properties,
+    ) {}
+
+    public function bank(BankVerificationRequest $request): JsonResponse
+    {
+        $check = $this->identity->verifyAndRecord(
+            (int) $request->user()->workspace_id,
+            (int) $request->user()->id,
+            (string) $request->validated('bank'),
+            (string) $request->validated('account_number'),
+            (string) $request->validated('nin'),
+            $request->expectedName(),
+        );
+
+        return $this->envelope(new VerificationResource($check));
+    }
+
+    public function meter(MeterVerificationRequest $request): JsonResponse
+    {
+        $proof = $this->properties->verifyMeter(
+            (int) $request->user()->workspace_id,
+            (int) $request->user()->id,
+            (string) $request->validated('disco'),
+            (string) $request->validated('meter_number'),
+        );
+
+        return $this->envelope(new VerificationResource($proof));
+    }
+
+    public function bill(BillVerificationRequest $request): JsonResponse
+    {
+        $proof = $this->properties->verifyUtilityBill(
+            (int) $request->user()->workspace_id,
+            (int) $request->user()->id,
+            (string) $request->validated('media_key'),
+            $this->address($request),
+            is_array($request->validated('meta')) ? $request->validated('meta') : [],
+        );
+
+        return $this->envelope(new VerificationResource($proof));
+    }
+
+    public function liveVideo(LiveVideoVerificationRequest $request): JsonResponse
+    {
+        $proof = $this->properties->verifyLiveVideo(
+            (int) $request->user()->workspace_id,
+            (int) $request->user()->id,
+            (string) $request->validated('media_key'),
+            (string) $request->validated('capture_source'),
+            (float) $request->validated('lat'),
+            (float) $request->validated('lng'),
+            $this->address($request),
+        );
+
+        return $this->envelope(new VerificationResource($proof));
+    }
+
+    /** The canonical address tuple Options B and C assert the proof against. */
+    private function address(BillVerificationRequest|LiveVideoVerificationRequest $request): PropertyAddress
+    {
+        return new PropertyAddress(
+            (string) $request->validated('state'),
+            (string) $request->validated('lga'),
+            (string) $request->validated('street_address'),
+            $request->validated('unit_label') === null ? null : (string) $request->validated('unit_label'),
+        );
+    }
+}

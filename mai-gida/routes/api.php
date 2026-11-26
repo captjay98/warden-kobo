@@ -2,8 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DisputeController;
+use App\Http\Controllers\Api\HandoverController;
+use App\Http\Controllers\Api\InboxController;
+use App\Http\Controllers\Api\LettingController;
 use App\Http\Controllers\Api\ListingController;
 use App\Http\Controllers\Api\PaystackWebhookController;
+use App\Http\Controllers\Api\QuoteController;
+use App\Http\Controllers\Api\ReceiptController;
+use App\Http\Controllers\Api\SettingsController;
+use App\Http\Controllers\Api\VerificationController;
+use App\Http\Controllers\Api\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
 
 // MaiGida v1 JSON API (MG-R10): domain endpoints added in Wave M1-M2.
@@ -16,11 +26,56 @@ Route::prefix('v1')->group(function (): void {
 
     // Explore: the two-tier listing feed (MG-R3). Public browse; publishing and importing need an account.
     Route::get('/listings', [ListingController::class, 'index']);
+    Route::get('/listings/{id}', [ListingController::class, 'show']);
+
     Route::middleware('auth:sanctum')->group(function (): void {
+        // The member's own view (MG-R10.1).
+        Route::get('/me', [AuthController::class, 'me']);
+        Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+        // Publishing + importing (MG-R3.2, MG-R3.5).
         Route::post('/listings', [ListingController::class, 'store']);
         Route::post('/listings/import', [ListingController::class, 'import']);
+
+        // Verification: NUBAN+NIN bank identity and the 3-path property proof (MG-R4).
+        Route::post('/verifications/bank', [VerificationController::class, 'bank']);
+        Route::post('/verifications/property/meter', [VerificationController::class, 'meter']);
+        Route::post('/verifications/property/bill', [VerificationController::class, 'bill']);
+        Route::post('/verifications/property/live-video', [VerificationController::class, 'liveVideo']);
+
+        // Quotes: the interactive fee check (MG-R2, MG-R9.1).
+        Route::post('/quotes/check', [QuoteController::class, 'check']);
+
+        // Lettings (all mutations through PartyGate/DraftGateway — MG-R5, design §8).
+        Route::get('/lettings', [LettingController::class, 'index']);
+        Route::post('/lettings', [LettingController::class, 'store']);
+        Route::get('/lettings/{ref}', [LettingController::class, 'show']);
+        Route::post('/lettings/{ref}/landlord-lock', [LettingController::class, 'landlordLock']);
+        Route::post('/lettings/{ref}/checkout', [LettingController::class, 'checkout']);
+        Route::post('/lettings/{ref}/flat-ready', [HandoverController::class, 'flatReady']);
+        Route::post('/lettings/{ref}/keys-ready', [HandoverController::class, 'keysReady']);
+        Route::post('/lettings/{ref}/codes/reveal', [HandoverController::class, 'revealCodes']);
+        Route::post('/lettings/{ref}/codes/submit', [HandoverController::class, 'submitCodes']);
+        Route::post('/lettings/{ref}/disputes', [DisputeController::class, 'store']);
+        Route::post('/lettings/{ref}/resolve', [DisputeController::class, 'resolve']);
+
+        // The stamped tenancy receipt (MG-R7.5): only the people on the letting may download it.
+        Route::get('/lettings/{ref}/receipt.pdf', ReceiptController::class);
+
+        // Inbox + settings (MG-R10.1): the package Inbox and the member's own profile.
+        Route::get('/inbox', [InboxController::class, 'index']);
+        Route::patch('/settings', [SettingsController::class, 'update']);
     });
+
+    // Sign-up, sign-in and the phone OTP — the only unauthenticated member endpoints.
+    Route::post('/auth/register', [AuthController::class, 'register']);
+    Route::post('/auth/login', [AuthController::class, 'login']);
+    Route::middleware('auth:sanctum')->post('/auth/otp/verify', [AuthController::class, 'verifyOtp']);
 
     // NIP checkout: the Paystack `charge.success` webhook (MG-R6). Signature is the auth.
     Route::post('/webhooks/paystack', PaystackWebhookController::class);
+    Route::post('/webhooks/nip', PaystackWebhookController::class);
+
+    // WhatsApp quote bot (MG-R8.3): accepts the Cloud API payload or the sandbox simulator.
+    Route::post('/webhooks/whatsapp', WhatsAppWebhookController::class);
 });

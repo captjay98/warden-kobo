@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services\Quotes;
 
+use App\Contracts\QuoteParserInterface;
 use App\Models\StateRulePack;
 use Illuminate\Support\Facades\DB;
+use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\Clocks;
 use WardenKobo\Money\Money;
+use WardenKobo\Money\NairaFormatter;
 
 /**
  * Deterministic quote audit against a State Rule Pack (MG-R2, MG-R9.1). This is the only place a
@@ -16,11 +19,13 @@ use WardenKobo\Money\Money;
  */
 final class QuoteCheckService
 {
+    public function __construct(private readonly QuoteParserInterface $parser) {}
+
     /**
      * Audit a parsed quote and append the `quote_checks` row.
      *
      * @param  array<string, mixed>  $parsed  fields from `QuoteParserInterface`
-     * @return array{verdict: string, violations: list<array{code: string, message: string}>, blocked_fees_minor: int}
+     * @return array{id: int, verdict: string, violations: list<array{code: string, message: string}>, blocked_fees_minor: int}
      */
     public function check(?int $userId, ?int $workspaceId, string $channel, ?string $state, array $parsed, string $rawText): array
     {
@@ -73,7 +78,7 @@ final class QuoteCheckService
 
         $verdict = $violations === [] ? 'clean' : 'flagged';
 
-        DB::table('quote_checks')->insert([
+        $id = (int) DB::table('quote_checks')->insertGetId([
             'workspace_id' => $workspaceId,
             'user_id' => $userId,
             'channel' => $channel,
@@ -87,10 +92,72 @@ final class QuoteCheckService
         ]);
 
         return [
+            'id' => $id,
             'verdict' => $verdict,
             'violations' => $violations,
             'blocked_fees_minor' => $blocked->minor(),
         ];
+    }
+
+    /**
+     * The WhatsApp bot path (MG-R8.3, design §7): parse the inbound message, audit it, store the
+     * append-only `quote_checks` row, and build the concise plain-words WhatsApp reply with the
+     * `/l/{token}` draft link. Display copy is Naira only — never kobo, codes or tokens (R7.4).
+     *
+     * @return array{reply: string, verdict: string, violations: list<array{code: string, message: string}>, blocked_fees_minor: int, blocked_fees_display: string, share_link: string}
+     */
+    public function checkWhatsApp(string $rawText, ?string $state): array
+    {
+        $parsed = $this->parser->parse($rawText);
+        $audit = $this->check(null, null, 'whatsapp', $state, $parsed, $rawText);
+
+        // Stateless, non-guessable share handle for the future `/l/{token}` guest preview (M3.1).
+        $token = substr(hash_hmac('sha256', 'quote-check:'.$audit['id'], (string) config('app.key')), 0, 24);
+        $link = '/l/'.$token;
+
+        $pack = StateRulePack::query()->whereKey($state ?? 'NG_DEFAULT')->first();
+
+        return [
+            'reply' => $this->plainReply($audit, $pack?->name ?? 'the rule pack', $link),
+            'verdict' => $audit['verdict'],
+            'violations' => $audit['violations'],
+            'blocked_fees_minor' => $audit['blocked_fees_minor'],
+            'blocked_fees_display' => NairaFormatter::format(Money::kobo($audit['blocked_fees_minor'])),
+            'share_link' => $link,
+        ];
+    }
+
+    /** The interactive API check (design §8): the same audit, tagged `api`, for the signed-in member. */
+    public function checkApi(WkUser $user, string $rawText, ?string $state): array
+    {
+        $parsed = $this->parser->parse($rawText);
+
+        return $this->check((int) $user->id, (int) $user->workspace_id, 'api', $state, $parsed, $rawText);
+    }
+
+    /** @param array{verdict: string, violations: list<array{code: string, message: string}>, blocked_fees_minor: int} $audit */
+    private function plainReply(array $audit, string $packName, string $link): string
+    {
+        $base = rtrim((string) config('app.url'), '/').$link;
+
+        if ($audit['violations'] === []) {
+            return sprintf('MaiGida fee check (%s): this quote checks out — no illegal fees found. '
+                .'Lock it safely and see your full cost here: %s', $packName, $base);
+        }
+
+        $lines = [sprintf('MaiGida fee check (%s): %d problem%s found.', $packName, count($audit['violations']), count($audit['violations']) === 1 ? '' : 's')];
+
+        foreach ($audit['violations'] as $violation) {
+            $lines[] = '- '.$violation['message'];
+        }
+
+        if ($audit['blocked_fees_minor'] > 0) {
+            $lines[] = sprintf('Fees you should refuse: %s.', NairaFormatter::format(Money::kobo($audit['blocked_fees_minor'])));
+        }
+
+        $lines[] = sprintf('Draft your letting safely here: %s', $base);
+
+        return implode(' ', $lines);
     }
 
     /** 15% -> 1500 bps, as an integer (no float anywhere near money). */
@@ -101,7 +168,11 @@ final class QuoteCheckService
 
     private function pctLabel(float $pct): string
     {
-        return rtrim(rtrim((string) $pct, '0'), '.');
+        $label = (string) $pct;
+
+        // Trim trailing zeros only after a decimal point ("1.50" -> "1.5"); never eat the
+        // significant digits of a whole number ("10" must stay "10").
+        return str_contains($label, '.') ? rtrim(rtrim($label, '0'), '.') : $label;
     }
 
     private function bpsLabel(int $bps): string

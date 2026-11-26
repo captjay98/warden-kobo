@@ -97,6 +97,12 @@ final class ListingService
         return $query->get();
     }
 
+    /** One Explore card by id (design §8) — external/unowned listings resolve too (MG-R3.5). */
+    public function find(int $id): Listing
+    {
+        return Listing::query()->findOrFail($id);
+    }
+
     /**
      * Ingest an external/partner feed (MG-R3.5): idempotent on `source_url`, honestly badged
      * `external_unverified` with source attribution, always status `available` until held.
