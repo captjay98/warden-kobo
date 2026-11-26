@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Verification drivers
+    |--------------------------------------------------------------------------
+    |
+    | Sandbox drivers are the default everywhere (local, CI, judge workspaces). Set
+    | MAIGIDA_VERIFICATION_LIVE=true only on a live deployment with real credentials below.
+    |
+    */
+    'verification' => [
+        'live' => (bool) env('MAIGIDA_VERIFICATION_LIVE', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | NIP checkout drivers (dedicated virtual accounts)
+    |--------------------------------------------------------------------------
+    |
+    | The deterministic Sandbox DVA driver is the default everywhere (sandbox moves zero real
+    | money, MG-R6.3). Set MAIGIDA_PAYMENTS_LIVE=true only on a live deployment. The webhook
+    | secret is the HMAC-SHA512 key that `charge.success` deliveries must carry (MG-R6.1).
+    |
+    */
+    'payments' => [
+        'live' => (bool) env('MAIGIDA_PAYMENTS_LIVE', false),
+        'webhook_secret' => env('PAYSTACK_WEBHOOK_SECRET', env('PAYSTACK_SECRET_KEY', '')),
+    ],
+
+    'vtpass' => [
+        'base_url' => env('VTPASS_BASE_URL', 'https://vtpass.com/api'),
+        'merchant_key' => env('VTPASS_MERCHANT_KEY'),
+        'api_key' => env('VTPASS_API_KEY'),
+        'secret_key' => env('VTPASS_SECRET_KEY'),
+    ],
+
+    'paystack' => [
+        'base_url' => env('PAYSTACK_BASE_URL', 'https://api.paystack.co'),
+        'secret_key' => env('PAYSTACK_SECRET_KEY'),
+        'bank_codes' => [
+            'gtbank' => '058',
+            'access' => '044',
+            'zenith' => '057',
+            'kuda' => '50211',
+            'uba' => '033',
+            'firstbank' => '011',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Option C GPS bounding boxes
+    |--------------------------------------------------------------------------
+    |
+    | [latMin, latMax, lngMin, lngMax] keyed by lowercased LGA/city, with a lowercased state fallback.
+    | A locality that is not listed fails closed: a live capture there is refused.
+    |
+    */
+    'geo' => [
+        'bounds' => [
+            // Kaduna
+            'barnawa' => [10.40, 10.65, 7.30, 7.55],
+            'kaduna' => [10.35, 10.80, 7.20, 7.65],
+            'zaria' => [10.90, 11.25, 7.55, 7.90],
+            'kd' => [10.35, 11.30, 7.20, 7.95],
+            // Federal Capital Territory
+            'wuse' => [9.02, 9.12, 7.42, 7.52],
+            'garki' => [8.98, 9.08, 7.40, 7.55],
+            'maitama' => [9.05, 9.12, 7.45, 7.55],
+            'abuja' => [8.90, 9.20, 7.30, 7.60],
+            'fc' => [8.90, 9.20, 7.30, 7.60],
+            // Lagos
+            'ikeja' => [6.55, 6.65, 3.30, 3.40],
+            'lekki' => [6.40, 6.55, 3.40, 3.60],
+            'yaba' => [6.48, 6.52, 3.36, 3.40],
+            'ikoyi' => [6.43, 6.48, 3.42, 3.48],
+            'victoria island' => [6.42, 6.45, 3.40, 3.44],
+            'lagos' => [6.35, 6.70, 3.20, 3.70],
+            'la' => [6.35, 6.70, 3.20, 3.70],
+        ],
+    ],
+
+];

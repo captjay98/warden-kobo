@@ -4,7 +4,28 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Contracts\BankIdentityInterface;
+use App\Contracts\ListingFeedInterface;
+use App\Contracts\MeterVerifierInterface;
+use App\Contracts\QuoteParserInterface;
+use App\Contracts\VirtualAccountInterface;
+use App\Services\Ai\BillExtractorInterface;
+use App\Services\Ai\MetadataBillExtractor;
+use App\Services\Lettings\LandlordApprovalCondition;
+use App\Services\Lettings\PropertyDoubleLettingCondition;
+use App\Services\Lettings\StateRulePackCondition;
+use App\Services\Listings\SeededExternalFeedAdapter;
+use App\Services\Payments\PaystackVirtualAccount;
+use App\Services\Payments\SandboxVirtualAccount;
+use App\Services\Quotes\RegexQuoteParser;
+use App\Services\Verification\PaystackBankIdentity;
+use App\Services\Verification\SandboxBankIdentity;
+use App\Services\Verification\SandboxMeterVerifier;
+use App\Services\Verification\VtpassMeterVerifier;
 use Illuminate\Support\ServiceProvider;
+use WardenKobo\Accounts\MemberPayoutAccountResolver;
+use WardenKobo\Warden\PayoutAccountResolver;
+use WardenKobo\Warden\Warden;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -13,6 +34,32 @@ class AppServiceProvider extends ServiceProvider
         if ((string) config('warden-kobo.webhook_secret') === '') {
             config(['warden-kobo.webhook_secret' => hash_hmac('sha256', 'sandbox-webhook', (string) config('app.key'))]);
         }
+
+        // Sandbox drivers are the defaults (MG-R9.3, design §5); the live HTTP adapters bind later lanes.
+        $this->app->bind(ListingFeedInterface::class, SeededExternalFeedAdapter::class);
+        $this->app->bind(QuoteParserInterface::class, RegexQuoteParser::class);
+
+        // Verification drivers: deterministic Sandbox by default; Live HTTP only when a deployment opts in.
+        $this->app->bind(MeterVerifierInterface::class, fn ($app) => config('mai-gida.verification.live')
+            ? $app->make(VtpassMeterVerifier::class)
+            : $app->make(SandboxMeterVerifier::class));
+
+        $this->app->bind(BankIdentityInterface::class, fn ($app) => config('mai-gida.verification.live')
+            ? $app->make(PaystackBankIdentity::class)
+            : $app->make(SandboxBankIdentity::class));
+
+        $this->app->bind(BillExtractorInterface::class, MetadataBillExtractor::class);
+
+        // NIP checkout: the deterministic Sandbox DVA driver by default; the live Paystack
+        // adapter only when a deployment opts in (MG-R6.1).
+        $this->app->bind(VirtualAccountInterface::class, fn ($app) => config('mai-gida.payments.live')
+            ? $app->make(PaystackVirtualAccount::class)
+            : $app->make(SandboxVirtualAccount::class));
+
+        // Live payout fingerprints for the Warden's commit-time account-swap re-check. A plain
+        // constructor (not a container build): MemberPayoutAccountResolver's optional fallback
+        // parameter is PayoutAccountResolver itself, which the container would resolve recursively.
+        $this->app->bindIf(PayoutAccountResolver::class, fn () => new MemberPayoutAccountResolver);
     }
 
     public function boot(): void
@@ -22,5 +69,15 @@ class AppServiceProvider extends ServiceProvider
             'warden-kobo.judge.home' => '/console',
             'warden-kobo.demo.naive_mcp' => true,
         ]);
+
+        // Every Warden built in this app runs MaiGida's commit-time guards (R5.4).
+        $this->app->singleton(PropertyDoubleLettingCondition::class);
+        $this->app->singleton(LandlordApprovalCondition::class);
+        $this->app->singleton(StateRulePackCondition::class);
+        $this->app->tag([
+            PropertyDoubleLettingCondition::class,
+            LandlordApprovalCondition::class,
+            StateRulePackCondition::class,
+        ], Warden::LIVE_CONDITIONS_TAG);
     }
 }
