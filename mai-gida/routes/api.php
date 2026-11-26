@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\ListingController;
+use App\Http\Controllers\Api\PaystackWebhookController;
 use Illuminate\Support\Facades\Route;
 
 // MaiGida v1 JSON API (MG-R10): domain endpoints added in Wave M1-M2.
@@ -19,4 +20,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/listings', [ListingController::class, 'store']);
         Route::post('/listings/import', [ListingController::class, 'import']);
     });
+
+    // NIP checkout: the Paystack `charge.success` webhook (MG-R6). Signature is the auth.
+    Route::post('/webhooks/paystack', PaystackWebhookController::class);
 });

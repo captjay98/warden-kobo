@@ -8,16 +8,23 @@ use App\Contracts\BankIdentityInterface;
 use App\Contracts\ListingFeedInterface;
 use App\Contracts\MeterVerifierInterface;
 use App\Contracts\QuoteParserInterface;
+use App\Contracts\VirtualAccountInterface;
 use App\Services\Ai\BillExtractorInterface;
 use App\Services\Ai\MetadataBillExtractor;
+use App\Services\Lettings\LandlordApprovalCondition;
 use App\Services\Lettings\PropertyDoubleLettingCondition;
+use App\Services\Lettings\StateRulePackCondition;
 use App\Services\Listings\SeededExternalFeedAdapter;
+use App\Services\Payments\PaystackVirtualAccount;
+use App\Services\Payments\SandboxVirtualAccount;
 use App\Services\Quotes\RegexQuoteParser;
 use App\Services\Verification\PaystackBankIdentity;
 use App\Services\Verification\SandboxBankIdentity;
 use App\Services\Verification\SandboxMeterVerifier;
 use App\Services\Verification\VtpassMeterVerifier;
 use Illuminate\Support\ServiceProvider;
+use WardenKobo\Accounts\MemberPayoutAccountResolver;
+use WardenKobo\Warden\PayoutAccountResolver;
 use WardenKobo\Warden\Warden;
 
 class AppServiceProvider extends ServiceProvider
@@ -42,6 +49,17 @@ class AppServiceProvider extends ServiceProvider
             : $app->make(SandboxBankIdentity::class));
 
         $this->app->bind(BillExtractorInterface::class, MetadataBillExtractor::class);
+
+        // NIP checkout: the deterministic Sandbox DVA driver by default; the live Paystack
+        // adapter only when a deployment opts in (MG-R6.1).
+        $this->app->bind(VirtualAccountInterface::class, fn ($app) => config('mai-gida.payments.live')
+            ? $app->make(PaystackVirtualAccount::class)
+            : $app->make(SandboxVirtualAccount::class));
+
+        // Live payout fingerprints for the Warden's commit-time account-swap re-check. A plain
+        // constructor (not a container build): MemberPayoutAccountResolver's optional fallback
+        // parameter is PayoutAccountResolver itself, which the container would resolve recursively.
+        $this->app->bindIf(PayoutAccountResolver::class, fn () => new MemberPayoutAccountResolver);
     }
 
     public function boot(): void
@@ -54,6 +72,12 @@ class AppServiceProvider extends ServiceProvider
 
         // Every Warden built in this app runs MaiGida's commit-time guards (R5.4).
         $this->app->singleton(PropertyDoubleLettingCondition::class);
-        $this->app->tag([PropertyDoubleLettingCondition::class], Warden::LIVE_CONDITIONS_TAG);
+        $this->app->singleton(LandlordApprovalCondition::class);
+        $this->app->singleton(StateRulePackCondition::class);
+        $this->app->tag([
+            PropertyDoubleLettingCondition::class,
+            LandlordApprovalCondition::class,
+            StateRulePackCondition::class,
+        ], Warden::LIVE_CONDITIONS_TAG);
     }
 }

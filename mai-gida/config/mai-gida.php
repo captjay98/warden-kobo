@@ -17,6 +17,21 @@ return [
         'live' => (bool) env('MAIGIDA_VERIFICATION_LIVE', false),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | NIP checkout drivers (dedicated virtual accounts)
+    |--------------------------------------------------------------------------
+    |
+    | The deterministic Sandbox DVA driver is the default everywhere (sandbox moves zero real
+    | money, MG-R6.3). Set MAIGIDA_PAYMENTS_LIVE=true only on a live deployment. The webhook
+    | secret is the HMAC-SHA512 key that `charge.success` deliveries must carry (MG-R6.1).
+    |
+    */
+    'payments' => [
+        'live' => (bool) env('MAIGIDA_PAYMENTS_LIVE', false),
+        'webhook_secret' => env('PAYSTACK_WEBHOOK_SECRET', env('PAYSTACK_SECRET_KEY', '')),
+    ],
+
     'vtpass' => [
         'base_url' => env('VTPASS_BASE_URL', 'https://vtpass.com/api'),
         'merchant_key' => env('VTPASS_MERCHANT_KEY'),
