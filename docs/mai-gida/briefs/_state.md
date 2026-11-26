@@ -8,19 +8,23 @@ Board: `hermes kanban --board mai-gida list`. Profile `farmhand`; model per card
 - Review fixes by Kiro on `build`: unowned external listings (no fake user, `owner_user_id` nullable, letting refuses `listing_unowned`), `QuoteCheckService` uses `Clocks`. `mai-gida` suite 30 green.
 - Defect tally for model choice: DeepSeek 0 rule violations (renamed columns, documented, and a broken `DatabaseSeeder`); GLM 2 on M1.3 (users insert, `now()`), 0 found on M1.4.
 
-## Batch 2 (next): lanes m2a (M1.5, DeepSeek) and m2b (M2.1 then M2.3, GLM). See the board for card ids.
+## Done on `build` (26 Nov)
+- M0.1-M0.5, M1.1-M1.5, M2.1-M2.4 ticked and merged. mai-gida 63 Pest green, package 1,050 green.
+- Kiro-fixed at review: Row 18 reject code through the package, unowned external listings, Clocks, double-letting fingerprint linked at lock and asserted at funding.
 
-## After Batch 2
-1. Review, merge, tick M1.5, M2.1, M2.3.
-2. Kiro direct: M2.2 (MCP) and M2.4 (BreakItDemo, MGP1 to MGP10).
-3. Batch 3 (m3a GLM, m3b and m3c DeepSeek), Batch 4 (m4 GLM). Stop after M4.2. No M4.3 deploy and no push without owner go-ahead.
-
-## Batch 2 cards (dispatched 26 Nov)
+## Batch 3 cards (dispatched 26 Nov; three lanes run at once)
 | card | task | lane | model | parents |
 |---|---|---|---|---|
-| t_436029b0 | M1.5 | m2a | DeepSeek | none |
-| t_a2be1fdd | M2.1 | m2b | GLM | none |
-| t_2af8c10c | M2.3 | m2b | GLM | M1.5, M2.1 |
+| t_db095a8a | M3.1 | m3a | GLM | none |
+| t_e62c27af | M3.2 | m3b | DeepSeek | none |
+| t_c3364173 | M3.3 | m3b | DeepSeek | M3.2 |
+| t_46e25040 | M3.4 | m3c | DeepSeek | none |
+| t_26e2f9c4 | M3.5 | m3c | DeepSeek | M3.4 |
+| t_4dae443c | M3.6 | m3c | DeepSeek | M3.5, M3.3 |
 
-Lanes m2a and m2b branched from `a090223`; `build` has since gained `11e0f15` (storage dirs tracked). Both lane worktrees already have those dirs untracked, so at merge time delete `mai-gida/storage/framework/*/.gitignore` and `mai-gida/storage/logs/.gitignore` in the lane (or the merge will refuse), then merge.
-Leftover databases `wk_lane_review` and `wk_lane_review_test` need the owner to drop them (the shell guard blocks `dropdb`).
+M3.6 needs all 23 screens: when M3.3 is done, merge `mg/m3b` into `mg/m3c` (expect router conflicts) BEFORE M3.6 starts, or it will block by design.
+
+## After Batch 3
+1. Review once at the end of the slice (Option D): arch test, Pest, `flutter analyze && flutter test`, `post-task-verify.php`; merge m3a, m3b, m3c; tick M3.1-M3.6.
+2. Batch 4 lane m4 (GLM): M4.1 security audit, M4.2 Playwright matrix. Stop after M4.2. No M4.3 deploy and no push without owner go-ahead.
+3. Owner: drop leftover DBs `wk_lane_review`, `wk_lane_review_test`.
