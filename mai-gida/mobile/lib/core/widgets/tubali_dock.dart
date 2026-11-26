@@ -8,15 +8,19 @@ class TubaliThumbDock extends StatelessWidget {
     super.key,
     required this.primaryLabel,
     required this.onPrimaryPressed,
+    this.primaryKey,
     this.secondaryLabel,
     this.onSecondaryPressed,
+    this.secondaryKey,
     this.helperText,
   });
 
   final String primaryLabel;
   final VoidCallback? onPrimaryPressed;
+  final Key? primaryKey;
   final String? secondaryLabel;
   final VoidCallback? onSecondaryPressed;
+  final Key? secondaryKey;
   final String? helperText;
 
   @override
@@ -47,6 +51,7 @@ class TubaliThumbDock extends StatelessWidget {
               const SizedBox(height: TubaliTokens.s2),
             ],
             FilledButton(
+              key: primaryKey,
               onPressed: onPrimaryPressed == null
                   ? null
                   : () {
@@ -58,6 +63,7 @@ class TubaliThumbDock extends StatelessWidget {
             if (secondaryLabel != null && onSecondaryPressed != null) ...[
               const SizedBox(height: TubaliTokens.s2),
               OutlinedButton(
+                key: secondaryKey,
                 onPressed: () {
                   HapticFeedback.selectionClick();
                   onSecondaryPressed!();

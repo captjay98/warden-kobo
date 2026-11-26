@@ -1,0 +1,82 @@
+/// Outcomes of `/api/v1/verifications/*` (design §8: `VerificationResource`).
+///
+/// Only the honest status word and masked evidence — never a full NUBAN, NIN or hash (R7.4).
+library;
+
+/// The landlord's NUBAN + NIN bank identity check (MG-R4.1).
+class BankIdentity {
+  const BankIdentity({
+    required this.id,
+    required this.status,
+    required this.bank,
+    required this.accountNumberMasked,
+    required this.accountName,
+    required this.provider,
+    this.verifiedAt,
+  });
+
+  factory BankIdentity.fromJson(Map<String, dynamic> json) => BankIdentity(
+        id: (json['id'] as num?)?.toInt() ?? 0,
+        status: (json['status'] ?? '').toString(),
+        bank: (json['bank'] ?? '').toString(),
+        accountNumberMasked: (json['account_number_masked'] ?? '').toString(),
+        accountName: (json['account_name'] ?? '').toString(),
+        provider: (json['provider'] ?? '').toString(),
+        verifiedAt: json['verified_at']?.toString(),
+      );
+
+  final int id;
+  final String status;
+  final String bank;
+  final String accountNumberMasked;
+  final String accountName;
+  final String provider;
+  final String? verifiedAt;
+
+  bool get isVerified => status == 'verified' || status == 'matched';
+}
+
+/// A property proof — one of the three flexible paths (MG-R4.2).
+class PropertyProof {
+  const PropertyProof({
+    required this.id,
+    required this.status,
+    required this.proofType,
+    required this.propertyFingerprint,
+    required this.verifiedOwnerName,
+    required this.verifiedAddress,
+    this.verifiedAt,
+  });
+
+  factory PropertyProof.fromJson(Map<String, dynamic> json) => PropertyProof(
+        id: (json['id'] as num?)?.toInt() ?? 0,
+        status: (json['status'] ?? '').toString(),
+        proofType: (json['proof_type'] ?? '').toString(),
+        propertyFingerprint: (json['property_fingerprint'] ?? '').toString(),
+        verifiedOwnerName: (json['verified_owner_name'] ?? '').toString(),
+        verifiedAddress: (json['verified_address'] ?? '').toString(),
+        verifiedAt: json['verified_at']?.toString(),
+      );
+
+  final int id;
+  final String status;
+  final String proofType;
+  final String propertyFingerprint;
+  final String verifiedOwnerName;
+  final String verifiedAddress;
+  final String? verifiedAt;
+
+  bool get isVerified => status == 'verified';
+}
+
+/// The three property-proof paths the UI offers (Option A / B / C).
+enum PropertyProofPath {
+  meter('prepaid_meter', 'Prepaid meter'),
+  bill('utility_bill', 'Utility bill'),
+  liveVideo('live_video', 'Live video');
+
+  const PropertyProofPath(this.apiValue, this.label);
+
+  final String apiValue;
+  final String label;
+}

@@ -4,6 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
 import 'package:maigida_mobile/core/widgets/tubali_shell.dart';
+import 'package:maigida_mobile/features/auth/presentation/sign_in_screen.dart';
+import 'package:maigida_mobile/features/auth/presentation/sign_up_screen.dart';
+import 'package:maigida_mobile/features/auth/presentation/verify_otp_screen.dart';
+import 'package:maigida_mobile/features/verification/presentation/bank_kyc_screen.dart';
+import 'package:maigida_mobile/features/verification/presentation/property_proof_screen.dart';
 
 /// Named route paths for all 23 MaiGida screens (MG-R11).
 abstract final class AppRoutes {
@@ -103,6 +108,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           subtitle: 'Bank verification, Year-2 renewal alerts, and security controls render here in Wave M3.',
         ),
       ),
+      // Onboarding & 3-path verification (screens 01–05, M3.2).
+      GoRoute(path: AppRoutes.signUp, builder: (context, state) => const SignUpScreen()),
+      GoRoute(path: AppRoutes.signIn, builder: (context, state) => const SignInScreen()),
+      GoRoute(
+        path: AppRoutes.otp,
+        builder: (context, state) => VerifyOtpScreen(phone: (state.extra as String?) ?? ''),
+      ),
+      GoRoute(path: AppRoutes.bankKyc, builder: (context, state) => const BankKycScreen()),
+      GoRoute(path: AppRoutes.propertyProof, builder: (context, state) => const PropertyProofScreen()),
     ],
   );
 });
