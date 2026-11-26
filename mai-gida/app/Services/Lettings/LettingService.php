@@ -97,6 +97,35 @@ final class LettingService
     }
 
     /**
+     * The draft-only door (MG-R8, design §7): an open, tenant-less deed made through the MCP `DraftGateway` the
+     * caller supplies. Fees are checked against the listing's State Rule Pack first and an over-cap deed is refused.
+     * It writes no letting row, adds no party, and moves no money; the tenant is added in the app.
+     *
+     * @throws LettingRefusedException
+     */
+    public function draftOpen(DraftGateway $gateway, DraftOrigin $origin, WkUser $actor, Listing $listing, int $rent, int $agency, int $legal): Draft
+    {
+        if ($listing->owner_user_id === null) {
+            throw new LettingRefusedException('listing_unowned');
+        }
+
+        $pack = StateRulePack::query()->whereKey((string) $listing->state)->first()
+            ?? StateRulePack::query()->findOrFail('NG_DEFAULT');
+        $this->assertFeesWithinPack($pack, $rent, $agency, $legal, 0, 0);
+
+        $ref = sprintf('MG-%s-%s', strtoupper((string) $listing->state), strtoupper(bin2hex(random_bytes(3))));
+        $agentId = $listing->agent_user_id !== null ? (int) $listing->agent_user_id : null;
+
+        $draft = $gateway->draft($this->payloadFor($listing, $rent, $agency, $legal, null, $agentId, $ref, 0), $origin, $ref);
+
+        // The proposer and the landlord see the open deed (VisibleDeals reads party rows). No tenant, buyer or agent row yet.
+        $this->parties->add($draft, 'proposer', $actor);
+        $this->parties->add($draft, 'seller', WkUser::query()->findOrFail((int) $listing->owner_user_id));
+
+        return $draft;
+    }
+
+    /**
      * Flow step 2 — landlord lock: the landlord signs the canonical deed hash and the append-only
      * approval row keeps the payload hash plus the NUBAN hash the `LandlordApprovalCondition`
      * re-checks at commit time (MG-R5.1). Requires the locked KYC and a Property Proof first.
@@ -269,7 +298,7 @@ final class LettingService
      * @param  list<array{code: string, message: string}>  $violations
      * @return array<string, mixed>
      */
-    private function payloadFor(Listing $listing, int $rent, int $agency, int $legal, int $tenantId, ?int $agentId, string $ref, int $inspection): array
+    private function payloadFor(Listing $listing, int $rent, int $agency, int $legal, ?int $tenantId, ?int $agentId, string $ref, int $inspection): array
     {
         $item = Money::kobo($rent)->add(Money::kobo($legal))->add(Money::kobo((int) $listing->caution_minor));
 
@@ -290,15 +319,15 @@ final class LettingService
             'parties' => array_filter([
                 'seller' => 'user:'.$listing->owner_user_id,
                 'carrier' => $agentId === null ? null : 'user:'.$agentId,
-                'approver' => 'user:'.$tenantId,
-                'buyer' => 'user:'.$tenantId,
+                'approver' => $tenantId === null ? null : 'user:'.$tenantId,
+                'buyer' => $tenantId === null ? null : 'user:'.$tenantId,
             ], fn ($r) => $r !== null),
             'payout_accounts' => $payoutAccounts,
             'extras' => [
                 'letting_ref' => $ref,
                 'state' => (string) $listing->state,
                 'inspection_minor' => $inspection,
-            ],
+            ] + ($tenantId === null ? ['awaiting_tenant' => true] : []),
         ];
     }
 

@@ -9,6 +9,7 @@ use App\Contracts\ListingFeedInterface;
 use App\Contracts\MeterVerifierInterface;
 use App\Contracts\QuoteParserInterface;
 use App\Contracts\VirtualAccountInterface;
+use App\Mcp\MaiGidaServer;
 use App\Services\Ai\BillExtractorInterface;
 use App\Services\Ai\DeedExplainerInterface;
 use App\Services\Ai\DisputeSummarizerInterface;
@@ -83,7 +84,13 @@ class AppServiceProvider extends ServiceProvider
             'warden-kobo.accounts.home' => '/app/',
             'warden-kobo.judge.home' => '/console',
             'warden-kobo.demo.naive_mcp' => true,
+            'warden-kobo.connect' => [
+                'path' => '/mcp/mai-gida', 'ability' => MaiGidaServer::ABILITY, 'server' => 'mai-gida',
+                'note' => 'Sandbox only: no real money moves.',
+                'member_note' => 'Your AI can check a rent quote, read the state rules and draft an open deed for your own listing. It cannot approve, pay, enter a code or touch a payout account. The tenant approves in this app. No real money moves in this sandbox.',
+            ],
         ]);
+        MaiGidaServer::registerAs('mai-gida', MaiGidaServer::REVIEWED_TOOLS);
 
         // Every Warden built in this app runs MaiGida's commit-time guards (R5.4).
         $this->app->singleton(PropertyDoubleLettingCondition::class);

@@ -68,6 +68,22 @@ final class LettingLookup
         return $listing ?? throw (new ModelNotFoundException)->setModel(Listing::class, [$listingId]);
     }
 
+    /**
+     * The listing a member may draft a deed for: its owner, or the agent named on it.
+     *
+     * @throws ModelNotFoundException
+     */
+    public function draftableListing(WkUser $user, int $listingId): Listing
+    {
+        $listing = Listing::query()
+            ->where('id', $listingId)
+            ->where('workspace_id', (int) $user->workspace_id)
+            ->where(fn ($q) => $q->where('owner_user_id', (int) $user->id)->orWhere('agent_user_id', (int) $user->id))
+            ->first();
+
+        return $listing ?? throw (new ModelNotFoundException)->setModel(Listing::class, [$listingId]);
+    }
+
     /** The letting's escrow state word (`funded`, `arrived`, `completed_released`, …), null on a draft. */
     public function dealState(Letting $letting): ?string
     {
