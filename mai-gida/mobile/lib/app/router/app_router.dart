@@ -4,6 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
 import 'package:maigida_mobile/core/widgets/tubali_shell.dart';
+import 'package:maigida_mobile/features/checkout/presentation/nip_checkout_screen.dart';
+import 'package:maigida_mobile/features/lock/presentation/keys_ready_screen.dart';
+import 'package:maigida_mobile/features/lock/presentation/landlord_lock_screen.dart';
+import 'package:maigida_mobile/features/lock/presentation/tenant_deed_review_screen.dart';
 
 /// Named route paths for all 23 MaiGida screens (MG-R11).
 abstract final class AppRoutes {
@@ -102,6 +106,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           title: 'Settings & security',
           subtitle: 'Bank verification, Year-2 renewal alerts, and security controls render here in Wave M3.',
         ),
+      ),
+
+      // Screens 12–15 (M3.4): landlord Dagi lock, tenant deed review, NIP checkout, keys ready.
+      GoRoute(
+        path: AppRoutes.landlordLock,
+        builder: (context, state) =>
+            LandlordLockScreen(ref: state.pathParameters['ref']!),
+      ),
+      GoRoute(
+        path: AppRoutes.deedReview,
+        builder: (context, state) =>
+            TenantDeedReviewScreen(ref: state.pathParameters['ref']!),
+      ),
+      GoRoute(
+        path: AppRoutes.nipCheckout,
+        builder: (context, state) =>
+            NipCheckoutScreen(ref: state.pathParameters['ref']!),
+      ),
+      GoRoute(
+        path: AppRoutes.keysReady,
+        builder: (context, state) =>
+            KeysReadyScreen(ref: state.pathParameters['ref']!),
       ),
     ],
   );
