@@ -18,7 +18,7 @@ Two separate apps use it. WaybillSafe is a chat vendor, a driver and a buyer. In
 
 Each app has a game called "Try to Rob It (The Heist)". You are the thief, with a funded vault and a naive wallet holding the same kobo. Moves include a duplicate payment notice, a changed price, a swapped payout account, guessing the code (it locks for 15 minutes after five wrong tries), moving the clock, editing the approved text and adding a fee at the door. A counter reads "Stolen: ₦0". On 25 Nov the live counters showed WaybillSafe with 19 tried and InputRun with 14 tried. Both showed ₦0 stolen. Those are small numbers from a few visits, not a stress test.
 
-Break It also has a Hostile MCP Agent. A real MCP client with a throwaway token tries to approve and pay, smuggles in a `payout_account` field, changes an approved order and swaps the payee's account. It sends the same calls to a deliberately naive MCP server and to Warden + Kobo. The naive wallet pays the attacker; Warden + Kobo pays ₦0 and leaves the deal for a person. The tests in both apps assert every step against real responses and database rows. The figure the drawer shows for the naive side is read from those rows (on InputRun I expect ₦374,000, two payments of ₦187,000, but the test only asserts more than ₦187,000, so confirm it on screen).
+Break It also has a Hostile MCP Agent. A real MCP client with a throwaway token tries to approve and pay, smuggles in a `payout_account` field, changes an approved order and swaps the payee's account. It sends the same calls to a deliberately naive MCP server and to Warden + Kobo. The naive wallet pays the attacker; Warden + Kobo pays ₦0 and leaves the deal for a person. The tests in both apps assert every step against real responses and database rows. On InputRun the drawer showed the naive attacker's wallet at ₦374,000 (two payments of ₦187,000) against ₦0 paid to the attacker under Warden + Kobo.
 
 ## What Kiro did
 
@@ -78,7 +78,7 @@ Demo video: [VIDEO URL]
 - Recount before posting: `grep -c '' .kiro/hooks/logs/blocks.jsonl`. It read 162 on 25 Nov (153 was the 21 Nov figure in the Devpost draft) and grows because hooks keep logging. Six deliberate checks come from the Devpost draft; not recounted.
 - The sentence "the form now says the database is waking" is in the code (commit 300365c, deployed 21 Nov), but the 20 Nov live measurement predates it and no live run on a paused cluster has seen it. Confirm on a cold visit.
 - Live counters (19 tried on WaybillSafe, 14 tried on InputRun, ₦0 stolen) were one read of `/wk/heist-total` on 25 Nov. Re-read both apps before posting and update.
-- Hostile agent figure: read the naive result off the Break It drawer on InputRun and put that number in the post (₦374,000 is expected but no recorded run states it).
+- Hostile agent figure: ₦374,000 naive attacker wallet on InputRun, ₦0 under Warden + Kobo (read off the live Break It drawer).
 - Replace https://github.com/captjay98/warden-kobo and [VIDEO URL]. Never paste the access code, tokens or passwords.
 - 220 ticked tasks is the 21 Nov count across four specs. Tasks 15.4 and 15.5 are not ticked.
 - MaiGida is not mentioned, on purpose.
