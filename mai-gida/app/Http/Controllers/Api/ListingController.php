@@ -44,6 +44,12 @@ final class ListingController extends Controller
         return $this->envelope($this->imports->import($request->user(), $request->validated()));
     }
 
+    /** One Explore card by id (design §8) — external/unowned listings resolve too (MG-R3.5). */
+    public function show(int $id): JsonResponse
+    {
+        return $this->envelope(new ListingResource($this->listings->find($id)));
+    }
+
     private function envelope(mixed $data, int $status = 200): JsonResponse
     {
         return response()->json([

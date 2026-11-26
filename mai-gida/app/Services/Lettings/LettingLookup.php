@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Lettings;
+
+use App\Models\Letting;
+use App\Models\Listing;
+use App\Policies\LettingPolicy;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
+use WardenKobo\Auth\WkUser;
+
+/**
+ * Letting lookups for the API layer (M2.3, design §8): a letting resolves for a member ONLY when
+ * they are a party on it — a non-party (even a member of the same workspace) gets the same answer
+ * as an unknown ref: "not found" (MG-R10.1, the M2.3 contract test). The rule lives here so every
+ * controller asks one policy-shaped question and no controller holds a query of its own.
+ */
+final class LettingLookup
+{
+    /**
+     * The letting this member may see by ref, or a 404-shaped ModelNotFoundException.
+     *
+     * @throws ModelNotFoundException
+     */
+    public function forParty(WkUser $user, string $ref): Letting
+    {
+        $letting = Letting::query()
+            ->where('ref', $ref)
+            ->where('workspace_id', (int) $user->workspace_id)
+            ->first();
+
+        if ($letting === null || ! app(LettingPolicy::class)->isParty($user, $letting)) {
+            throw (new ModelNotFoundException)->setModel(Letting::class, [$ref]);
+        }
+
+        return $letting;
+    }
+
+    /** Every letting this member is a party on, newest first (the Holds list). */
+    public function forUser(WkUser $user): array
+    {
+        return Letting::query()
+            ->where('workspace_id', (int) $user->workspace_id)
+            ->where(fn ($query) => $query
+                ->where('tenant_user_id', (int) $user->id)
+                ->orWhere('landlord_user_id', (int) $user->id)
+                ->orWhere('agent_user_id', (int) $user->id))
+            ->orderByDesc('id')
+            ->get()
+            ->all();
+    }
+
+    /**
+     * The listing a landlord drafts a letting from — resolvable only to its owner.
+     *
+     * @throws ModelNotFoundException
+     */
+    public function ownListing(WkUser $user, int $listingId): Listing
+    {
+        $listing = Listing::query()
+            ->where('id', $listingId)
+            ->where('workspace_id', (int) $user->workspace_id)
+            ->where('owner_user_id', (int) $user->id)
+            ->first();
+
+        return $listing ?? throw (new ModelNotFoundException)->setModel(Listing::class, [$listingId]);
+    }
+
+    /** The letting's escrow state word (`funded`, `arrived`, `completed_released`, …), null on a draft. */
+    public function dealState(Letting $letting): ?string
+    {
+        if ($letting->deal_id === null) {
+            return null;
+        }
+
+        $state = DB::table('escrow_deals')->where('id', (int) $letting->deal_id)->value('state');
+
+        return $state === null ? null : (string) $state;
+    }
+}

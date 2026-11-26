@@ -7,6 +7,7 @@ namespace App\Services\Quotes;
 use App\Contracts\QuoteParserInterface;
 use App\Models\StateRulePack;
 use Illuminate\Support\Facades\DB;
+use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\Clocks;
 use WardenKobo\Money\Money;
 use WardenKobo\Money\NairaFormatter;
@@ -124,6 +125,14 @@ final class QuoteCheckService
             'blocked_fees_display' => NairaFormatter::format(Money::kobo($audit['blocked_fees_minor'])),
             'share_link' => $link,
         ];
+    }
+
+    /** The interactive API check (design §8): the same audit, tagged `api`, for the signed-in member. */
+    public function checkApi(WkUser $user, string $rawText, ?string $state): array
+    {
+        $parsed = $this->parser->parse($rawText);
+
+        return $this->check((int) $user->id, (int) $user->workspace_id, 'api', $state, $parsed, $rawText);
     }
 
     /** @param array{verdict: string, violations: list<array{code: string, message: string}>, blocked_fees_minor: int} $audit */

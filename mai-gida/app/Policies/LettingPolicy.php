@@ -16,6 +16,12 @@ final class LettingPolicy
 {
     public function viewReceipt(WkUser $user, Letting $letting): bool
     {
+        return $this->isParty($user, $letting);
+    }
+
+    /** The three people on the letting — and only they see anything it produced (M2.3). */
+    public function isParty(WkUser $user, Letting $letting): bool
+    {
         if ((int) $user->workspace_id !== (int) $letting->workspace_id) {
             return false;
         }
