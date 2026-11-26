@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Api\ListingController;
 use App\Http\Controllers\Api\PaystackWebhookController;
+use App\Http\Controllers\Api\ReceiptController;
 use App\Http\Controllers\Api\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +21,9 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('/listings', [ListingController::class, 'store']);
         Route::post('/listings/import', [ListingController::class, 'import']);
+
+        // The stamped tenancy receipt (MG-R7.5): only the people on the letting may download it.
+        Route::get('/lettings/{ref}/receipt.pdf', ReceiptController::class);
     });
 
     // NIP checkout: the Paystack `charge.success` webhook (MG-R6). Signature is the auth.
