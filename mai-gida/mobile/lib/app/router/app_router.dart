@@ -7,6 +7,13 @@ import 'package:maigida_mobile/core/widgets/tubali_shell.dart';
 import 'package:maigida_mobile/features/auth/presentation/sign_in_screen.dart';
 import 'package:maigida_mobile/features/auth/presentation/sign_up_screen.dart';
 import 'package:maigida_mobile/features/auth/presentation/verify_otp_screen.dart';
+import 'package:maigida_mobile/features/explore/presentation/explore_screen.dart';
+import 'package:maigida_mobile/features/explore/presentation/flat_detail_screen.dart';
+import 'package:maigida_mobile/features/explore/presentation/post_flat_screen.dart';
+import 'package:maigida_mobile/features/lettings/data/letting_models.dart';
+import 'package:maigida_mobile/features/lettings/presentation/agent_draft_screen.dart';
+import 'package:maigida_mobile/features/lettings/presentation/shareable_invite_screen.dart';
+import 'package:maigida_mobile/features/quotes/presentation/quote_checker_screen.dart';
 import 'package:maigida_mobile/features/verification/presentation/bank_kyc_screen.dart';
 import 'package:maigida_mobile/features/verification/presentation/property_proof_screen.dart';
 
@@ -29,6 +36,7 @@ abstract final class AppRoutes {
   static const String postFlat = '/explore/post';
   static const String newLetting = '/lettings/new';
   static const String invite = '/lettings/:ref/invite';
+  static const String guestInvite = '/invite/:token';
 
   // Lock, Checkout, Handover, Dispute, Receipt & Settings (12–23)
   static const String landlordLock = '/lettings/:ref/lock';
@@ -54,11 +62,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.explore,
-                builder: (context, state) => const _ScaffoldTabScreen(
-                  kicker: 'Explore Flats',
-                  title: 'Verified flats & safe holds',
-                  subtitle: 'Verified flats and external listings bridge render here in Wave M3.',
-                ),
+                builder: (context, state) => const ExploreScreen(),
               ),
             ],
           ),
@@ -78,11 +82,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.checkQuote,
-                builder: (context, state) => const _ScaffoldTabScreen(
-                  kicker: 'Quote Check',
-                  title: 'Check any agent rent quote',
-                  subtitle: 'Paste a WhatsApp quote or external listing to flag over-cap fees in Wave M3.',
-                ),
+                builder: (context, state) => const QuoteCheckerScreen(),
               ),
             ],
           ),
@@ -117,6 +117,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: AppRoutes.bankKyc, builder: (context, state) => const BankKycScreen()),
       GoRoute(path: AppRoutes.propertyProof, builder: (context, state) => const PropertyProofScreen()),
+      // Explore, Flat Detail, Quote/Draft & Invite (screens 06–11, M3.3).
+      // `/explore/post` is declared before `/explore/:id` so the literal wins the match.
+      GoRoute(path: AppRoutes.postFlat, builder: (context, state) => const PostFlatScreen()),
+      GoRoute(
+        path: AppRoutes.flatDetail,
+        builder: (context, state) =>
+            FlatDetailScreen(listingId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0),
+      ),
+      GoRoute(path: AppRoutes.newLetting, builder: (context, state) => const AgentDraftScreen()),
+      GoRoute(
+        path: AppRoutes.guestInvite,
+        builder: (context, state) => ShareableInviteScreen(
+          token: state.pathParameters['token'] ?? '',
+          share: state.extra is InviteShare ? state.extra as InviteShare : null,
+        ),
+      ),
     ],
   );
 });

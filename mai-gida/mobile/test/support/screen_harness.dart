@@ -14,7 +14,15 @@ Future<void> pumpScreen(
   Widget home, {
   List<Object?> overrides = const [],
   String initialLocation = '/start',
+  Size? size,
 }) async {
+  // A tall surface so a scrollable screen's off-screen content is laid out for assertions.
+  if (size != null) {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+  }
+
   final router = GoRouter(
     initialLocation: initialLocation,
     routes: [
@@ -42,6 +50,22 @@ Future<void> pumpScreen(
       GoRoute(
         path: AppRoutes.explore,
         builder: (_, _) => const Scaffold(body: Text('EXPLORE_NEXT')),
+      ),
+      GoRoute(
+        path: AppRoutes.postFlat,
+        builder: (_, _) => const Scaffold(body: Text('POST_FLAT_NEXT')),
+      ),
+      GoRoute(
+        path: AppRoutes.flatDetail,
+        builder: (_, _) => const Scaffold(body: Text('FLAT_DETAIL_NEXT')),
+      ),
+      GoRoute(
+        path: AppRoutes.newLetting,
+        builder: (_, _) => const Scaffold(body: Text('NEW_LETTING_NEXT')),
+      ),
+      GoRoute(
+        path: AppRoutes.guestInvite,
+        builder: (_, _) => const Scaffold(body: Text('INVITE_NEXT')),
       ),
     ],
   );

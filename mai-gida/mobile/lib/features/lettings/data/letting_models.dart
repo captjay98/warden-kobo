@@ -1,0 +1,71 @@
+/// One letting over `/api/v1/lettings` (design §8: `LettingResource`, MG-R5).
+///
+/// The draft the agent sends to the landlord to lock. Money is integer kobo with honest Naira
+/// display strings; never a code, hash or token.
+library;
+
+/// A drafted letting: the deal the landlord will sign and the tenant will fund.
+class Letting {
+  const Letting({
+    required this.ref,
+    required this.state,
+    required this.dealState,
+    required this.listingId,
+    required this.rentDisplay,
+    required this.agencyFeeDisplay,
+    required this.legalFeeDisplay,
+    required this.cautionDisplay,
+    required this.totalHoldDisplay,
+    required this.tenancyStartDate,
+    required this.tenancyEndDate,
+  });
+
+  factory Letting.fromJson(Map<String, dynamic> json) => Letting(
+        ref: (json['ref'] ?? '').toString(),
+        state: (json['state'] ?? '').toString(),
+        dealState: json['deal_state']?.toString(),
+        listingId: (json['listing_id'] as num?)?.toInt() ?? 0,
+        rentDisplay: (json['rent_display'] ?? '').toString(),
+        agencyFeeDisplay: (json['agency_fee_display'] ?? '').toString(),
+        legalFeeDisplay: (json['legal_fee_display'] ?? '').toString(),
+        cautionDisplay: (json['caution_display'] ?? '').toString(),
+        totalHoldDisplay: (json['total_hold_display'] ?? '').toString(),
+        tenancyStartDate: json['tenancy_start_date']?.toString(),
+        tenancyEndDate: json['tenancy_end_date']?.toString(),
+      );
+
+  final String ref;
+  final String state;
+  final String? dealState;
+  final int listingId;
+  final String rentDisplay;
+  final String agencyFeeDisplay;
+  final String legalFeeDisplay;
+  final String cautionDisplay;
+  final String totalHoldDisplay;
+  final String? tenancyStartDate;
+  final String? tenancyEndDate;
+}
+
+/// The payload the Shareable Invite screen (11) renders: the `/l/{token}` link and the honest card
+/// summary that came with it (an imported external listing or a freshly drafted let).
+class InviteShare {
+  const InviteShare({
+    required this.url,
+    required this.token,
+    required this.message,
+    this.title,
+    this.amountDisplay,
+    this.factLine,
+  });
+
+  final String url;
+  final String token;
+  final String message;
+  final String? title;
+  final String? amountDisplay;
+  final String? factLine;
+
+  /// The last path segment of the `/l/{token}` URL, for a link with no explicit token.
+  String get displayToken => token.isNotEmpty ? token : url.split('/').last;
+}
