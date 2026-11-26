@@ -235,6 +235,7 @@ test('end-to-end happy path & reject path over /api/v1/*', function (): void {
 
     Sanctum::actingAs($tenant);
     $codes2 = $this->postJson("/api/v1/lettings/{$ref2}/codes/reveal", [])->assertOk()->json('data');
+    Sanctum::actingAs($this->agent); // the tenant reads the code out; only the carrier enters it (R22.11)
     $this->postJson("/api/v1/lettings/{$ref2}/codes/submit", ['kind' => 'reject', 'code' => $codes2['reject'], 'key' => 'av-reject-1'])
         ->assertOk()->assertJsonPath('data.event', 'reject_no_return')->assertJsonPath('data.to', 'completed_rejected_refunded');
 

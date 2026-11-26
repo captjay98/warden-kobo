@@ -381,6 +381,19 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - MaiGida: untrack compiled views, commit build state
 - mai-gida: ignore compiled views
 
+**[auto] 26 Nov 21:17 UTC.** 8 commits, tasks ticked 179 of 181.
+- MaiGida M1.1: migrations + seeded State Rule Packs KD, FC, LA, NG_DEFAULT
+- MaiGida M1.2: 3-path property verification, bank identity, double-letting condition
+- MaiGida M1.3: Verified Flats + External Listing Bridge (ListingFeedInterface, ListingImportService, honest all-in Year-1 total, auto-unlist on hold)
+- Merge branch 'mg/m1a' into mg/m1b
+- MaiGida M1.4: letting flow + NIP checkout (LandlordApprovalCondition, StateRulePackCondition, letting lifecycle through PartyGate/DraftGateway, VirtualAccountInterface sandbox/live DVA + idempotent charge.success webhook)
+- Merge branch 'mg/m1b' into build
+- MaiGida Batch 1 review: merge M1.1-M1.4, unowned external listings, Clocks; tick M1.1-M1.4
+- mai-gida: keep storage/framework dirs in git so fresh worktrees boot
+
+**[auto] 26 Nov 21:56 UTC.** 1 commit, tasks ticked 179 of 181.
+- package: CodeEntry/PartyGate::enterCode accept the reject event (Row 18 from a reject code)
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:
@@ -476,3 +489,5 @@ Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10
 [live] 26 Nov. MaiGida M0.2 and M0.3: package Row 18 (`reject_no_return`, arrived to `completed_rejected_refunded`, refundAll) is in; the table has 18 rows and the package suite is 1,048 green (1,044 + 4). Red first on MGP1 (undefined enum case, 17 rows), then the existing tests that pin the row, state and event counts failed on purpose (24 legal pairs, 20 events, 16 states) and were changed in the same commit. Surprise: the refund lands on the charge's payer reference, not the party ref `buyer`, so my first MGP1 assertion "no credit outside buyer" failed until it used `Warden::payerReference`. The heist-edge-and-planned-shapes skill now says Row 18 is BUILT; state rule packs stay PLANNED. The hook blocked a `sed` tick of tasks.md as designed, so the ticks went in after post-task-verify was green.
 
 [live] 26 Nov. MaiGida Batch 1 (M1.1 to M1.4) reviewed and merged. Hermes ran four cards on Azure in about 35 minutes of wall time, one run each, no retries; `mai-gida` is 30 Pest tests green. Review caught two things the worker tests did not: the external listing bridge inserted a fake user with password `x` straight into `users`, and two services used `now()` instead of `Clocks`. Fixed by making the owner of an external listing null and refusing a letting on an unowned listing. Surprise: one worker renamed design columns (`state_code` to `state`, `disco_code` to `disco`, `bank_code` to `bank`) because a package hook denies those words; it documented the change, and the briefs now say so.
+
+[live] 26 Nov. MaiGida Batch 2 (M1.5, M2.1, M2.3) reviewed and merged; `mai-gida` 42 Pest green, package 1,050 green. Review found that the Row 18 handover shipped its own copy of the code verifier and wrote `escrow_codes` straight from the app. The worker had a reason: the package's `CodeEntry` could only apply `reject_parcel`. I fixed the cause in the package (`enterCode` takes a reject event) and deleted the app copy, so the tenant can no longer enter their own reject code (only the carrier can, R22.11); recorded in spec-issues. The arch test now also forbids `escrow_codes`, `escrow_code_attempts` and `escrow_events` in app code. Surprise: the arch test had passed the bad code because those tables were not on its list.

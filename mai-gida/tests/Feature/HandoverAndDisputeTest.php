@@ -248,7 +248,7 @@ test('reject code triggers Row 18 refunding 100% to tenant and 0 to agent', func
     $codes = hdHandover()->revealCodes($this->tenant, $this->letting);
     $total = (int) $this->letting->total_hold_minor;
 
-    $result = hdHandover()->submitReject($this->tenant, $this->letting, $codes['reject'], 'hd-reject-1');
+    $result = hdHandover()->submitReject($this->agent, $this->letting, $codes['reject'], 'hd-reject-1');
 
     expect($result['event'])->toBe('reject_no_return')
         ->and($result['to'])->toBe('completed_rejected_refunded')

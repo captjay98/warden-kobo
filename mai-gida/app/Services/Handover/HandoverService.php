@@ -23,7 +23,7 @@ use WardenKobo\Parties\PartyGate;
  * - the keys are confirmed on site at the flat -> `arrive`    (`dispatched` -> `arrived`)
  * - the tenant receives the single-use Release and Reject Codes (package `CodeIssuer`)
  * - the agent enters the Release Code          -> Row 8, `completed_released`
- * - the tenant or the agent enters the Reject Code -> Row 18 `reject_no_return`, `completed_rejected_refunded`
+ * - the agent enters the Reject Code (the tenant reads it out)  -> Row 18 `reject_no_return`, `completed_rejected_refunded`
  */
 final class HandoverService
 {
@@ -92,13 +92,9 @@ final class HandoverService
      */
     public function submitReject(WkUser $actor, Letting $letting, string $code, string $key): array
     {
-        $deal = $this->deal($letting);
-        $codes = new HandoverCodes($deal->workspaceId, Clocks::forWorkspace($deal->workspaceId));
-        $codeRow = $codes->verifyReject($deal->id, $code);
-
-        return DB::transaction(function () use ($actor, $letting, $deal, $codeRow, $codes, $key): array {
-            $result = $this->gate()->apply($actor, $deal, EscrowEvent::RejectNoReturn, $key);
-            $codes->consume($codeRow);
+        // The package verifies the hashed code, applies Row 18 and consumes the code in one place.
+        return DB::transaction(function () use ($actor, $letting, $code, $key): array {
+            $result = $this->gate()->enterCode($actor, $this->deal($letting), $code, $key, EscrowEvent::RejectNoReturn);
             $this->holds->markAvailable((int) $letting->listing_id);
 
             return $result;

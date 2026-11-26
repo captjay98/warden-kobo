@@ -7,7 +7,7 @@ namespace App\Services\Ai;
 use App\Models\Letting;
 use App\Services\Disputes\DisputeEvidence;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
+use WardenKobo\Queries\DealEvents;
 
 /**
  * The default, zero-cost dispute summarizer (MG-R9.3d, design §9): the last two steps of the letting's
@@ -28,7 +28,7 @@ final class TimelineDisputeSummarizer implements DisputeSummarizerInterface
         $count = count($this->evidence->for($letting));
         $timeline = [];
         foreach ($this->events($letting) as $row) {
-            $line = $this->sentence((string) $row->event, (string) $row->created_at, $count);
+            $line = $this->sentence($row['event'], $row['at'], $count);
             if ($line !== null) {
                 $timeline[] = $line;
             }
@@ -42,14 +42,10 @@ final class TimelineDisputeSummarizer implements DisputeSummarizerInterface
         return array_values(array_slice($bullets, 0, 3));
     }
 
-    /** @return list<object> */
+    /** @return list<array{at: string, event: string}> read through the package's read-only event history */
     private function events(Letting $letting): array
     {
-        return DB::table('escrow_events')
-            ->where('deal_id', $letting->deal_id)
-            ->orderBy('id')
-            ->get(['event', 'created_at'])
-            ->all();
+        return DealEvents::forDeal((int) $letting->workspace_id, (int) $letting->deal_id);
     }
 
     /** One plain sentence per step; null for steps that are not part of the handover story. */
