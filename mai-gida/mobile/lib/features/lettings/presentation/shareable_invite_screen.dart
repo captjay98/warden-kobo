@@ -91,6 +91,8 @@ class _ShareableInviteScreenState extends State<ShareableInviteScreen> {
                     Text(
                       title,
                       key: const Key('invite.title'),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.heading.copyWith(fontSize: 19),
                     ),
                     if (share?.amountDisplay?.isNotEmpty == true)
@@ -168,6 +170,7 @@ class InvitePropArt extends StatelessWidget {
               top: 10,
               left: 12,
               child: Container(
+                constraints: const BoxConstraints(maxWidth: 300),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 4,
@@ -179,6 +182,8 @@ class InvitePropArt extends StatelessWidget {
                 child: Text(
                   tag!,
                   key: const Key('invite.tag'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.title.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,

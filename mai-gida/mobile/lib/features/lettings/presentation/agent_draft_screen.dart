@@ -323,25 +323,36 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      TextField(
-                        key: const Key('agentDraft.rent'),
-                        controller: _rent,
-                        keyboardType: TextInputType.number,
-                        onChanged: (_) => _changed(),
-                        style: AppTextStyles.monoAmount.copyWith(fontSize: 27),
-                        decoration: InputDecoration(
-                          hintText: '1,200,000',
-                          prefixText: '₦',
-                          prefixStyle: AppTextStyles.monoAmount.copyWith(
-                            fontSize: 27,
+                      Row(
+                        children: [
+                          Text(
+                            '₦',
+                            style: AppTextStyles.monoAmount.copyWith(
+                              fontSize: 27,
+                            ),
                           ),
-                          filled: false,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          contentPadding: EdgeInsets.zero,
-                          isDense: true,
-                        ),
+                          Expanded(
+                            child: TextField(
+                              key: const Key('agentDraft.rent'),
+                              controller: _rent,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: const [ThousandsFormatter()],
+                              onChanged: (_) => _changed(),
+                              style: AppTextStyles.monoAmount.copyWith(
+                                fontSize: 27,
+                              ),
+                              decoration: const InputDecoration(
+                                hintText: '1,200,000',
+                                filled: false,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                contentPadding: EdgeInsets.zero,
+                                isDense: true,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -442,18 +453,24 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
               ),
             ),
             const SizedBox(height: TubaliTokens.s1),
-            InkWell(
-              key: const Key('agentDraft.start'),
-              onTap: _pickStart,
-              child: InputDecorator(
-                decoration: const InputDecoration(),
-                child: Text(
-                  _start == null ? 'Pick the date' : _pretty(_start!),
-                  style: AppTextStyles.body.copyWith(
-                    fontSize: 14,
-                    color: _start == null
-                        ? TubaliTokens.muted
-                        : TubaliTokens.ink,
+            Semantics(
+              button: true,
+              label:
+                  'Tenancy starts: ${_start == null ? 'not chosen' : _pretty(_start!)}',
+              excludeSemantics: true,
+              child: InkWell(
+                key: const Key('agentDraft.start'),
+                onTap: _pickStart,
+                child: InputDecorator(
+                  decoration: const InputDecoration(),
+                  child: Text(
+                    _start == null ? 'Pick the date' : _pretty(_start!),
+                    style: AppTextStyles.body.copyWith(
+                      fontSize: 14,
+                      color: _start == null
+                          ? TubaliTokens.muted
+                          : TubaliTokens.ink,
+                    ),
                   ),
                 ),
               ),

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -165,6 +166,33 @@ class MockTextArea extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Groups a typed whole-Naira amount in threes as it is typed ("1200000" shows "1,200,000").
+/// The value still parses through `Naira.minorFromNairaInput`, which drops the commas.
+class ThousandsFormatter extends TextInputFormatter {
+  const ThousandsFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    final grouped = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) {
+        grouped.write(',');
+      }
+      grouped.write(digits[i]);
+    }
+    final text = grouped.toString();
+
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
     );
   }
 }

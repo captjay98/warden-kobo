@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/features/quotes/data/quote_models.dart';
 import 'package:maigida_mobile/features/quotes/presentation/quote_checker_screen.dart';
 import 'package:maigida_mobile/features/quotes/providers/quotes_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,85 +8,132 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/fakes.dart';
 import '../../support/screen_harness.dart';
 
-/// A tall surface so the whole scrollable screen is laid out for assertions.
-const Size _tall = Size(600, 3000);
+const Size _phone = Size(390, 844);
+
+Future<FakeQuotesRepository> _open(
+  WidgetTester tester, {
+  FakeQuotesRepository? repo,
+}) async {
+  final fake = repo ?? FakeQuotesRepository();
+  await pumpScreen(
+    tester,
+    const QuoteCheckerScreen(),
+    overrides: [quotesRepositoryProvider.overrideWithValue(fake)],
+    size: _phone,
+  );
+
+  return fake;
+}
+
+/// Types into the paste box and waits past the 700 ms pause that starts the check.
+Future<void> _paste(WidgetTester tester, String text) async {
+  await tester.enterText(find.byKey(const Key('quote.text')), text);
+  await tester.pump(const Duration(milliseconds: 800));
+  await tester.pumpAndSettle();
+}
 
 void main() {
-  group('09 Quote Checker & Link Importer', () {
-    testWidgets('audits a pasted quote and shows the exact blocked-fee savings', (
+  group('06 Check Quote', () {
+    testWidgets('checks the paste on its own and shows the exact savings', (
       tester,
     ) async {
-      final repo = FakeQuotesRepository();
-      await pumpScreen(
-        tester,
-        const QuoteCheckerScreen(),
-        overrides: [quotesRepositoryProvider.overrideWithValue(repo)],
-        size: _tall,
-      );
+      final repo = await _open(tester);
 
-      await tester.enterText(
-        find.byKey(const Key('quote.text')),
-        '2-Bed Yaba: Rent 2.5M, agency 15%',
-      );
-      await tester.tap(find.byKey(const Key('quote.check')));
-      await tester.pumpAndSettle();
+      await _paste(tester, '2-Bed Yaba: Rent 2.5M, agency 15%');
 
+      expect(repo.checkCalls, hasLength(1));
       expect(repo.checkCalls.single['state'], 'LA');
-      expect(find.text('1 problem(s) found'), findsOneWidget);
       expect(
         find.byKey(const Key('quote.violation.agency_over_cap')),
         findsOneWidget,
       );
-      // ₦340,000 in blocked fees formatted from the server's integer kobo (never "kobo" on screen).
+      expect(find.text('Over the cap'), findsOneWidget);
+      // ₦340,000 formatted from the server's integer kobo (never "kobo" on screen).
       expect(find.text('Saves you ₦340,000 in blocked fees'), findsOneWidget);
+      expect(
+        find.text('Same check runs via MaiGida WhatsApp Bot & MCP.'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('imports a pasted listing and opens its /l/{token} invite', (
+    testWidgets('does not call the server until the typing pauses', (
       tester,
     ) async {
-      final repo = FakeQuotesRepository();
-      await pumpScreen(
-        tester,
-        const QuoteCheckerScreen(),
-        overrides: [quotesRepositoryProvider.overrideWithValue(repo)],
-        size: _tall,
+      final repo = await _open(tester);
+
+      await tester.enterText(find.byKey(const Key('quote.text')), 'Rent 1M');
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.enterText(find.byKey(const Key('quote.text')), 'Rent 1.2M');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(repo.checkCalls, isEmpty);
+
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(repo.checkCalls, hasLength(1));
+    });
+
+    testWidgets('names the pack the text mentions and sends its code', (
+      tester,
+    ) async {
+      final repo = await _open(tester);
+
+      await _paste(tester, '3-bed Barnawa, Kaduna. Agency 10%');
+
+      expect(repo.checkCalls.single['state'], 'KD');
+      expect(find.text('Kaduna'), findsOneWidget); // the head pill
+    });
+
+    testWidgets('a clean quote says so and shows no violation row', (
+      tester,
+    ) async {
+      final repo = FakeQuotesRepository()
+        ..audit = const QuoteAudit(
+          id: 2,
+          verdict: 'clean',
+          violations: [],
+          blockedFeesMinor: 0,
+        );
+      await _open(tester, repo: repo);
+
+      await _paste(tester, 'Rent 1M, agency 10%');
+
+      expect(find.byKey(const Key('quote.clean')), findsOneWidget);
+      expect(find.text('Over the cap'), findsNothing);
+    });
+
+    testWidgets('turns the paste into an invite and opens it', (tester) async {
+      final repo = await _open(tester);
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const Key('quote.makeHold')))
+            .onPressed,
+        isNull,
+        reason: 'nothing pasted yet',
       );
 
-      await tester.enterText(
-        find.byKey(const Key('quote.text')),
-        '3-bed Yaba on Jiji, rent 2.5M',
-      );
-      await tester.tap(find.byKey(const Key('quote.import')));
+      await _paste(tester, '3-bed Yaba on Jiji, rent 2.5M');
+      await tester.tap(find.byKey(const Key('quote.makeHold')));
       await tester.pumpAndSettle();
 
       expect(repo.importCalls.single['state'], 'LA');
-      expect(find.text('Imported listing'), findsOneWidget);
-      expect(find.text('Jiji (pasted) · Yaba, Lagos'), findsOneWidget);
-
-      await tester.tap(find.byKey(const Key('quote.openInvite')));
-      await tester.pumpAndSettle();
-
       expect(find.text('INVITE_NEXT'), findsOneWidget);
     });
 
-    testWidgets('shows a refusal without inventing a verdict', (tester) async {
+    testWidgets('shows a failed check without inventing a verdict', (
+      tester,
+    ) async {
       final repo = FakeQuotesRepository()
         ..checkError = const ApiFailure(
           code: 'NETWORK_ERROR',
           message: 'Could not reach MaiGida.',
         );
-      await pumpScreen(
-        tester,
-        const QuoteCheckerScreen(),
-        overrides: [quotesRepositoryProvider.overrideWithValue(repo)],
-        size: _tall,
-      );
+      await _open(tester, repo: repo);
 
-      await tester.enterText(find.byKey(const Key('quote.text')), 'anything');
-      await tester.tap(find.byKey(const Key('quote.check')));
-      await tester.pumpAndSettle();
+      await _paste(tester, 'anything');
 
       expect(find.byKey(const Key('quote.error')), findsOneWidget);
+      expect(find.text('Could not reach MaiGida.'), findsOneWidget);
+      expect(find.textContaining('Saves you'), findsNothing);
     });
   });
 }
