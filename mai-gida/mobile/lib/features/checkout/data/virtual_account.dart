@@ -46,7 +46,9 @@ class VirtualAccount {
     for (var i = 4; i < digits.length; i += 3) {
       buffer
         ..write(' ')
-        ..write(digits.substring(i, i + 3 > digits.length ? digits.length : i + 3));
+        ..write(
+          digits.substring(i, i + 3 > digits.length ? digits.length : i + 3),
+        );
     }
     return buffer.toString();
   }

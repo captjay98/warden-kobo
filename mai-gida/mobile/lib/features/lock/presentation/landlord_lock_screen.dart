@@ -219,7 +219,9 @@ class _Body extends StatelessWidget {
           stamp: locked,
           left: 'YOUR PAYOUT ACCOUNT',
           right: bank,
-          number: last4 == null ? '•••• •••• •••• ••••' : '•••• •••• •••• $last4',
+          number: last4 == null
+              ? '•••• •••• •••• ••••'
+              : '•••• •••• •••• $last4',
           footer: Text(
             holder == null || holder!.isEmpty
                 ? 'Add a payout account first'
