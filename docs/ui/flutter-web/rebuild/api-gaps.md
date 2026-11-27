@@ -1,0 +1,39 @@
+# MaiGida API gaps for screens 04, 06, 07, 08, 19
+
+Local only, nothing pushed, no APK. Backend commit `270560a`, Flutter commit `f7736af`.
+Proof: `pest` (whole suite) 104 passed, 13 of them new in `mai-gida/tests/Feature/ApiGapsTest.php` (written red first: 12 failed before the code); `flutter analyze` no issues; `flutter test` 64 passed. Web built with `--base-href /app-b/` into `mai-gida/public/app-b` (gitignored) and driven at `http://127.0.0.1:8210/app-b/` with real members (agent, landlord, tenant) and real API calls.
+
+Pictures (untracked) beside this file, app side `api-gaps-app-04.png`, `-06.png`, `-07-law.png`, `-07-platform.png`, `-08.png`, `-19.png`. Mock side, already in this folder: `screens-01-05-mock-04.png`, `s68-mock-s06.png`, `s68-mock-s07.png`, `s68-mock-s08.png`, `screens-18-20-mock-19.png`.
+
+## 1. Agent drafts, landlord locks (bug) — DONE
+Cause: `LettingService::draft` takes the landlord from `listing.owner_user_id`, and the app published the listing as the agent, so the agent was the landlord. `landlordLock` also let any party on the letting sign the deed.
+Fix, through the package's public `CarrierLinks` only (no package change):
+- `POST /listings` takes `landlord_phone`. The landlord must be a verified member of the workspace who has linked this agent (R23.9). Then the landlord owns the listing and the agent is its `agent_user_id`. A landlord who has not linked the agent, or an unknown phone, gets the same 404. The caller's own phone is just their own listing. (`LettingLookup::linkedLandlord`, `ListingService::create`)
+- `POST /lettings` by the listing's agent now names the tenant like the owner does (`LettingLookup::draftRequest`).
+- `landlord-lock` is refused with 403 for anyone but the letting's landlord (`LettingService::approveDeed`).
+Tests: "an agent drafting a letting for a linked landlord does not become its landlord, and only the landlord can lock it", "an agent cannot name a landlord who has not linked them", "a landlord_phone that names the caller is just their own listing". Live check: agent 12 drafted `MG-KD-62C92F`, landlord 11 was its landlord, agent lock answered "Only the landlord can lock this deed.", landlord lock succeeded.
+
+## 2. 07 draft from the mock's fields — DONE
+`POST /listings` now needs only state, city, street, rent and either `agency_fee_minor` or `agency_fee_bps` (1000 = 10%, worked out on the server with `Money`). `title`, `legal_fee_minor` and `caution_minor` are optional (title defaults to "2-bed flat, Kaduna"). The strip is red for a law and brass for a platform rule: `/quotes/check` returns `rule.legal_status` and each violation's `legal_status`. App: "Illegal under Lagos law" red, "Over the Kaduna platform rule (not law)" brass (`api-gaps-app-07-law.png`, `-07-platform.png`). The app no longer computes the fee it sends (it still shows "Your fee" as display).
+Test: "a listing is made from state, rent, fee percent and caution alone".
+Remaining differences: city, street, landlord phone, tenant phone and start date are still asked (the spec needs an address, R3.2, and a landlord and tenant to draft for). "+ Caution" still opens an amount field. Over-cap fees are NOT refused at publish: existing tests pin refusal at draft time, so the app pre-checks with `/quotes/check` and the server refuses at `POST /lettings`. A draft refused after publish still leaves the listing published. The Send path (date picker, button) was covered by widget tests and the API run, not clicked in the browser.
+
+## 3. 06 quote check — DONE
+`POST /quotes/check` returns `lines` (key, label, amount, display, status ok/over_cap/refused), `legal_total_minor/display`, `rule` (state, name, legal_status), and per violation `label` ("Over 10% Lagos law", "Banned in Lagos", "Over 10% platform rule") and `legal_status`. Parser reads "₦2.5M", "375k", "(₦375k)", "agency 15% (₦375k)", "rent ₦2.5M" without "per year", integers only. Tests: "the quote check returns lines…", "a platform-rule state labels its violation…", "the parser reads M, k and bracketed amounts".
+State rule packs unchanged. On the mock text the app shows Agency 15% (₦375,000) "Over 10% Lagos law", Inspection (₦15,000) "Banned in Lagos", total ₦3,200,000, "Saves you ₦390,000" (`api-gaps-app-06.png`).
+Remaining differences from the mock: (a) the mock says ₦2,750,000 and ₦340,000 and bans caution in Lagos. Our Lagos pack does not refuse caution, "blocked" counts the whole refused fee (agency 375k, not the 125k excess), and the legal total keeps the legal fee and caution, so the numbers differ. Changing that is a rule-pack decision, not done. (b) The mock's caution row is not shown as banned. (c) The button still makes an invite, not a hold.
+
+## 4. 08 invite — DONE for invites made by a verified landlord
+`POST /listings/import` returns `invite.verified {landlord_name, meter_masked, other_tenants}`, and `GET /listings/{id}` and `POST /listings` return `verified` for the listing's owner. It is null when the landlord has no verified meter proof. The meter is always masked to its last four digits (no policy allows the full number; the mock's full "4501-8829-310" is not shown). `other_tenants` counts distinct tenants on that meter with an active deal. Test: three, in `ApiGapsTest`. App: "Chinedu Eze verified this house", "Meter ••••••••3100 verified · 0 other tenants" (`api-gaps-app-08.png`).
+Remaining: an invite made by someone who is not a verified landlord (a tenant pasting an agent's text) has no verified block, because no landlord is known; the Explore flat-detail invite (not my file) does not pass the listing's `verified` on yet. In the web font the mask bullet draws as a small square. The guest page `/l/{token}` is still server HTML with no JSON.
+
+## 5. 04 bank resolve — DONE
+`POST /verifications/bank/resolve {bank, account_number}` returns `account_name`, `bank`, masked number and `name_matches_profile` (resolved name equals the member's registered name). It saves nothing. `BankIdentityInterface::resolveName` added to the sandbox and Paystack drivers. Test: "a NUBAN resolves to an account name before anything is saved…". App: the strip appears as soon as ten digits are typed (`api-gaps-app-04.png`).
+NIN stays: R4.1 requires "NUBAN + NIN/BVN name match", so the app asks for the 11-digit NIN after the name resolves. The account-name field is gone (the resolved name is sent). Remaining: the sandbox gives one fixed name per bank, so the chip reads "Matched" only when that name is the member's own, otherwise "Not your name" (the screenshot shows GTBank → Aisha Bello on a member named Folake). The number shows masked (R7.4), not in full.
+
+## 6. 19 notices — DONE for the events that exist
+`GET /inbox` messages now carry `title`: "Keys ready at Barnawa GRA" (place from the letting's listing), "Landlord locked ••••8821", "{place} letting refunded", plus plain titles for deadline, blocked, dispute, otp. New notices through the package `Notifier`: `locked` to the tenant and the agent when the landlord locks, `refunded` to the tenant when the reject code refunds the hold ("All ₦… returned to your account. The agent was paid ₦0."). Tests: "the landlord lock writes a notice…", "a rejected handover tells the tenant the whole hold came back…" (checks no code in the text).
+Remaining: the mock's keys-ready body prints the codes ("Give 4829…"); R24.5 forbids a code in any notice, so ours does not. Refunds by deadline or dispute use the package's own wording and have the kind "deadline"/"dispute", not "refunded". The mock's landlord-locked body names the meter; ours names the bank ending. The mock's pair for 19 shows three rows; the live inbox shows what happened.
+
+## Not checked
+Safari, a real device, widths other than 390, dark mode; `ApiV1ContractTest` (another worker has uncommitted edits there); `public/app-b` is built from the tree with other workers' uncommitted Flutter files in it.
