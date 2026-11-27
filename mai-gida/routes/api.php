@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\AgentController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DisputeController;
 use App\Http\Controllers\Api\HandoverController;
@@ -43,6 +44,12 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/verifications/property/meter', [VerificationController::class, 'meter']);
         Route::post('/verifications/property/bill', [VerificationController::class, 'bill']);
         Route::post('/verifications/property/live-video', [VerificationController::class, 'liveVideo']);
+
+        // Landlord to agent links (R23.9): invite by phone, the agent accepts, the landlord lists their agents.
+        Route::post('/agents/invite', [AgentController::class, 'invite']);
+        Route::get('/agents/invites', [AgentController::class, 'pending']);
+        Route::post('/agents/invites/{invite}/accept', [AgentController::class, 'accept'])->whereNumber('invite');
+        Route::get('/agents', [AgentController::class, 'index']);
 
         // Quotes: the interactive fee check (MG-R2, MG-R9.1).
         Route::post('/quotes/check', [QuoteController::class, 'check']);

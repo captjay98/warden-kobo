@@ -39,7 +39,13 @@ final class LettingController extends ApiController
     {
         $listing = $this->lookup->ownListing($request->user(), (int) $request->validated('listing_id'));
 
-        $letting = $this->lettings->draft($request->user(), $listing, $request->validated());
+        $input = $request->validated();
+        // A landlord knows the tenant's phone, not an internal id: resolve it to a verified member of the same workspace.
+        if (! isset($input['tenant_id'])) {
+            $input['tenant_id'] = $this->lookup->tenantByPhone($request->user(), (string) $input['tenant_phone']);
+        }
+
+        $letting = $this->lettings->draft($request->user(), $listing, $input);
 
         return $this->envelope(new LettingResource($letting), 201);
     }

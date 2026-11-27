@@ -11,8 +11,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use WardenKobo\Accounts\PayoutAccountStore;
+use WardenKobo\Accounts\PhoneNumber;
 use WardenKobo\Auth\ConnectionTokens;
 use WardenKobo\Auth\WkUser;
+use WardenKobo\Invites\CarrierLinks;
+use WardenKobo\Invites\Invites;
 use WardenKobo\Mcp\Demo\Hostile\McpHttpClient;
 use WardenKobo\Mcp\McpRegistry;
 use WardenKobo\Testing\RegisteredToolsCheck;
@@ -65,6 +68,10 @@ function mcpLandlordWithListing(): array
 {
     $landlord = mcpMember('Landlord', '+23480100'.random_int(10000, 99999));
     app(PayoutAccountStore::class)->save($landlord, 'uba', '0123456789');
+    // A deed with an agency fee needs the landlord's linked agent (LettingService::agentFor).
+    $agent = mcpMember('Agent', '+23480200'.random_int(10000, 99999));
+    app(PayoutAccountStore::class)->save($agent, 'gtbank', '0987654321');
+    app(Invites::class)->acceptCarrier($agent, app(CarrierLinks::class)->invite($landlord, PhoneNumber::parse((string) $agent->phone)));
     $listing = app(ListingService::class)->create($landlord, [
         'title' => '2-bed flat, Barnawa GRA', 'state' => 'KD', 'city' => 'Kaduna', 'neighborhood' => 'Barnawa GRA',
         'street_address' => '12 Kachia Road', 'unit_label' => 'Flat B', 'bedrooms' => 2,

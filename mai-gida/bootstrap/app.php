@@ -27,6 +27,7 @@ use WardenKobo\Escrow\InvalidCodeException;
 use WardenKobo\Escrow\PayoutPlanException;
 use WardenKobo\Escrow\UnauthorizedActorException;
 use WardenKobo\Http\Middleware\FontSrcSelf;
+use WardenKobo\Invites\InviteRefusedException;
 use WardenKobo\Parties\PartyRefusedException;
 use WardenKobo\Workspace\AccountCapReachedException;
 use WardenKobo\Workspace\InvalidCredentialsException;
@@ -76,6 +77,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 AllocationMismatchException::class => ['VALIDATION_ERROR', 422],
                 PayoutPlanException::class => ['STATE_RULE_VIOLATION', 422],
                 PartyRefusedException::class => ['STATE_RULE_VIOLATION', 403],
+                InviteRefusedException::class => ['VALIDATION_ERROR', 422],
                 InvalidCredentialsException::class => ['VALIDATION_ERROR', 422],
                 DuplicatePhoneException::class => ['VALIDATION_ERROR', 422],
                 InvalidPhoneException::class => ['VALIDATION_ERROR', 422],

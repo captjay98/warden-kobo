@@ -9,6 +9,7 @@ use App\Models\Listing;
 use App\Policies\LettingPolicy;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
+use WardenKobo\Accounts\PhoneNumber;
 use WardenKobo\Auth\WkUser;
 
 /**
@@ -93,6 +94,20 @@ final class LettingLookup
     {
         return Listing::query()->where('id', $listingId)->where('workspace_id', $workspaceId)->first()
             ?? throw (new ModelNotFoundException)->setModel(Listing::class, [$listingId]);
+    }
+
+    /**
+     * The verified member a landlord names by phone, in the landlord's own workspace, or a 404-shaped refusal.
+     *
+     * @throws ModelNotFoundException
+     */
+    public function tenantByPhone(WkUser $landlord, string $phone): int
+    {
+        $formatted = PhoneNumber::parse($phone)->format();
+        $id = WkUser::query()->where('workspace_id', (int) $landlord->workspace_id)->where('kind', 'member')
+            ->where('phone', $formatted)->whereNotNull('phone_verified_at')->value('id');
+
+        return $id === null ? throw (new ModelNotFoundException)->setModel(WkUser::class, [$phone]) : (int) $id;
     }
 
     /** The letting's escrow state word (`funded`, `arrived`, `completed_released`, …), null on a draft. */

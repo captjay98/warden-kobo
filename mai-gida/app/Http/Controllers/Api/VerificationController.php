@@ -13,6 +13,7 @@ use App\Services\Verification\BankIdentityService;
 use App\Services\Verification\PropertyAddress;
 use App\Services\Verification\PropertyVerificationService;
 use Illuminate\Http\JsonResponse;
+use WardenKobo\Accounts\PayoutAccountStore;
 
 /** The verification endpoints over /api/v1 (MG-R4, design §8): the 3-path property proof + KYC. */
 final class VerificationController extends ApiController
@@ -20,6 +21,7 @@ final class VerificationController extends ApiController
     public function __construct(
         private readonly BankIdentityService $identity,
         private readonly PropertyVerificationService $properties,
+        private readonly PayoutAccountStore $payouts,
     ) {}
 
     public function bank(BankVerificationRequest $request): JsonResponse
@@ -32,6 +34,10 @@ final class VerificationController extends ApiController
             (string) $request->validated('nin'),
             $request->expectedName(),
         );
+
+        // The matched account becomes the member's payout account, through the package (MG-R4.1, R21): without one a
+        // landlord or agent cannot be a party to a letting. The app never writes the payout table itself.
+        $this->payouts->save($request->user(), (string) $request->validated('bank'), (string) $request->validated('account_number'));
 
         return $this->envelope(new VerificationResource($check));
     }

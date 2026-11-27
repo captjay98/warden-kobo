@@ -15,6 +15,7 @@ use WardenKobo\Accounts\PayoutAccountStore;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\Clocks;
 use WardenKobo\Escrow\Deal;
+use WardenKobo\Invites\CarrierLinks;
 use WardenKobo\Mcp\Context\DraftOrigin;
 use WardenKobo\Mcp\Gateway\DraftGateway;
 use WardenKobo\Money\Money;
@@ -61,7 +62,7 @@ final class LettingService
         $this->assertFeesWithinPack($pack, $rent, $agency, $legal, $inspection, (int) ($input['advance_rent_months'] ?? 0));
 
         $tenantId = (int) $input['tenant_id'];
-        $agentId = isset($input['agent_id']) ? (int) $input['agent_id'] : ($listing->agent_user_id !== null ? (int) $listing->agent_user_id : null);
+        $agentId = $this->agentFor($listing, isset($input['agent_id']) ? (int) $input['agent_id'] : null, $agency);
         $ref = sprintf('MG-%s-%s', strtoupper((string) $listing->state), strtoupper(bin2hex(random_bytes(3))));
 
         $gateway = DraftGateway::forWorkspace($workspaceId, Clocks::forWorkspace($workspaceId), 'maigida', null, "user:{$actor->id}");
@@ -114,7 +115,7 @@ final class LettingService
         $this->assertFeesWithinPack($pack, $rent, $agency, $legal, 0, 0);
 
         $ref = sprintf('MG-%s-%s', strtoupper((string) $listing->state), strtoupper(bin2hex(random_bytes(3))));
-        $agentId = $listing->agent_user_id !== null ? (int) $listing->agent_user_id : null;
+        $agentId = $this->agentFor($listing, null, $agency);
 
         $draft = $gateway->draft($this->payloadFor($listing, $rent, $agency, $legal, $tenantId, $agentId, $ref, 0), $origin, $ref);
 
@@ -359,6 +360,26 @@ final class LettingService
                 'inspection_minor' => $inspection,
             ] + ($tenantId === null ? ['awaiting_tenant' => true] : []),
         ];
+    }
+
+    /**
+     * Who carries the letting: the agent the caller names, else the listing's agent, else the landlord's default linked
+     * agent (the first one they accepted). An agency fee with no agent is refused now, because nobody could ever confirm
+     * the keys on site or be paid, so the deed could never be released.
+     */
+    private function agentFor(Listing $listing, ?int $named, int $agencyMinor): ?int
+    {
+        $agentId = $named ?? ($listing->agent_user_id !== null ? (int) $listing->agent_user_id : null)
+            ?? app(CarrierLinks::class)->defaultFor((int) $listing->owner_user_id);
+
+        if ($agentId === null && $agencyMinor > 0) {
+            throw new LettingRefusedException('no_agent', [[
+                'code' => 'no_agent',
+                'message' => 'Link your letting agent first (Settings, Your letting agent), or set the agency fee to ₦0.',
+            ]]);
+        }
+
+        return $agentId;
     }
 
     /** @return array<string, int> the payee roles and the user each one pays. */

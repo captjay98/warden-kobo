@@ -11,8 +11,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Judge;
 use WardenKobo\Accounts\PayoutAccountStore;
+use WardenKobo\Accounts\PhoneNumber;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\Clocks;
+use WardenKobo\Invites\CarrierLinks;
+use WardenKobo\Invites\Invites;
 use WardenKobo\Mcp\Context\DraftOrigin;
 use WardenKobo\Mcp\Gateway\DraftGateway;
 use WardenKobo\Workspace\CurrentWorkspace;
@@ -147,6 +150,13 @@ test('the link a draft_letting call hands out opens a plain deed preview, with n
         'phone' => '+2348031112233', 'phone_verified_at' => now(), 'workspace_id' => $workspace->id,
     ]);
     app(PayoutAccountStore::class)->save($landlord, 'gtbank', '0123456789');
+    // A deed with an agency fee needs the landlord's linked agent (LettingService::agentFor).
+    $agent = WkUser::forceCreate([
+        'name' => 'Agent', 'email' => 'a-'.uniqid().'@maigida.test', 'password' => 'x', 'kind' => 'member',
+        'phone' => '+2348039998877', 'phone_verified_at' => now(), 'workspace_id' => $workspace->id,
+    ]);
+    app(PayoutAccountStore::class)->save($agent, 'uba', '0987654321');
+    app(Invites::class)->acceptCarrier($agent, app(CarrierLinks::class)->invite($landlord, PhoneNumber::parse('+2348039998877')));
     $listing = app(ListingService::class)->create($landlord, [
         'title' => '2-bed flat, Barnawa GRA', 'state' => 'KD', 'city' => 'Kaduna', 'neighborhood' => 'Barnawa GRA',
         'street_address' => '12 Kachia Road', 'unit_label' => 'Flat B', 'bedrooms' => 2,
