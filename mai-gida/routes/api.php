@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\QuoteController;
 use App\Http\Controllers\Api\ReceiptController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\VerificationController;
+use App\Http\Controllers\Api\WhatsAppVerifyController;
 use App\Http\Controllers\Api\WhatsAppWebhookController;
 use App\Http\Middleware\VerifyWhatsAppSignature;
 use Illuminate\Support\Facades\Route;
@@ -85,13 +86,7 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/webhooks/nip', PaystackWebhookController::class);
 
     // WhatsApp quote bot (MG-R8.3): accepts the Cloud API payload or the sandbox simulator.
-    Route::get('/webhooks/whatsapp', function (\Illuminate\Http\Request $request) {
-        $token = (string) config('mai-gida.whatsapp.verify_token');
-        $given = (string) $request->query('hub_verify_token', $request->query('hub.verify_token', ''));
-        abort_unless($token !== '' && $request->query('hub_mode', $request->query('hub.mode')) === 'subscribe' && hash_equals($token, $given), 403);
-
-        return response((string) $request->query('hub_challenge', $request->query('hub.challenge', '')), 200, ['Content-Type' => 'text/plain']);
-    })->middleware('throttle:whatsapp');
+    Route::get('/webhooks/whatsapp', WhatsAppVerifyController::class)->middleware('throttle:whatsapp');
     Route::post('/webhooks/whatsapp', WhatsAppWebhookController::class)
         ->middleware([VerifyWhatsAppSignature::class, 'throttle:whatsapp']);
 });
