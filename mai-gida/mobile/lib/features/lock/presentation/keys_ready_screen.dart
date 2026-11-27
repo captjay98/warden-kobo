@@ -123,7 +123,8 @@ class _Terms extends StatelessWidget {
       children: gap10([
         Text(
           'Confirm keys are ready for inspection',
-          style: AppTextStyles.heading.copyWith(fontSize: 19),
+          // The mock's heading inherits the 1.4 body line height (26.6 px lines at 19 px).
+          style: AppTextStyles.heading.copyWith(fontSize: 19, height: 1.4),
         ),
         HKv('Tenant', view.tenantName ?? 'Your tenant'),
         HKv('Flat', view.flatTitle),

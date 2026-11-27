@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maigida_mobile/core/widgets/tubali_shell.dart';
@@ -13,6 +14,7 @@ import 'package:maigida_mobile/features/lock/presentation/keys_ready_screen.dart
 import 'package:maigida_mobile/features/lock/presentation/landlord_lock_screen.dart';
 import 'package:maigida_mobile/features/lock/presentation/tenant_deed_review_screen.dart';
 import 'package:maigida_mobile/features/settings/presentation/settings_screen.dart';
+import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
 import 'package:maigida_mobile/features/auth/presentation/sign_in_screen.dart';
 import 'package:maigida_mobile/features/auth/presentation/sign_up_screen.dart';
 import 'package:maigida_mobile/features/auth/presentation/verify_otp_screen.dart';
@@ -59,9 +61,31 @@ abstract final class AppRoutes {
   static const String settings = '/settings';
 }
 
+/// Screens a signed-out visitor may open: sign-up, sign-in and the guest invite link.
+bool _isPublic(String path) =>
+    path == AppRoutes.signUp ||
+    path == AppRoutes.signIn ||
+    path.startsWith('/invite/');
+
 final appRouterProvider = Provider<GoRouter>((ref) {
+  // Re-runs `redirect` whenever the member signs in or out (sign-out, expired token).
+  final session = ValueNotifier<bool>(ref.read(authSessionProvider) != null);
+  ref.listen(
+    authSessionProvider,
+    (_, member) => session.value = member != null,
+  );
+  ref.onDispose(session.dispose);
+
   return GoRouter(
     initialLocation: AppRoutes.holds,
+    refreshListenable: session,
+    redirect: (context, state) {
+      final signedIn = ref.read(authSessionProvider) != null;
+      if (!signedIn && !_isPublic(state.uri.path)) {
+        return AppRoutes.signIn;
+      }
+      return null;
+    },
     routes: [
       // The mock's four tabs: Lettings, Inbox, Bank, Settings. `/explore` and `/check` have no
       // tab in the mock, so they sit in the Lettings branch (reached from its "New letting or

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
-import 'package:maigida_mobile/core/storage/token_storage.dart';
+import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
 import 'package:maigida_mobile/core/widgets/tubali_buttons.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_rows.dart';
@@ -36,12 +36,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } on ApiFailure {
       // The local session is cleared either way.
     }
-    await ref.read(tokenStorageProvider).clearToken();
-    if (mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Signed out of MaiGida')));
-    }
+    await ref.read(authSessionProvider.notifier).expire();
   }
 
   void _sheet(Widget child) {

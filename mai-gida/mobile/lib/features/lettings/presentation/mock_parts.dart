@@ -161,8 +161,23 @@ class MockTextArea extends StatelessWidget {
             minLines: 3,
             maxLines: 6,
             keyboardType: TextInputType.multiline,
-            style: AppTextStyles.body.copyWith(fontSize: 14, height: 1.4),
-            decoration: InputDecoration(hintText: hintText),
+            // letterSpacing 0: a TextField merges its style over the theme's, which tracks +0.5 px.
+            style: AppTextStyles.body.copyWith(
+              fontSize: 14,
+              height: 1.4,
+              letterSpacing: 0,
+            ),
+            // The mock's textarea: white fill, 14 px text, 13 px side padding, 10 px top and bottom.
+            decoration: InputDecoration(
+              hintText: hintText,
+              filled: true,
+              fillColor: Colors.white,
+              constraints: const BoxConstraints(minHeight: 84),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 13,
+                vertical: 10,
+              ),
+            ),
           ),
         ],
       ),

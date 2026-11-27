@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
 import 'package:maigida_mobile/features/explore/providers/explore_providers.dart';
 import 'package:maigida_mobile/features/quotes/data/quote_models.dart';
 import 'package:maigida_mobile/features/quotes/providers/quotes_providers.dart';
@@ -279,6 +280,7 @@ void main() {
         await pumpScreen(
           tester,
           const ShareableInviteScreen(token: 'abcdef123456', share: share),
+          overrides: [authSessionProvider.overrideWith(FakeAuthSession.new)],
           size: _tall,
         );
 
@@ -294,6 +296,19 @@ void main() {
         expect(find.text('SIGNUP_NEXT'), findsOneWidget);
       },
     );
+
+    testWidgets('a guest sees no copy buttons (the mock has none)', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        const ShareableInviteScreen(token: 'abcdef123456', share: share),
+        size: _tall,
+      );
+      expect(find.byKey(const Key('invite.copyMessage')), findsNothing);
+      expect(find.byKey(const Key('invite.copyLink')), findsNothing);
+      expect(find.byKey(const Key('invite.claim')), findsOneWidget);
+    });
 
     testWidgets('a pasted listing labels its amount as the rent only', (
       tester,

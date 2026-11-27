@@ -4,12 +4,20 @@ import 'package:maigida_mobile/app/app.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/features/inbox/providers/inbox_providers.dart';
 import 'package:flutter/widgets.dart';
+import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
+
+import 'support/fakes.dart';
 
 void main() {
   testWidgets('MaiGidaApp renders the mock\'s 4-tab Tubali shell', (
     tester,
   ) async {
-    await tester.pumpWidget(const ProviderScope(child: MaiGidaApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authSessionProvider.overrideWith(FakeAuthSession.new)],
+        child: const MaiGidaApp(),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Lettings'), findsOneWidget);
@@ -21,7 +29,9 @@ void main() {
   testWidgets('Explore and Check stay reachable inside the Lettings tab', (
     tester,
   ) async {
-    final container = ProviderContainer();
+    final container = ProviderContainer(
+      overrides: [authSessionProvider.overrideWith(FakeAuthSession.new)],
+    );
     addTearDown(container.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -45,11 +55,12 @@ void main() {
 
   // The dot only goes out once the inbox is opened (that marks notices read), so a screenshot taken
   // after visiting the Inbox correctly shows none.
-  testWidgets('Inbox tab dot shows while a notice is unread', (
-    tester,
-  ) async {
+  testWidgets('Inbox tab dot shows while a notice is unread', (tester) async {
     final container = ProviderContainer(
-      overrides: [inboxUnreadProvider.overrideWith((ref) async => 1)],
+      overrides: [
+        inboxUnreadProvider.overrideWith((ref) async => 1),
+        authSessionProvider.overrideWith(FakeAuthSession.new),
+      ],
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/network/dio_client.dart';
 import 'package:maigida_mobile/core/storage/token_storage.dart';
 import 'package:maigida_mobile/features/auth/data/auth_models.dart';
@@ -51,12 +52,39 @@ class AuthSessionController extends Notifier<AuthUser?> {
 
   Future<void> logout() async {
     await ref.read(authRepositoryProvider).logout();
+    await expire();
+  }
+
+  /// Drops the local session: clears the stored token and the member, so the router sends the
+  /// app to sign-in. Used by sign-out and by the 401 handler.
+  Future<void> expire() async {
+    state = null;
     try {
       await ref.read(tokenStorageProvider).clearToken();
     } catch (_) {
-      // Storage is best-effort on the flow screens; a failed clear never blocks sign-out.
+      // Storage is best-effort; a failed clear never blocks sign-out.
     }
-    state = null;
+  }
+
+  /// Start-up: when a token is stored (a web reload keeps it), asks the server who it belongs to.
+  /// A refused token is cleared; a network failure keeps the token but leaves the member signed out.
+  Future<void> restore() async {
+    String? token;
+    try {
+      token = await ref.read(tokenStorageProvider).readToken();
+    } catch (_) {
+      return;
+    }
+    if (token == null || token.isEmpty) {
+      return;
+    }
+    try {
+      state = await ref.read(authRepositoryProvider).me();
+    } on ApiFailure catch (e) {
+      if (e.statusCode == 401) {
+        await expire();
+      }
+    }
   }
 
   Future<void> _persist(String token) async {

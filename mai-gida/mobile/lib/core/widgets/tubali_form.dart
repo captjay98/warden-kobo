@@ -205,6 +205,9 @@ class TubaliRuleStrip extends StatelessWidget {
                     fontWeight: FontWeight.w400,
                     // The mock's detail is an inline span in a 15 px / 1.4 line: each line is 21 px tall.
                     height: 21 / 12.5,
+                    // shortcut: -0.2 px tracking offsets CanvasKit's hinted 12.5 px advances (about 3% wider than
+                    // the mock's browser text), so a detail that fits one line there fits here; revisit if the face changes.
+                    letterSpacing: -0.2,
                   ),
                 ),
               ],

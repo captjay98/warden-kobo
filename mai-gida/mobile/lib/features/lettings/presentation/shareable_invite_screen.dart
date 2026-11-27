@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
@@ -16,18 +18,20 @@ import 'package:material_ui/material_ui.dart';
 /// The picture, the flat and the amount come from the invite the app was given (an imported paste or
 /// a listing). The mock also names the verifying landlord and the meter; no API returns those for an
 /// invite, so they are not shown. No payment ever happens on this screen. The two small copy buttons
-/// under the caption are not in the mock: the person who made the invite needs them to send it.
-class ShareableInviteScreen extends StatefulWidget {
+/// under the caption are not in the mock: they show only to a signed-in member (who made the invite and
+/// needs them to send it), never to a guest.
+class ShareableInviteScreen extends ConsumerStatefulWidget {
   const ShareableInviteScreen({super.key, required this.token, this.share});
 
   final String token;
   final InviteShare? share;
 
   @override
-  State<ShareableInviteScreen> createState() => _ShareableInviteScreenState();
+  ConsumerState<ShareableInviteScreen> createState() =>
+      _ShareableInviteScreenState();
 }
 
-class _ShareableInviteScreenState extends State<ShareableInviteScreen> {
+class _ShareableInviteScreenState extends ConsumerState<ShareableInviteScreen> {
   String? _copied;
 
   void _copy(String text, String confirmation) {
@@ -137,24 +141,28 @@ class _ShareableInviteScreenState extends State<ShareableInviteScreen> {
         label: 'Review & claim with your phone',
         onPressed: () => context.go(AppRoutes.signUp),
         caption: _copied ?? 'No payment happens on this screen',
-        extra: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            TextButton(
-              key: const Key('invite.copyMessage'),
-              onPressed: () => _copy(
-                message,
-                'Invite message copied — paste it in WhatsApp.',
+        // A guest sees the mock's screen. The copy buttons are for the signed-in member who made the
+        // invite and has to send it (the mock's guest view has no such row).
+        extra: ref.watch(authSessionProvider) == null
+            ? null
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(
+                    key: const Key('invite.copyMessage'),
+                    onPressed: () => _copy(
+                      message,
+                      'Invite message copied — paste it in WhatsApp.',
+                    ),
+                    child: const Text('Copy WhatsApp message'),
+                  ),
+                  TextButton(
+                    key: const Key('invite.copyLink'),
+                    onPressed: () => _copy(link, 'Invite link copied.'),
+                    child: const Text('Copy link'),
+                  ),
+                ],
               ),
-              child: const Text('Copy WhatsApp message'),
-            ),
-            TextButton(
-              key: const Key('invite.copyLink'),
-              onPressed: () => _copy(link, 'Invite link copied.'),
-              child: const Text('Copy link'),
-            ),
-          ],
-        ),
       ),
     );
   }
