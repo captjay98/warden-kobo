@@ -305,3 +305,92 @@ test('a meter lookup counts the active lettings on that meter and refuses an unk
         ->assertOk()->assertJsonPath('data.active_lettings', 0);
     $this->postJson('/api/v1/verifications/property/meter/lookup', ['disco' => 'nowhere-electric', 'meter_number' => '041122334455'])->assertStatus(422);
 });
+
+// Fix 3 · Lagos bans caution deposits; the virtual account lasts 30 minutes -------------------------------------------------
+
+test('Lagos refuses a caution deposit, so the mock quote shows its banned row, the legal total and the saving', function (): void {
+    [$member] = gapMember('Checker');
+    Sanctum::actingAs($member);
+
+    $text = '2-Bed Yaba, Lagos: Rent ₦2.5M, agency 15% (₦375k), legal 10% (₦250k), caution ₦200k, inspection ₦15k.';
+    $r = $this->postJson('/api/v1/quotes/check', ['text' => $text, 'state' => 'LA'])->assertOk()->json('data');
+
+    $by = array_column($r['violations'], null, 'code');
+    expect($by['caution_deposit_refused']['label'])->toBe('Banned in Lagos')->and($by['caution_deposit_refused']['legal_status'])->toBe('law');
+
+    $lines = array_column($r['lines'], null, 'key');
+    expect($lines['caution']['status'])->toBe('refused')->and($lines['caution']['legal_minor'])->toBe(0)
+        ->and($lines['inspection']['status'])->toBe('refused');
+
+    // Rent 2.5M + agency cut to 250k + legal 250k; nothing for caution or inspection.
+    expect($r['legal_total_minor'])->toBe(300_000_000)->and($r['legal_total_display'])->toBe('₦3,000,000')
+        // The saving: 125k agency excess + 200k caution + 15k inspection.
+        ->and($r['savings_minor'])->toBe(34_000_000)->and($r['savings_display'])->toBe('₦340,000');
+});
+
+test('a caution deposit is allowed outside Lagos, and a Lagos letting drafted with a caution is refused by the server', function (): void {
+    [$member] = gapMember('Checker');
+    Sanctum::actingAs($member);
+    $r = $this->postJson('/api/v1/quotes/check', ['text' => 'Rent ₦1,200,000 per year. Caution ₦100,000.', 'state' => 'KD'])->assertOk()->json('data');
+    expect($r['verdict'])->toBe('clean')->and($r['savings_minor'])->toBe(0)->and($r['legal_total_minor'])->toBe(130_000_000);
+
+    [$landlord] = gapCast();
+    [$tenant, $tenantPhone] = gapMember('Tenant Lola');
+    Sanctum::actingAs($landlord);
+    $id = $this->postJson('/api/v1/listings', ['state' => 'LA', 'city' => 'Lagos', 'street_address' => '4 Allen Avenue', 'rent_minor' => 250_000_000, 'agency_fee_bps' => 1000, 'caution_minor' => 5_000_000])->assertCreated()->json('data.id');
+    $this->postJson('/api/v1/lettings', ['listing_id' => $id, 'tenant_phone' => $tenantPhone, 'tenancy_start_date' => '2027-01-01', 'tenancy_end_date' => '2027-12-31'])
+        ->assertStatus(422)->assertJsonPath('error.code', 'STATE_RULE_VIOLATION');
+});
+
+/** A tenant at the checkout of a locked letting, the clock frozen at a known time. Returns [ref, FakeClock]. */
+function gapCheckoutReady(): array
+{
+    $clock = new \WardenKobo\Clock\FakeClock(\Carbon\CarbonImmutable::parse('2026-12-01T10:00:00+01:00'));
+    app()->instance(\WardenKobo\Workspace\Engine::BASE_CLOCK, $clock);
+    config(['mai-gida.payments.webhook_secret' => 'whsec_test_maigida']);
+    [$landlord, $agent, $tenant, $tenantPhone, $landlordPhone] = gapCast();
+    Sanctum::actingAs($agent);
+    $listingId = test()->postJson('/api/v1/listings', agentListingBody($landlordPhone))->assertCreated()->json('data.id');
+    $ref = test()->postJson('/api/v1/lettings', ['listing_id' => $listingId, 'tenant_phone' => $tenantPhone, 'tenancy_start_date' => '2027-01-01', 'tenancy_end_date' => '2027-12-31'])->assertCreated()->json('data.ref');
+    Sanctum::actingAs($landlord);
+    test()->postJson("/api/v1/lettings/{$ref}/landlord-lock", [])->assertOk();
+    Sanctum::actingAs($tenant);
+
+    return [$ref, $clock];
+}
+
+function gapPay(VirtualAccount $va): \Illuminate\Testing\TestResponse
+{
+    $payload = app(SandboxVirtualAccount::class)->simulateChargeSuccess($va);
+
+    return test()->postJson('/api/v1/webhooks/nip', $payload, ['x-paystack-signature' => hash_hmac('sha512', (string) json_encode($payload, JSON_THROW_ON_ERROR), 'whsec_test_maigida')]);
+}
+
+test('the virtual account carries a 30 minute expires_at from the app clock, and the same account is shown until then', function (): void {
+    [$ref, $clock] = gapCheckoutReady();
+
+    $first = $this->postJson("/api/v1/lettings/{$ref}/checkout", [])->assertOk()->json('data');
+    expect(\Carbon\CarbonImmutable::parse($first['expires_at'])->equalTo(\Carbon\CarbonImmutable::parse('2026-12-01T10:30:00+01:00')))->toBeTrue()->and($first['status'])->toBe('pending');
+
+    $clock->advanceSeconds(29 * 60);
+    $again = $this->postJson("/api/v1/lettings/{$ref}/checkout", [])->assertOk()->json('data');
+    expect($again['account_number'])->toBe($first['account_number'])->and($again['expires_at'])->toBe($first['expires_at']);
+});
+
+test('a transfer after the 30 minutes is refused with a clear message, and asking again gives a fresh account that can be paid', function (): void {
+    [$ref, $clock] = gapCheckoutReady();
+    $first = $this->postJson("/api/v1/lettings/{$ref}/checkout", [])->assertOk()->json('data');
+    $old = VirtualAccount::query()->where('account_number', $first['account_number'])->firstOrFail();
+
+    $clock->advanceSeconds(30 * 60 + 1);
+    $late = gapPay($old)->assertOk()->json('data');
+    expect($late['credited'])->toBeFalse()->and($late['reason'])->toBe('account_expired')
+        ->and($late['message'])->toContain('expired')->toContain('new account');
+    expect($old->refresh()->status)->toBe('expired')->and($old->funded_at)->toBeNull();
+
+    $fresh = $this->postJson("/api/v1/lettings/{$ref}/checkout", [])->assertOk()->json('data');
+    expect($fresh['account_number'])->not->toBe($first['account_number'])
+        ->and(\Carbon\CarbonImmutable::parse($fresh['expires_at'])->equalTo(\Carbon\CarbonImmutable::parse('2026-12-01T11:00:01+01:00')))->toBeTrue()->and($fresh['status'])->toBe('pending');
+
+    gapPay(VirtualAccount::query()->where('account_number', $fresh['account_number'])->firstOrFail())->assertOk()->assertJsonPath('data.credited', true);
+});

@@ -115,3 +115,12 @@ test('the landing says what release and reject really pay, and stays honest abou
     expect($html)->toContain('data-heist-total')
         ->and($html)->toContain('/js/heist-total.js');
 });
+
+test('the landing says Lagos bans both caution deposits and inspection fees, as the Lagos rule pack does', function (): void {
+    $html = $this->get('/')->assertOk()->getContent();
+    $js = (string) file_get_contents(public_path('landing/landing.js'));
+
+    expect($html)->toContain('caution and inspection fees banned')
+        ->and($js)->toContain('caution deposits and inspection fees are banned')
+        ->and($js)->not->toContain('not a caution deposit');
+});

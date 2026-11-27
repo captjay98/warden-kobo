@@ -44,14 +44,16 @@ test('FCT 12-month cap is proposed_off by default', function (): void {
     expect($fct->legal_status)->toBe(LegalStatus::PlatformRule);
 });
 
-test('Lagos enforces 10% single-agent, 10% legal, refuses inspection fee, includes 2011 prime-area footnote', function (): void {
+test('Lagos enforces 10% single-agent, 10% legal, refuses inspection fee and caution deposit, includes 2011 prime-area footnote', function (): void {
     $lagos = StateRulePack::query()->findOrFail('LA');
 
     expect($lagos->legal_status)->toBe(LegalStatus::Law)
         ->and($lagos->agency_cap_bps)->toBe(1000)
         ->and($lagos->multi_agent_cap_bps)->toBe(1500)
         ->and($lagos->legal_cap_bps)->toBe(1000)
-        ->and($lagos->refuse_inspection_fee)->toBeTrue();
+        ->and($lagos->refuse_inspection_fee)->toBeTrue()
+        ->and($lagos->refuse_caution_deposit)->toBeTrue()
+        ->and(StateRulePack::query()->findOrFail('KD')->refuse_caution_deposit)->toBeFalse();
 
     expect($lagos->capPercent($lagos->agency_cap_bps))->toBe(10)
         ->and($lagos->capPercent($lagos->legal_cap_bps))->toBe(10)

@@ -165,7 +165,7 @@
         <ul class="rows" style="margin-top:16px">
           <li><span class="rows__name">Kaduna pack<small>2018 law sets no fee cap; 10% is a platform rule</small></span><span class="rows__value">Platform rule</span></li>
           <li><span class="rows__name">FCT Abuja pack<small>12-month advance rent bill (HB. 2839) proposed, off by default</small></span><span class="rows__value">Proposed</span></li>
-          <li><span class="rows__name">Lagos reference pack<small>10% cap; inspection fees prohibited</small></span><span class="rows__value">Law</span></li>
+          <li><span class="rows__name">Lagos reference pack<small>10% cap; caution and inspection fees banned</small></span><span class="rows__value">Law</span></li>
         </ul>
       </div>
       <div class="span-6 start-7 deed-frame" data-screen="quote" role="img" aria-label="Live MaiGida draft fee validation card for Kaduna, FCT Abuja, and Lagos">

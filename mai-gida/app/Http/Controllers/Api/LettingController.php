@@ -72,6 +72,7 @@ final class LettingController extends ApiController
             'expected_minor' => (int) $account->expected_minor,
             'expected_display' => NairaFormatter::format(Money::kobo((int) $account->expected_minor)),
             'status' => (string) $account->status,
+            'expires_at' => $account->expires_at === null ? null : \Carbon\CarbonImmutable::parse((string) $account->expires_at)->toIso8601String(),
         ]);
     }
 }

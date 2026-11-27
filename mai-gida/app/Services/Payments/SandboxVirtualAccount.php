@@ -18,16 +18,16 @@ final class SandboxVirtualAccount implements VirtualAccountInterface
 
     public const ACCOUNT_NAME = 'MAIGIDA HOLDS FBO';
 
-    public function issue(int $workspaceId, int $lettingId, int $expectedMinor): IssuedVirtualAccount
+    public function issue(int $workspaceId, int $lettingId, int $expectedMinor, int $attempt = 0): IssuedVirtualAccount
     {
-        // Deterministic 10-digit NUBAN-shaped number: the same letting always gets the same account.
-        $serial = ($lettingId * 7919 + $workspaceId * 131) % 100_000_000;
+        // Deterministic 10-digit NUBAN-shaped number: the same letting and attempt always get the same account; a fresh attempt gets a new one.
+        $serial = ($lettingId * 7919 + $workspaceId * 131 + $attempt * 104_729) % 100_000_000;
 
         return new IssuedVirtualAccount(
             bankName: self::BANK_NAME,
             accountNumber: '90'.str_pad((string) $serial, 8, '0', STR_PAD_LEFT),
             accountName: self::ACCOUNT_NAME,
-            providerRef: 'sandbox-dva-'.$lettingId,
+            providerRef: 'sandbox-dva-'.$lettingId.($attempt === 0 ? '' : '-'.$attempt),
             provider: 'sandbox',
         );
     }

@@ -44,7 +44,7 @@
                 </div>
                 <div class="mg-about__law">
                     <h3>Lagos State</h3>
-                    <p>The caps in Lagos are <strong>law</strong>: a maximum 10% single-agent fee (15% combined multi-agent), a maximum 10% legal/agreement fee, and unofficial inspection fees refused, under <cite>Section 32(2)(a), Lagos State Real Estate Regulatory Authority (LASRERA) Law</cite> and Lagos Ministry of Housing guidance.</p>
+                    <p>The caps in Lagos are <strong>law</strong>: a maximum 10% single-agent fee (15% combined multi-agent), a maximum 10% legal/agreement fee, caution deposits banned, and unofficial inspection fees refused, under <cite>Section 32(2)(a), Lagos State Real Estate Regulatory Authority (LASRERA) Law</cite> and Lagos Ministry of Housing guidance.</p>
                     <p class="mg-micro">Exemptions: under the <cite>Lagos State Tenancy Law 2011</cite>, the statutory caps do not apply to Apapa, Ikeja GRA, Ikoyi and Victoria Island. MaiGida still applies its own platform caps there, and says so on the flat's fee check.</p>
                 </div>
             </div>

@@ -61,7 +61,7 @@ final class LettingService
         $legal = (int) $listing->legal_fee_minor;
         $inspection = (int) ($input['inspection_minor'] ?? 0);
 
-        $this->assertFeesWithinPack($pack, $rent, $agency, $legal, $inspection, (int) ($input['advance_rent_months'] ?? 0));
+        $this->assertFeesWithinPack($pack, $rent, $agency, $legal, $inspection, (int) ($input['advance_rent_months'] ?? 0), (int) $listing->caution_minor);
 
         $tenantId = (int) $input['tenant_id'];
         $agentId = $this->agentFor($listing, isset($input['agent_id']) ? (int) $input['agent_id'] : null, $agency);
@@ -114,7 +114,7 @@ final class LettingService
 
         $pack = StateRulePack::query()->whereKey((string) $listing->state)->first()
             ?? StateRulePack::query()->findOrFail('NG_DEFAULT');
-        $this->assertFeesWithinPack($pack, $rent, $agency, $legal, 0, 0);
+        $this->assertFeesWithinPack($pack, $rent, $agency, $legal, 0, 0, (int) $listing->caution_minor);
 
         $ref = sprintf('MG-%s-%s', strtoupper((string) $listing->state), strtoupper(bin2hex(random_bytes(3))));
         $agentId = $this->agentFor($listing, null, $agency);
@@ -288,7 +288,7 @@ final class LettingService
      *
      * @return list<array{code: string, message: string}>
      */
-    private function feeViolations(StateRulePack $pack, int $rentMinor, int $agencyMinor, int $legalMinor, int $inspectionMinor, int $advanceMonths): array
+    private function feeViolations(StateRulePack $pack, int $rentMinor, int $agencyMinor, int $legalMinor, int $inspectionMinor, int $advanceMonths, int $cautionMinor = 0): array
     {
         $violations = [];
 
@@ -313,6 +313,13 @@ final class LettingService
             ];
         }
 
+        if ($pack->refuse_caution_deposit && $cautionMinor > 0) {
+            $violations[] = [
+                'code' => 'caution_deposit_refused',
+                'message' => sprintf('The %s rule pack bans caution deposits.', $pack->name),
+            ];
+        }
+
         if ($pack->advance_cap_enabled && $pack->advance_rent_months_cap !== null
             && $advanceMonths > (int) $pack->advance_rent_months_cap) {
             $violations[] = [
@@ -331,9 +338,9 @@ final class LettingService
     }
 
     /** The refusal guard for `draft()` — throws when any fee breaks the pack. */
-    private function assertFeesWithinPack(StateRulePack $pack, int $rentMinor, int $agencyMinor, int $legalMinor, int $inspectionMinor, int $advanceMonths): void
+    private function assertFeesWithinPack(StateRulePack $pack, int $rentMinor, int $agencyMinor, int $legalMinor, int $inspectionMinor, int $advanceMonths, int $cautionMinor = 0): void
     {
-        $violations = $this->feeViolations($pack, $rentMinor, $agencyMinor, $legalMinor, $inspectionMinor, $advanceMonths);
+        $violations = $this->feeViolations($pack, $rentMinor, $agencyMinor, $legalMinor, $inspectionMinor, $advanceMonths, $cautionMinor);
         if ($violations !== []) {
             throw LettingRefusedException::overCap($violations);
         }
@@ -372,6 +379,7 @@ final class LettingService
                 'letting_ref' => $ref,
                 'state' => (string) $listing->state,
                 'inspection_minor' => $inspection,
+                'caution_minor' => (int) $listing->caution_minor,
             ] + ($tenantId === null ? ['awaiting_tenant' => true] : []),
         ];
     }

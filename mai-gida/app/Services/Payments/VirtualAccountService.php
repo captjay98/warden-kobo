@@ -24,18 +24,24 @@ final class VirtualAccountService
         private readonly LettingService $lettings,
     ) {}
 
-    /** Issue (or re-issue idempotently) the letting's dedicated NIP account, in integer kobo. */
+    /** An account is good for this long; after it the tenant asks for a fresh one (owner/conductor ruling 27 Nov 2026). */
+    public const LIFETIME_MINUTES = 30;
+
+    /** Issue the letting's dedicated NIP account: the open one while it lasts, else a fresh one (an old one is marked expired). */
     public function issueFor(Letting $letting): VirtualAccount
     {
+        $now = Clocks::forWorkspace((int) $letting->workspace_id)->now();
         $open = VirtualAccount::query()
             ->where('letting_id', $letting->id)
             ->where('status', 'pending')
             ->first();
-        if ($open !== null) {
+        if ($open !== null && ! $this->isExpired($open, $now)) {
             return $open;
         }
+        $open?->update(['status' => 'expired']);
 
-        $issued = $this->accounts->issue($letting->workspace_id, (int) $letting->id, (int) $letting->total_hold_minor);
+        $attempt = VirtualAccount::query()->where('letting_id', $letting->id)->count();
+        $issued = $this->accounts->issue((int) $letting->workspace_id, (int) $letting->id, (int) $letting->total_hold_minor, $attempt);
 
         return VirtualAccount::query()->create([
             'workspace_id' => $letting->workspace_id,
@@ -46,7 +52,13 @@ final class VirtualAccountService
             'expected_minor' => (int) $letting->total_hold_minor,
             'provider_ref' => $issued->providerRef,
             'status' => 'pending',
+            'expires_at' => $now->addMinutes(self::LIFETIME_MINUTES)->toIso8601String(),
         ]);
+    }
+
+    private function isExpired(VirtualAccount $va, \Carbon\CarbonInterface $now): bool
+    {
+        return $va->expires_at !== null && $now->greaterThanOrEqualTo(\Carbon\CarbonImmutable::parse((string) $va->expires_at));
     }
 
     /**
@@ -70,6 +82,13 @@ final class VirtualAccountService
 
         if ($va === null) {
             return ['credited' => false, 'reason' => 'unknown_reference'];
+        }
+
+        $now = Clocks::forWorkspace((int) $va->workspace_id)->now();
+        if ($va->status === 'expired' || ($va->status === 'pending' && $this->isExpired($va, $now))) {
+            $va->update(['status' => 'expired']);
+
+            return ['credited' => false, 'reason' => 'account_expired', 'message' => 'This account expired after 30 minutes and no money was taken in. Open the payment screen again to get a new account, then send the transfer to that one.'];
         }
 
         // The transfer must be the exact hold total in integer kobo — no partial NIP credit pretends.

@@ -72,6 +72,18 @@ final class QuoteCheckService
             $blocked = $blocked->add(Money::naira((int) $inspection));
         }
 
+        // A banned deposit is refused whatever its size (Lagos, owner ruling 27 Nov 2026).
+        $caution = $parsed['caution_naira'] ?? null;
+        if ($pack->refuse_caution_deposit && $caution !== null && (int) $caution > 0) {
+            $violations[] = [
+                'code' => 'caution_deposit_refused',
+                'message' => sprintf('The %s rule pack bans caution deposits — do not pay this charge.', $pack->name),
+                'label' => $pack->legal_status->isLaw() ? 'Banned in '.$pack->shortName() : 'Refused by platform rule',
+                'legal_status' => $pack->legal_status->value,
+            ];
+            $blocked = $blocked->add(Money::naira((int) $caution));
+        }
+
         // Advance-rent months above the pack cap (only when the cap is enabled).
         $advanceMonths = $parsed['advance_months'] ?? null;
         if ($pack->advance_cap_enabled && $pack->advance_rent_months_cap !== null
@@ -100,6 +112,10 @@ final class QuoteCheckService
         ]);
 
         [$lines, $legalTotal] = $this->lines($pack, $parsed);
+        $savings = Money::zero();
+        foreach ($lines as $line) {
+            $savings = $savings->add(Money::kobo($line['amount_minor'] - $line['legal_minor']));
+        }
 
         return [
             'id' => $id,
@@ -110,6 +126,8 @@ final class QuoteCheckService
             'lines' => $lines,
             'legal_total_minor' => $legalTotal->minor(),
             'legal_total_display' => NairaFormatter::format($legalTotal),
+            'savings_minor' => $savings->minor(),
+            'savings_display' => NairaFormatter::format($savings),
         ];
     }
 
@@ -148,7 +166,8 @@ final class QuoteCheckService
 
         if (($parsed['caution_naira'] ?? null) !== null && (int) $parsed['caution_naira'] > 0) {
             $caution = Money::naira((int) $parsed['caution_naira']);
-            $push('caution', 'Caution', $caution, 'ok', $caution);
+            $banned = $pack->refuse_caution_deposit;
+            $push('caution', 'Caution', $caution, $banned ? 'refused' : 'ok', $banned ? Money::zero() : $caution);
         }
 
         if (($parsed['inspection_naira'] ?? null) !== null && (int) $parsed['inspection_naira'] > 0) {

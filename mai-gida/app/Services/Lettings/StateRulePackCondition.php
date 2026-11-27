@@ -59,6 +59,10 @@ final class StateRulePackCondition implements LiveCondition
             return false;
         }
 
+        if ($pack->refuse_caution_deposit && (int) ($extras['caution_minor'] ?? 0) > 0) {
+            return false;
+        }
+
         if ($pack->advance_cap_enabled && $pack->advance_rent_months_cap !== null
             && (int) ($extras['advance_rent_months'] ?? 0) > (int) $pack->advance_rent_months_cap) {
             return false;

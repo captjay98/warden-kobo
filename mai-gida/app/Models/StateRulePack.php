@@ -32,6 +32,7 @@ final class StateRulePack extends Model
             'legal_status' => LegalStatus::class,
             'advance_cap_legal_status' => LegalStatus::class,
             'refuse_inspection_fee' => 'boolean',
+            'refuse_caution_deposit' => 'boolean',
             'advance_cap_enabled' => 'boolean',
             'agency_cap_bps' => 'integer',
             'multi_agent_cap_bps' => 'integer',

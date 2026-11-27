@@ -14,7 +14,7 @@ use Illuminate\Database\Seeder;
  * Honesty rules baked into the data:
  *  - Kaduna and FCT carry `platform_rule` (never `law`): their *laws* have no statutory agency cap.
  *  - FCT ships an optional 12-month advance-rent cap that is `proposed_off` and disabled by default.
- *  - Lagos carries statutory `law` caps (10% single-agent / 15% multi-agent / 10% legal), refuses the
+ *  - Lagos carries statutory `law` caps (10% single-agent / 15% multi-agent / 10% legal), bans caution deposits (owner ruling 27 Nov 2026), refuses the
  *    unofficial inspection fee, and keeps the 2011 prime-area exemption footnote.
  *  - NG_DEFAULT is the operator-configurable fallback, `platform_rule`, default 10%.
  *
@@ -45,6 +45,7 @@ class StateRulePackSeeder extends Seeder
                 'multi_agent_cap_bps' => null,
                 'legal_cap_bps' => null,
                 'refuse_inspection_fee' => false,
+                'refuse_caution_deposit' => false,
                 'advance_rent_months_cap' => null,
                 'advance_cap_enabled' => false,
                 'advance_cap_legal_status' => null,
@@ -60,6 +61,7 @@ class StateRulePackSeeder extends Seeder
                 'multi_agent_cap_bps' => null,
                 'legal_cap_bps' => null,
                 'refuse_inspection_fee' => false,
+                'refuse_caution_deposit' => false,
                 'advance_rent_months_cap' => 12,
                 'advance_cap_enabled' => false,
                 'advance_cap_legal_status' => LegalStatus::ProposedOff->value,
@@ -75,6 +77,7 @@ class StateRulePackSeeder extends Seeder
                 'multi_agent_cap_bps' => 1500,
                 'legal_cap_bps' => 1000,
                 'refuse_inspection_fee' => true,
+                'refuse_caution_deposit' => true,
                 'advance_rent_months_cap' => null,
                 'advance_cap_enabled' => false,
                 'advance_cap_legal_status' => null,
@@ -90,6 +93,7 @@ class StateRulePackSeeder extends Seeder
                 'multi_agent_cap_bps' => null,
                 'legal_cap_bps' => null,
                 'refuse_inspection_fee' => false,
+                'refuse_caution_deposit' => false,
                 'advance_rent_months_cap' => null,
                 'advance_cap_enabled' => false,
                 'advance_cap_legal_status' => null,

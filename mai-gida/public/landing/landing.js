@@ -1,8 +1,7 @@
 // MaiGida landing: the approved "taste" mock's inline script, moved to a file. Role workbench with the
 // handover keypad, the state rule-pack switcher and the heist attack switcher. The codes 4829 and 7314 are
-// sample codes drawn on the page, never a real letting's codes. One copy change from the mock, in the Lagos
-// verdict: the Lagos pack refuses inspection fees but not a caution deposit (StateRulePackSeeder), so the
-// verdict no longer says caution is prohibited.
+// sample codes drawn on the page, never a real letting's codes. The Lagos verdict follows the
+// Lagos rule pack (StateRulePackSeeder): caution deposits and inspection fees are both banned (owner ruling 27 Nov 2026).
 (function(){
   var stage = document.getElementById('role-stage');
   if (!stage) return;
@@ -50,7 +49,7 @@
   var sData = {
     kaduna:{c:'warn-box',bc:'pill-brass',b:'Platform rule · not law',m:'Refused: 15% agency fee exceeds the 10% cap for Kaduna (platform rule, not law; Kaduna Landlord and Tenant Law 2018 sets no cap).'},
     abuja:{c:'warn-box',bc:'pill-brass',b:'Platform rule · proposed bill off',m:'Refused: 15% agency fee exceeds the 10% cap for FCT Abuja (platform rule, not law; 12-month advance rent bill is marked proposed and off by default).'},
-    lagos:{c:'stop-box',bc:'pill-stop',b:'Illegal · Lagos law',m:'Refused: illegal under Lagos rule pack (law) — agency fee exceeds 10% cap, and inspection fees are prohibited.'}
+    lagos:{c:'stop-box',bc:'pill-stop',b:'Illegal · Lagos law',m:'Refused: illegal under Lagos rule pack (law) — agency fee exceeds 10% cap, and caution deposits and inspection fees are banned.'}
   };
   stateBtns.forEach(function(b){
     b.addEventListener('click', function(){

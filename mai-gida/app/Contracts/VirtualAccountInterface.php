@@ -13,5 +13,5 @@ use App\Services\Payments\IssuedVirtualAccount;
  */
 interface VirtualAccountInterface
 {
-    public function issue(int $workspaceId, int $lettingId, int $expectedMinor): IssuedVirtualAccount;
+    public function issue(int $workspaceId, int $lettingId, int $expectedMinor, int $attempt = 0): IssuedVirtualAccount;
 }

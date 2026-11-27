@@ -31,6 +31,7 @@ final class ListStateRulePacks extends ReadTool
                 'agency_cap_percent' => $pack->capPercent((int) $pack->agency_cap_bps),
                 'legal_cap_percent' => $pack->capPercent($pack->legal_cap_bps === null ? null : (int) $pack->legal_cap_bps),
                 'refuses_inspection_fee' => (bool) $pack->refuse_inspection_fee,
+                'refuses_caution_deposit' => (bool) $pack->refuse_caution_deposit,
                 'legal_status' => $pack->legal_status->value,
                 'citation' => $pack->citation_text,
                 'footnote' => $pack->footnote_text,

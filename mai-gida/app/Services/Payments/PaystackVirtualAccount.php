@@ -15,7 +15,7 @@ use RuntimeException;
  */
 final class PaystackVirtualAccount implements VirtualAccountInterface
 {
-    public function issue(int $workspaceId, int $lettingId, int $expectedMinor): IssuedVirtualAccount
+    public function issue(int $workspaceId, int $lettingId, int $expectedMinor, int $attempt = 0): IssuedVirtualAccount
     {
         $secret = (string) config('mai-gida.paystack.secret_key');
         if ($secret === '') {
