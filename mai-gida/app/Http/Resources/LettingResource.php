@@ -10,6 +10,8 @@ use App\Services\Disputes\DisputeService;
 use App\Services\Lettings\LettingLookup;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\DB;
+use WardenKobo\Accounts\PayoutAccountStore;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\Clocks;
 use WardenKobo\Kobo\Kobo;
@@ -51,7 +53,27 @@ final class LettingResource extends JsonResource
             'tenancy_end_date' => $this->tenancy_end_date?->toDateString(),
             'keys_ready_at' => $this->keys_ready_at?->toISOString(),
             'receipt_ready' => $this->receipt_pdf_key !== null,
-        ] + $this->disputeBlock($request);
+        ] + $this->landlordPayoutBlock($request) + $this->disputeBlock($request);
+    }
+
+    /**
+     * The landlord's payout account as the letting's own parties may see it (screen 10): the bank and the last four digits
+     * only, and a verified flag, and only once the landlord has signed the deed (the account is locked then). Anyone else
+     * who reaches this resource, such as the human resolver, gets neither. Nothing here can rebuild the account number.
+     *
+     * @return array{landlord_payout: string|null, landlord_verified: bool}
+     */
+    private function landlordPayoutBlock(Request $request): array
+    {
+        $user = $request->user();
+        $isParty = $user instanceof WkUser
+            && in_array((int) $user->id, [(int) $this->tenant_user_id, (int) $this->landlord_user_id, (int) ($this->agent_user_id ?? 0)], true);
+        $locked = $isParty && DB::table('landlord_approvals')->where('letting_id', $this->id)->exists();
+
+        return [
+            'landlord_payout' => $locked ? app(PayoutAccountStore::class)->maskedLabel((int) $this->landlord_user_id) : null,
+            'landlord_verified' => $locked,
+        ];
     }
 
     /**

@@ -79,7 +79,9 @@ class _TenantDeedReviewScreenState
         data: (view) {
           final paid = view.isFunded || view.isDispatched || view.isArrived;
           return TubaliThumbDock(
-            primaryLabel: paid ? 'Rent already paid' : 'Continue to bank transfer',
+            primaryLabel: paid
+                ? 'Rent already paid'
+                : 'Continue to bank transfer',
             onPrimaryPressed: paid
                 ? null
                 : () => context.push('/lettings/${widget.ref}/checkout'),
@@ -119,12 +121,16 @@ class _Body extends StatelessWidget {
   }
 
   static String _initials(String? name) {
-    final parts = (name ?? '').trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    final parts = (name ?? '')
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty);
     if (parts.isEmpty) {
       return 'LL';
     }
     final list = parts.toList();
-    return (list.first[0] + (list.length > 1 ? list.last[0] : '')).toUpperCase();
+    return (list.first[0] + (list.length > 1 ? list.last[0] : ''))
+        .toUpperCase();
   }
 
   @override
@@ -143,16 +149,10 @@ class _Body extends StatelessWidget {
               chip: term == null ? null : PayChip(term),
             ),
             _SplitToggle(rejected: rejected, onChanged: onToggleRejected),
-            _SplitBar(
-              landlordShare: view.landlordShare,
-              rejected: rejected,
-            ),
+            _SplitBar(landlordShare: view.landlordShare, rejected: rejected),
             _SplitLegend(view: view, rejected: rejected),
           ],
         ),
-        // shortcut: the letting API sends the landlord's name but not a masked payout account or a
-        // verified flag, so the strip names the person and states the rule; add them to
-        // LettingResource (only once the landlord has locked) to show the mock's bank line and chip.
         PayPersonStrip(
           avatar: Text(
             _initials(view.landlordName),
@@ -163,7 +163,13 @@ class _Body extends StatelessWidget {
             ),
           ),
           title: view.landlordName ?? 'Landlord’s locked account',
-          meta: 'Rent goes only to their locked account',
+          // The bank and last four digits come from the server once the landlord has signed; before that the
+          // strip states the rule instead of showing an account that is not locked yet.
+          meta:
+              view.landlordPayoutLine ??
+              'Rent goes only to their locked account',
+          monoMeta: view.landlordPayoutLine != null,
+          chip: view.landlordVerified ? const PayChip('Verified') : null,
         ),
         TubaliRowItem(
           key: const Key('deed-plain-words'),
@@ -230,7 +236,10 @@ class _SplitToggle extends StatelessWidget {
       ),
       child: Row(
         spacing: 4,
-        children: [option('If keys work', false), option('If you reject', true)],
+        children: [
+          option('If keys work', false),
+          option('If you reject', true),
+        ],
       ),
     );
   }
@@ -261,10 +270,13 @@ class _SplitBar extends StatelessWidget {
             height: 11,
             color: TubaliTokens.plasterDeep,
             child: Row(
+              // Stretch: the fills have no child, so a centred Row gave them 0 px of height and left only the track.
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
                   flex: a,
                   child: const DecoratedBox(
+                    key: Key('deed-split-landlord'),
                     decoration: BoxDecoration(
                       color: TubaliTokens.ok,
                       borderRadius: BorderRadius.all(
@@ -278,6 +290,7 @@ class _SplitBar extends StatelessWidget {
                   Expanded(
                     flex: b,
                     child: const DecoratedBox(
+                      key: Key('deed-split-agent'),
                       decoration: BoxDecoration(
                         color: TubaliTokens.brand,
                         borderRadius: BorderRadius.all(

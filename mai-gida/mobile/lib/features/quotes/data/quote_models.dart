@@ -156,6 +156,8 @@ class ImportedInvite {
     required this.url,
     required this.message,
     this.verified,
+    this.location,
+    this.flat,
   });
 
   factory ImportedInvite.fromJson(Map<String, dynamic> json) => ImportedInvite(
@@ -165,7 +167,19 @@ class ImportedInvite {
     verified: json['verified'] is Map
         ? VerifiedBy.fromJson((json['verified'] as Map).cast<String, dynamic>())
         : null,
+    location: (json['location'] as String?)?.trim().isNotEmpty == true
+        ? (json['location'] as String).trim()
+        : null,
+    flat: (json['flat'] as String?)?.trim().isNotEmpty == true
+        ? (json['flat'] as String).trim()
+        : null,
   );
+
+  /// The flat in a few words ("2-Bed Flat") for the picture tag.
+  final String? flat;
+
+  /// Where the flat is ("Barnawa GRA, Kaduna"), when the paste or the listing names a place.
+  final String? location;
 
   /// Who verified the flat, when the member sharing the invite has a verified meter.
   final VerifiedBy? verified;

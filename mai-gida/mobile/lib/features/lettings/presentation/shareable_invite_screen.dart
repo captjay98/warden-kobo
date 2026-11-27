@@ -64,7 +64,9 @@ class _ShareableInviteScreenState extends State<ShareableInviteScreen> {
     final location = share?.location?.isNotEmpty == true
         ? share!.location!
         : null;
-    final flat = share?.title?.isNotEmpty == true
+    final flat = share?.flat?.isNotEmpty == true
+        ? share!.flat!
+        : share?.title?.isNotEmpty == true
         ? share!.title!
         : 'A MaiGida-protected flat';
     final tag = location == null ? null : '$flat · $location';

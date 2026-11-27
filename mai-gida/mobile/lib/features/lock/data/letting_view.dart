@@ -29,6 +29,8 @@ class LettingView {
     this.listingNeighborhood,
     this.listingCity,
     this.receiptReady = false,
+    this.landlordPayout,
+    this.landlordVerified = false,
   });
 
   final String ref;
@@ -64,6 +66,13 @@ class LettingView {
 
   /// `receipt_ready` — true once the stamped PDF receipt exists for a terminal letting.
   final bool receiptReady;
+
+  /// "Access Bank ••••8821": the landlord's locked payout account, last four digits only. Sent to the letting's
+  /// own parties once the landlord has signed; null before that.
+  final String? landlordPayout;
+
+  /// True once the landlord has signed the deed and the payout account is locked.
+  final bool landlordVerified;
 
   factory LettingView.fromJson(
     Map<String, dynamic> json, {
@@ -101,7 +110,32 @@ class LettingView {
       listingNeighborhood: listing?['neighborhood'] as String?,
       listingCity: listing?['city'] as String?,
       receiptReady: json['receipt_ready'] == true,
+      landlordPayout: json['landlord_payout'] as String?,
+      landlordVerified: json['landlord_verified'] == true,
     );
+  }
+
+  /// The payout line as the mock sets it, "Access Bank · ••••8821"; null before the landlord has locked.
+  String? get landlordPayoutLine {
+    final raw = landlordPayout;
+    if (raw == null || raw.isEmpty) {
+      return null;
+    }
+    final i = raw.indexOf(' ••••');
+    if (i < 0) {
+      return raw;
+    }
+    // shortcut: the sandbox bank keys only (same list as the Settings payout line); a live bank list replaces it.
+    const names = {
+      'access': 'Access Bank',
+      'gtbank': 'GTBank',
+      'zenith': 'Zenith Bank',
+      'kuda': 'Kuda',
+      'uba': 'UBA',
+      'firstbank': 'First Bank',
+    };
+    final bank = raw.substring(0, i);
+    return '${names[bank.toLowerCase()] ?? bank} ·${raw.substring(i)}';
   }
 
   /// "2-bed flat · Barnawa GRA" when the listing resolved, otherwise the letting's own ref.

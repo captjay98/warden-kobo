@@ -116,6 +116,7 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
             text,
             state: listing.state,
             sourceUrl: listing.sourceUrl.isEmpty ? null : listing.sourceUrl,
+            listingId: listing.id,
           );
       if (!mounted) {
         return;
@@ -127,6 +128,9 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
           token: result.invite.token,
           message: result.invite.message,
           title: listing.title,
+          flat: result.invite.flat,
+          location: result.invite.location ?? listing.locationLine,
+          verified: result.invite.verified,
           amountDisplay: listing.totalYearOneDisplay,
           factLine: 'MaiGida hold protects you until you test the keys.',
         ),

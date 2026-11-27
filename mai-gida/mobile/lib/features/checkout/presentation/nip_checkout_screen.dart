@@ -130,6 +130,11 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
   }
 }
 
+/// The mock writes the exact transfer amount to the kobo, "₦1,320,000.00"; the server's display string drops a zero
+/// kobo part. Only adds the missing ".00" to a whole-naira string, so a figure that already has kobo is left alone.
+String withKobo(String display) =>
+    display.contains('.') ? display : '$display.00';
+
 class _BankCard extends StatelessWidget {
   const _BankCard({
     required this.account,
@@ -161,7 +166,7 @@ class _BankCard extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 Text(
-                  account.expectedDisplay,
+                  withKobo(account.expectedDisplay),
                   key: const Key('nip-amount'),
                   style: const TextStyle(
                     fontFamily: 'IBM Plex Mono',

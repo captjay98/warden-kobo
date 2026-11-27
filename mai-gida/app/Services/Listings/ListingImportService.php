@@ -6,6 +6,7 @@ namespace App\Services\Listings;
 
 use App\Contracts\QuoteParserInterface;
 use App\Enums\ListingSource;
+use App\Models\Listing;
 use App\Services\Quotes\QuoteCheckService;
 use App\Services\Verification\VerifiedLandlordSummary;
 use WardenKobo\Auth\WkUser;
@@ -46,7 +47,10 @@ final class ListingImportService
 
         $rentNaira = (int) ($parsed['rent_naira'] ?? 0);
         $bedrooms = $parsed['bedrooms'] ?? null;
-        $neighborhood = $parsed['neighborhood'] ?? $parsed['city'] ?? 'the flat';
+        $listing = isset($input['listing_id']) ? Listing::query()->find((int) $input['listing_id']) : null;
+        $neighborhood = $listing?->neighborhood ?? $listing?->city ?? $parsed['neighborhood'] ?? $parsed['city'] ?? 'the flat';
+        $place = $listing !== null ? [$listing->neighborhood, $listing->city] : [$parsed['neighborhood'], $parsed['city']];
+        $location = implode(', ', array_filter($place, fn ($part): bool => is_string($part) && trim($part) !== ''));
 
         $token = bin2hex(random_bytes(12));
         $link = rtrim((string) config('app.url'), '/').'/l/'.$token;
@@ -80,8 +84,15 @@ final class ListingImportService
                 'token' => $token,
                 'url' => $link,
                 'message' => $message,
-                // Present only when the member sharing this invite has a verified meter of their own (screen 08).
-                'verified' => $this->verified->for((int) $user->workspace_id, (int) $user->id),
+                // The flat in a few words for the picture tag ("2-Bed Flat"); a paste's own card title is the whole pasted text.
+                'flat' => $listing !== null ? (string) $listing->title : ($bedrooms !== null ? $bedrooms.'-Bed Flat' : 'Flat'),
+                // Where the flat is, for the tag on the picture (screen 08); null when nothing names a place.
+                'location' => $location === '' ? null : $location,
+                // For a listing: the landlord who owns it and verified it. For a paste: the member sharing it, when they
+                // have a verified meter of their own. Null when nobody has, so an invite never claims a check that did not happen.
+                'verified' => $listing !== null && $listing->owner_user_id !== null
+                    ? $this->verified->for((int) $listing->workspace_id, (int) $listing->owner_user_id, $listing->property_verification_id === null ? null : (int) $listing->property_verification_id)
+                    : $this->verified->for((int) $user->workspace_id, (int) $user->id),
             ],
         ];
     }

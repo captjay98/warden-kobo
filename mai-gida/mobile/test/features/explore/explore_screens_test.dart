@@ -139,6 +139,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(quotes.importCalls.single['state'], 'LA');
+        // The invite is made for this listing, so the server names its place and its landlord.
+        expect(quotes.importCalls.single['listing_id'], '44');
         expect(find.text('INVITE_NEXT'), findsOneWidget);
       },
     );

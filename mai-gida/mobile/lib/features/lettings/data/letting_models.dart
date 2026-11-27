@@ -62,6 +62,7 @@ class InviteShare {
     this.factLine,
     this.location,
     this.verified,
+    this.flat,
   });
 
   final String url;
@@ -76,6 +77,9 @@ class InviteShare {
 
   /// Who verified the flat (the landlord, the masked meter, the other tenants on it); null when nobody has.
   final VerifiedBy? verified;
+
+  /// The flat in a few words ("2-Bed Flat") for the picture tag; falls back to [title].
+  final String? flat;
 
   /// Where the flat is ("Yaba, Lagos"), shown on the picture tag.
   final String? location;

@@ -12,6 +12,7 @@ abstract interface class QuotesRepository {
     String rawText, {
     String? state,
     String? sourceUrl,
+    int? listingId,
   });
 }
 
@@ -39,6 +40,7 @@ class DioQuotesRepository implements QuotesRepository {
     String rawText, {
     String? state,
     String? sourceUrl,
+    int? listingId,
   }) async {
     final res = await _dio.post<Map<String, dynamic>>(
       '/listings/import',
@@ -46,6 +48,7 @@ class DioQuotesRepository implements QuotesRepository {
         'raw_text': rawText,
         if (state != null && state.isNotEmpty) 'state': state,
         if (sourceUrl != null && sourceUrl.isNotEmpty) 'source_url': sourceUrl,
+        'listing_id': ?listingId,
       },
     );
 
