@@ -63,4 +63,15 @@ void main() {
     expect(shadows.single.offset, const Offset(0, 6));
     expect(shadows.single.blurRadius, 16);
   });
+
+  testWidgets('row house icon is an 18 px arch glyph, not a 36 px stretch', (
+    t,
+  ) async {
+    await t.pumpWidget(_host(const TubaliHouseIcon()));
+    final paint = find.descendant(
+      of: find.byType(TubaliHouseIcon),
+      matching: find.byType(CustomPaint),
+    );
+    expect(t.getSize(paint.last), const Size.square(18));
+  });
 }

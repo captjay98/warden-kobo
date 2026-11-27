@@ -95,11 +95,40 @@ class TubaliHouseIcon extends StatelessWidget {
         color: stop ? TubaliTokens.stopSoft : TubaliTokens.brandSoft,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Icon(
-        Icons.home_outlined,
-        size: 18,
-        color: stop ? TubaliTokens.stop : TubaliTokens.brand,
+      child: Center(
+        child: CustomPaint(
+          size: const Size.square(18),
+          painter: _ArchPainter(stop ? TubaliTokens.stop : TubaliTokens.brand),
+        ),
       ),
     );
   }
+}
+
+/// The mock's row glyph: `<path d="M4 21V9l8-6 8 6v12"/>` in a 24 viewBox, 2 px stroke, drawn at 18 px.
+class _ArchPainter extends CustomPainter {
+  const _ArchPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / 24;
+    final path = Path()
+      ..moveTo(4 * k, 21 * k)
+      ..lineTo(4 * k, 9 * k)
+      ..lineTo(12 * k, 3 * k)
+      ..lineTo(20 * k, 9 * k)
+      ..lineTo(20 * k, 21 * k);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2 * k,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ArchPainter old) => old.color != color;
 }

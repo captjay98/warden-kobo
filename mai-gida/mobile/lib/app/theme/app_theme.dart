@@ -3,6 +3,15 @@ import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/widgets/tubali_buttons.dart';
 
+/// Mock `.cta` label: 15/700, no tracking. Set through `copyWith` so it wins over Material's 14/500/0.1.
+const _ctaLabel = TextStyle(
+  fontFamily: 'Hanken Grotesk',
+  fontFamilyFallback: ['Noto Sans Naira'],
+  fontSize: 15,
+  fontWeight: FontWeight.w700,
+  letterSpacing: 0,
+);
+
 abstract final class AppTheme {
   static ThemeData light() {
     const scheme = ColorScheme.light(
@@ -62,43 +71,44 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style:
             TubaliButtonStyles.cta(
-              fill: TubaliTokens.brand,
-              shadow: const Color(0x3D8D3314),
-            ).merge(
-              FilledButton.styleFrom(
-                foregroundColor: TubaliTokens.onBrand,
-                minimumSize: const Size.fromHeight(50),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                textStyle: const TextStyle(
-                  fontFamily: 'Hanken Grotesk',
-                  fontFamilyFallback: ['Noto Sans Naira'],
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
+                  fill: TubaliTokens.brand,
+                  shadow: const Color(0x3D8D3314),
+                )
+                .merge(
+                  FilledButton.styleFrom(
+                    foregroundColor: TubaliTokens.onBrand,
+                    minimumSize: const Size.fromHeight(50),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                )
+                .copyWith(textStyle: const WidgetStatePropertyAll(_ctaLabel)),
       ),
       // Mock `.btn-soft` (secondary): 44px, 12px radius, plaster fill, hairline, 14/700.
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: TubaliTokens.ink,
-          backgroundColor: TubaliTokens.ground,
-          side: const BorderSide(color: TubaliTokens.hair),
-          minimumSize: const Size.fromHeight(44),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          textStyle: const TextStyle(
-            fontFamily: 'Hanken Grotesk',
-            fontFamilyFallback: ['Noto Sans Naira'],
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        style:
+            OutlinedButton.styleFrom(
+              foregroundColor: TubaliTokens.ink,
+              backgroundColor: TubaliTokens.ground,
+              side: const BorderSide(color: TubaliTokens.hair),
+              minimumSize: const Size.fromHeight(44),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ).copyWith(
+              textStyle: const WidgetStatePropertyAll(
+                TextStyle(
+                  fontFamily: 'Hanken Grotesk',
+                  fontFamilyFallback: ['Noto Sans Naira'],
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0,
+                ),
+              ),
+            ),
       ),
       // Toggles and ticks are green (`--ok`) like the mock's switch and tick ring.
       switchTheme: SwitchThemeData(

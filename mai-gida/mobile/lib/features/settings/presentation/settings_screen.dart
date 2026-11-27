@@ -138,21 +138,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           onChanged: (v) => setState(() => _haptics = v),
         ),
       ),
-      // Not in the mock: kept reachable from a row because they are product features (profile edit,
-      // R23.9 agent links), opened as sheets so the screen itself stays as drawn.
-      TubaliRowItem(
-        key: const Key('settings-details-row'),
-        title: 'Your details',
-        subtitle: '${profile.name} · ${profile.phone}',
-        trailing: const Icon(Icons.chevron_right, color: TubaliTokens.muted),
-        onTap: () => _sheet(_DetailsSheet(profile: profile)),
-      ),
+      // Not in the mock: R23.9 agent links, opened as a sheet so the screen itself stays as drawn. Profile
+      // edit has no requirement on this screen, so it hangs off the same sheet instead of a row.
       TubaliRowItem(
         key: const Key('settings-agent-row'),
         title: 'Your letting agent',
         subtitle: 'Invite or accept an agent by phone',
         trailing: const Icon(Icons.chevron_right, color: TubaliTokens.muted),
-        onTap: () => _sheet(const AgentLinksCard()),
+        onTap: () => _sheet(
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const AgentLinksCard(),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                key: const Key('settings-details-row'),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  _sheet(_DetailsSheet(profile: profile));
+                },
+                child: const Text('Your details'),
+              ),
+            ],
+          ),
+        ),
       ),
     ];
   }

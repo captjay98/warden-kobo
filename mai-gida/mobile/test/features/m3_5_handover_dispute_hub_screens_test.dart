@@ -587,8 +587,11 @@ void main() {
       expect(find.text('Verified meter'), findsOneWidget);
       expect(find.text('Sign out of MaiGida'), findsOneWidget);
 
-      // Profile edit lives behind its own row, not inline.
+      // Profile edit is not a row on the screen (the mock has none); it hangs off the letting-agent sheet.
       expect(find.byKey(const Key('settings-name')), findsNothing);
+      expect(find.text('Your details'), findsNothing);
+      await tester.tap(find.byKey(const Key('settings-agent-row')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('settings-details-row')));
       await tester.pumpAndSettle();
       await tester.enterText(

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maigida_mobile/app/app.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
+import 'package:maigida_mobile/features/inbox/providers/inbox_providers.dart';
+import 'package:flutter/widgets.dart';
 
 void main() {
   testWidgets('MaiGidaApp renders the mock\'s 4-tab Tubali shell', (
@@ -39,5 +41,24 @@ void main() {
       expect(router.state.uri.path, path);
       expect(find.text('Lettings'), tabs ? findsOneWidget : findsNothing);
     }
+  });
+
+  // The dot only goes out once the inbox is opened (that marks notices read), so a screenshot taken
+  // after visiting the Inbox correctly shows none.
+  testWidgets('Inbox tab dot shows while a notice is unread', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [inboxUnreadProvider.overrideWith((ref) async => 1)],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaiGidaApp(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('inbox-tab-dot')), findsOneWidget);
   });
 }
