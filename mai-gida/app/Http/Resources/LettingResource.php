@@ -8,6 +8,7 @@ use App\Models\Letting;
 use App\Services\Lettings\LettingLookup;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use WardenKobo\Auth\WkUser;
 use WardenKobo\Money\Money;
 use WardenKobo\Money\NairaFormatter;
 
@@ -29,6 +30,9 @@ final class LettingResource extends JsonResource
             'tenant_user_id' => (int) $this->tenant_user_id,
             'landlord_user_id' => (int) $this->landlord_user_id,
             'agent_user_id' => $this->agent_user_id === null ? null : (int) $this->agent_user_id,
+            // Display names of the two principals: this resource is only served to the letting's own parties.
+            'tenant_name' => WkUser::query()->whereKey((int) $this->tenant_user_id)->value('name'),
+            'landlord_name' => WkUser::query()->whereKey((int) $this->landlord_user_id)->value('name'),
             'rent_minor' => (int) $this->rent_minor,
             'agency_fee_minor' => (int) $this->agency_fee_minor,
             'legal_fee_minor' => (int) $this->legal_fee_minor,

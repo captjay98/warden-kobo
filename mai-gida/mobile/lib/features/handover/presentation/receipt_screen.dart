@@ -1,22 +1,26 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
-import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
 import 'package:maigida_mobile/features/lock/data/letting_view.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
 
 import '../providers/handover_providers.dart';
+import 'handover_parts.dart';
 
-/// Screen 20 · Stamped PDF Receipt & Year-2 Direct Renewal (MG-R7.5, MG-R11, design §10).
+/// Phone 17 · Stamped Rent Receipt & Year-2 Renewal (MG-R7.5, MG-R11, design §10).
 ///
 /// A letting that reached `completed_released` or `resolved` gets a stamped PDF receipt (property,
 /// parties, masked account, Naira amounts, deed fingerprint) and a Year-2 renewal reminder that the
-/// tenant renews direct — ₦0 agent fee. The receipt downloads over
+/// tenant renews direct, with a ₦0 agent fee. The receipt downloads over
 /// `GET /api/v1/lettings/{ref}/receipt.pdf`.
+///
+/// The mock's "Keys accepted / Rejected (₦0)" pills preview both outcomes. Here they show the
+/// letting's real outcome and do not respond to a tap: the outcome is a fact, not a choice.
 class ReceiptScreen extends ConsumerStatefulWidget {
   const ReceiptScreen({super.key, required this.ref});
 
@@ -60,6 +64,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
     final letting = ref.watch(lettingProvider(widget.ref));
     final view = letting.value;
     final ready = view != null && (view.receiptReady || view.isTerminal);
+    final rejected = view?.dealState == 'completed_rejected_refunded';
 
     return Scaffold(
       body: SafeArea(
@@ -67,47 +72,34 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
         child: Column(
           children: [
             TubaliScreenHead(
-              icon: Icons.receipt_long_outlined,
+              icon: Icons.check,
               title: 'Rent Receipt',
               subtitle: view == null
                   ? 'Loading…'
-                  : '${view.placeLabel} · ${view.tenancyLabel}',
-              pill: view == null
-                  ? null
-                  : (view.dealState == 'completed_rejected_refunded'
-                        ? 'Refunded'
-                        : 'Settled'),
+                  : '${view.placeLabel} · ${monthSpan(view.tenancyStartDate, view.tenancyEndDate, fallback: view.tenancyLabel)}',
+              pill: view == null ? null : (rejected ? 'Rejected' : 'Settled'),
             ),
             Expanded(
               child: letting.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(TubaliTokens.s6),
-                    child: Text(
-                      e is ApiFailure
-                          ? e.message
-                          : 'Could not load this receipt.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
-                ),
+                error: (e, _) =>
+                    hLoadFailure(e, fallback: 'Could not load this receipt.'),
                 data: (data) => _Body(view: data, error: _error),
               ),
             ),
+            if (view != null)
+              HDock(
+                children: [
+                  FilledButton(
+                    key: const Key('download-receipt'),
+                    onPressed: (ready && !_busy) ? _download : null,
+                    child: const Text('Download stamped PDF receipt'),
+                  ),
+                ],
+              ),
           ],
         ),
       ),
-      bottomNavigationBar: view == null
-          ? null
-          : TubaliThumbDock(
-              primaryLabel: 'Download stamped PDF receipt',
-              onPrimaryPressed: (ready && !_busy) ? _download : null,
-              helperText: ready
-                  ? 'The receipt carries the amounts in Naira and the deed fingerprint.'
-                  : 'The receipt is issued once the handover ends.',
-            ),
     );
   }
 }
@@ -121,151 +113,89 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rejected = view.dealState == 'completed_rejected_refunded';
-    final heroLabel = rejected
-        ? 'Refunded to the tenant'
-        : 'Paid to the landlord';
-    final heroAmount = rejected ? view.totalHoldDisplay : view.rentDisplay;
-    final agentFee = rejected ? '₦0' : view.agencyFeeDisplay;
+    final remind = reminderMonth(view.tenancyEndDate);
 
     return TubaliMain(
+      gap: 12,
       children: [
-        if (error != null) ...[
-          _Rule(
-            color: TubaliTokens.stop,
-            heading: 'Could not download the receipt',
-            body: error!,
-          ),
-          const SizedBox(height: TubaliTokens.s3),
-        ],
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(TubaliTokens.s4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        if (error != null)
+          HErrorCard(title: 'Could not download the receipt', detail: error!),
+        TubaliPillRow(
+          perRow: 2,
+          children: [
+            TubaliPillButton(
+              label: 'Keys accepted',
+              selected: !rejected,
+              onTap: () {},
+            ),
+            TubaliPillButton(
+              label: 'Rejected (₦0)',
+              selected: rejected,
+              onTap: () {},
+            ),
+          ],
+        ),
+        TubaliCard(
+          children: gap10([
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        heroLabel,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: TubaliTokens.s3,
-                        vertical: TubaliTokens.s1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: rejected
-                            ? TubaliTokens.stopSoft
-                            : TubaliTokens.okSoft,
-                        borderRadius: BorderRadius.circular(TubaliTokens.rPill),
-                      ),
-                      child: Text(
-                        rejected ? 'Refunded' : 'Stamped',
-                        style: TextStyle(
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        rejected
+                            ? 'Refunded to tenant'
+                            : 'Paid to ${view.landlordName ?? 'the landlord'}',
+                        style: AppTextStyles.caption.copyWith(
                           fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: rejected ? TubaliTokens.stop : TubaliTokens.ok,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: TubaliTokens.s1),
-                Text(
-                  heroAmount,
-                  key: const Key('receipt-amount'),
-                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                    fontFamily: 'IBM Plex Mono',
-                    fontSize: 30,
+                      Text(
+                        rejected ? view.totalHoldDisplay : view.rentDisplay,
+                        key: const Key('receipt-amount'),
+                        style: const TextStyle(
+                          fontFamily: 'IBM Plex Mono',
+                          fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
+                          fontSize: 30,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.6,
+                          height: 1,
+                          color: TubaliTokens.ink,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: TubaliTokens.s4),
-                _Kv(label: 'Agent fee', value: agentFee),
-                _Kv(label: 'Tenancy', value: view.tenancyLabel),
+                const SizedBox(width: 8),
+                HChip(
+                  rejected ? 'Refunded' : 'Stamped',
+                  tone: rejected ? HChipTone.stop : HChipTone.ok,
+                ),
               ],
             ),
-          ),
-        ),
-        const SizedBox(height: TubaliTokens.s3),
-        _Rule(
-          color: TubaliTokens.ok,
-          heading: 'Year-2 renewal: ₦0 agent fee',
-          body:
-              'We remind you before the tenancy ends so you can renew direct, with no agent fee.',
+            HKv(
+              'Agent fee',
+              rejected ? '₦0' : view.agencyFeeDisplay,
+              mono: true,
+            ),
+            // The mock keeps this strip on the Rejected tab; a renewal reminder after a refund
+            // makes no sense, so it is drawn only for a completed tenancy.
+            if (!rejected)
+              HRuleStrip(
+                dot: TubaliTokens.ok,
+                title: 'Year-2 renewal: ₦0 agent fee',
+                detail: remind == null
+                    ? 'We remind you before the tenancy ends to renew direct.'
+                    : 'We remind you in $remind to renew direct.',
+              ),
+          ]),
         ),
       ],
-    );
-  }
-}
-
-class _Kv extends StatelessWidget {
-  const _Kv({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyMedium;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: TubaliTokens.s1),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: style)),
-          Text(
-            value,
-            style: style?.copyWith(
-              fontFamily: 'IBM Plex Mono',
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Rule extends StatelessWidget {
-  const _Rule({required this.color, required this.heading, required this.body});
-
-  final Color color;
-  final String heading;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(TubaliTokens.s3),
-      decoration: BoxDecoration(
-        color: TubaliTokens.paper,
-        borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-        border: Border.all(color: TubaliTokens.hair),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: TubaliTokens.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(heading, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: TubaliTokens.s1),
-                Text(body, style: Theme.of(context).textTheme.bodySmall),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

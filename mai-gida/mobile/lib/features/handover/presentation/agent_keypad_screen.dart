@@ -1,21 +1,28 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
+import 'package:maigida_mobile/features/lock/data/letting_view.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
 
 import '../data/handover_repository.dart';
 import '../providers/handover_providers.dart';
+import 'handover_parts.dart';
 
-/// Screen 17 · Agent Sun-Readable Code Keypad (MG-R7.2/R7.3, MG-R11, design §10).
+/// Phone 14 · Agent Handover Keypad (MG-R7.2/R7.3, MG-R11, design §10).
 ///
 /// Only the carrier (agent) enters a code; the tenant reads it out. The agent keys the four digits on
 /// a sun-readable pad and the app submits them once, with the idempotency key that makes a retry
 /// replay instead of moving money twice. The Release Code pays the landlord and the agent (Row 8);
 /// the Reject Code refunds the tenant in full and pays the agent ₦0 (Row 18).
+///
+/// Unlike the mock, which recognises the two demo codes by their digits, the app cannot know which
+/// code the tenant read out: the server checks a code per kind and counts wrong tries, so guessing a
+/// kind would burn attempts. The agent says which one the tenant read (the two pills).
 class AgentKeypadScreen extends ConsumerStatefulWidget {
   const AgentKeypadScreen({super.key, required this.ref});
 
@@ -128,7 +135,7 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
         child: Column(
           children: [
             TubaliScreenHead(
-              icon: Icons.grid_view_outlined,
+              icon: Icons.crop_square,
               title: 'Enter Code',
               subtitle: view == null
                   ? 'Loading…'
@@ -137,70 +144,104 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
             ),
             Expanded(
               child: TubaliMain(
+                gap: 12,
                 children: [
                   if (awaitingKeys) ...[
-                    _Rule(
-                      color: TubaliTokens.brass,
-                      heading: 'At the flat with the keys?',
-                      body:
-                          _error ??
-                          'Confirm the keys are here. The tenant then has 48 hours to check the flat and read you a code.',
-                    ),
-                    const SizedBox(height: TubaliTokens.s3),
-                    SizedBox(
-                      height: TubaliTokens.minTap + 4,
-                      child: FilledButton(
-                        key: const Key('keys-on-site'),
-                        onPressed: _busy ? null : _confirmKeys,
-                        child: Text(
-                          _busy ? 'Confirming…' : 'The keys are at the flat',
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        child: HRuleStrip(
+                          dot: kBrassDot,
+                          title: 'At the flat with the keys?',
+                          detail:
+                              _error ??
+                              'Confirm the keys are here. The tenant then has 48 hours to check the flat and read you a code.',
+                          rule: false,
                         ),
                       ),
                     ),
-                    const SizedBox(height: TubaliTokens.s4),
+                    FilledButton(
+                      key: const Key('keys-on-site'),
+                      onPressed: _busy ? null : _confirmKeys,
+                      child: Text(
+                        _busy ? 'Confirming…' : 'The keys are at the flat',
+                      ),
+                    ),
                   ],
                   _Wells(digits: _digits),
-                  const SizedBox(height: TubaliTokens.s3),
-                  _KindToggle(
-                    current: _kind,
-                    onChanged: (kind) {
-                      HapticFeedback.selectionClick();
-                      setState(() => _kind = kind);
-                    },
+                  TubaliPillRow(
+                    perRow: 2,
+                    children: [
+                      TubaliPillButton(
+                        key: const Key('kind-release'),
+                        label: 'Release code',
+                        selected: _kind == 'release',
+                        onTap: () => setState(() => _kind = 'release'),
+                      ),
+                      TubaliPillButton(
+                        key: const Key('kind-reject'),
+                        label: 'Reject code',
+                        selected: _kind == 'reject',
+                        onTap: () => setState(() => _kind = 'reject'),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: TubaliTokens.s3),
-                  _Status(
-                    result: _result,
-                    error: _error,
-                    agencyFeeDisplay: view?.agencyFeeDisplay ?? '₦0',
-                    kind: _kind,
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      child: _status(view),
+                    ),
                   ),
                 ],
               ),
             ),
+            HDock(children: [_Keypad(onKey: awaitingKeys ? (_) {} : _press)]),
           ],
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(
-            TubaliTokens.s4,
-            TubaliTokens.s3,
-            TubaliTokens.s4,
-            TubaliTokens.s3,
-          ),
-          decoration: const BoxDecoration(
-            color: TubaliTokens.paper,
-            border: Border(top: BorderSide(color: TubaliTokens.hair)),
-          ),
-          child: _Keypad(onKey: awaitingKeys ? (_) {} : _press),
         ),
       ),
     );
   }
+
+  Widget _status(LettingView? view) {
+    final fee = view?.agencyFeeDisplay ?? '₦0';
+    final result = _result;
+    if (result != null) {
+      final released = result.released;
+      final rent = view?.rentDisplay ?? '';
+      final hold = view?.totalHoldDisplay ?? '';
+      return HRuleStrip(
+        dot: released ? TubaliTokens.ok : TubaliTokens.stop,
+        title: released ? 'Released · Both paid' : 'Rejected · Full refund',
+        detail: released
+            ? '$rent → Landlord · $fee → You'
+            : '$hold → Tenant · ₦0 → You',
+        rule: false,
+      );
+    }
+    if (_error != null && view?.dealState != 'dispatched') {
+      return HRuleStrip(
+        dot: TubaliTokens.stop,
+        title: 'Code not accepted',
+        detail: _error!,
+        rule: false,
+      );
+    }
+    return HRuleStrip(
+      dot: kBrassDot,
+      title: 'Ask the tenant for a code',
+      detail: 'Release pays $fee · Reject pays ₦0',
+      rule: false,
+    );
+  }
 }
 
+/// The mock's `.wells`: four 50 px wells 10 px apart; a filled one has the Tubali border.
 class _Wells extends StatelessWidget {
   const _Wells({required this.digits});
 
@@ -211,17 +252,18 @@ class _Wells extends StatelessWidget {
     return Row(
       children: [
         for (var i = 0; i < 4; i++) ...[
+          if (i > 0) const SizedBox(width: 10),
           Expanded(
             child: Container(
-              height: 54,
+              height: 50,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: TubaliTokens.paper,
-                borderRadius: BorderRadius.circular(TubaliTokens.rMd),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: i < digits.length
                       ? TubaliTokens.brand
-                      : TubaliTokens.edge,
+                      : TubaliTokens.hair,
                   width: 2,
                 ),
               ),
@@ -229,153 +271,21 @@ class _Wells extends StatelessWidget {
                 i < digits.length ? digits[i] : '·',
                 style: const TextStyle(
                   fontFamily: 'IBM Plex Mono',
-                  fontSize: 24,
+                  fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
+                  fontSize: 22,
                   fontWeight: FontWeight.w700,
+                  color: TubaliTokens.ink,
                 ),
               ),
             ),
           ),
-          if (i < 3) const SizedBox(width: TubaliTokens.s2),
         ],
       ],
     );
   }
 }
 
-class _KindToggle extends StatelessWidget {
-  const _KindToggle({required this.current, required this.onChanged});
-
-  final String current;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget option(String label, String value, Key key) {
-      final selected = current == value;
-      return Expanded(
-        child: GestureDetector(
-          key: key,
-          onTap: () => onChanged(value),
-          child: Container(
-            height: TubaliTokens.minTap - 4,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: selected ? TubaliTokens.brand : TubaliTokens.paperWarm,
-              borderRadius: BorderRadius.circular(TubaliTokens.rPill),
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: selected ? TubaliTokens.onBrand : TubaliTokens.muted,
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(TubaliTokens.s1),
-      decoration: BoxDecoration(
-        color: TubaliTokens.paperWarm,
-        borderRadius: BorderRadius.circular(TubaliTokens.rPill),
-      ),
-      child: Row(
-        children: [
-          option('Release', 'release', const Key('kind-release')),
-          option('Reject', 'reject', const Key('kind-reject')),
-        ],
-      ),
-    );
-  }
-}
-
-class _Status extends StatelessWidget {
-  const _Status({
-    required this.result,
-    required this.error,
-    required this.agencyFeeDisplay,
-    required this.kind,
-  });
-
-  final CodeSubmitResult? result;
-  final String? error;
-  final String agencyFeeDisplay;
-  final String kind;
-
-  @override
-  Widget build(BuildContext context) {
-    if (result != null) {
-      final released = result!.released;
-      return _Rule(
-        color: released ? TubaliTokens.ok : TubaliTokens.stop,
-        heading: released ? 'Released · Both paid' : 'Rejected · Full refund',
-        body: released
-            ? 'The landlord and your $agencyFeeDisplay fee are on their way.'
-            : 'The tenant is refunded in full and you are paid ₦0.',
-      );
-    }
-    if (error != null) {
-      return _Rule(
-        color: TubaliTokens.stop,
-        heading: 'Code not accepted',
-        body: error!,
-      );
-    }
-    return _Rule(
-      color: TubaliTokens.brass,
-      heading: kind == 'release'
-          ? 'Tap the release code'
-          : 'Tap the reject code',
-      body: 'Release pays $agencyFeeDisplay · Reject pays ₦0.',
-    );
-  }
-}
-
-class _Rule extends StatelessWidget {
-  const _Rule({required this.color, required this.heading, required this.body});
-
-  final Color color;
-  final String heading;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(TubaliTokens.s3),
-      decoration: BoxDecoration(
-        color: TubaliTokens.paper,
-        borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-        border: Border.all(color: TubaliTokens.hair),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: TubaliTokens.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(heading, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: TubaliTokens.s1),
-                Text(body, style: Theme.of(context).textTheme.bodySmall),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
+/// The mock's `.kpad`: three columns, 8 px apart, 50 px keys with a 2 px hairline shadow below.
 class _Keypad extends StatelessWidget {
   const _Keypad({required this.onKey});
 
@@ -391,30 +301,35 @@ class _Keypad extends StatelessWidget {
     ];
 
     Widget key(String value) => Expanded(
-      child: Padding(
-        padding: const EdgeInsets.all(TubaliTokens.s1),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: const [
+            BoxShadow(color: TubaliTokens.hair, offset: Offset(0, 2)),
+          ],
+        ),
         child: Material(
           color: TubaliTokens.paper,
-          borderRadius: BorderRadius.circular(TubaliTokens.rMd),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: TubaliTokens.hair),
+          ),
           child: InkWell(
             key: Key('key-$value'),
-            borderRadius: BorderRadius.circular(TubaliTokens.rMd),
+            customBorder: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
             onTap: () => onKey(value),
             child: Container(
-              height: 52,
+              height: 50,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-                border: Border.all(color: TubaliTokens.edge),
-              ),
               child: Text(
                 switch (value) {
                   'clr' => 'CLR',
                   'del' => 'DEL',
                   _ => value,
                 },
-                style: const TextStyle(
-                  fontFamily: 'IBM Plex Mono',
+                style: AppTextStyles.monoAmount.copyWith(
                   fontSize: 19,
                   fontWeight: FontWeight.w700,
                 ),
@@ -428,8 +343,17 @@ class _Keypad extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final row in rows)
-          Row(children: [for (final value in row) key(value)]),
+        for (final (r, row) in rows.indexed) ...[
+          if (r > 0) const SizedBox(height: 8),
+          Row(
+            children: [
+              for (final (c, value) in row.indexed) ...[
+                if (c > 0) const SizedBox(width: 8),
+                key(value),
+              ],
+            ],
+          ),
+        ],
       ],
     );
   }

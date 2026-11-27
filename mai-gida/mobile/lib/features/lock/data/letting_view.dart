@@ -121,8 +121,9 @@ class LettingView {
   }
 
   /// The flat as the listing titles it ("2-Bed, Barnawa GRA"), else the place, else the ref.
-  String get flatTitle =>
-      listingTitle != null && listingTitle!.isNotEmpty ? listingTitle! : propertyLabel;
+  String get flatTitle => listingTitle != null && listingTitle!.isNotEmpty
+      ? listingTitle!
+      : propertyLabel;
 
   String get placeLabel {
     if (listingNeighborhood != null && listingNeighborhood!.isNotEmpty) {

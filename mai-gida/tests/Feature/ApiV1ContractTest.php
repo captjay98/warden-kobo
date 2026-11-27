@@ -185,7 +185,9 @@ test('end-to-end happy path & reject path over /api/v1/*', function (): void {
     $codes = $this->postJson("/api/v1/lettings/{$ref}/codes/reveal", [])->assertOk()->json('data');
     expect($codes['release'])->toMatch('/^\d{4}$/')->and($codes['reject'])->toMatch('/^\d{4}$/');
 
-    $this->getJson("/api/v1/lettings/{$ref}")->assertOk()->assertJsonPath('data.deal_state', 'arrived');
+    $this->getJson("/api/v1/lettings/{$ref}")->assertOk()->assertJsonPath('data.deal_state', 'arrived')
+        ->assertJsonPath('data.tenant_name', $tenant->name)
+        ->assertJsonPath('data.landlord_name', $landlord->name);
 
     Sanctum::actingAs($this->agent);
     $this->postJson("/api/v1/lettings/{$ref}/codes/submit", ['kind' => 'release', 'code' => $codes['release'], 'key' => 'av-release-1'])

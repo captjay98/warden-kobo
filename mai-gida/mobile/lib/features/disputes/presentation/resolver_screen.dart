@@ -5,18 +5,22 @@ import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
+import 'package:maigida_mobile/features/handover/presentation/handover_parts.dart';
 import 'package:maigida_mobile/features/lock/data/letting_view.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
 
-import '../data/dispute_summary.dart';
 import '../data/resolve_allocation.dart';
 import '../providers/dispute_providers.dart';
 
-/// Screen 19 · Human Dispute Resolver (MG-R7.4, MG-R9.3d, MG-R11, design §10).
+/// Phone 16 · Human Dispute Resolver (MG-R7.4, MG-R11, design §10).
 ///
-/// A person — the resolver — reads a neutral, no-fault timeline and allocates the frozen hold in
-/// exact integer kobo. The submit stays disabled until the four shares sum to the remaining hold;
-/// the server refuses any total off by a single kobo with zero ledger rows (MGP9). No AI decides.
+/// A person, the resolver, allocates the frozen hold in exact integer kobo. The submit stays disabled
+/// until the shares sum to the remaining hold; the server refuses any total off by a single kobo with
+/// zero ledger rows (MGP9). Every amount starts at ₦0: neither the app nor an AI proposes a split.
+///
+/// shortcut: the mock has no platform-fee row, so the platform share is always sent as 0 (a MaiGida
+/// letting's hold is rent, agent fee, legal fee and caution only); the neutral timeline the earlier
+/// build showed (`DisputeSummary`) is not on the mock and is not drawn here.
 class ResolverScreen extends ConsumerStatefulWidget {
   const ResolverScreen({super.key, required this.ref});
 
@@ -30,7 +34,6 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
   final _buyer = TextEditingController();
   final _seller = TextEditingController();
   final _carrier = TextEditingController();
-  final _platform = TextEditingController();
 
   bool _busy = false;
   bool _done = false;
@@ -41,25 +44,20 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
     _buyer.dispose();
     _seller.dispose();
     _carrier.dispose();
-    _platform.dispose();
     super.dispose();
   }
 
   /// Parse a whole-Naira field into integer kobo (no floats ever touch money).
   int _minorOf(TextEditingController c) {
     final digits = c.text.replaceAll(RegExp(r'[^0-9]'), '');
-    if (digits.isEmpty) {
-      return 0;
-    }
-    final naira = int.tryParse(digits) ?? 0;
-    return naira * 100;
+    return digits.isEmpty ? 0 : (int.tryParse(digits) ?? 0) * 100;
   }
 
   ResolveAllocation get _allocation => ResolveAllocation(
     buyer: _minorOf(_buyer),
     seller: _minorOf(_seller),
     carrier: _minorOf(_carrier),
-    platform: _minorOf(_platform),
+    platform: 0,
   );
 
   Future<void> _resolve(int holdMinor) async {
@@ -110,175 +108,82 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
             Expanded(
               child: letting.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(TubaliTokens.s6),
-                    child: Text(
-                      e is ApiFailure
-                          ? e.message
-                          : 'Could not load this dispute.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
-                ),
-                data: (data) => _form(context, data),
+                error: (e, _) =>
+                    hLoadFailure(e, fallback: 'Could not load this dispute.'),
+                data: _form,
               ),
             ),
+            if (view != null) _dock(view),
           ],
         ),
       ),
     );
   }
 
-  Widget _form(BuildContext context, LettingView view) {
-    final allocation = _allocation;
-    final left = allocation.leftToAllocate(view.totalHoldMinor);
-    final balanced = left == 0 && allocation.total > 0;
+  bool _balanced(LettingView view) {
+    final a = _allocation;
+    return a.leftToAllocate(view.totalHoldMinor) == 0 && a.total > 0;
+  }
+
+  Widget _dock(LettingView view) {
+    final a = _allocation;
+    final label = _done
+        ? 'Dispute settled'
+        : a.buyer == view.totalHoldMinor
+        ? 'Settle & refund ${view.totalHoldDisplay}'
+        : 'Settle this split';
+    return HDock(
+      children: [
+        FilledButton(
+          key: const Key('resolve-submit'),
+          onPressed: (_balanced(view) && !_busy && !_done)
+              ? () => _resolve(view.totalHoldMinor)
+              : null,
+          child: Text(label),
+        ),
+      ],
+    );
+  }
+
+  Widget _form(LettingView view) {
+    final left = _allocation.leftToAllocate(view.totalHoldMinor);
+    final balanced = _balanced(view);
 
     return TubaliMain(
+      gap: 12,
       children: [
-        if (_error != null) ...[
-          _Rule(
-            color: TubaliTokens.stop,
-            heading: 'Could not settle the dispute',
-            body: _error!,
-          ),
-          const SizedBox(height: TubaliTokens.s3),
-        ],
-        Card(
-          key: const Key('resolver-summary'),
-          child: Padding(
-            padding: const EdgeInsets.all(TubaliTokens.s4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'What happened so far',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: TubaliTokens.s2),
-                for (final bullet in DisputeSummary.forLetting(view))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: TubaliTokens.s2),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          margin: const EdgeInsets.only(top: 6),
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: TubaliTokens.brand,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: TubaliTokens.s3),
-                        Expanded(
-                          child: Text(
-                            bullet,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
+        if (_error != null)
+          HErrorCard(title: 'Could not settle the dispute', detail: _error!),
+        TubaliCard(
+          children: gap10([
+            _AmountRow(
+              label: 'Refund to Tenant',
+              controller: _buyer,
+              fieldKey: const Key('alloc-buyer'),
+              onChanged: () => setState(() {}),
             ),
-          ),
-        ),
-        const SizedBox(height: TubaliTokens.s3),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(TubaliTokens.s4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Share the frozen hold',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: TubaliTokens.s3),
-                _Field(
-                  label: 'Refund to Tenant',
-                  controller: _buyer,
-                  fieldKey: const Key('alloc-buyer'),
-                  onChanged: () => setState(() {}),
-                ),
-                _Field(
-                  label: 'Payout to Landlord',
-                  controller: _seller,
-                  fieldKey: const Key('alloc-seller'),
-                  onChanged: () => setState(() {}),
-                ),
-                _Field(
-                  label: 'Payout to Agent',
-                  controller: _carrier,
-                  fieldKey: const Key('alloc-carrier'),
-                  onChanged: () => setState(() {}),
-                ),
-                _Field(
-                  label: 'Platform fee',
-                  controller: _platform,
-                  fieldKey: const Key('alloc-platform'),
-                  onChanged: () => setState(() {}),
-                ),
-                const Divider(height: TubaliTokens.s5),
-                Row(
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: balanced ? TubaliTokens.ok : TubaliTokens.brass,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: TubaliTokens.s3),
-                    Expanded(
-                      child: Text(
-                        '${_money(left)} left to allocate',
-                        key: const Key('left-to-allocate'),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontFamily: 'IBM Plex Mono',
-                          fontWeight: FontWeight.w700,
-                          color: balanced ? TubaliTokens.ok : TubaliTokens.ink,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: TubaliTokens.s1),
-                Text(
-                  'Exact match required before posting settlement.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: TubaliTokens.s4),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    key: const Key('resolve-submit'),
-                    onPressed: (balanced && !_busy && !_done)
-                        ? () => _resolve(view.totalHoldMinor)
-                        : null,
-                    child: Text(
-                      _done
-                          ? 'Dispute settled'
-                          : 'Settle & refund ${view.totalHoldDisplay}',
-                    ),
-                  ),
-                ),
-              ],
+            _AmountRow(
+              label: 'Payout to Landlord',
+              controller: _seller,
+              fieldKey: const Key('alloc-seller'),
+              onChanged: () => setState(() {}),
             ),
-          ),
-        ),
-        const SizedBox(height: TubaliTokens.s3),
-        _Rule(
-          color: _done ? TubaliTokens.ok : TubaliTokens.brass,
-          heading: _done ? 'Dispute settled' : 'A person decides',
-          body: _done
-              ? 'The split was posted and the parties were told.'
-              : 'This timeline names no fault. You make 100% of the allocation decision; nothing here moves money on its own.',
+            _AmountRow(
+              label: 'Payout to Agent',
+              controller: _carrier,
+              fieldKey: const Key('alloc-carrier'),
+              onChanged: () => setState(() {}),
+            ),
+            HRuleStrip(
+              dot: balanced ? TubaliTokens.ok : kBrassDot,
+              title: _done
+                  ? 'Dispute settled'
+                  : '${_money(left)} left to allocate',
+              detail: _done
+                  ? 'The split was posted and the parties were told.'
+                  : 'Exact match required before posting settlement.',
+            ),
+          ]),
         ),
       ],
     );
@@ -300,8 +205,9 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
   }
 }
 
-class _Field extends StatelessWidget {
-  const _Field({
+/// The mock's `.kv` row with a mono amount on the right, typed in place as "₦1,320,000".
+class _AmountRow extends StatelessWidget {
+  const _AmountRow({
     required this.label,
     required this.controller,
     required this.fieldKey,
@@ -315,61 +221,43 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: TubaliTokens.s3),
-      child: TextField(
-        key: fieldKey,
-        controller: controller,
-        keyboardType: TextInputType.number,
-        onChanged: (_) => onChanged(),
-        decoration: InputDecoration(
-          labelText: label,
-          prefixText: '₦ ',
-          hintText: '0',
-          border: const OutlineInputBorder(),
-        ),
-      ),
-    );
-  }
-}
-
-class _Rule extends StatelessWidget {
-  const _Rule({required this.color, required this.heading, required this.body});
-
-  final Color color;
-  final String heading;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(TubaliTokens.s3),
-      decoration: BoxDecoration(
-        color: TubaliTokens.paper,
-        borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-        border: Border.all(color: TubaliTokens.hair),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: TubaliTokens.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(heading, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: TubaliTokens.s1),
-                Text(body, style: Theme.of(context).textTheme.bodySmall),
-              ],
+    return HKvRow(
+      label,
+      SizedBox(
+        width: 150,
+        height: 19,
+        child: Semantics(
+          label: label,
+          textField: true,
+          child: TextField(
+            key: fieldKey,
+            controller: controller,
+            keyboardType: TextInputType.number,
+            textAlign: TextAlign.right,
+            inputFormatters: const [NairaInputFormatter()],
+            onChanged: (_) => onChanged(),
+            style: const TextStyle(
+              fontFamily: 'IBM Plex Mono',
+              fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+              color: TubaliTokens.ink,
+            ),
+            decoration: const InputDecoration(
+              hintText: '₦0',
+              hintStyle: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: TubaliTokens.ink,
+              ),
+              isCollapsed: true,
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
             ),
           ),
-        ],
+        ),
       ),
     );
   }

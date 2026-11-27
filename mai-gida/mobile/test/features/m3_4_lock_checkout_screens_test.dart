@@ -207,7 +207,10 @@ void main() {
       expect(find.text('₦1,490,000'), findsWidgets);
       expect(find.text('Landlord ₦1,200,000'), findsOneWidget);
       expect(find.text('Agent ₦120,000'), findsOneWidget);
-      expect(find.text('2-bed flat, Barnawa GRA · Barnawa GRA'), findsOneWidget);
+      expect(
+        find.text('2-bed flat, Barnawa GRA · Barnawa GRA'),
+        findsOneWidget,
+      );
       expect(find.text('12 months'), findsOneWidget);
       expect(find.text('Kaduna'), findsOneWidget);
 
@@ -317,10 +320,7 @@ void main() {
         find.text('Confirm keys are ready for inspection'),
         findsOneWidget,
       );
-      expect(
-        find.text('2-bed flat, Barnawa GRA · Barnawa GRA'),
-        findsOneWidget,
-      );
+      expect(find.text('2-bed flat, Barnawa GRA'), findsOneWidget);
 
       await tester.tap(find.text('Mark keys ready for inspection'));
       await tester.pumpAndSettle();

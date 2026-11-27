@@ -262,7 +262,7 @@ void main() {
 
         expect(handover.keysReadyCalls, 1);
         expect(find.byKey(const Key('keys-on-site')), findsNothing);
-        expect(find.text('Tap the release code'), findsOneWidget);
+        expect(find.text('Ask the tenant for a code'), findsOneWidget);
       },
     );
 
@@ -389,9 +389,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Resolve Dispute'), findsOneWidget);
-        // Neutral, no-fault summary derived from the letting's own facts.
-        expect(find.byKey(const Key('resolver-summary')), findsOneWidget);
-        expect(find.textContaining('names no fault'), findsWidgets);
+        // Every share starts at ₦0: the app proposes no split.
+        expect(find.text('₦1,490,000.00 left to allocate'), findsOneWidget);
 
         final submit = tester.widget<FilledButton>(
           find.byKey(const Key('resolve-submit')),

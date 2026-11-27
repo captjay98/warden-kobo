@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
@@ -10,12 +11,13 @@ import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
 
 import '../data/code_pair.dart';
 import '../providers/handover_providers.dart';
+import 'handover_parts.dart';
 
-/// Screen 16 · Tenant Key Handover & Single-Use Codes (MG-R7.1, MG-R11, design §10).
+/// Phone 13 · Tenant Key Handover & Single-Use Codes (MG-R7.1, MG-R11, design §10).
 ///
 /// The tenant inspects the flat, ticks what fits, and reads out one of the two single-use codes the
 /// agent enters: the Release Code (Row 8) or the Reject Code (Row 18, full refund, agent ₦0). The
-/// codes are fetched when the screen opens and kept only in this screen's state — never logged.
+/// codes are fetched when the screen opens and kept only in this screen's state: never logged.
 class KeyHandoverScreen extends ConsumerStatefulWidget {
   const KeyHandoverScreen({super.key, required this.ref});
 
@@ -26,13 +28,20 @@ class KeyHandoverScreen extends ConsumerStatefulWidget {
 }
 
 class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
+  static const List<String> _checks = [
+    'Keys open every door',
+    'Flat matches listing & meter',
+    'Empty & ready to move in',
+  ];
+
+  // The mock opens with the first two ticked.
   final Set<int> _ticked = {0, 1};
 
   @override
   Widget build(BuildContext context) {
     final letting = ref.watch(lettingProvider(widget.ref));
     final view = letting.value;
-    final codes = ref.watch(revealedCodesProvider(widget.ref));
+    final arrived = view?.isArrived ?? false;
 
     return Scaffold(
       body: SafeArea(
@@ -50,154 +59,76 @@ class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
             Expanded(
               child: letting.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(TubaliTokens.s6),
-                    child: Text(
-                      e is ApiFailure
-                          ? e.message
-                          : 'Could not load this letting.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
-                ),
-                data: (data) => !data.isArrived
-                    ? _notYet(context)
-                    : TubaliMain(
-                        children: [
+                error: (e, _) => hLoadFailure(e),
+                data: (data) => TubaliMain(
+                  gap: 12,
+                  children: !data.isArrived
+                      ? [_notYet()]
+                      : [
                           for (final (i, label) in _checks.indexed)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: TubaliTokens.s2,
-                              ),
-                              child: _CheckTile(
-                                label: label,
-                                ticked: _ticked.contains(i),
-                                onTap: () {
-                                  HapticFeedback.selectionClick();
-                                  setState(() {
-                                    if (!_ticked.remove(i)) {
-                                      _ticked.add(i);
-                                    }
-                                  });
-                                },
-                              ),
+                            HCheckTile(
+                              label: label,
+                              ticked: _ticked.contains(i),
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                setState(() {
+                                  if (!_ticked.remove(i)) {
+                                    _ticked.add(i);
+                                  }
+                                });
+                              },
                             ),
-                          const SizedBox(height: TubaliTokens.s3),
-                          codes.when(
-                            loading: () => const Padding(
-                              padding: EdgeInsets.all(TubaliTokens.s4),
-                              child: Center(child: CircularProgressIndicator()),
-                            ),
-                            error: (e, _) => _Rule(
-                              color: TubaliTokens.brass,
-                              heading: 'Codes not open yet',
-                              body: e is ApiFailure
-                                  ? e.message
-                                  : 'The codes appear once the keys are confirmed on site.',
-                            ),
-                            data: (pair) => _CodesPair(pair: pair),
-                          ),
-                          const SizedBox(height: TubaliTokens.s3),
-                          OutlinedButton.icon(
-                            onPressed: () {
-                              HapticFeedback.selectionClick();
-                              context.push('/lettings/${widget.ref}/dispute');
-                            },
-                            icon: const Icon(
-                              Icons.report_problem_outlined,
-                              size: 18,
-                            ),
-                            label: const Text('Report a problem instead'),
-                          ),
                         ],
-                      ),
+                ),
               ),
             ),
+            if (arrived)
+              HDock(
+                children: [
+                  ref
+                      .watch(revealedCodesProvider(widget.ref))
+                      .when(
+                        loading: () => const Padding(
+                          padding: EdgeInsets.all(TubaliTokens.s4),
+                          child: Center(child: CircularProgressIndicator()),
+                        ),
+                        error: (e, _) => HErrorCard(
+                          title: 'Codes not open yet',
+                          detail: e is ApiFailure
+                              ? e.message
+                              : 'The codes appear once the keys are confirmed on site.',
+                        ),
+                        data: (pair) => _CodesPair(pair: pair),
+                      ),
+                  HSoftButton(
+                    label: 'Report a problem instead',
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      context.push('/lettings/${widget.ref}/dispute');
+                    },
+                  ),
+                ],
+              ),
           ],
         ),
       ),
     );
   }
 
-  static const List<String> _checks = [
-    'Keys open every door',
-    'Flat matches listing & meter',
-    'Empty & ready to move in',
-  ];
-
-  Widget _notYet(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(TubaliTokens.s6),
-    child: _Rule(
-      color: TubaliTokens.brass,
-      heading: 'No code is needed now',
-      body:
-          'The codes appear once the landlord marks the flat and keys ready and the keys '
-          'are confirmed on site.',
+  /// Before the keys are confirmed on site there are no codes to show (the mock has no such state).
+  Widget _notYet() => Card(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: HRuleStrip(
+        dot: kBrassDot,
+        title: 'No code is needed now',
+        detail:
+            'The codes appear once the landlord marks the flat and keys ready and the keys '
+            'are confirmed on site.',
+        rule: false,
+      ),
     ),
   );
-}
-
-class _CheckTile extends StatelessWidget {
-  const _CheckTile({
-    required this.label,
-    required this.ticked,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool ticked;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: TubaliTokens.minTap),
-        padding: const EdgeInsets.symmetric(
-          horizontal: TubaliTokens.s3,
-          vertical: TubaliTokens.s3,
-        ),
-        decoration: BoxDecoration(
-          color: ticked ? TubaliTokens.okSoft : TubaliTokens.paper,
-          borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-          border: Border.all(
-            color: ticked ? TubaliTokens.ok : TubaliTokens.edge,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                color: ticked ? TubaliTokens.ok : Colors.transparent,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: ticked ? TubaliTokens.ok : TubaliTokens.edge,
-                  width: 2,
-                ),
-              ),
-              child: ticked
-                  ? const Icon(Icons.check, size: 15, color: TubaliTokens.onOk)
-                  : null,
-            ),
-            const SizedBox(width: TubaliTokens.s3),
-            Expanded(
-              child: Text(
-                label,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _CodesPair extends StatelessWidget {
@@ -207,131 +138,86 @@ class _CodesPair extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _CodeTile(
-          keyValue: const Key('code-release'),
-          label: 'Release',
-          digits: pair.release,
-          caption: 'Pays landlord & agent',
-          color: TubaliTokens.ok,
-          soft: TubaliTokens.okSoft,
+        Expanded(
+          child: _CodeTile(
+            keyValue: const Key('code-release'),
+            tone: HChipTone.ok,
+            label: 'Release',
+            digits: pair.release,
+            caption: 'Pays landlord & agent',
+          ),
         ),
-        const SizedBox(height: TubaliTokens.s2),
-        _CodeTile(
-          keyValue: const Key('code-reject'),
-          label: 'Reject',
-          digits: pair.reject,
-          caption: 'Full refund · Agent ₦0',
-          color: TubaliTokens.stop,
-          soft: TubaliTokens.stopSoft,
+        const SizedBox(width: 10),
+        Expanded(
+          child: _CodeTile(
+            keyValue: const Key('code-reject'),
+            tone: HChipTone.stop,
+            label: 'Reject',
+            digits: pair.reject,
+            caption: 'Full refund · Agent ₦0',
+          ),
         ),
       ],
     );
   }
 }
 
+/// The mock's `.code-tile`: a 2 px bordered tile, a chip, the digits in mono and one caption.
 class _CodeTile extends StatelessWidget {
   const _CodeTile({
     required this.keyValue,
+    required this.tone,
     required this.label,
     required this.digits,
     required this.caption,
-    required this.color,
-    required this.soft,
   });
 
   final Key keyValue;
+  final HChipTone tone;
   final String label;
   final String digits;
   final String caption;
-  final Color color;
-  final Color soft;
 
   @override
   Widget build(BuildContext context) {
+    final ok = tone == HChipTone.ok;
     return Container(
       key: keyValue,
-      width: double.infinity,
-      padding: const EdgeInsets.all(TubaliTokens.s4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: soft,
-        borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-        border: Border.all(color: color, width: 2),
+        color: ok ? TubaliTokens.okSoft : TubaliTokens.stopSoft,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: ok ? TubaliTokens.ok : TubaliTokens.stop,
+          width: 2,
+        ),
       ),
       child: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: TubaliTokens.s3,
-              vertical: TubaliTokens.s1,
-            ),
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(TubaliTokens.rPill),
-            ),
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: TubaliTokens.onBrand,
-              ),
-            ),
-          ),
-          const SizedBox(height: TubaliTokens.s2),
+          HChip(label, tone: tone),
+          const SizedBox(height: 3),
           Text(
             digits,
-            style: TextStyle(
+            style: const TextStyle(
               fontFamily: 'IBM Plex Mono',
-              fontSize: 40,
+              fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
+              fontSize: 28,
               fontWeight: FontWeight.w700,
-              letterSpacing: 6,
-              color: color,
+              letterSpacing: 2.8,
+              height: 1.4,
+              color: TubaliTokens.ink,
             ),
           ),
-          const SizedBox(height: TubaliTokens.s1),
-          Text(caption, style: Theme.of(context).textTheme.bodySmall),
-        ],
-      ),
-    );
-  }
-}
-
-class _Rule extends StatelessWidget {
-  const _Rule({required this.color, required this.heading, required this.body});
-
-  final Color color;
-  final String heading;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(TubaliTokens.s3),
-      decoration: BoxDecoration(
-        color: TubaliTokens.paper,
-        borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-        border: Border.all(color: TubaliTokens.hair),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: TubaliTokens.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(heading, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: TubaliTokens.s1),
-                Text(body, style: Theme.of(context).textTheme.bodySmall),
-              ],
+          const SizedBox(height: 3),
+          Text(
+            caption,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.caption.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w400,
             ),
           ),
         ],

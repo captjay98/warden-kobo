@@ -1,15 +1,17 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
-import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
+import 'package:maigida_mobile/features/handover/presentation/handover_parts.dart';
 
 import '../providers/lock_providers.dart';
+import '../data/letting_view.dart';
 
-/// Screen 15 · Landlord Marks Flat & Keys Ready (MG-R7.1, MG-R11, design §10).
+/// Phone 12 · Landlord Marks Keys Ready (MG-R7.1, MG-R11, design §10).
 ///
 /// The landlord confirms the flat and keys are ready for handover with `POST /lettings/{ref}/
 /// flat-ready` (`funded` -> `dispatched`). The money stays in the hold until the tenant tests the keys.
@@ -74,152 +76,67 @@ class _KeysReadyScreenState extends ConsumerState<KeysReadyScreen> {
             Expanded(
               child: letting.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(TubaliTokens.s6),
-                    child: Text(
-                      e is ApiFailure
-                          ? e.message
-                          : 'Could not load this letting.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
-                ),
+                error: (e, _) => hLoadFailure(e),
                 data: (data) => TubaliMain(
+                  gap: 12,
                   children: [
-                    if (_error != null) ...[
-                      _Rule(
-                        color: TubaliTokens.stop,
-                        heading: 'Could not mark the keys ready',
-                        body: _error!,
+                    if (_error != null)
+                      HErrorCard(
+                        title: 'Could not mark the keys ready',
+                        detail: _error!,
                       ),
-                      const SizedBox(height: TubaliTokens.s3),
-                    ],
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(TubaliTokens.s4),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Confirm keys are ready for inspection',
-                              style: Theme.of(context).textTheme.headlineSmall,
-                            ),
-                            const SizedBox(height: TubaliTokens.s3),
-                            _Kv(label: 'Flat', value: data.propertyLabel),
-                            _Kv(label: 'Held', value: data.totalHoldDisplay),
-                            _Kv(label: 'Tenancy', value: data.tenancyLabel),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: TubaliTokens.s3),
-                    _Rule(
-                      color: alreadyReady
-                          ? TubaliTokens.ok
-                          : TubaliTokens.brass,
-                      heading: alreadyReady
-                          ? 'Keys marked ready'
-                          : 'What happens when you confirm',
-                      body: alreadyReady
-                          ? 'Your tenant is told the flat is ready. The ${data.totalHoldDisplay} '
-                                'stays in the hold until the tenant tests the keys.'
-                          : 'The tenant is told the flat is ready. The ${data.totalHoldDisplay} '
-                                'stays in the hold — nobody is paid until the tenant tests the keys.',
-                    ),
+                    _Terms(view: data, alreadyReady: alreadyReady),
                   ],
                 ),
               ),
             ),
+            if (view != null)
+              HDock(
+                children: [
+                  FilledButton(
+                    key: const Key('mark-keys-ready'),
+                    onPressed: (alreadyReady || _busy) ? null : _markReady,
+                    child: Text(
+                      alreadyReady
+                          ? 'Keys already marked ready'
+                          : 'Mark keys ready for inspection',
+                    ),
+                  ),
+                ],
+              ),
           ],
         ),
       ),
-      bottomNavigationBar: view == null
-          ? null
-          : TubaliThumbDock(
-              primaryLabel: alreadyReady
-                  ? 'Keys already marked ready'
-                  : 'Mark keys ready for inspection',
-              onPrimaryPressed: (alreadyReady || _busy) ? null : _markReady,
-              helperText:
-                  'The hold only releases when the tenant accepts the keys.',
-            ),
     );
   }
 }
 
-class _Rule extends StatelessWidget {
-  const _Rule({required this.color, required this.heading, required this.body});
+class _Terms extends StatelessWidget {
+  const _Terms({required this.view, required this.alreadyReady});
 
-  final Color color;
-  final String heading;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(TubaliTokens.s3),
-      decoration: BoxDecoration(
-        color: TubaliTokens.paper,
-        borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-        border: Border.all(color: TubaliTokens.hair),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: TubaliTokens.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(heading, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: TubaliTokens.s1),
-                Text(body, style: Theme.of(context).textTheme.bodySmall),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Kv extends StatelessWidget {
-  const _Kv({required this.label, required this.value});
-
-  final String label;
-  final String value;
+  final LettingView view;
+  final bool alreadyReady;
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyMedium;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: TubaliTokens.s1),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 92,
-            child: Text(
-              label,
-              style: style?.copyWith(color: TubaliTokens.muted),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: style?.copyWith(fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
-      ),
+    return TubaliCard(
+      children: gap10([
+        Text(
+          'Confirm keys are ready for inspection',
+          style: AppTextStyles.heading.copyWith(fontSize: 19),
+        ),
+        HKv('Tenant', view.tenantName ?? 'Your tenant'),
+        HKv('Flat', view.flatTitle),
+        HRuleStrip(
+          dot: alreadyReady ? TubaliTokens.ok : kBrassDot,
+          title: alreadyReady
+              ? 'Keys marked ready'
+              : "Issues tenant's single-use handover codes",
+          detail: alreadyReady
+              ? 'Your tenant is told the flat is ready. The ${view.totalHoldDisplay} stays in the hold until the tenant tests the keys.'
+              : 'Tenant gets 48h after arrival to test keys and release.',
+        ),
+      ]),
     );
   }
 }
