@@ -2,6 +2,7 @@
 
 use App\Exceptions\ListingNotAvailableException;
 use App\Http\ApiEnvelope;
+use App\Http\Middleware\SecurityHeaders;
 use App\Services\Ai\BillExtractionException;
 use App\Services\Handover\ReceiptNotDueException;
 use App\Services\Lettings\DoubleLettingException;
@@ -40,6 +41,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [FontSrcSelf::class]);
+        $middleware->append(SecurityHeaders::class);
+        // Behind CloudFront and Lambda the client address is in X-Forwarded-For; without this every user shares one rate-limit bucket.
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
+        $middleware->throttleApi();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->map(

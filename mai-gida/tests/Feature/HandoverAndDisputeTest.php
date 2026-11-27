@@ -356,9 +356,9 @@ test('stamped PDF receipt downloads and schedules Year-2 reminder with 0 agent f
         ->and($pdf)->not->toContain('0123456789')      // never the full account number
         ->and($pdf)->not->toContain($codes['release']);
 
-    // A stranger cannot download someone else's receipt.
+    // A stranger cannot download someone else's receipt, and is told "not found", not "forbidden" (no 403 that confirms the ref exists).
     Sanctum::actingAs(hdMember('Stranger'));
-    $this->get('/api/v1/lettings/'.$letting->ref.'/receipt.pdf')->assertForbidden();
+    $this->get('/api/v1/lettings/'.$letting->ref.'/receipt.pdf')->assertNotFound();
 
     // The Year-2 reminder is direct: 30 days before expiry, rent only, ₦0 agent fee (MG-R7.5).
     $reminder = RenewalReminder::query()->where('letting_id', $letting->id)->firstOrFail();

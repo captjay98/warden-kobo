@@ -394,6 +394,26 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 26 Nov 21:56 UTC.** 1 commit, tasks ticked 179 of 181.
 - package: CodeEntry/PartyGate::enterCode accept the reject event (Row 18 from a reject code)
 
+**[auto] 26 Nov 23:31 UTC.** 10 commits, tasks ticked 179 of 181.
+- MaiGida M2.1: quote parser Pidgin support, QuoteCheckService WhatsApp reply, POST /api/v1/webhooks/whatsapp
+- MaiGida M1.5: handover + single-use codes, Row 18 reject, dispute resolver, stamped PDF receipt, Year-2 renewal
+- Merge branch 'mg/m2a' into mg/m2b
+- MaiGida M2.3: complete Sanctum REST API v1 — auth+OTP over package Accounts, verifications, explore show, quotes/check, lettings, checkout, /webhooks/nip, handover codes, disputes, receipt, inbox, settings; standard envelope + error codes
+- Merge branch 'mg/m2b' into build
+- MaiGida Batch 2: merge M1.5/M2.1/M2.3, Row 18 reject code through the package, arch test covers escrow code tables; tick
+- MaiGida M2.2: draft-only MCP /mcp/mai-gida (6 tools, deal rules), outcomes copy, arch test; tick M1.5 M2.1 M2.2 M2.3
+- MaiGida M2.4: BreakItDemo vault, hostile script, MGP1-MGP9, double-letting linked at lock and checked at funding; tick M2.4
+- MaiGida: Batch 3 brief notes
+- MaiGida: state after Batch 3 dispatch
+
+**[auto] 27 Nov 01:03 UTC.** 1 commit, tasks ticked 179 of 181.
+- MaiGida: board watcher script and watcher workflow
+
+**[auto] 27 Nov 02:10 UTC.** 3 commits, tasks ticked 179 of 181.
+- MaiGida M3.1: web surfaces — Tubali landing (EdgeCache, live heist counter, app screens), /about (verified laws + CBN honesty), /l/{token} guest preview, /console (Judge Console + 9-move Heist + Connect Your Own AI); Besley self-hosted
+- Merge branch 'mg/m3a' into build
+- MaiGida M3.1 review: draft deed preview on /l/{token}, CSS colours moved to theme tokens
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:
@@ -493,3 +513,5 @@ Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10
 [live] 26 Nov. MaiGida Batch 2 (M1.5, M2.1, M2.3) reviewed and merged; `mai-gida` 42 Pest green, package 1,050 green. Review found that the Row 18 handover shipped its own copy of the code verifier and wrote `escrow_codes` straight from the app. The worker had a reason: the package's `CodeEntry` could only apply `reject_parcel`. I fixed the cause in the package (`enterCode` takes a reject event) and deleted the app copy, so the tenant can no longer enter their own reject code (only the carrier can, R22.11); recorded in spec-issues. The arch test now also forbids `escrow_codes`, `escrow_code_attempts` and `escrow_events` in app code. Surprise: the arch test had passed the bad code because those tables were not on its list.
 
 [live] 26 Nov. MaiGida M2.2 and M2.4 done by Kiro: the draft-only `/mcp/mai-gida` (six reviewed tools, `maigida://deal-rules`), the nine-move Heist on the ₦1,320,000 Barnawa vault (₦0 stolen, ledger verifies after every move, hostile agent included) and MGP1 to MGP9; MGP10 is the Heist test. `mai-gida` is 63 Pest tests green. Writing the property tests found a real hole the worker lanes missed: a letting copied its property fingerprint when drafted, but the property proof is verified after the draft, so the fingerprint stayed empty and the double-letting guard saw nothing; and the guard only ran at payout, not when the tenant's money was held. Fixed both (`approveDeed` links the proof, `fund` asserts the flat is free). Smaller surprises: the package's MCP ref field only takes 12-character base32, so `get_letting_status` takes text and checks `MG-KD-2041` itself; and `lang/en/outcomes.php` was missing from the scaffold, so the deal-rules resource failed until I wrote it.
+
+[live] 27 Nov. MaiGida M4.1 security audit done by Kiro, plus a rebuild of the Flutter web app from the merged tree. Nine audit tests in `SecurityAuditTest`; `mai-gida` is 80 Pest green. The audit found four things worth fixing: the receipt download answered 403 to a stranger (confirming the letting exists, while everything else says 404); the WhatsApp webhook took unsigned calls and wrote an append-only row each time with no limit; no response carried nosniff, framing or referrer headers and the shared preview carried no policy at all; and behind CloudFront every user would have shared one rate-limit bucket because nothing trusted `X-Forwarded-For`. It also cleared two worries I had: the package already limits sign-in, sign-up and the phone code. What went wrong around it: the disk filled twice (another project's mutation-test databases, 6.5 GB, plus a Gradle build) and killed three Hermes runs of M3.6 with "cannot save conversation"; the Android build then failed on a Kotlin build-tools artefact that is probably a partial download from that disk-full period.

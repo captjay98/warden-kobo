@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Build the MaiGida Flutter Web app into mai-gida/public/app/ (served under /app/, MG-R11, MG-R12).
+# public/app is a build artefact: it is ignored by git and rebuilt here. bin/deploy uploads it with the other assets.
+# usage: bin/build-flutter-web
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+MOBILE="$ROOT/mai-gida/mobile"
+OUT="$ROOT/mai-gida/public/app"
+
+cd "$MOBILE"
+flutter pub get
+flutter analyze
+flutter test
+flutter build web --base-href /app/
+
+mkdir -p "$OUT"
+# Replace the previous build file by file (no recursive delete): copy over, then drop files the new build no longer has.
+cp -R build/web/. "$OUT/"
+(cd "$OUT" && find . -type f | sed 's|^\./||' | sort) > /tmp/mg-out-files.txt
+(cd build/web && find . -type f | sed 's|^\./||' | sort) > /tmp/mg-new-files.txt
+comm -23 /tmp/mg-out-files.txt /tmp/mg-new-files.txt | while read -r stale; do rm -f "$OUT/$stale"; done
+
+grep -q '<base href="/app/"' "$OUT/index.html" || { echo "index.html does not carry base href /app/" >&2; exit 1; }
+echo "built $(du -sh "$OUT" | cut -f1) into mai-gida/public/app (base href /app/)"

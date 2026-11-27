@@ -79,7 +79,10 @@ final class ReceiptService
         if ($user === null) {
             throw new AuthenticationException;
         }
-        Gate::authorize('viewReceipt', $letting);
+        // A member who is not on the letting gets "not found", the same as every other read: no 403 that confirms the ref exists.
+        if (! Gate::forUser($user)->allows('viewReceipt', $letting)) {
+            throw new NotFoundHttpException('Not found.');
+        }
 
         $pdf = $this->stored($letting);
         if ($pdf === null) {

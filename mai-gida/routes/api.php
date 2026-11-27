@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\ReceiptController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\VerificationController;
 use App\Http\Controllers\Api\WhatsAppWebhookController;
+use App\Http\Middleware\VerifyWhatsAppSignature;
 use Illuminate\Support\Facades\Route;
 
 // MaiGida v1 JSON API (MG-R10): domain endpoints added in Wave M1-M2.
@@ -77,5 +78,6 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/webhooks/nip', PaystackWebhookController::class);
 
     // WhatsApp quote bot (MG-R8.3): accepts the Cloud API payload or the sandbox simulator.
-    Route::post('/webhooks/whatsapp', WhatsAppWebhookController::class);
+    Route::post('/webhooks/whatsapp', WhatsAppWebhookController::class)
+        ->middleware([VerifyWhatsAppSignature::class, 'throttle:whatsapp']);
 });

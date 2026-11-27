@@ -30,6 +30,9 @@ use App\Services\Verification\PaystackBankIdentity;
 use App\Services\Verification\SandboxBankIdentity;
 use App\Services\Verification\SandboxMeterVerifier;
 use App\Services\Verification\VtpassMeterVerifier;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use WardenKobo\Accounts\MemberPayoutAccountResolver;
 use WardenKobo\Demo\BreakItAdapter;
@@ -84,6 +87,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Rate limits for the open endpoints: the WhatsApp webhook (it writes an append-only audit row per call), and every other API call.
+        RateLimiter::for('whatsapp', fn (Request $request) => Limit::perMinute(30)->by('whatsapp:'.$request->ip()));
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->getAuthIdentifier() ? 'user:'.$request->user()->getAuthIdentifier() : 'ip:'.$request->ip()));
+
         config([
             'warden-kobo.accounts.home' => '/app/',
             'warden-kobo.judge.home' => '/console',

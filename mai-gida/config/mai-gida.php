@@ -47,6 +47,11 @@ return [
         'webhook_secret' => env('PAYSTACK_WEBHOOK_SECRET', env('PAYSTACK_SECRET_KEY', '')),
     ],
 
+    // The WhatsApp Cloud API app secret. Set it in production; the webhook refuses unsigned calls there without it.
+    'whatsapp' => [
+        'app_secret' => env('WHATSAPP_APP_SECRET', ''),
+    ],
+
     'vtpass' => [
         'base_url' => env('VTPASS_BASE_URL', 'https://vtpass.com/api'),
         'merchant_key' => env('VTPASS_MERCHANT_KEY'),
