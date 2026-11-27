@@ -61,8 +61,11 @@ abstract final class AppRoutes {
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: AppRoutes.explore,
+    initialLocation: AppRoutes.holds,
     routes: [
+      // The mock's four tabs: Lettings, Inbox, Bank, Settings. `/explore` and `/check` have no
+      // tab in the mock, so they sit in the Lettings branch (reached from its "New letting or
+      // check quote" button) and keep the Lettings tab lit.
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) =>
             TubaliAppShell(navigationShell: shell),
@@ -70,21 +73,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.explore,
-                builder: (context, state) => const ExploreScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
                 path: AppRoutes.holds,
                 builder: (context, state) => const MyHoldsScreen(),
               ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
+              GoRoute(
+                path: AppRoutes.explore,
+                builder: (context, state) => const ExploreScreen(),
+              ),
               GoRoute(
                 path: AppRoutes.checkQuote,
                 builder: (context, state) => const QuoteCheckerScreen(),
@@ -99,11 +94,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.bankKyc,
+                builder: (context, state) => const BankKycScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.settings,
+                builder: (context, state) => const SettingsScreen(),
+              ),
+            ],
+          ),
         ],
-      ),
-      GoRoute(
-        path: AppRoutes.settings,
-        builder: (context, state) => const SettingsScreen(),
       ),
 
       // Screens 16–20 (M3.5): key handover codes, agent keypad, dispute, resolver, receipt.
@@ -167,10 +174,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.otp,
         builder: (context, state) =>
             VerifyOtpScreen(phone: (state.extra as String?) ?? ''),
-      ),
-      GoRoute(
-        path: AppRoutes.bankKyc,
-        builder: (context, state) => const BankKycScreen(),
       ),
       GoRoute(
         path: AppRoutes.propertyProof,

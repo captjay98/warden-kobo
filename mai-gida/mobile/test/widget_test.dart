@@ -1,15 +1,38 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maigida_mobile/app/app.dart';
+import 'package:maigida_mobile/app/router/app_router.dart';
 
 void main() {
-  testWidgets('MaiGidaApp renders 4-tab Tubali shell cleanly', (tester) async {
+  testWidgets('MaiGidaApp renders the mock\'s 4-tab Tubali shell', (
+    tester,
+  ) async {
     await tester.pumpWidget(const ProviderScope(child: MaiGidaApp()));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Explore'), findsOneWidget);
-    expect(find.text('Holds'), findsOneWidget);
-    expect(find.text('Check'), findsOneWidget);
+    expect(find.text('Lettings'), findsOneWidget);
     expect(find.text('Inbox'), findsOneWidget);
+    expect(find.text('Bank'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
+  });
+
+  testWidgets('Explore and Check stay reachable inside the Lettings tab', (
+    tester,
+  ) async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaiGidaApp(),
+      ),
+    );
+    final router = container.read(appRouterProvider);
+    for (final path in [AppRoutes.explore, AppRoutes.checkQuote]) {
+      router.go(path);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(router.state.uri.path, path);
+      expect(find.text('Lettings'), findsOneWidget);
+    }
   });
 }

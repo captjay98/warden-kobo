@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
+import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
 
 /// Shared Tubali form chrome for the onboarding / verification screens (01–05).
 ///
@@ -15,8 +16,10 @@ class TubaliFormScaffold extends StatelessWidget {
     required this.body,
     required this.dock,
     this.pill,
+    this.alignTop = false,
   });
 
+  final bool alignTop;
   final String kicker;
   final String subtitle;
   final String? pill;
@@ -37,71 +40,29 @@ class TubaliFormScaffold extends StatelessWidget {
                 painter: ZankwayeCrownPainter(),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                TubaliTokens.s4,
-                TubaliTokens.s3,
-                TubaliTokens.s4,
-                TubaliTokens.s3,
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: const BoxDecoration(
-                      color: TubaliTokens.brandSoft,
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(TubaliTokens.rMd),
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.home_work_outlined,
-                      color: TubaliTokens.brand,
-                    ),
-                  ),
-                  const SizedBox(width: TubaliTokens.s3),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(kicker, style: AppTextStyles.heading),
-                        Text(subtitle, style: AppTextStyles.caption),
-                      ],
-                    ),
-                  ),
-                  if (pill != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: TubaliTokens.s3,
-                        vertical: TubaliTokens.s1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: TubaliTokens.brassSoft,
-                        borderRadius: BorderRadius.circular(TubaliTokens.rPill),
-                        border: Border.all(color: TubaliTokens.brass),
-                      ),
-                      child: Text(pill!, style: AppTextStyles.caption),
-                    ),
-                ],
-              ),
+            TubaliScreenHead(
+              icon: Icons.home_work_outlined,
+              title: kicker,
+              subtitle: subtitle,
+              pill: pill,
             ),
-            const SizedBox(
-              height: 10,
-              child: CustomPaint(
-                size: Size.infinite,
-                painter: HausaLatticePainter(),
-              ),
-            ),
+            // The mock's `.p-main`: content sits at the bottom (justify-content:flex-end) and
+            // scrolls when taller than the space; `alignTop` is its `.p-main--top`.
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  TubaliTokens.s4,
-                  TubaliTokens.s4,
-                  TubaliTokens.s4,
-                  TubaliTokens.s5,
+              child: LayoutBuilder(
+                builder: (context, box) => SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: box.maxHeight - 26),
+                    child: Column(
+                      mainAxisAlignment: alignTop
+                          ? MainAxisAlignment.start
+                          : MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: body,
+                    ),
+                  ),
                 ),
-                children: body,
               ),
             ),
             dock,
@@ -121,18 +82,19 @@ class TubaliCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(
-            height: 12,
+            height: 10,
             child: CustomPaint(
               size: Size.infinite,
-              painter: HausaLatticePainter(),
+              painter: TubaliBandLatticePainter(),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(TubaliTokens.s4),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: children,
@@ -168,27 +130,26 @@ class TubaliRuleStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(TubaliTokens.s3),
-      decoration: BoxDecoration(
-        color: TubaliTokens.paperWarm,
-        borderRadius: BorderRadius.circular(TubaliTokens.rSm),
-        border: Border.all(color: TubaliTokens.hair),
+      // Mock `.rule-strip`: no box, only a hairline above it.
+      padding: const EdgeInsets.only(top: 12),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: TubaliTokens.hair)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             margin: const EdgeInsets.only(top: 4),
-            width: 10,
-            height: 10,
+            width: 9,
+            height: 9,
             decoration: BoxDecoration(color: _dot, shape: BoxShape.circle),
           ),
-          const SizedBox(width: TubaliTokens.s3),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppTextStyles.title),
+                Text(title, style: AppTextStyles.title.copyWith(fontSize: 14)),
                 const SizedBox(height: 2),
                 Text(detail, style: AppTextStyles.caption),
               ],
@@ -223,6 +184,11 @@ class TubaliTextField extends StatelessWidget {
   final bool obscureText;
   final ValueChanged<String>? onChanged;
 
+  bool get _numeric =>
+      keyboardType == TextInputType.phone ||
+      keyboardType == TextInputType.number ||
+      keyboardType == TextInputType.datetime;
+
   @override
   Widget build(BuildContext context) {
     // MergeSemantics joins the visible label to the input, so a screen reader announces "Phone number, text field"
@@ -233,7 +199,13 @@ class TubaliTextField extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: AppTextStyles.caption),
+            Text(
+              label,
+              style: AppTextStyles.caption.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: TubaliTokens.s1),
             TextField(
               controller: controller,
@@ -241,6 +213,14 @@ class TubaliTextField extends StatelessWidget {
               maxLength: maxLength,
               obscureText: obscureText,
               onChanged: onChanged,
+              // Numbers (phone, amount, code) are set in IBM Plex Mono like the mock's figures.
+              style: _numeric
+                  ? AppTextStyles.body.copyWith(
+                      fontFamily: 'IBM Plex Mono',
+                      fontFamilyFallback: const ['monospace'],
+                      fontSize: 14,
+                    )
+                  : AppTextStyles.body.copyWith(fontSize: 14),
               decoration: InputDecoration(hintText: hintText, counterText: ''),
             ),
           ],
@@ -250,7 +230,8 @@ class TubaliTextField extends StatelessWidget {
   }
 }
 
-/// A Tubali selectable pill (role, bank, DisCo, proof path) — brass-tinted when selected.
+/// A Tubali chip (the mock's `.fpill`): paper pill with a hairline, filled dark ink when chosen.
+/// Place several in a `Wrap` for the mock's single wrapping chip row.
 class TubaliSelectPill extends StatelessWidget {
   const TubaliSelectPill({
     super.key,
@@ -266,26 +247,25 @@ class TubaliSelectPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? TubaliTokens.brassSoft : TubaliTokens.paper,
-      borderRadius: BorderRadius.circular(TubaliTokens.rPill),
+      color: selected ? TubaliTokens.ink : TubaliTokens.paper,
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: selected ? TubaliTokens.ink : TubaliTokens.hair,
+        ),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(TubaliTokens.rPill),
+        customBorder: const StadiumBorder(),
         onTap: onTap,
+        // Sized to its label (no alignment), so a Wrap of chips stays one wrapping row.
         child: Container(
-          constraints: const BoxConstraints(minHeight: TubaliTokens.minTap),
-          padding: const EdgeInsets.symmetric(horizontal: TubaliTokens.s4),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(TubaliTokens.rPill),
-            border: Border.all(
-              color: selected ? TubaliTokens.brand : TubaliTokens.edge,
-              width: selected ? 1.5 : 1,
-            ),
-          ),
+          constraints: const BoxConstraints(minHeight: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
           child: Text(
             label,
             style: AppTextStyles.title.copyWith(
-              color: selected ? TubaliTokens.brandDeep : TubaliTokens.ink,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: selected ? TubaliTokens.ground : TubaliTokens.ink,
             ),
           ),
         ),

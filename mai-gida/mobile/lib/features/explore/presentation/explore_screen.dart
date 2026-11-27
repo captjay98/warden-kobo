@@ -148,6 +148,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         primaryKey: const Key('explore.postFlat'),
         primaryLabel: 'Post a flat in 20 seconds',
         onPrimaryPressed: () => context.push(AppRoutes.postFlat),
+        // The Check tab is gone (the mock's tabs are Lettings/Inbox/Bank/Settings), so the quote
+        // checker is reached from here.
+        secondaryKey: const Key('explore.checkQuote'),
+        secondaryLabel: 'Check a WhatsApp quote',
+        onSecondaryPressed: () => context.go(AppRoutes.checkQuote),
       ),
     );
   }

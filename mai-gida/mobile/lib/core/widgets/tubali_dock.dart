@@ -28,12 +28,7 @@ class TubaliThumbDock extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(
-          TubaliTokens.s4,
-          TubaliTokens.s3,
-          TubaliTokens.s4,
-          TubaliTokens.s3,
-        ),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
         decoration: const BoxDecoration(
           color: TubaliTokens.paper,
           border: Border(top: BorderSide(color: TubaliTokens.hair)),

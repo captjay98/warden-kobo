@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/app/theme/app_theme.dart';
+import 'package:maigida_mobile/app/theme/design_tokens.dart';
 
 class MaiGidaApp extends ConsumerWidget {
   const MaiGidaApp({super.key});
@@ -14,6 +15,16 @@ class MaiGidaApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       routerConfig: router,
+      // shortcut: a centred 390 phone column on wide screens until a desktop mock exists.
+      builder: (context, child) => ColoredBox(
+        color: TubaliTokens.plasterDeep,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 390),
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }

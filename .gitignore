@@ -66,3 +66,6 @@ review/
 # design-review scratch inside the apps (taste skill)
 /input-run/.taste-skill/
 /waybill-safe/.taste-skill/
+
+# MaiGida shared-pieces rebuild proof (regenerable; only the .md is tracked)
+/docs/ui/flutter-web/rebuild/*.png

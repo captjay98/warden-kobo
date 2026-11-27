@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
+import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
 
-/// The light Tubali screen head shared by the member screens (design §10): a zaure tile, the screen
-/// name, a muted sub-line and one status pill. The app bar uses the ground colour, never a solid fill.
+/// The mock's `.app-head` + `.lattice`: a solid Tubali red band with a white icon tile, a serif
+/// title, a pale sub-line and one dark status pill, closed by the white-diamond lattice strip.
 class TubaliScreenHead extends StatelessWidget {
   const TubaliScreenHead({
     super.key,
@@ -19,65 +21,78 @@ class TubaliScreenHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        TubaliTokens.s4,
-        TubaliTokens.s3,
-        TubaliTokens.s4,
-        TubaliTokens.s3,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: TubaliTokens.brandSoft,
-              borderRadius: BorderRadius.circular(TubaliTokens.rSm),
-            ),
-            child: Icon(icon, size: 18, color: TubaliTokens.brand),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          color: TubaliTokens.brand,
+          padding: const EdgeInsets.fromLTRB(18, 10, 18, 13),
+          child: Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: TubaliTokens.paper,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(icon, size: 18, color: TubaliTokens.brand),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTextStyles.heading.copyWith(
+                        fontSize: 18,
+                        height: 1.1,
+                        color: TubaliTokens.paper,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFFF4D8CB),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              if (pill != null && pill!.isNotEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0x4724160E),
+                    borderRadius: BorderRadius.circular(TubaliTokens.rPill),
+                  ),
+                  child: Text(
+                    pill!,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: TubaliTokens.paper,
+                    ),
+                  ),
+                ),
+            ],
           ),
-          const SizedBox(width: TubaliTokens.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  subtitle,
-                  style: Theme.of(context).textTheme.bodySmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          if (pill != null && pill!.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: TubaliTokens.s3,
-                vertical: TubaliTokens.s1 + 2,
-              ),
-              decoration: BoxDecoration(
-                color: TubaliTokens.brandSoft,
-                borderRadius: BorderRadius.circular(TubaliTokens.rPill),
-              ),
-              child: Text(
-                pill!,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: TubaliTokens.brandDeep,
-                ),
-              ),
-            ),
-        ],
-      ),
+        ),
+        const SizedBox(
+          height: 10,
+          width: double.infinity,
+          child: CustomPaint(painter: TubaliBandLatticePainter()),
+        ),
+      ],
     );
   }
 }
