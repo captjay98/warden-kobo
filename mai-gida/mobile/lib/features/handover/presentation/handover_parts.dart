@@ -300,7 +300,7 @@ class HChip extends StatelessWidget {
         style: AppTextStyles.title.copyWith(
           fontSize: 12,
           fontWeight: FontWeight.w700,
-          height: 1.3,
+          height: 1.4,
           color: ink,
         ),
       ),

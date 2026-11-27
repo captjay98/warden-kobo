@@ -168,7 +168,7 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
                 child: TubaliPersonStrip(
                   name: _resolved!.accountName,
                   detail:
-                      '${_bankNames[_resolved!.bank] ?? _banks[_resolved!.bank] ?? _resolved!.bank} · ${_resolved!.accountNumberMasked}',
+                      '${_bankNames[_resolved!.bank] ?? _banks[_resolved!.bank] ?? _resolved!.bank} · ${_accountNumber.text}',
                   chip: _resolved!.nameMatchesProfile
                       ? 'Matched'
                       : 'Not your name',

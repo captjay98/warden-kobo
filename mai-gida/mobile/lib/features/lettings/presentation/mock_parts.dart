@@ -116,7 +116,7 @@ class MockDock extends StatelessWidget {
             Text(
               caption,
               textAlign: TextAlign.center,
-              style: AppTextStyles.caption.copyWith(fontSize: 12),
+              style: AppTextStyles.caption.copyWith(fontSize: 12, height: 1.4),
             ),
             ?extra,
           ],

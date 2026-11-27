@@ -140,10 +140,13 @@ class LettingView {
 
   /// "2-bed flat · Barnawa GRA" when the listing resolved, otherwise the letting's own ref.
   String get propertyLabel {
+    final title = listingTitle ?? '';
+    final area = listingNeighborhood ?? '';
     final parts = <String>[
-      if (listingTitle != null && listingTitle!.isNotEmpty) listingTitle!,
-      if (listingNeighborhood != null && listingNeighborhood!.isNotEmpty)
-        listingNeighborhood!,
+      if (title.isNotEmpty) title,
+      // A title like "2-bed flat, Barnawa GRA" already names the area; the mock prints it once.
+      if (area.isNotEmpty && !title.toLowerCase().contains(area.toLowerCase()))
+        area,
       if (listingNeighborhood == null &&
           listingCity != null &&
           listingCity!.isNotEmpty)

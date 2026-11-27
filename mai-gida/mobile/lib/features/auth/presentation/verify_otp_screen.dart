@@ -9,6 +9,7 @@ import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
 import 'package:maigida_mobile/features/auth/providers/otp_sms_provider.dart';
+import 'package:maigida_mobile/features/lock/presentation/pay_parts.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Screen 03 — Verify Phone (SMS OTP), wired to `POST /api/v1/auth/otp/verify`.
@@ -68,6 +69,9 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
     var d = phone.replaceAll(RegExp(r'\D'), '');
     if (d.length == 13 && d.startsWith('234')) {
       d = '0${d.substring(3)}';
+    }
+    if (d.length == 10 && RegExp(r'^[789]').hasMatch(d)) {
+      d = '0$d';
     }
     return d.length == 11
         ? '${d.substring(0, 4)} ${d.substring(4, 7)} ${d.substring(7)}'
@@ -141,12 +145,12 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
               ),
             ),
             const SizedBox(height: TubaliTokens.s3),
-            TubaliRuleStrip(
+            PayRuleStrip(
               title: sms == null ? 'Simulated SMS' : 'In-app SMS: $sms',
               detail: sms == null
                   ? 'No carrier charge. The code is in your in-app inbox.'
                   : 'Simulated SMS · no carrier charge.',
-              tone: TubaliRuleTone.brass,
+              brass: true,
             ),
             if (sms != null) ...[
               const SizedBox(height: TubaliTokens.s3),
