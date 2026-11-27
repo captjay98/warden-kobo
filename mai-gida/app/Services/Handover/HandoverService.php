@@ -12,6 +12,9 @@ use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\Clocks;
 use WardenKobo\Escrow\Deal;
 use WardenKobo\Escrow\EscrowEvent;
+use WardenKobo\Inbox\Notifier;
+use WardenKobo\Money\Money;
+use WardenKobo\Money\NairaFormatter;
 use WardenKobo\Parties\PartyGate;
 
 /**
@@ -96,6 +99,12 @@ final class HandoverService
         return DB::transaction(function () use ($actor, $letting, $code, $key): array {
             $result = $this->gate()->enterCode($actor, $this->deal($letting), $code, $key, EscrowEvent::RejectNoReturn);
             $this->holds->markAvailable((int) $letting->listing_id);
+
+            // The tenant is told the whole hold is back (screen 19). The notice names an amount, never a code.
+            $tenant = WkUser::query()->find((int) $letting->tenant_user_id);
+            if ($tenant !== null) {
+                (new Notifier)->to($tenant, 'refunded', 'letting_refunded', ['amount' => NairaFormatter::format(Money::kobo((int) $letting->total_hold_minor))], (int) $letting->deal_id, 'member');
+            }
 
             return $result;
         });

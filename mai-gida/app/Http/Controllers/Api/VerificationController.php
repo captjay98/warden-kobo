@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Requests\Api\BankResolveRequest;
 use App\Http\Requests\Api\BankVerificationRequest;
 use App\Http\Requests\Api\BillVerificationRequest;
 use App\Http\Requests\Api\LiveVideoVerificationRequest;
@@ -23,6 +24,16 @@ final class VerificationController extends ApiController
         private readonly PropertyVerificationService $properties,
         private readonly PayoutAccountStore $payouts,
     ) {}
+
+    /** Screen 04: the name behind a NUBAN, so the app can show "Matched" before the member saves anything. */
+    public function resolveBank(BankResolveRequest $request): JsonResponse
+    {
+        return $this->envelope($this->identity->resolve(
+            (string) $request->validated('bank'),
+            (string) $request->validated('account_number'),
+            (string) $request->user()->name,
+        ));
+    }
 
     public function bank(BankVerificationRequest $request): JsonResponse
     {

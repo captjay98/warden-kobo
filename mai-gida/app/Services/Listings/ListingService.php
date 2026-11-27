@@ -8,6 +8,7 @@ use App\Enums\ListingSource;
 use App\Enums\ListingStatus;
 use App\Enums\ListingVerificationStatus;
 use App\Models\Listing;
+use App\Services\Lettings\LettingLookup;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use WardenKobo\Auth\WkUser;
@@ -21,18 +22,36 @@ use WardenKobo\Workspace\Workspace;
  */
 final class ListingService
 {
+    public function __construct(private readonly LettingLookup $lookup) {}
+
     /**
      * Publish a direct listing in one quick step (MG-R3.2). The Year-1 total is always recomputed
      * server-side from the integer-kobo parts via `Money` — a client-supplied total never lands.
      *
      * @param  array<string, mixed>  $input  validated request fields
      */
-    public function create(WkUser $owner, array $input): Listing
+    public function create(WkUser $actor, array $input): Listing
     {
-        $total = Money::kobo((int) $input['rent_minor'])
-            ->add(Money::kobo((int) $input['agency_fee_minor']))
-            ->add(Money::kobo((int) $input['legal_fee_minor']))
-            ->add(Money::kobo((int) $input['caution_minor']));
+        // An agent names the landlord by phone: the landlord owns the listing, the agent is its carrier. The landlord must have
+        // linked this agent first, so nobody can list a flat in a stranger's name (R23.9).
+        $owner = $actor;
+        if (($input['landlord_phone'] ?? null) !== null) {
+            $landlord = $this->lookup->linkedLandlord($actor, (string) $input['landlord_phone']);
+            if ((int) $landlord->id !== (int) $actor->id) {
+                $owner = $landlord;
+                $input['agent_user_id'] = (int) $actor->id;
+            }
+        }
+
+        $rent = (int) $input['rent_minor'];
+        $agency = isset($input['agency_fee_bps'])
+            ? intdiv(Money::kobo($rent)->mul((int) $input['agency_fee_bps'])->minor(), 10_000)
+            : (int) $input['agency_fee_minor'];
+        $legal = (int) ($input['legal_fee_minor'] ?? 0);
+        $caution = (int) ($input['caution_minor'] ?? 0);
+        $input['title'] ??= sprintf('%s flat, %s', isset($input['bedrooms']) ? $input['bedrooms'].'-bed' : 'A', $input['city']);
+
+        $total = Money::kobo($rent)->add(Money::kobo($agency))->add(Money::kobo($legal))->add(Money::kobo($caution));
 
         return Listing::query()->create([
             'workspace_id' => (int) $owner->workspace_id,
@@ -52,10 +71,10 @@ final class ListingService
             'unit_label' => $input['unit_label'] ?? null,
             'bedrooms' => $input['bedrooms'] ?? null,
             'title' => (string) $input['title'],
-            'rent_minor' => (int) $input['rent_minor'],
-            'agency_fee_minor' => (int) $input['agency_fee_minor'],
-            'legal_fee_minor' => (int) $input['legal_fee_minor'],
-            'caution_minor' => (int) $input['caution_minor'],
+            'rent_minor' => $rent,
+            'agency_fee_minor' => $agency,
+            'legal_fee_minor' => $legal,
+            'caution_minor' => $caution,
             'total_year_one_minor' => $total->minor(),
             'photos_json' => $input['photos_json'] ?? null,
             'status' => ListingStatus::Available,

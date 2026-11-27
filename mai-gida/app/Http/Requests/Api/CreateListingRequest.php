@@ -19,7 +19,7 @@ final class CreateListingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'max:200'],
+            'title' => ['nullable', 'string', 'max:200'],
             'state' => ['required', 'string', 'max:16', Rule::exists('state_rule_packs', 'state')],
             'city' => ['required', 'string', 'max:120'],
             'neighborhood' => ['nullable', 'string', 'max:120'],
@@ -27,9 +27,13 @@ final class CreateListingRequest extends FormRequest
             'unit_label' => ['nullable', 'string', 'max:60'],
             'bedrooms' => ['nullable', 'integer', 'between:0,20'],
             'rent_minor' => ['required', 'integer', 'min:0'],
-            'agency_fee_minor' => ['required', 'integer', 'min:0'],
-            'legal_fee_minor' => ['required', 'integer', 'min:0'],
-            'caution_minor' => ['required', 'integer', 'min:0'],
+            // The fee is sent as an amount, or as a percent of the rent in basis points (1000 = 10%) and worked out here.
+            'agency_fee_minor' => ['required_without:agency_fee_bps', 'nullable', 'integer', 'min:0'],
+            'agency_fee_bps' => ['nullable', 'integer', 'between:0,10000'],
+            'legal_fee_minor' => ['nullable', 'integer', 'min:0'],
+            'caution_minor' => ['nullable', 'integer', 'min:0'],
+            // An agent listing for a landlord who has linked them: the landlord owns the listing and signs the deed (R23.9).
+            'landlord_phone' => ['nullable', 'string', 'max:20'],
             'photos_json' => ['nullable', 'array', 'max:10'],
             'photos_json.*' => ['string', 'max:500'],
             'property_verification_id' => ['nullable', 'integer', 'exists:property_verifications,id'],

@@ -7,6 +7,7 @@ namespace App\Services\Listings;
 use App\Contracts\QuoteParserInterface;
 use App\Enums\ListingSource;
 use App\Services\Quotes\QuoteCheckService;
+use App\Services\Verification\VerifiedLandlordSummary;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Money\Money;
 use WardenKobo\Money\NairaFormatter;
@@ -22,6 +23,7 @@ final class ListingImportService
     public function __construct(
         private readonly QuoteParserInterface $parser,
         private readonly QuoteCheckService $checks,
+        private readonly VerifiedLandlordSummary $verified,
     ) {}
 
     /**
@@ -78,6 +80,8 @@ final class ListingImportService
                 'token' => $token,
                 'url' => $link,
                 'message' => $message,
+                // Present only when the member sharing this invite has a verified meter of their own (screen 08).
+                'verified' => $this->verified->for((int) $user->workspace_id, (int) $user->id),
             ],
         ];
     }

@@ -25,7 +25,7 @@ final class QuoteCheckService
      * Audit a parsed quote and append the `quote_checks` row.
      *
      * @param  array<string, mixed>  $parsed  fields from `QuoteParserInterface`
-     * @return array{id: int, verdict: string, violations: list<array{code: string, message: string}>, blocked_fees_minor: int}
+     * @return array<string, mixed> id, verdict, violations (code, message, label, legal_status), blocked_fees_minor, rule, lines, legal_total_minor, legal_total_display
      */
     public function check(?int $userId, ?int $workspaceId, string $channel, ?string $state, array $parsed, string $rawText): array
     {
@@ -42,6 +42,8 @@ final class QuoteCheckService
             $violations[] = [
                 'code' => 'agency_over_cap',
                 'message' => sprintf('Agency fee of %s%% exceeds the %s cap of %s%%.', $this->pctLabel($agencyPct), $pack->name, $this->bpsLabel((int) $pack->agency_cap_bps)),
+                'label' => $this->overLabel((int) $pack->agency_cap_bps, $pack),
+                'legal_status' => $pack->legal_status->value,
             ];
             $blocked = $blocked->add($this->feeMinor($parsed['agency_naira'] ?? null, $agencyPct, $parsed['rent_naira'] ?? null));
         }
@@ -52,6 +54,8 @@ final class QuoteCheckService
             $violations[] = [
                 'code' => 'legal_over_cap',
                 'message' => sprintf('Legal fee of %s%% exceeds the %s cap of %s%%.', $this->pctLabel($legalPct), $pack->name, $this->bpsLabel((int) $pack->legal_cap_bps)),
+                'label' => $this->overLabel((int) $pack->legal_cap_bps, $pack),
+                'legal_status' => $pack->legal_status->value,
             ];
             $blocked = $blocked->add($this->feeMinor($parsed['legal_naira'] ?? null, $legalPct, $parsed['rent_naira'] ?? null));
         }
@@ -62,6 +66,8 @@ final class QuoteCheckService
             $violations[] = [
                 'code' => 'inspection_fee_refused',
                 'message' => sprintf('The %s rule pack refuses inspection fees — do not pay this charge.', $pack->name),
+                'label' => $pack->legal_status->isLaw() ? 'Banned in '.$pack->shortName() : 'Refused by platform rule',
+                'legal_status' => $pack->legal_status->value,
             ];
             $blocked = $blocked->add(Money::naira((int) $inspection));
         }
@@ -73,6 +79,8 @@ final class QuoteCheckService
             $violations[] = [
                 'code' => 'advance_over_cap',
                 'message' => sprintf('%d months upfront exceeds the %s cap of %d months.', (int) $advanceMonths, $pack->name, (int) $pack->advance_rent_months_cap),
+                'label' => sprintf('Over %d months', (int) $pack->advance_rent_months_cap),
+                'legal_status' => ($pack->advance_cap_legal_status ?? $pack->legal_status)->value,
             ];
         }
 
@@ -91,12 +99,71 @@ final class QuoteCheckService
             'created_at' => ($workspaceId === null ? Clocks::base() : Clocks::forWorkspace($workspaceId))->now(),
         ]);
 
+        [$lines, $legalTotal] = $this->lines($pack, $parsed);
+
         return [
             'id' => $id,
             'verdict' => $verdict,
             'violations' => $violations,
             'blocked_fees_minor' => $blocked->minor(),
+            'rule' => ['state' => $pack->state, 'name' => $pack->shortName(), 'legal_status' => $pack->legal_status->value, 'label' => $pack->legal_status->label()],
+            'lines' => $lines,
+            'legal_total_minor' => $legalTotal->minor(),
+            'legal_total_display' => NairaFormatter::format($legalTotal),
         ];
+    }
+
+    /**
+     * What the quote says, line by line, and what each line may legally be: the parsed rent and fees as kobo, each marked
+     * `ok`, `over_cap` (kept down to the cap) or `refused` (dropped). The legal total is the rent plus what is allowed to stay.
+     *
+     * @param  array<string, mixed>  $parsed
+     * @return array{0: list<array{key: string, label: string, amount_minor: int, display: string, status: string, legal_minor: int}>, 1: Money}
+     */
+    private function lines(StateRulePack $pack, array $parsed): array
+    {
+        $rent = (int) ($parsed['rent_naira'] ?? 0);
+        $rentMoney = Money::naira($rent);
+        $total = $rentMoney;
+        $lines = [];
+        $push = function (string $key, string $label, Money $amount, string $status, Money $legal) use (&$lines, &$total): void {
+            $lines[] = ['key' => $key, 'label' => $label, 'amount_minor' => $amount->minor(), 'display' => NairaFormatter::format($amount), 'status' => $status, 'legal_minor' => $legal->minor()];
+            $total = $total->add($legal);
+        };
+
+        if ($rent > 0) {
+            $lines[] = ['key' => 'rent', 'label' => 'Rent', 'amount_minor' => $rentMoney->minor(), 'display' => NairaFormatter::format($rentMoney), 'status' => 'ok', 'legal_minor' => $rentMoney->minor()];
+        }
+
+        foreach ([['agency', 'Agency', $pack->agency_cap_bps], ['legal', 'Legal', $pack->legal_cap_bps]] as [$key, $label, $capBps]) {
+            $pct = $parsed[$key.'_pct'] ?? null;
+            $fee = $this->feeMinor($parsed[$key.'_naira'] ?? null, (float) ($pct ?? 0), $parsed['rent_naira'] ?? null);
+            if ($fee->minor() === 0) {
+                continue;
+            }
+            $over = $pct !== null && $capBps !== null && $this->pctBps((float) $pct) > (int) $capBps;
+            $legal = $over ? Money::naira(intdiv($rent * (int) $capBps, 10_000)) : $fee;
+            $push($key, $label.($pct !== null ? ' '.$this->pctLabel((float) $pct).'%' : ''), $fee, $over ? 'over_cap' : 'ok', $legal);
+        }
+
+        if (($parsed['caution_naira'] ?? null) !== null && (int) $parsed['caution_naira'] > 0) {
+            $caution = Money::naira((int) $parsed['caution_naira']);
+            $push('caution', 'Caution', $caution, 'ok', $caution);
+        }
+
+        if (($parsed['inspection_naira'] ?? null) !== null && (int) $parsed['inspection_naira'] > 0) {
+            $inspection = Money::naira((int) $parsed['inspection_naira']);
+            $refused = $pack->refuse_inspection_fee;
+            $push('inspection', 'Inspection', $inspection, $refused ? 'refused' : 'ok', $refused ? Money::zero() : $inspection);
+        }
+
+        return [$lines, $total];
+    }
+
+    /** "Over 10% Lagos law" for a statutory cap, "Over 10% platform rule" for a MaiGida one. */
+    private function overLabel(int $capBps, StateRulePack $pack): string
+    {
+        return sprintf('Over %s%% %s', $this->bpsLabel($capBps), $pack->legal_status->isLaw() ? $pack->shortName().' law' : 'platform rule');
     }
 
     /**

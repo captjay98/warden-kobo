@@ -11,10 +11,12 @@ use App\Models\StateRulePack;
 use App\Services\Listings\ListingHoldService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use WardenKobo\Accounts\PayoutAccountStore;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\Clocks;
 use WardenKobo\Escrow\Deal;
+use WardenKobo\Inbox\Notifier;
 use WardenKobo\Invites\CarrierLinks;
 use WardenKobo\Mcp\Context\DraftOrigin;
 use WardenKobo\Mcp\Gateway\DraftGateway;
@@ -136,6 +138,11 @@ final class LettingService
      */
     public function approveDeed(WkUser $landlord, LettingModel $letting): void
     {
+        // The agent drafts, the landlord locks: nobody else on the letting may sign the landlord's deed.
+        if ((int) $landlord->id !== (int) $letting->landlord_user_id) {
+            throw new AccessDeniedHttpException('Only the landlord can lock this deed.');
+        }
+
         $kyc = $this->lockedKyc($letting);
         $proof = $this->assertPropertyProof($letting);
         $this->linkProof($letting, $proof);
@@ -148,6 +155,13 @@ final class LettingService
             'locked_account_hash' => (string) $kyc->account_number_hash,
             'approved_at' => Clocks::forWorkspace($letting->workspace_id)->now()->toIso8601String(),
         ]);
+
+        // The tenant and the agent hear that the landlord has locked (screen 19). The notice never names a code.
+        $notifier = new Notifier;
+        $ids = array_filter([(int) $letting->tenant_user_id, $letting->agent_user_id === null ? null : (int) $letting->agent_user_id]);
+        foreach (WkUser::query()->whereIn('id', array_unique($ids))->orderBy('id')->get() as $recipient) {
+            $notifier->to($recipient, 'locked', 'landlord_locked', ['name' => (string) $landlord->name, 'last4' => substr((string) $kyc->account_number_masked, -4)], null, 'member');
+        }
     }
 
     /**
@@ -212,7 +226,7 @@ final class LettingService
             ->where('user_id', $letting->landlord_user_id)
             ->where('status', 'verified')
             ->orderByDesc('id')
-            ->first(['id', 'account_number_hash']);
+            ->first(['id', 'account_number_hash', 'account_number_masked']);
 
         if ($kyc === null || (string) $kyc->account_number_hash === '') {
             throw LettingRefusedException::landlordKycMissing();

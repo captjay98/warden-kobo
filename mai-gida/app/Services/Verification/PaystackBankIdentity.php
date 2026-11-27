@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Http;
  */
 final class PaystackBankIdentity implements BankIdentityInterface
 {
-    public function verify(string $bank, string $accountNumber, string $nin, string $expectedName): BankIdentity
+    public function resolveName(string $bank, string $accountNumber): string
     {
         $secret = (string) config('mai-gida.paystack.secret_key');
         if ($secret === '') {
@@ -39,7 +39,13 @@ final class PaystackBankIdentity implements BankIdentityInterface
             throw new BankIdentityRefusedException('bank_identity_unmatched', 'Paystack could not resolve this NUBAN');
         }
 
-        $accountName = (string) $response->json('data.account_name', '');
+        return (string) $response->json('data.account_name', '');
+    }
+
+    public function verify(string $bank, string $accountNumber, string $nin, string $expectedName): BankIdentity
+    {
+        $accountName = $this->resolveName($bank, $accountNumber);
+        $digits = (string) preg_replace('/\D/', '', $accountNumber);
         $norm = static fn (string $n): string => (string) preg_replace('/\s+/', ' ', strtolower(trim($n)));
         if ($norm($accountName) !== $norm($expectedName)) {
             throw new BankIdentityRefusedException('name_mismatch', 'the account name does not match the NIN/BVN holder');

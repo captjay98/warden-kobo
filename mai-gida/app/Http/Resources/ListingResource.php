@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Models\Listing;
+use App\Services\Verification\VerifiedLandlordSummary;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use WardenKobo\Money\Money;
@@ -45,6 +46,10 @@ final class ListingResource extends JsonResource
             'photos' => $this->photos_json ?? [],
             'source_name' => $this->source_name,
             'source_url' => $this->source_url,
+            // Who verified the flat (screen 08). Single-listing reads only: the feed does not run this per card.
+            'verified' => $this->owner_user_id !== null && ($request->isMethod('POST') || $request->route('id') !== null)
+                ? app(VerifiedLandlordSummary::class)->for((int) $this->workspace_id, (int) $this->owner_user_id, $this->property_verification_id === null ? null : (int) $this->property_verification_id)
+                : null,
         ];
     }
 }

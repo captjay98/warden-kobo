@@ -50,6 +50,15 @@ final class StateRulePack extends Model
         return $bps === null ? null : intdiv($bps, 100);
     }
 
+    /** "Lagos" for "Lagos State", "Abuja" for "Federal Capital Territory, Abuja": the short name a chip can hold. */
+    public function shortName(): string
+    {
+        $name = trim((string) preg_replace('/\s*\(.*\)\s*$/', '', (string) $this->name));
+        $name = trim(substr(strrchr(','.$name, ','), 1));
+
+        return (string) preg_replace('/\s+State$/', '', $name);
+    }
+
     public function isPlatformRule(): bool
     {
         return $this->legal_status === LegalStatus::PlatformRule;

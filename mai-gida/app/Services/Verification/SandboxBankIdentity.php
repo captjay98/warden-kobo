@@ -50,6 +50,19 @@ final class SandboxBankIdentity implements BankIdentityInterface
         );
     }
 
+    public function resolveName(string $bank, string $accountNumber): string
+    {
+        $key = strtolower(trim($bank));
+        if (! isset(self::BANKS[$key])) {
+            throw new BankIdentityRefusedException('bank_unknown', "no fixture for bank '{$bank}'");
+        }
+        if (strlen((string) preg_replace('/\D/', '', $accountNumber)) !== 10) {
+            throw new BankIdentityRefusedException('nuban_invalid', 'a NUBAN is exactly ten digits');
+        }
+
+        return self::BANKS[$key];
+    }
+
     private static function sameName(string $a, string $b): bool
     {
         $norm = static fn (string $n): string => (string) preg_replace('/\s+/', ' ', strtolower(trim($n)));

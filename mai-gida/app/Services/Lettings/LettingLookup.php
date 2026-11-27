@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use WardenKobo\Accounts\PhoneNumber;
 use WardenKobo\Auth\WkUser;
+use WardenKobo\Invites\CarrierLinks;
 
 /**
  * Letting lookups for the API layer (M2.3, design §8): a letting resolves for a member ONLY when
@@ -112,6 +113,22 @@ final class LettingLookup
     }
 
     /**
+     * The landlord an agent names by phone: a verified member of the agent's workspace who has linked this agent (R23.9). The
+     * caller's own phone names themselves. Anyone else is "not found", so a phone number never confirms who has an account.
+     *
+     * @throws ModelNotFoundException
+     */
+    public function linkedLandlord(WkUser $actor, string $phone): WkUser
+    {
+        $id = $this->tenantByPhone($actor, $phone);
+        if ($id !== (int) $actor->id && ! app(CarrierLinks::class)->isLinked($id, (int) $actor->id)) {
+            throw (new ModelNotFoundException)->setModel(WkUser::class, [$phone]);
+        }
+
+        return WkUser::query()->findOrFail($id);
+    }
+
+    /**
      * Who may draft a deed for a listing, and for which tenant (design §4 step 1, MG-R3). The listing's owner names the
      * tenant (by phone or id). Any other verified member may only lock an available direct flat for themselves: the
      * tenant is the caller, and naming anyone else is "not found". The landlord still signs the exact deed before funding.
@@ -128,7 +145,8 @@ final class LettingLookup
             throw (new ModelNotFoundException)->setModel(Listing::class, [$listingId]);
         }
 
-        if ((int) $listing->owner_user_id === (int) $user->id) {
+        // The owner, or the agent the listing names, drafts for a tenant they name; the landlord still signs the deed.
+        if ((int) $listing->owner_user_id === (int) $user->id || ($listing->agent_user_id !== null && (int) $listing->agent_user_id === (int) $user->id)) {
             if (! isset($input['tenant_id'])) {
                 if (! isset($input['tenant_phone'])) {
                     throw ValidationException::withMessages(['tenant_phone' => "Enter the tenant's phone number."]);

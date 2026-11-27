@@ -41,6 +41,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/listings/import', [ListingController::class, 'import']);
 
         // Verification: NUBAN+NIN bank identity and the 3-path property proof (MG-R4).
+        Route::post('/verifications/bank/resolve', [VerificationController::class, 'resolveBank']);
         Route::post('/verifications/bank', [VerificationController::class, 'bank']);
         Route::post('/verifications/property/meter', [VerificationController::class, 'meter']);
         Route::post('/verifications/property/bill', [VerificationController::class, 'bill']);

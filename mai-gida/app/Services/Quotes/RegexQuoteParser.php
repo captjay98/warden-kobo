@@ -21,7 +21,13 @@ final class RegexQuoteParser implements QuoteParserInterface
      * (or one space) before the digits. Prevents the "n" of the Pidgin copula "na" from being
      * read as a naira sign in "agency fee na 15%".
      */
-    private const NAIRA = '(?:₦|ngn|naira|n)\s*(?=\d)';
+    private const NAIRA = '\(?\s*(?:₦|ngn|naira|n)\s*(?=\d)';
+
+    /** An amount: digits with , . or space-grouped thousands, then an optional k (thousand) or m (million) — "₦2.5M", "375k". */
+    private const AMOUNT = '(\d[\d,\.]*(?: \d{3})*)(?:\s?(k|m)\b)?';
+
+    /** An optional "15%" before the naira amount: "agency 15% (₦375k)". */
+    private const PCT_BEFORE = '(?:\d+(?:\.\d+)?\s*%\s*)?';
 
     public function parse(string $rawText): array
     {
@@ -29,13 +35,14 @@ final class RegexQuoteParser implements QuoteParserInterface
         $squished = strtolower(preg_replace('/\s+/', ' ', $rawText) ?? $rawText);
 
         return [
-            'rent_naira' => $this->moneyAfter($squished, '(?:asking\s+|rent\s+)?'.self::NAIRA.'([\d][\d,\. ]*)\s*(?:per year|per annum|yearly|/year|p\.?a\.?\.?)'),
+            'rent_naira' => $this->moneyAfter($squished, '(?:asking\s+|rent\s+)?'.self::NAIRA.self::AMOUNT.'\s*(?:per year|per annum|yearly|/year|p\.?a\.?\.?)')
+                ?? $this->moneyAfter($squished, '\brent(?:\s+is)?\s*[:\-]?\s*'.self::NAIRA.self::AMOUNT),
             'agency_pct' => $this->pctAfter($squished, 'agency(?:\s+fee)?'.self::NA.'\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*%'),
-            'agency_naira' => $this->moneyAfter($squished, 'agency(?:\s+fee)?'.self::NA.'\s*[:\-]?'.self::NAIRA.'([\d][\d,\. ]*)'),
+            'agency_naira' => $this->moneyAfter($squished, 'agency(?:\s+fee)?'.self::NA.'\s*[:\-]?\s*'.self::PCT_BEFORE.self::NAIRA.self::AMOUNT),
             'legal_pct' => $this->pctAfter($squished, '(?:legal(?:\s+fee)?|lawyer(?:\s+fee)?)'.self::NA.'\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*%'),
-            'legal_naira' => $this->moneyAfter($squished, '(?:legal(?:\s+fee)?|lawyer(?:\s+fee)?)'.self::NA.'\s*[:\-]?'.self::NAIRA.'([\d][\d,\. ]*)'),
-            'caution_naira' => $this->moneyAfter($squished, 'caution(?:\s+(?:fee|deposit))?'.self::NA.'\s*[:\-]?'.self::NAIRA.'([\d][\d,\. ]*)'),
-            'inspection_naira' => $this->moneyAfter($squished, 'inspection(?:\s+fee)?'.self::NA.'\s*[:\-]?'.self::NAIRA.'([\d][\d,\. ]*)'),
+            'legal_naira' => $this->moneyAfter($squished, '(?:legal(?:\s+fee)?|lawyer(?:\s+fee)?)'.self::NA.'\s*[:\-]?\s*'.self::PCT_BEFORE.self::NAIRA.self::AMOUNT),
+            'caution_naira' => $this->moneyAfter($squished, 'caution(?:\s+(?:fee|deposit))?'.self::NA.'\s*[:\-]?\s*'.self::PCT_BEFORE.self::NAIRA.self::AMOUNT),
+            'inspection_naira' => $this->moneyAfter($squished, 'inspection(?:\s+fee)?'.self::NA.'\s*[:\-]?\s*'.self::PCT_BEFORE.self::NAIRA.self::AMOUNT),
             'advance_months' => $this->advanceMonths($squished),
             'bedrooms' => $this->bedrooms($squished),
             'neighborhood' => $this->place($text, 0),
@@ -48,7 +55,7 @@ final class RegexQuoteParser implements QuoteParserInterface
         return preg_match('#'.$pattern.'#i', $squished, $out) === 1;
     }
 
-    /** "N1,200,000" / "₦1.2M" / "1,200,000 naira" — returns whole naira, or null when absent. */
+    /** "N1,200,000" / "₦2.5M" / "(₦375k)" / "1,200,000 naira" — returns whole naira, or null when absent. */
     private function moneyAfter(string $squished, string $pattern): ?int
     {
         $m = [];
@@ -57,16 +64,23 @@ final class RegexQuoteParser implements QuoteParserInterface
         }
 
         $raw = trim($m[1]);
+        $suffix = strtolower($m[2] ?? '');
         if ($raw === '' || ! preg_match('/\d/', $raw)) {
             return null;
         }
 
-        $clean = preg_replace('/[^\d]/', '', $raw) ?? '';
-        if ($clean === '') {
-            return null;
+        if ($suffix === '') {
+            $clean = preg_replace('/[^\d]/', '', $raw) ?? '';
+
+            return $clean === '' ? null : (int) $clean;
         }
 
-        return (int) $clean;
+        // 2.5M / 375k in integers only: whole part times the unit, plus the decimal digits scaled to it.
+        $unit = $suffix === 'm' ? 1_000_000 : 1_000;
+        [$whole, $frac] = array_pad(explode('.', str_replace([',', ' '], '', $raw), 2), 2, '');
+        $frac = substr($frac, 0, strlen((string) $unit) - 1);
+
+        return ((int) $whole * $unit) + ($frac === '' ? 0 : intdiv((int) $frac * $unit, 10 ** strlen($frac)));
     }
 
     private function pctAfter(string $squished, string $pattern): ?float

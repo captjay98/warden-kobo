@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Services\Inbox\InboxTitles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use WardenKobo\Inbox\Inbox;
@@ -14,13 +15,14 @@ use WardenKobo\Inbox\Inbox;
  */
 final class InboxController extends ApiController
 {
-    public function __construct(private readonly Inbox $inbox) {}
+    public function __construct(private readonly Inbox $inbox, private readonly InboxTitles $titles) {}
 
     public function index(Request $request): JsonResponse
     {
         $page = max(1, (int) $request->query('page', '1'));
+        $result = $this->inbox->for($request->user(), $page);
 
-        return $this->envelope($this->inbox->for($request->user(), $page));
+        return $this->envelope(['messages' => $this->titles->present($result['messages'])] + $result);
     }
 
     /** The tab-bar dot: a count only, so asking never marks anything read (unlike `index`). */

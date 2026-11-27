@@ -17,6 +17,24 @@ final class BankIdentityService
 {
     public function __construct(private readonly BankIdentityInterface $identity) {}
 
+    /**
+     * The name on the account and whether it is the member's own registered name (case and spacing aside). Records nothing.
+     *
+     * @return array{account_name: string, bank: string, account_number_masked: string, name_matches_profile: bool}
+     */
+    public function resolve(string $bank, string $accountNumber, string $memberName): array
+    {
+        $name = $this->identity->resolveName($bank, $accountNumber);
+        $norm = static fn (string $n): string => (string) preg_replace('/\s+/', ' ', strtolower(trim($n)));
+
+        return [
+            'account_name' => $name,
+            'bank' => strtolower(trim($bank)),
+            'account_number_masked' => '••••••'.substr($accountNumber, -4),
+            'name_matches_profile' => $norm($name) === $norm($memberName),
+        ];
+    }
+
     public function verifyAndRecord(
         int $workspaceId,
         int $userId,
