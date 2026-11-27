@@ -33,6 +33,11 @@ use WardenKobo\Workspace\AccountCapReachedException;
 use WardenKobo\Workspace\InvalidCredentialsException;
 use WardenKobo\Workspace\TooManyAttemptsException;
 
+// A stack trace must never carry argument values: AuthController frames held the first characters of a
+// password in storage/logs/laravel.log. Set here, not only in php.ini, so it also holds under `artisan
+// serve`, Lambda and tests. shortcut: exceptions built before this line keep their args; none are.
+ini_set('zend.exception_ignore_args', '1');
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
