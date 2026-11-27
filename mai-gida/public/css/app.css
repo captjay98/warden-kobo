@@ -416,3 +416,103 @@ a { color: var(--brand); }
 }
 .mg-mono { font-family: var(--font-mono); }
 .mg-phone--shot img { display: block; width: 100%; height: auto; }
+
+/* ---- Landing, ported from the approved mock and tuned to the app (phone mock tokens only) ---- */
+
+/* The app's red header band with its lattice frieze under it. */
+.mg-head { background: var(--brand); border-bottom: 0; padding: 8px 0 10px; color: var(--on-brand); }
+.mg-head a { color: var(--on-brand); }
+.mg-head .mg-brand { color: var(--on-brand); }
+.mg-head .mg-brand__mark { background: var(--paper); color: var(--brand); }
+.mg-head .mg-btn { background: var(--paper); border-color: var(--paper); color: var(--brand); }
+.mg-head .mg-btn:hover { background: var(--brand-soft); border-color: var(--brand-soft); }
+.mg-head__anchor { display: none !important; }
+.mg-lattice {
+    height: 10px; width: 100%;
+    background-color: var(--brand);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10' viewBox='0 0 20 10'%3E%3Cpolygon points='10,1 18,5 10,9 2,5' fill='%23fbf8f2'/%3E%3Cpolygon points='10,3.2 13.8,5 10,6.8 6.2,5' fill='%238d3314'/%3E%3C/svg%3E");
+    background-repeat: repeat-x; background-size: 20px 10px;
+}
+.mg-lattice--card { background-color: var(--paper); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10' viewBox='0 0 20 10'%3E%3Cpolygon points='10,1 18,5 10,9 2,5' fill='none' stroke='%23ccb89e' stroke-width='1'/%3E%3C/svg%3E"); border-bottom: 1px solid var(--hair); }
+.mg-lattice--cream { margin-bottom: 36px; }
+
+.mg-hero__art { margin: 0; display: grid; justify-items: center; }
+.mg-phone {
+    box-shadow: 0 0 0 6px var(--ink), 0 22px 44px rgba(36, 22, 14, 0.2);
+    border-color: var(--ink);
+    margin: 6px 0;
+}
+.mg-phone--small { max-width: 260px; }
+
+/* Four roles */
+.mg-roles { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 28px; }
+.mg-role { display: grid; gap: 16px; justify-items: center; background: var(--paper); border: 1px solid var(--hair); border-radius: var(--r-lg); padding: 20px; box-shadow: 0 4px 14px rgba(36, 22, 14, 0.05); }
+.mg-role__shot { margin: 0; }
+.mg-role__copy { display: grid; gap: 8px; align-content: start; width: 100%; }
+.mg-role__copy h3 { margin: 0; font-family: var(--font-display); font-size: 20px; }
+.mg-role__copy p { margin: 0; color: var(--muted); }
+
+/* Rule packs */
+.mg-rules { display: grid; gap: 28px; }
+.mg-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--ground); border: 1px solid var(--hair); border-radius: var(--r-md); margin: 0 0 16px; }
+.mg-seg__btn { min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.mg-seg__btn[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 2px 6px rgba(36, 22, 14, 0.08); }
+.mg-rows { list-style: none; margin: 0; padding: 0; background: var(--paper); border: 1px solid var(--hair); border-radius: var(--r-lg); overflow: hidden; }
+.mg-rows li { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--hair); }
+.mg-rows li:last-child { border-bottom: 0; }
+.mg-rows small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.mg-card { background: var(--paper); border: 1px solid var(--hair); border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 4px 14px rgba(36, 22, 14, 0.05); }
+.mg-card__pad { padding: 16px; display: grid; gap: 12px; }
+.mg-card__top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.mg-card__top h3 { margin: 0; font-family: var(--font-display); font-size: 19px; color: var(--brand); }
+.mg-kv { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mg-verdict { display: grid; gap: 8px; padding: 12px 14px; border-radius: var(--r-md); border: 1px solid var(--hair); }
+.mg-verdict p { margin: 0; font-size: 14px; }
+.mg-verdict--brass { background: var(--brass-soft); }
+.mg-verdict--stop { background: var(--stop-soft); }
+.mg-rules__shot { margin: 24px 0 0; display: grid; gap: 10px; justify-items: center; }
+.mg-rules__shot figcaption { font-size: 14px; color: var(--muted); text-align: center; max-width: 34ch; }
+.js [data-panel][data-off] { display: none; }
+
+/* Heist band */
+.mg-attacks { display: grid; gap: 8px; grid-template-columns: 1fr; margin: 0 0 16px; }
+.mg-attack { min-height: 48px; padding: 8px 14px; border-radius: var(--r-md); border: 1px solid var(--board-line); background: var(--board-2); color: var(--board-text); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+.mg-attack[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.mg-versus { display: grid; gap: 12px; margin: 0 0 20px; }
+.mg-vs { display: grid; gap: 8px; align-content: start; padding: 16px; border-radius: var(--r-lg); color: var(--ink); }
+.mg-vs p { margin: 0; font-size: 15px; }
+.mg-vs--naive { background: var(--stop-soft); border: 1px solid #f2a8a3; }
+.mg-vs--held { background: var(--ok-soft); border: 1px solid #8cc7a6; }
+.mg-vs__big { font-family: var(--font-mono); font-size: 28px !important; font-weight: 600; line-height: 1.1; }
+.mg-band__lede { margin: 0 0 8px; color: var(--board-muted); max-width: 60ch; }
+
+.mg-role { align-content: start; }
+.mg-role__copy .mg-chip, .mg-vs .mg-chip, .mg-verdict .mg-chip { justify-self: start; }
+
+/* Settle */
+.mg-step__chip { margin: 12px 0 0 !important; }
+.mg-step__chip .mg-chip { white-space: normal; }
+
+/* Closing band: the app's red again */
+.mg-close { background: var(--brand); color: var(--on-brand); padding: 0 0 44px; }
+.mg-h2--close { color: var(--on-brand); }
+.mg-close__lede { margin: 0 0 20px; max-width: 60ch; font-size: 18px; }
+.mg-close__fine { margin: 10px 0 0; max-width: 60ch; font-size: 14px; color: var(--brand-soft); }
+.mg-btn--cream { background: var(--paper); border-color: var(--paper); color: var(--brand); }
+.mg-btn--cream:hover { background: var(--brand-soft); border-color: var(--brand-soft); }
+.mg-btn--outline-cream { background: transparent; border-color: var(--paper); color: var(--paper); }
+.mg-btn--outline-cream:hover { background: var(--brand-deep); border-color: var(--paper); }
+
+@media (min-width: 768px) {
+    .mg-head__anchor { display: inline-flex !important; }
+    .mg-roles { grid-template-columns: repeat(2, 1fr); }
+    .mg-rules { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+    .mg-attacks { grid-template-columns: repeat(4, 1fr); }
+    .mg-versus { grid-template-columns: 1fr 1fr; }
+    .mg-phone--small { max-width: 280px; }
+}
+@media (min-width: 1100px) {
+    .mg-roles { grid-template-columns: repeat(4, 1fr); }
+    .mg-role { justify-items: stretch; }
+    .mg-role__shot { justify-self: center; }
+}
