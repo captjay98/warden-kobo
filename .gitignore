@@ -69,3 +69,4 @@ review/
 
 # MaiGida shared-pieces rebuild proof (regenerable; only the .md is tracked)
 /docs/ui/flutter-web/rebuild/*.png
+/docs/ui/landing-maigida/pairs/*.png

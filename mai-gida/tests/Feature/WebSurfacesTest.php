@@ -47,7 +47,7 @@ test('the landing is the same bytes for everyone, with no session, no cookie and
     expect($second->getContent())->toBe($first->getContent());
 });
 
-test('the landing shows the live heist counter, the real app screens and the nine moves, and names no other product', function (): void {
+test('the landing shows the live heist counter, the app surfaces and the nine moves, and names no other product', function (): void {
     $html = $this->get('/')->assertOk()->getContent();
 
     // The live counter: a same-origin fetch of /wk/heist-total after load, with a static fallback of the same height.
@@ -55,12 +55,12 @@ test('the landing shows the live heist counter, the real app screens and the nin
         ->and($html)->toContain('/js/heist-total.js')
         ->and($html)->toContain('stolen');
 
-    // The screens are the app's own Tubali screens, at least four of them, each a named surface.
-    expect(substr_count($html, 'data-screen'))->toBeGreaterThanOrEqual(4)
-        ->and($html)->toContain('data-screen="explore"')
+    // The approved mock draws the app's surfaces in the Tubali look (deed, role workbench with the
+    // handover keypad, draft fee check) rather than holding screenshots; each is a named surface.
+    expect($html)->toContain('data-screen="deed"')
+        ->and($html)->toContain('data-screen="workbench"')
         ->and($html)->toContain('data-screen="quote"')
-        ->and($html)->toContain('data-screen="deed"')
-        ->and($html)->toContain('data-screen="keypad"');
+        ->and($html)->toContain('data-role="keypad"');
 
     // The nine Heist moves by their button names, and the way into the console.
     foreach (['Duplicate webhook', 'Double release', 'Price changed', 'Account swapped', 'Hostile agent', 'Guess the code', 'Time travel', 'Edit the approved text', 'Add a fee at the door'] as $move) {
