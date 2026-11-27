@@ -53,3 +53,5 @@ flutter:
           weight: 400
         - asset: assets/fonts/ibm-plex-mono-latin-600.ttf
           weight: 600
+        - asset: assets/fonts/ibm-plex-mono-latin-700.ttf
+          weight: 700

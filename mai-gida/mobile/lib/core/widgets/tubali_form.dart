@@ -179,7 +179,7 @@ class TubaliRuleStrip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            margin: const EdgeInsets.only(top: 4),
+            margin: const EdgeInsets.only(top: 5),
             width: 9,
             height: 9,
             decoration: BoxDecoration(color: _dot, shape: BoxShape.circle),
@@ -189,9 +189,23 @@ class TubaliRuleStrip extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppTextStyles.title.copyWith(fontSize: 14)),
-                const SizedBox(height: 2),
-                Text(detail, style: AppTextStyles.caption),
+                // Mock `.rule-strip strong` (14 px bold, line 1.25) and `span` (12.5 px, inherited line 1.4).
+                Text(
+                  title,
+                  style: AppTextStyles.title.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    height: 1.25,
+                  ),
+                ),
+                Text(
+                  detail,
+                  style: AppTextStyles.caption.copyWith(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w400,
+                    height: 1.4,
+                  ),
+                ),
               ],
             ),
           ),

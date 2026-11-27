@@ -40,8 +40,7 @@ class HKv extends StatelessWidget {
           textAlign: TextAlign.right,
           style: TextStyle(
             fontSize: 13.5,
-            // IBM Plex Mono ships 400 and 600 only; the mock's bold mono is the 600 face.
-            fontWeight: mono ? FontWeight.w600 : FontWeight.w700,
+            fontWeight: FontWeight.w700,
             height: 1.4,
             color: TubaliTokens.ink,
             fontFamily: mono ? _mono : null,

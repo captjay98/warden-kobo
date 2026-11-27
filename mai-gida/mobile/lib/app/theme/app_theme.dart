@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
+import 'package:maigida_mobile/core/widgets/tubali_buttons.dart';
 
 abstract final class AppTheme {
   static ThemeData light() {
@@ -59,23 +60,26 @@ abstract final class AppTheme {
       ),
       // Mock `.cta`: 50px, 14px radius, 15/700, red with a soft red drop shadow.
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: TubaliTokens.brand,
-          foregroundColor: TubaliTokens.onBrand,
-          elevation: 8,
-          shadowColor: const Color(0x4D8D3314),
-          minimumSize: const Size.fromHeight(50),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: const TextStyle(
-            fontFamily: 'Hanken Grotesk',
-            fontFamilyFallback: ['Noto Sans Naira'],
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        style:
+            TubaliButtonStyles.cta(
+              fill: TubaliTokens.brand,
+              shadow: const Color(0x3D8D3314),
+            ).merge(
+              FilledButton.styleFrom(
+                foregroundColor: TubaliTokens.onBrand,
+                minimumSize: const Size.fromHeight(50),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                textStyle: const TextStyle(
+                  fontFamily: 'Hanken Grotesk',
+                  fontFamilyFallback: ['Noto Sans Naira'],
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
       ),
       // Mock `.btn-soft` (secondary): 44px, 12px radius, plaster fill, hairline, 14/700.
       outlinedButtonTheme: OutlinedButtonThemeData(

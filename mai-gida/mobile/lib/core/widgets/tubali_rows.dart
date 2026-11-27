@@ -37,7 +37,8 @@ class TubaliRowItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+          // 13/11 plus the 1 px border: Flutter draws the border inside the box, CSS adds it outside.
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
               if (leading != null) ...[leading!, const SizedBox(width: 11)],
@@ -54,6 +55,8 @@ class TubaliRowItem extends StatelessWidget {
                         height: 1.4,
                       ),
                     ),
+                    // The mock's `.person-meta` grid gap.
+                    if (subtitle != null) const SizedBox(height: 1),
                     if (subtitle != null)
                       Text(
                         subtitle!,
