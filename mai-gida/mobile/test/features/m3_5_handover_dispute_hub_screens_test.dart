@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maigida_mobile/app/theme/app_theme.dart';
+import 'package:maigida_mobile/features/disputes/data/dispute_detail.dart';
 import 'package:maigida_mobile/features/disputes/data/dispute_repository.dart';
 import 'package:maigida_mobile/features/disputes/data/resolve_allocation.dart';
 import 'package:maigida_mobile/features/disputes/presentation/open_dispute_screen.dart';
@@ -115,15 +116,32 @@ class FakeDisputeRepository extends DisputeRepository {
   int openCalls = 0;
   int resolveCalls = 0;
   List<DisputeEvidence> lastEvidence = const [];
+  List<String> lastReasons = const [];
   ResolveAllocation? lastAllocation;
+  DisputeDetail dispute = const DisputeDetail(
+    reasons: ['keys_do_not_open'],
+    evidenceCount: 1,
+    remainingMinor: 120000000,
+    remainingDisplay: '₦1,200,000',
+    summary: [
+      'The tenant and the landlord agreed the terms.',
+      'The tenant opened a dispute.',
+      'How the money is shared is a person\'s decision.',
+    ],
+  );
+
+  @override
+  Future<DisputeDetail> detail(String ref) async => dispute;
 
   @override
   Future<void> open(
     String ref, {
     required List<DisputeEvidence> evidence,
+    List<String> reasons = const [],
   }) async {
     openCalls++;
     lastEvidence = evidence;
+    lastReasons = reasons;
   }
 
   @override
@@ -361,6 +379,10 @@ void main() {
       expect(disputes.openCalls, 1);
       expect(disputes.lastEvidence.length, 1);
       expect(disputes.lastEvidence.first.type, 'photo');
+      expect(disputes.lastReasons, [
+        'another_tenant_inside',
+        'keys_do_not_open',
+      ]);
       expect(find.textContaining('frozen'), findsWidgets);
     });
   });
@@ -389,15 +411,27 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Resolve Dispute'), findsOneWidget);
+        // The neutral timeline sits in the card as one row that opens a sheet.
+        expect(find.text('Dispute summary'), findsOneWidget);
+        expect(find.text('The tenant opened a dispute.'), findsNothing);
+        await tester.tap(find.byKey(const Key('dispute-summary')));
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('The tenant opened a dispute.'),
+          findsOneWidget,
+        );
+        expect(find.text('Keys do not open the flat'), findsOneWidget);
+        await tester.tapAt(const Offset(10, 10));
+        await tester.pumpAndSettle();
         // Every share starts at ₦0: the app proposes no split.
-        expect(find.text('₦1,490,000.00 left to allocate'), findsOneWidget);
+        expect(find.text('₦1,200,000.00 left to allocate'), findsOneWidget);
 
         final submit = tester.widget<FilledButton>(
           find.byKey(const Key('resolve-submit')),
         );
         expect(submit.onPressed, isNull);
 
-        await tester.enterText(find.byKey(const Key('alloc-buyer')), '1490000');
+        await tester.enterText(find.byKey(const Key('alloc-buyer')), '1200000');
         await tester.pumpAndSettle();
 
         expect(find.text('₦0.00 left to allocate'), findsOneWidget);
@@ -410,8 +444,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(disputes.resolveCalls, 1);
-        expect(disputes.lastAllocation!.buyer, 149000000);
-        expect(disputes.lastAllocation!.leftToAllocate(149000000), 0);
+        expect(disputes.lastAllocation!.buyer, 120000000);
+        expect(disputes.lastAllocation!.leftToAllocate(120000000), 0);
       },
     );
   });

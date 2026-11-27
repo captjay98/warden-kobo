@@ -395,3 +395,67 @@ test('deed explainer returns three highlights in English, Hausa and Pidgin', fun
         ->and($ha)->not->toBe($pcm)
         ->and($explainer->highlights($this->letting, 'de'))->toBe($en);
 });
+
+/** Open a dispute over the API as the tenant, with reasons and one evidence key. */
+function hdDisputeOverApi(array $reasons = ['keys_do_not_open']): void
+{
+    $t = test();
+    hdArrived();
+    Sanctum::actingAs($t->tenant);
+    $t->postJson("/api/v1/lettings/{$t->letting->ref}/disputes", [
+        'reasons' => $reasons, 'evidence' => [['type' => 'photo', 'key' => 'disputes/x/evidence_1.jpg']],
+    ])->assertOk();
+}
+
+test('a member granted resolver reads the disputed letting and resolves it over the API', function (): void {
+    hdDisputeOverApi(['another_tenant_inside', 'keys_do_not_open']);
+    $ref = $this->letting->ref;
+
+    Sanctum::actingAs($this->resolver);
+    $show = $this->getJson("/api/v1/lettings/{$ref}")->assertOk()
+        ->assertJsonPath('data.deal_state', 'disputed_pending_resolution')
+        ->assertJsonPath('data.dispute.reasons', ['another_tenant_inside', 'keys_do_not_open'])
+        ->assertJsonPath('data.dispute.evidence.0.type', 'photo');
+    // What the resolver must allocate is what the hold has left, which is not the letting's total (the agent's fee is not in it).
+    expect($show->json('data.dispute.remaining_minor'))->toBe(hdSnapshot()['remaining'])->not->toBe((int) $this->letting->total_hold_minor);
+    expect($show->json('data.dispute.summary'))->toHaveCount(3);
+    expect(collect($this->getJson('/api/v1/lettings')->json('data.lettings'))->pluck('ref'))->toContain($ref);
+
+    $this->postJson("/api/v1/lettings/{$ref}/resolve", ['buyer' => 120_000_000, 'seller' => 17_000_000, 'carrier' => 0, 'platform' => 0])->assertOk();
+
+    expect(hdDealState())->toBe('resolved');
+});
+
+test('a party cannot resolve and gets no resolver summary', function (): void {
+    hdDisputeOverApi();
+    $ref = $this->letting->ref;
+    $before = hdLedgerCount();
+
+    foreach ([$this->tenant, $this->landlord, $this->agent] as $party) {
+        Sanctum::actingAs($party);
+        $this->getJson("/api/v1/lettings/{$ref}")->assertOk()->assertJsonMissingPath('data.dispute.summary');
+        $this->postJson("/api/v1/lettings/{$ref}/resolve", ['buyer' => 137_000_000, 'seller' => 0, 'carrier' => 0, 'platform' => 0])->assertForbidden();
+    }
+
+    expect(hdDealState())->toBe('disputed_pending_resolution')->and(hdLedgerCount())->toBe($before);
+});
+
+test('a member with no grant gets 404 on a disputed letting, and a granted resolver gets 404 on one that is not disputed', function (): void {
+    hdDisputeOverApi();
+    $ref = $this->letting->ref;
+
+    Sanctum::actingAs(hdMember('Stranger'));
+    $this->getJson("/api/v1/lettings/{$ref}")->assertNotFound();
+    $this->postJson("/api/v1/lettings/{$ref}/resolve", ['buyer' => 137_000_000, 'seller' => 0, 'carrier' => 0, 'platform' => 0])->assertNotFound();
+
+    DB::table('escrow_deals')->where('id', $this->letting->deal_id)->update(['state' => 'arrived']);
+    Sanctum::actingAs($this->resolver);
+    $this->getJson("/api/v1/lettings/{$ref}")->assertNotFound();
+});
+
+test('a dispute reason must be one of the three the screen offers', function (): void {
+    hdArrived();
+    Sanctum::actingAs($this->tenant);
+    $this->postJson("/api/v1/lettings/{$this->letting->ref}/disputes", ['reasons' => ['i_just_dislike_it']])->assertStatus(422);
+    expect(hdDealState())->toBe('arrived');
+});

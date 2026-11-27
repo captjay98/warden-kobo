@@ -9,6 +9,7 @@ import 'package:maigida_mobile/features/handover/presentation/handover_parts.dar
 import 'package:maigida_mobile/features/lock/data/letting_view.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
 
+import '../data/dispute_detail.dart';
 import '../data/resolve_allocation.dart';
 import '../providers/dispute_providers.dart';
 
@@ -19,8 +20,10 @@ import '../providers/dispute_providers.dart';
 /// zero ledger rows (MGP9). Every amount starts at ₦0: neither the app nor an AI proposes a split.
 ///
 /// shortcut: the mock has no platform-fee row, so the platform share is always sent as 0 (a MaiGida
-/// letting's hold is rent, agent fee, legal fee and caution only); the neutral timeline the earlier
-/// build showed (`DisputeSummary`) is not on the mock and is not drawn here.
+/// letting's hold is rent, agent fee, legal fee and caution only).
+///
+/// The neutral timeline (MG-R9.3d) is one extra row at the top of the mock's card, "Dispute summary",
+/// that opens a sheet with the reasons and the three server-written bullets; no card is added.
 class ResolverScreen extends ConsumerStatefulWidget {
   const ResolverScreen({super.key, required this.ref});
 
@@ -59,6 +62,15 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
     carrier: _minorOf(_carrier),
     platform: 0,
   );
+
+  /// What the hold has left to allocate: the server's figure, else the letting's total.
+  int _hold(LettingView view) =>
+      ref.watch(disputeDetailProvider(widget.ref)).value?.remainingMinor ??
+      view.totalHoldMinor;
+
+  String _holdDisplay(LettingView view) =>
+      ref.watch(disputeDetailProvider(widget.ref)).value?.remainingDisplay ??
+      view.totalHoldDisplay;
 
   Future<void> _resolve(int holdMinor) async {
     final allocation = _allocation;
@@ -102,7 +114,7 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
               title: 'Resolve Dispute',
               subtitle: view == null
                   ? 'Loading…'
-                  : 'Frozen: ${view.totalHoldDisplay}',
+                  : 'Frozen: ${_holdDisplay(view)}',
               pill: 'Arbiter',
             ),
             Expanded(
@@ -122,22 +134,22 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
 
   bool _balanced(LettingView view) {
     final a = _allocation;
-    return a.leftToAllocate(view.totalHoldMinor) == 0 && a.total > 0;
+    return a.leftToAllocate(_hold(view)) == 0 && a.total > 0;
   }
 
   Widget _dock(LettingView view) {
     final a = _allocation;
     final label = _done
         ? 'Dispute settled'
-        : a.buyer == view.totalHoldMinor
-        ? 'Settle & refund ${view.totalHoldDisplay}'
+        : a.buyer == _hold(view)
+        ? 'Settle & refund ${_holdDisplay(view)}'
         : 'Settle this split';
     return HDock(
       children: [
         FilledButton(
           key: const Key('resolve-submit'),
           onPressed: (_balanced(view) && !_busy && !_done)
-              ? () => _resolve(view.totalHoldMinor)
+              ? () => _resolve(_hold(view))
               : null,
           child: Text(label),
         ),
@@ -146,7 +158,7 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
   }
 
   Widget _form(LettingView view) {
-    final left = _allocation.leftToAllocate(view.totalHoldMinor);
+    final left = _allocation.leftToAllocate(_hold(view));
     final balanced = _balanced(view);
 
     return TubaliMain(
@@ -156,6 +168,7 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
           HErrorCard(title: 'Could not settle the dispute', detail: _error!),
         TubaliCard(
           children: gap10([
+            _SummaryRow(lettingRef: widget.ref),
             _AmountRow(
               label: 'Refund to Tenant',
               controller: _buyer,
@@ -257,6 +270,80 @@ class _AmountRow extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The neutral timeline row: quiet until the dispute block loads, then one tappable `.kv` row.
+class _SummaryRow extends ConsumerWidget {
+  const _SummaryRow({required this.lettingRef});
+
+  final String lettingRef;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final detail = ref.watch(disputeDetailProvider(lettingRef)).value;
+    if (detail == null || detail.summary.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return InkWell(
+      key: const Key('dispute-summary'),
+      onTap: () {
+        HapticFeedback.selectionClick();
+        showModalBottomSheet<void>(
+          context: context,
+          showDragHandle: true,
+          backgroundColor: TubaliTokens.paper,
+          builder: (_) => _SummarySheet(detail: detail),
+        );
+      },
+      child: HKvRow(
+        'Dispute summary',
+        Text(
+          detail.reasons.isEmpty
+              ? 'View'
+              : '${detail.reasons.length} reason${detail.reasons.length == 1 ? '' : 's'} ›',
+          style: const TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w700,
+            color: TubaliTokens.ink,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SummarySheet extends StatelessWidget {
+  const _SummarySheet({required this.detail});
+
+  final DisputeDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    const body = TextStyle(fontSize: 13, color: TubaliTokens.ink, height: 1.4);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
+          children: [
+            const Text(
+              'Dispute summary',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+            ),
+            for (final reason in detail.reasonLabelList)
+              Text(reason, style: body.copyWith(fontWeight: FontWeight.w700)),
+            if (detail.evidenceCount > 0)
+              Text(
+                '${detail.evidenceCount} evidence item${detail.evidenceCount == 1 ? '' : 's'} attached',
+                style: body,
+              ),
+            for (final line in detail.summary) Text('• $line', style: body),
+          ],
         ),
       ),
     );

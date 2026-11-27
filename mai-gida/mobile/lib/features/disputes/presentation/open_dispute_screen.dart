@@ -10,6 +10,7 @@ import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
 import 'package:maigida_mobile/features/handover/presentation/handover_parts.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
 
+import '../data/dispute_detail.dart';
 import '../data/dispute_repository.dart';
 import '../providers/dispute_providers.dart';
 
@@ -17,11 +18,11 @@ import '../providers/dispute_providers.dart';
 ///
 /// The tenant reports a problem in `arrived`: the hold is frozen immediately (`disputed_pending_
 /// resolution`, clocks stopped) and a person reviews all the evidence: no AI decides. The endpoint
-/// takes only evidence media keys.
+/// takes the ticked reasons and evidence media keys.
 ///
-/// shortcut: the chosen reason is not sent (`POST /disputes` has no reason field) and "Add evidence
-/// photo" records a placeholder media key instead of uploading a picture; upgrade when the API takes
-/// a reason and the app has a media upload.
+/// shortcut: "Add evidence photo" records a placeholder media key instead of uploading a picture (the
+/// spec has the app reference media by key; the upload belongs to media storage), upgrade when the app
+/// has a media upload.
 class OpenDisputeScreen extends ConsumerStatefulWidget {
   const OpenDisputeScreen({super.key, required this.ref});
 
@@ -32,11 +33,7 @@ class OpenDisputeScreen extends ConsumerStatefulWidget {
 }
 
 class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
-  static const List<String> _reasons = [
-    'Another tenant is inside',
-    'Keys do not open the flat',
-    'Flat does not match photos',
-  ];
+  static final List<String> _reasonKeys = DisputeDetail.reasonKeys;
 
   // The mock opens with the first reason ticked.
   final Set<int> _reason = {0};
@@ -53,7 +50,11 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
     try {
       await ref
           .read(disputeRepositoryProvider)
-          .open(widget.ref, evidence: List.of(_evidence));
+          .open(
+            widget.ref,
+            evidence: List.of(_evidence),
+            reasons: [for (final i in _reason.toList()..sort()) _reasonKeys[i]],
+          );
       if (!mounted) {
         return;
       }
@@ -114,9 +115,9 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
                       ),
                     TubaliCard(
                       children: gap10([
-                        for (final (i, reason) in _reasons.indexed)
+                        for (final (i, key) in _reasonKeys.indexed)
                           HCheckTile(
-                            label: reason,
+                            label: DisputeDetail.reasonLabels[key]!,
                             ticked: _reason.contains(i),
                             onTap: () {
                               HapticFeedback.selectionClick();

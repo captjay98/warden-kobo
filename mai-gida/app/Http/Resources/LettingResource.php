@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Models\Letting;
+use App\Policies\LettingPolicy;
+use App\Services\Disputes\DisputeService;
 use App\Services\Lettings\LettingLookup;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use WardenKobo\Auth\WkUser;
+use WardenKobo\Clock\Clocks;
+use WardenKobo\Kobo\Kobo;
 use WardenKobo\Money\Money;
 use WardenKobo\Money\NairaFormatter;
 
@@ -47,6 +51,33 @@ final class LettingResource extends JsonResource
             'tenancy_end_date' => $this->tenancy_end_date?->toDateString(),
             'keys_ready_at' => $this->keys_ready_at?->toISOString(),
             'receipt_ready' => $this->receipt_pdf_key !== null,
-        ];
+        ] + $this->disputeBlock($request);
+    }
+
+    /**
+     * What the letting says about its dispute: the reasons and evidence keys for anyone who may read it, and the
+     * neutral three-bullet timeline for the human resolver only (MG-R9.3d).
+     *
+     * @return array<string, mixed>
+     */
+    private function disputeBlock(Request $request): array
+    {
+        $lookup = app(LettingLookup::class);
+        $state = $lookup->dealState($this->resource);
+        if ($state === null || ! in_array($state, ['disputed_pending_resolution', 'resolved'], true)) {
+            return [];
+        }
+        $disputes = app(DisputeService::class);
+        $block = ['reasons' => $disputes->reasonsFor($this->resource), 'evidence' => $disputes->evidenceFor($this->resource)];
+        $user = $request->user();
+        if ($user instanceof WkUser && $state === 'disputed_pending_resolution' && app(LettingPolicy::class)->isResolver($user, $this->resource)) {
+            $block['summary'] = $disputes->summary($this->resource);
+            $ws = (int) $this->workspace_id;
+            $remaining = (new Kobo($ws, Clocks::forWorkspace($ws)))->snapshot((int) $this->deal_id)['remaining'];
+            $block['remaining_minor'] = $remaining;
+            $block['remaining_display'] = NairaFormatter::format(Money::kobo($remaining));
+        }
+
+        return ['dispute' => $block];
     }
 }

@@ -46,7 +46,7 @@ final class LettingController extends ApiController
 
     public function show(Request $request, string $ref): JsonResponse
     {
-        return $this->envelope(new LettingResource($this->lookup->forParty($request->user(), $ref)));
+        return $this->envelope(new LettingResource($this->lookup->forPartyOrResolver($request->user(), $ref)));
     }
 
     /** Flow step 2 — the landlord signs the canonical deed hash (MG-R5.1). */

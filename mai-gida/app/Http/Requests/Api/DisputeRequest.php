@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Api;
 
+use App\Services\Disputes\DisputeReason;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -22,6 +23,8 @@ final class DisputeRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'reasons' => ['nullable', 'array', 'max:3'],
+            'reasons.*' => ['required', 'string', Rule::enum(DisputeReason::class), 'distinct'],
             'evidence' => ['nullable', 'array', 'max:10'],
             'evidence.*.type' => ['required_with:evidence', Rule::in(['photo', 'video'])],
             'evidence.*.key' => ['required_with:evidence', 'string', 'max:500'],

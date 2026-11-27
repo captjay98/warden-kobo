@@ -29,13 +29,15 @@ final class DisputeService
 
     /**
      * @param  list<array{type: string, key: string}>  $evidence
+     * @param  list<string>  $reasons  `DisputeReason` values the tenant ticked
      * @return array<string, mixed>
      */
-    public function open(WkUser $tenant, Letting $letting, array $evidence = []): array
+    public function open(WkUser $tenant, Letting $letting, array $evidence = [], array $reasons = []): array
     {
         $result = $this->gate()->apply($tenant, $this->deal($letting), EscrowEvent::Dispute, $this->key($letting, 'dispute'));
 
         $this->evidence->record($letting, $evidence);
+        $this->evidence->recordReasons($letting, $reasons);
 
         return $result;
     }
@@ -55,6 +57,12 @@ final class DisputeService
         $this->receipts->issueFor($letting); // MG-R7.5: a resolved letting also gets its receipt
 
         return $result;
+    }
+
+    /** @return list<string> */
+    public function reasonsFor(Letting $letting): array
+    {
+        return $this->evidence->reasonsFor($letting);
     }
 
     /** @return list<array{type: string, key: string}> */

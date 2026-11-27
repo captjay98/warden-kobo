@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 
 import 'resolve_allocation.dart';
+import 'dispute_detail.dart';
 
 /// One photo/video evidence reference on a dispute (MG-R7.4) — a media type and a storage key.
 class DisputeEvidence {
@@ -20,14 +21,32 @@ class DisputeRepository {
 
   final Dio _dio;
 
-  /// `POST /api/v1/lettings/{ref}/disputes` — the tenant freezes the hold with photo/video evidence.
-  Future<void> open(String ref, {required List<DisputeEvidence> evidence}) =>
-      _guard(() async {
-        await _dio.post<Map<String, dynamic>>(
-          '/lettings/$ref/disputes',
-          data: {'evidence': evidence.map((e) => e.toJson()).toList()},
-        );
-      });
+  /// `POST /api/v1/lettings/{ref}/disputes` — the tenant freezes the hold with the reasons ticked
+  /// (`DisputeDetail.reasonLabels` keys) and photo/video evidence.
+  Future<void> open(
+    String ref, {
+    required List<DisputeEvidence> evidence,
+    List<String> reasons = const [],
+  }) => _guard(() async {
+    await _dio.post<Map<String, dynamic>>(
+      '/lettings/$ref/disputes',
+      data: {
+        'reasons': reasons,
+        'evidence': evidence.map((e) => e.toJson()).toList(),
+      },
+    );
+  });
+
+  /// `GET /api/v1/lettings/{ref}` read for its `dispute` block only (reasons, evidence count and,
+  /// for the resolver, the neutral timeline).
+  Future<DisputeDetail> detail(String ref) => _guard(() async {
+    final response = await _dio.get<Map<String, dynamic>>('/lettings/$ref');
+    final data = response.data?['data'];
+    final dispute = data is Map<String, dynamic> ? data['dispute'] : null;
+    return DisputeDetail.fromJson(
+      dispute is Map<String, dynamic> ? dispute : null,
+    );
+  });
 
   /// `POST /api/v1/lettings/{ref}/resolve` — the human resolver's exact-sum integer-kobo split.
   Future<void> resolve(String ref, ResolveAllocation allocation) =>

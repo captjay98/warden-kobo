@@ -13,6 +13,7 @@ use Illuminate\Validation\ValidationException;
 use WardenKobo\Accounts\PhoneNumber;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Invites\CarrierLinks;
+use WardenKobo\Parties\Grants;
 
 /**
  * Letting lookups for the API layer (M2.3, design §8): a letting resolves for a member ONLY when
@@ -41,18 +42,43 @@ final class LettingLookup
         return $letting;
     }
 
-    /** Every letting this member is a party on, newest first (the Holds list). */
+    /**
+     * A party, or the person granted `resolver` on a disputed letting. Parties keep their own answer; anyone else is "not found".
+     *
+     * @throws ModelNotFoundException
+     */
+    public function forPartyOrResolver(WkUser $user, string $ref): Letting
+    {
+        $letting = Letting::query()->where('ref', $ref)->where('workspace_id', (int) $user->workspace_id)->first();
+        $policy = app(LettingPolicy::class);
+        if ($letting === null || ! ($policy->isParty($user, $letting) || $policy->isResolver($user, $letting))) {
+            throw (new ModelNotFoundException)->setModel(Letting::class, [$ref]);
+        }
+
+        return $letting;
+    }
+
+    /** Every letting this member is a party on, newest first (the Holds list); a resolver also sees the disputed ones. */
     public function forUser(WkUser $user): array
     {
+        $resolver = in_array('resolver', array_column(app(Grants::class)->forUser((int) $user->id), 'role'), true);
+
         return Letting::query()
             ->where('workspace_id', (int) $user->workspace_id)
             ->where(fn ($query) => $query
                 ->where('tenant_user_id', (int) $user->id)
                 ->orWhere('landlord_user_id', (int) $user->id)
-                ->orWhere('agent_user_id', (int) $user->id))
+                ->orWhere('agent_user_id', (int) $user->id)
+                ->when($resolver, fn ($q) => $q->orWhereIn('deal_id', DB::table('escrow_deals')
+                    ->where('workspace_id', (int) $user->workspace_id)->where('state', 'disputed_pending_resolution')->select('id'))))
             ->orderByDesc('id')
             ->get()
             ->all();
+    }
+
+    public function isDisputed(Letting $letting): bool
+    {
+        return $this->dealState($letting) === 'disputed_pending_resolution';
     }
 
     /**

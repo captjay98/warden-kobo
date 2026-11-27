@@ -53,6 +53,28 @@ final class DisputeEvidence
         return $manifest;
     }
 
+    /** @param  list<string>  $reasons */
+    public function recordReasons(Letting $letting, array $reasons): void
+    {
+        $values = array_values(array_unique(array_map(fn (string $r): string => DisputeReason::from($r)->value, $reasons)));
+
+        Storage::disk(self::DISK)->put(self::DIR.'/'.$letting->ref.'.reasons.json', json_encode($values, JSON_THROW_ON_ERROR));
+    }
+
+    /** @return list<string> */
+    public function reasonsFor(Letting $letting): array
+    {
+        $path = self::DIR.'/'.$letting->ref.'.reasons.json';
+        if (! Storage::disk(self::DISK)->exists($path)) {
+            return [];
+        }
+
+        /** @var list<string> $reasons */
+        $reasons = json_decode((string) Storage::disk(self::DISK)->get($path), true, 512, JSON_THROW_ON_ERROR);
+
+        return $reasons;
+    }
+
     public function exists(Letting $letting): bool
     {
         return Storage::disk(self::DISK)->exists($this->path($letting));

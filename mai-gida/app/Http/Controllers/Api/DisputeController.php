@@ -28,15 +28,20 @@ final class DisputeController extends ApiController
         $letting = $this->lookup->forParty($request->user(), $ref);
         $evidence = is_array($request->validated('evidence')) ? $request->validated('evidence') : [];
 
-        $result = $this->disputes->open($request->user(), $letting, $evidence);
+        $reasons = is_array($request->validated('reasons')) ? array_values($request->validated('reasons')) : [];
+
+        $result = $this->disputes->open($request->user(), $letting, $evidence, $reasons);
 
         return $this->envelope($result);
     }
 
-    /** The resolver's exact-sum split — a total off by one kobo is refused with zero ledger rows. */
+    /**
+     * The resolver's exact-sum split — a total off by one kobo is refused with zero ledger rows. A party who
+     * reaches this is refused by `PartyGate`; a member with no resolver grant gets "not found".
+     */
     public function resolve(ResolveRequest $request, string $ref): JsonResponse
     {
-        $letting = $this->lookup->forParty($request->user(), $ref);
+        $letting = $this->lookup->forPartyOrResolver($request->user(), $ref);
 
         $result = $this->disputes->resolve($request->user(), $letting, $request->allocation());
 

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Models\Letting;
+use App\Services\Lettings\LettingLookup;
 use WardenKobo\Auth\WkUser;
+use WardenKobo\Escrow\Deal;
+use WardenKobo\Parties\PartyGate;
 
 /**
  * Who may read what a letting produced (R22.2). Only the three people on the letting — tenant,
@@ -27,6 +30,23 @@ final class LettingPolicy
         }
 
         return in_array((int) $user->id, $this->parties($letting), true);
+    }
+
+    /**
+     * A person the owner granted `resolver` for this workspace, on a letting waiting for that decision (M3.5). The grant
+     * check is the package's own (`PartyGate::roles`); a party is not a resolver here, and the deal must be disputed.
+     */
+    public function isResolver(WkUser $user, Letting $letting): bool
+    {
+        if ((int) $user->workspace_id !== (int) $letting->workspace_id || $letting->deal_id === null) {
+            return false;
+        }
+        $deal = Deal::find((int) $letting->workspace_id, (int) $letting->deal_id);
+        if ($deal === null || ! app(LettingLookup::class)->isDisputed($letting)) {
+            return false;
+        }
+
+        return in_array('resolver', app(PartyGate::class)->roles($user, $deal), true);
     }
 
     /** @return list<int> */
