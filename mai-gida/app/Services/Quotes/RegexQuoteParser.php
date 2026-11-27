@@ -33,21 +33,77 @@ final class RegexQuoteParser implements QuoteParserInterface
     {
         $text = preg_replace('/\s+/', ' ', trim($rawText)) ?? $rawText;
         $squished = strtolower(preg_replace('/\s+/', ' ', $rawText) ?? $rawText);
+        $rent = $this->rent($squished);
+        $legal = '(?:legal(?:\s+fee)?|lawyer(?:\s+fee)?|agreement(?:\s+fee)?)';
+        $agency = '(?:agency(?:\s+fee)?|commission)';
 
         return [
-            'rent_naira' => $this->moneyAfter($squished, '(?:asking\s+|rent\s+)?'.self::NAIRA.self::AMOUNT.'\s*(?:per year|per annum|yearly|/year|p\.?a\.?\.?)')
-                ?? $this->moneyAfter($squished, '\brent(?:\s+is)?\s*[:\-]?\s*'.self::NAIRA.self::AMOUNT),
-            'agency_pct' => $this->pctAfter($squished, 'agency(?:\s+fee)?'.self::NA.'\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*%'),
-            'agency_naira' => $this->moneyAfter($squished, 'agency(?:\s+fee)?'.self::NA.'\s*[:\-]?\s*'.self::PCT_BEFORE.self::NAIRA.self::AMOUNT),
-            'legal_pct' => $this->pctAfter($squished, '(?:legal(?:\s+fee)?|lawyer(?:\s+fee)?)'.self::NA.'\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*%'),
-            'legal_naira' => $this->moneyAfter($squished, '(?:legal(?:\s+fee)?|lawyer(?:\s+fee)?)'.self::NA.'\s*[:\-]?\s*'.self::PCT_BEFORE.self::NAIRA.self::AMOUNT),
+            'rent_naira' => $rent['annual'],
+            'rent_period' => $rent['period'],
+            'rent_stated_naira' => $rent['stated'],
+            'rent_period_months' => $rent['months'],
+            'agency_pct' => $this->pctAfter($squished, $agency.self::NA.'\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*%'),
+            'agency_naira' => $this->moneyAfter($squished, $agency.self::NA.'\s*[:\-]?\s*'.self::PCT_BEFORE.self::NAIRA.self::AMOUNT),
+            'legal_pct' => $this->pctAfter($squished, $legal.self::NA.'\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*%'),
+            'legal_naira' => $this->moneyAfter($squished, $legal.self::NA.'\s*[:\-]?\s*'.self::PCT_BEFORE.self::NAIRA.self::AMOUNT),
             'caution_naira' => $this->moneyAfter($squished, 'caution(?:\s+(?:fee|deposit))?'.self::NA.'\s*[:\-]?\s*'.self::PCT_BEFORE.self::NAIRA.self::AMOUNT),
             'inspection_naira' => $this->moneyAfter($squished, 'inspection(?:\s+fee)?'.self::NA.'\s*[:\-]?\s*'.self::PCT_BEFORE.self::NAIRA.self::AMOUNT),
+            'service_naira' => $this->moneyAfter($squished, 'service\s+charge'.self::NA.'\s*[:\-]?\s*'.self::NAIRA.self::AMOUNT),
+            'survey_naira' => $this->moneyAfter($squished, 'survey(?:\s+fee)?'.self::NA.'\s*[:\-]?\s*'.self::NAIRA.self::AMOUNT),
+            'documentation_naira' => $this->moneyAfter($squished, 'documentation(?:\s+fee)?'.self::NA.'\s*[:\-]?\s*'.self::NAIRA.self::AMOUNT),
             'advance_months' => $this->advanceMonths($squished),
             'bedrooms' => $this->bedrooms($squished),
             'neighborhood' => $this->place($text, 0),
             'city' => $this->place($text, 1),
         ];
+    }
+
+    /** A rent period phrase right after the amount: "per month", "monthly", "pm", "per 6 months", "half year", "quarterly", "per week", "per annum". */
+    private const PERIOD = '(per\s+(?:month|mth|annum|year|yr|week|day|quarter|half[\s-]?year|\d+\s*(?:months?|years?))|monthly|yearly|annually|quarterly|weekly|daily|half[\s-]?year(?:ly)?|bi-?annual(?:ly)?|six\s+months|3\s+months|6\s+months|/\s?(?:month|mo|year|yr|week)|p\.?m\b\.?|p\.?a\b\.?|a\s+(?:month|year))';
+
+    /** Words that make an amount a fee, not the rent. */
+    private const FEE_WORDS = '/agency|legal|lawyer|agreement|commission|caution|inspection|service|survey|documentation|fee|deposit/';
+
+    /**
+     * The rent, the way it was quoted and as a yearly figure. A period other than the year is converted (monthly x12, half
+     * year x2, quarterly x4); an unknown period (weekly, every 2 years) gives no yearly figure; no period at all is read as
+     * yearly and says so. Whole naira, integers only.
+     *
+     * @return array{annual: ?int, stated: ?int, period: ?string, months: ?int}
+     */
+    private function rent(string $squished): array
+    {
+        $pattern = '#(?:asking\s+|rent\s+)?'.self::NAIRA.self::AMOUNT.'\s*'.self::PERIOD.'(?![a-z])#i';
+        if (preg_match_all($pattern, $squished, $all, PREG_SET_ORDER | PREG_OFFSET_CAPTURE) > 0) {
+            foreach ($all as $m) {
+                $before = substr($squished, max(0, $m[0][1] - 30), min(30, $m[0][1]));
+                $segment = (string) preg_replace('/^.*[,;]/', '', $before);
+                if (preg_match(self::FEE_WORDS, $segment) === 1) {
+                    continue;
+                }
+                $stated = $this->amount($m[1][0], $m[2][0] ?? '');
+                [$period, $months, $factor] = $this->classify(strtolower($m[3][0]));
+
+                return ['annual' => $stated === null || $factor === null ? null : $stated * $factor, 'stated' => $stated, 'period' => $period, 'months' => $months];
+            }
+        }
+
+        $stated = $this->moneyAfter($squished, '\brent(?:\s+is)?\s*[:\-]?\s*'.self::NAIRA.self::AMOUNT);
+
+        return ['annual' => $stated, 'stated' => $stated, 'period' => $stated === null ? null : 'assumed_annual', 'months' => $stated === null ? null : 12];
+    }
+
+    /** @return array{0: string, 1: ?int, 2: ?int} [period, months the amount covers, multiplier to a year] */
+    private function classify(string $phrase): array
+    {
+        return match (true) {
+            preg_match('/\b12\s*months/', $phrase) === 1 => ['annual', 12, 1],
+            preg_match('/half|bi-?annual|six|\b6\s*months|\b6\b/', $phrase) === 1 => ['half_year', 6, 2],
+            preg_match('/quarter|three|\b3\s*months/', $phrase) === 1 => ['quarterly', 3, 4],
+            preg_match('/month|mth|\bmo\b|^p\.?m/', $phrase) === 1 && preg_match('/\d+\s*month/', $phrase) !== 1 => ['monthly', 1, 12],
+            preg_match('/annum|year|yr|annual|^p\.?a/', $phrase) === 1 && preg_match('/\d+\s*year/', $phrase) !== 1 => ['annual', 12, 1],
+            default => ['unsupported', null, null],
+        };
     }
 
     private function match(string $squished, string $pattern, array &$out): bool
@@ -64,7 +120,15 @@ final class RegexQuoteParser implements QuoteParserInterface
         }
 
         $raw = trim($m[1]);
-        $suffix = strtolower($m[2] ?? '');
+
+        return $this->amount($raw, strtolower($m[2] ?? ''));
+    }
+
+    /** "2.5" + "m" -> 2500000, "375" + "k" -> 375000, "1,200,000" -> 1200000, in integers only: whole part times the unit, plus the decimal digits scaled to it. */
+    private function amount(string $raw, string $suffix): ?int
+    {
+        $raw = trim($raw);
+        $suffix = strtolower($suffix);
         if ($raw === '' || ! preg_match('/\d/', $raw)) {
             return null;
         }
@@ -75,7 +139,6 @@ final class RegexQuoteParser implements QuoteParserInterface
             return $clean === '' ? null : (int) $clean;
         }
 
-        // 2.5M / 375k in integers only: whole part times the unit, plus the decimal digits scaled to it.
         $unit = $suffix === 'm' ? 1_000_000 : 1_000;
         [$whole, $frac] = array_pad(explode('.', str_replace([',', ' '], '', $raw), 2), 2, '');
         $frac = substr($frac, 0, strlen((string) $unit) - 1);

@@ -7,6 +7,7 @@ namespace App\Http\Resources;
 use App\Enums\PropertyProofType;
 use App\Models\LandlordKycCheck;
 use App\Models\PropertyVerification;
+use App\Services\Banks\BankDirectory;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -27,9 +28,13 @@ final class VerificationResource extends JsonResource
                 'id' => (int) $this->id,
                 'status' => (string) $this->status,
                 'bank' => (string) $this->bank,
+                'bank_name' => app(BankDirectory::class)->name((string) $this->bank),
                 'account_number_masked' => (string) $this->account_number_masked,
                 'account_name' => (string) $this->account_name,
                 'provider' => (string) $this->provider,
+                'id_kind' => (string) ($this->id_kind ?? 'nin'),
+                // The sandbox says it is a fixture; the live driver only matched the bank's name, never a NIN or BVN.
+                'label' => (string) $this->provider === 'sandbox' ? 'Sandbox check: no real NIN or BVN lookup' : 'Bank name matched',
                 'verified_at' => $this->nin_verified_at?->toISOString(),
             ];
         }

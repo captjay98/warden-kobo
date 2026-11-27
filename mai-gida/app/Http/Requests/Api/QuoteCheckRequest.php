@@ -10,6 +10,13 @@ use Illuminate\Validation\Rule;
 /** The interactive fee check over /api/v1 (MG-R2, MG-R9.1) — the same audit the WhatsApp bot runs. */
 final class QuoteCheckRequest extends FormRequest
 {
+    use NormalizesInput;
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeState();
+    }
+
     public function authorize(): bool
     {
         return true;

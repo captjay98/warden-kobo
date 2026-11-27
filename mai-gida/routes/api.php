@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Api\AgentController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BankController;
+use App\Http\Controllers\Api\StateController;
 use App\Http\Controllers\Api\DisputeController;
 use App\Http\Controllers\Api\HandoverController;
 use App\Http\Controllers\Api\InboxController;
@@ -31,6 +33,10 @@ Route::prefix('v1')->group(function (): void {
     // Explore: the two-tier listing feed (MG-R3). Public browse; publishing and importing need an account.
     Route::get('/listings', [ListingController::class, 'index']);
     Route::get('/listings/{id}', [ListingController::class, 'show']);
+
+    // Pickers: the bank list (R-01) and the states with their rule (R-11). Public reference data.
+    Route::get('/banks', [BankController::class, 'index']);
+    Route::get('/states', [StateController::class, 'index']);
 
     Route::middleware('auth:sanctum')->group(function (): void {
         // The member's own view (MG-R10.1).

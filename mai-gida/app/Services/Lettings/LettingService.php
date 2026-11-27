@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Lettings;
 
+use App\Models\LandlordKycCheck;
 use App\Models\Letting as LettingModel;
 use App\Models\Listing;
 use App\Models\PropertyVerification;
@@ -224,7 +225,7 @@ final class LettingService
         $kyc = DB::table('landlord_kyc_checks')
             ->where('workspace_id', $letting->workspace_id)
             ->where('user_id', $letting->landlord_user_id)
-            ->where('status', 'verified')
+            ->whereIn('status', LandlordKycCheck::MATCHED_STATUSES)
             ->orderByDesc('id')
             ->first(['id', 'account_number_hash', 'account_number_masked']);
 

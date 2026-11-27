@@ -71,7 +71,7 @@ final class LettingResource extends JsonResource
         $locked = $isParty && DB::table('landlord_approvals')->where('letting_id', $this->id)->exists();
 
         return [
-            'landlord_payout' => $locked ? app(PayoutAccountStore::class)->maskedLabel((int) $this->landlord_user_id) : null,
+            'landlord_payout' => $locked ? app(\App\Services\Banks\BankDirectory::class)->maskedLabel((int) $this->landlord_user_id) : null,
             'landlord_verified' => $locked,
         ];
     }

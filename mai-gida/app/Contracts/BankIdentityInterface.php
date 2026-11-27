@@ -15,7 +15,7 @@ interface BankIdentityInterface
     /**
      * @throws BankIdentityRefusedException when the bank or NUBAN is invalid, or the names do not match
      */
-    public function verify(string $bank, string $accountNumber, string $nin, string $expectedName): BankIdentity;
+    public function verify(string $bank, string $accountNumber, string $nin, string $expectedName, string $idKind = 'nin'): BankIdentity;
 
     /**
      * The name a NUBAN resolves to, before anything is saved (screen 04). Nothing is recorded.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Lettings;
 
+use App\Models\LandlordKycCheck;
 use Illuminate\Support\Facades\DB;
 use WardenKobo\Escrow\Deal;
 use WardenKobo\Escrow\MoneyPlan;
@@ -51,7 +52,7 @@ final class LandlordApprovalCondition implements LiveCondition
         $kyc = DB::table('landlord_kyc_checks')
             ->where('workspace_id', $deal->workspaceId)
             ->where('user_id', (int) $approval->landlord_user_id)
-            ->where('status', 'verified')
+            ->whereIn('status', LandlordKycCheck::MATCHED_STATUSES)
             ->orderByDesc('id')
             ->first(['account_number_hash']);
 

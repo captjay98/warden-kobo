@@ -6,6 +6,7 @@ namespace App\Services\Quotes;
 
 use App\Contracts\QuoteParserInterface;
 use App\Models\StateRulePack;
+use App\Services\States\StateGazetteer;
 use Illuminate\Support\Facades\DB;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\Clocks;
@@ -29,9 +30,16 @@ final class QuoteCheckService
      */
     public function check(?int $userId, ?int $workspaceId, string $channel, ?string $state, array $parsed, string $rawText): array
     {
-        $pack = $state !== null && $state !== ''
-            ? StateRulePack::query()->whereKey($state)->first() ?? StateRulePack::query()->findOrFail('NG_DEFAULT')
-            : StateRulePack::query()->findOrFail('NG_DEFAULT');
+        // The state is what the request names, else what the quote's own words name, else the default rule: never Lagos by habit (R-04).
+        $source = 'request';
+        if ($state === null || $state === '') {
+            $state = StateGazetteer::guess($rawText);
+            $source = $state === null ? 'default' : 'text';
+        }
+        $pack = ($state !== null ? StateRulePack::query()->whereKey($state)->first() : null) ?? StateRulePack::query()->findOrFail('NG_DEFAULT');
+        if ($pack->state === 'NG_DEFAULT' && $source === 'text') {
+            $source = 'default';
+        }
 
         $violations = [];
         $blocked = Money::zero();
@@ -96,7 +104,15 @@ final class QuoteCheckService
             ];
         }
 
-        $verdict = $violations === [] ? 'clean' : 'flagged';
+        // A quote we could not read is not a clean quote: need the rent and at least one fee read, or something was flagged (R-04).
+        $read = count(array_filter(
+            [$parsed['rent_naira'] ?? null, $parsed['agency_pct'] ?? null, $parsed['agency_naira'] ?? null, $parsed['legal_pct'] ?? null,
+                $parsed['legal_naira'] ?? null, $parsed['caution_naira'] ?? null, $parsed['inspection_naira'] ?? null,
+                $parsed['service_naira'] ?? null, $parsed['survey_naira'] ?? null, $parsed['documentation_naira'] ?? null],
+            static fn ($v) => $v !== null,
+        ));
+        $verdict = $violations !== [] ? 'flagged' : ($read < 2 ? 'unclear' : 'clean');
+        $warnings = $this->warnings($parsed);
 
         $id = (int) DB::table('quote_checks')->insertGetId([
             'workspace_id' => $workspaceId,
@@ -120,7 +136,11 @@ final class QuoteCheckService
         return [
             'id' => $id,
             'verdict' => $verdict,
+            'message' => $verdict === 'unclear' ? 'We could not read these lines. Check them by hand, or add the rent and each fee on its own line.' : null,
             'violations' => $violations,
+            'warnings' => $warnings,
+            'rent_period' => $this->rentPeriod($parsed),
+            'state_source' => $source,
             'blocked_fees_minor' => $blocked->minor(),
             'rule' => ['state' => $pack->state, 'name' => $pack->shortName(), 'legal_status' => $pack->legal_status->value, 'label' => $pack->legal_status->label()],
             'lines' => $lines,
@@ -150,7 +170,14 @@ final class QuoteCheckService
         };
 
         if ($rent > 0) {
-            $lines[] = ['key' => 'rent', 'label' => 'Rent', 'amount_minor' => $rentMoney->minor(), 'display' => NairaFormatter::format($rentMoney), 'status' => 'ok', 'legal_minor' => $rentMoney->minor()];
+            $period = (string) ($parsed['rent_period'] ?? '');
+            $stated = (int) ($parsed['rent_stated_naira'] ?? 0);
+            $months = (int) ($parsed['rent_period_months'] ?? 12);
+            // A rent quoted per month, per 6 months or per quarter shows its sum: "Rent (₦80,000 × 12)".
+            $label = in_array($period, ['monthly', 'half_year', 'quarterly'], true) && $stated > 0 && $months > 0
+                ? sprintf('Rent (%s × %d)', NairaFormatter::format(Money::naira($stated)), intdiv(12, $months))
+                : 'Rent';
+            $lines[] = ['key' => 'rent', 'label' => $label, 'amount_minor' => $rentMoney->minor(), 'display' => NairaFormatter::format($rentMoney), 'status' => 'ok', 'legal_minor' => $rentMoney->minor()];
         }
 
         foreach ([['agency', 'Agency', $pack->agency_cap_bps], ['legal', 'Legal', $pack->legal_cap_bps]] as [$key, $label, $capBps]) {
@@ -176,7 +203,55 @@ final class QuoteCheckService
             $push('inspection', 'Inspection', $inspection, $refused ? 'refused' : 'ok', $refused ? Money::zero() : $inspection);
         }
 
+        // Fees no rule pack puts a cap on: shown, counted in the total, marked `unchecked` so nobody reads them as approved.
+        foreach ([['service', 'Service charge'], ['survey', 'Survey'], ['documentation', 'Documentation']] as [$key, $label]) {
+            if (($parsed[$key.'_naira'] ?? null) !== null && (int) $parsed[$key.'_naira'] > 0) {
+                $fee = Money::naira((int) $parsed[$key.'_naira']);
+                $push($key, $label, $fee, 'unchecked', $fee);
+            }
+        }
+
         return [$lines, $total];
+    }
+
+    /**
+     * What the rent period was and what it came to in a year, or null when no rent was read.
+     *
+     * @param  array<string, mixed>  $parsed
+     * @return array{period: string, months: int|null, stated_minor: int|null, stated_display: string|null, annual_minor: int|null, annual_display: string|null}|null
+     */
+    private function rentPeriod(array $parsed): ?array
+    {
+        $period = $parsed['rent_period'] ?? (($parsed['rent_naira'] ?? null) !== null ? 'assumed_annual' : null);
+        if ($period === null) {
+            return null;
+        }
+        $stated = ($parsed['rent_stated_naira'] ?? $parsed['rent_naira'] ?? null) === null ? null : Money::naira((int) ($parsed['rent_stated_naira'] ?? $parsed['rent_naira']));
+        $annual = ($parsed['rent_naira'] ?? null) === null ? null : Money::naira((int) $parsed['rent_naira']);
+
+        return [
+            'period' => (string) $period,
+            'months' => isset($parsed['rent_period_months']) ? (int) $parsed['rent_period_months'] : null,
+            'stated_minor' => $stated?->minor(),
+            'stated_display' => $stated === null ? null : NairaFormatter::format($stated),
+            'annual_minor' => $annual?->minor(),
+            'annual_display' => $annual === null ? null : NairaFormatter::format($annual),
+        ];
+    }
+
+    /**
+     * Things the member should know about how the rent was read.
+     *
+     * @param  array<string, mixed>  $parsed
+     * @return list<array{code: string, message: string}>
+     */
+    private function warnings(array $parsed): array
+    {
+        return match ($parsed['rent_period'] ?? null) {
+            'unsupported' => [['code' => 'rent_period_unsupported', 'message' => 'This rent is not per year, per month, per 6 months or per quarter, so it was not checked. Ask for the yearly price.']],
+            'assumed_annual' => [['code' => 'rent_period_assumed', 'message' => 'The quote does not say how often the rent is paid. We read it as a yearly rent. If it is per month, the numbers are wrong.']],
+            default => [],
+        };
     }
 
     /** "Over 10% Lagos law" for a statutory cap, "Over 10% platform rule" for a MaiGida one. */
@@ -201,7 +276,7 @@ final class QuoteCheckService
         $token = substr(hash_hmac('sha256', 'quote-check:'.$audit['id'], (string) config('app.key')), 0, 24);
         $link = '/l/'.$token;
 
-        $pack = StateRulePack::query()->whereKey($state ?? 'NG_DEFAULT')->first();
+        $pack = StateRulePack::query()->whereKey($audit['rule']['state'])->first();
 
         return [
             'reply' => $this->plainReply($audit, $pack?->name ?? 'the rule pack', $link),
@@ -225,6 +300,10 @@ final class QuoteCheckService
     private function plainReply(array $audit, string $packName, string $link): string
     {
         $base = rtrim((string) config('app.url'), '/').$link;
+
+        if ($audit['verdict'] === 'unclear') {
+            return sprintf('MaiGida fee check (%s): we could not read all the lines of this quote. Send the rent and each fee on its own line, for example "Rent N900,000 per year, agency 10%%, legal 10%%", or check it by hand.', $packName);
+        }
 
         if ($audit['violations'] === []) {
             return sprintf('MaiGida fee check (%s): this quote checks out — no illegal fees found. '

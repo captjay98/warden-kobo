@@ -31,7 +31,7 @@ beforeEach(function (): void {
     $this->seed(StateRulePackSeeder::class);
     $this->workspace = Workspace::live();
     RateLimiter::clear('token:1');
-    expect(StateRulePack::query()->count())->toBe(4);
+    expect(StateRulePack::query()->count())->toBe(38);
 });
 
 function mcpMember(string $name, string $phone): WkUser

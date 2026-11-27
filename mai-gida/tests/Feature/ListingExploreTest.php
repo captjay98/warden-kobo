@@ -33,7 +33,7 @@ beforeEach(function (): void {
     Sanctum::actingAs($this->landlord);
 
     // KD 10% caps, Lagos 10% single-agent + no inspection fee, NG_DEFAULT fallback.
-    expect(StateRulePack::query()->count())->toBe(4);
+    expect(StateRulePack::query()->count())->toBe(38);
 });
 
 function listingPayload(array $overrides = []): array

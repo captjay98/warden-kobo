@@ -6,6 +6,7 @@ namespace Database\Seeders;
 
 use App\Enums\LegalStatus;
 use App\Models\StateRulePack;
+use App\Services\States\StateGazetteer;
 use Illuminate\Database\Seeder;
 
 /**
@@ -24,12 +25,47 @@ class StateRulePackSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach ($this->packs() as $pack) {
+        foreach (array_merge($this->packs(), $this->defaultStatePacks()) as $pack) {
             StateRulePack::query()->updateOrCreate(
                 ['state' => $pack['state']],
                 $pack,
             );
         }
+    }
+
+    /**
+     * Every other state: the MaiGida default (10% agency cap, nothing refused), flagged `default_rule` because no state law is
+     * encoded for it (realism R-11). Lagos, Kaduna and the FCT keep their own packs above.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function defaultStatePacks(): array
+    {
+        $packs = [];
+        foreach (StateGazetteer::STATES as $code => $name) {
+            if (in_array($code, ['KD', 'FC', 'LA'], true)) {
+                continue;
+            }
+            $packs[] = [
+                'state' => $code,
+                'name' => $name.' State',
+                'agency_cap_bps' => 1000,
+                'multi_agent_cap_bps' => null,
+                'legal_cap_bps' => null,
+                'refuse_inspection_fee' => false,
+                'refuse_caution_deposit' => false,
+                'advance_rent_months_cap' => null,
+                'advance_cap_enabled' => false,
+                'advance_cap_legal_status' => null,
+                'legal_status' => LegalStatus::PlatformRule->value,
+                'citation_text' => 'MaiGida default rule: no '.$name.' State tenancy law is encoded here. Not law.',
+                'footnote_text' => 'Default rule, not '.$name.' State law. The 10% agency cap is a MaiGida platform rule.',
+                'default_rule' => true,
+                'version' => 1,
+            ];
+        }
+
+        return $packs;
     }
 
     /**
@@ -100,6 +136,7 @@ class StateRulePackSeeder extends Seeder
                 'legal_status' => LegalStatus::PlatformRule->value,
                 'citation_text' => 'MaiGida operator-configured default cap (10%). Not law.',
                 'footnote_text' => 'The 10% agency cap is a MaiGida platform rule, not law.',
+                'default_rule' => true,
                 'version' => 1,
             ],
         ];

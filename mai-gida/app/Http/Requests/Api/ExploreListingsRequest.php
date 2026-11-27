@@ -9,6 +9,13 @@ use Illuminate\Foundation\Http\FormRequest;
 /** Explore feed filters (MG-R3.1). */
 final class ExploreListingsRequest extends FormRequest
 {
+    use NormalizesInput;
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeState();
+    }
+
     public function authorize(): bool
     {
         return true;

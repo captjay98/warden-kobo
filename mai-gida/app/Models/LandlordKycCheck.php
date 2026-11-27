@@ -16,6 +16,15 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class LandlordKycCheck extends Model
 {
+    /** A landlord whose bank name matched may lock a deed: `verified` is the sandbox word, `bank_name_matched` the live one. */
+    public const MATCHED_STATUSES = ['verified', 'bank_name_matched'];
+
+    /**  \Illuminate\Database\Eloquent\Builder<self> $query */
+    public function scopeMatched($query): void
+    {
+        $query->whereIn('status', self::MATCHED_STATUSES);
+    }
+
     protected $table = 'landlord_kyc_checks';
 
     /** @var list<string> */

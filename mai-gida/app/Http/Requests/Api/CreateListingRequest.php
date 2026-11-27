@@ -4,12 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Api;
 
+use App\Support\NigerianPhone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /** The 20-sec direct listing publish (MG-R3.2). Money arrives as integer kobo — never float (R4.1). */
 final class CreateListingRequest extends FormRequest
 {
+    use NormalizesInput;
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizePhones(['landlord_phone']);
+        $this->normalizeState();
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -33,7 +42,7 @@ final class CreateListingRequest extends FormRequest
             'legal_fee_minor' => ['nullable', 'integer', 'min:0'],
             'caution_minor' => ['nullable', 'integer', 'min:0'],
             // An agent listing for a landlord who has linked them: the landlord owns the listing and signs the deed (R23.9).
-            'landlord_phone' => ['nullable', 'string', 'max:20'],
+            'landlord_phone' => ['nullable', 'string', 'max:20', NigerianPhone::rule()],
             'photos_json' => ['nullable', 'array', 'max:10'],
             'photos_json.*' => ['string', 'max:500'],
             'property_verification_id' => ['nullable', 'integer', 'exists:property_verifications,id'],

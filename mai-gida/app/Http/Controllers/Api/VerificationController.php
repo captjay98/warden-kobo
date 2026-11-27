@@ -47,6 +47,7 @@ final class VerificationController extends ApiController
             (string) $request->validated('account_number'),
             (string) $request->validated('nin'),
             $request->expectedName(),
+            idKind: $request->idKind(),
         );
 
         // The matched account becomes the member's payout account, through the package (MG-R4.1, R21): without one a

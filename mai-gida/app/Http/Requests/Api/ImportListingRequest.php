@@ -10,6 +10,13 @@ use Illuminate\Validation\Rule;
 /** Paste-any-listing import (MG-R3.5): Jiji, PropertyPro or WhatsApp text/URL. */
 final class ImportListingRequest extends FormRequest
 {
+    use NormalizesInput;
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeState();
+    }
+
     public function authorize(): bool
     {
         return true;

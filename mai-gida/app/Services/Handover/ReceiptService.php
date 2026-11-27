@@ -112,7 +112,7 @@ final class ReceiptService
         $masked = (string) (LandlordKycCheck::query()
             ->where('workspace_id', $letting->workspace_id)
             ->where('user_id', $letting->landlord_user_id)
-            ->where('status', 'verified')
+            ->matched()
             ->orderByDesc('id')
             ->value('account_number_masked') ?? '');
         $deed = (string) (DB::table('warden_drafts')->where('id', $letting->draft_id)->value('payload_hash') ?? '');
