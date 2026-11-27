@@ -225,22 +225,26 @@ class TubaliTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // MergeSemantics joins the visible label to the input, so a screen reader announces "Phone number, text field"
+    // instead of an unlabelled field after a separate line of text (WCAG 1.3.1, 4.1.2).
     return Padding(
       padding: const EdgeInsets.only(bottom: TubaliTokens.s3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: AppTextStyles.caption),
-          const SizedBox(height: TubaliTokens.s1),
-          TextField(
-            controller: controller,
-            keyboardType: keyboardType,
-            maxLength: maxLength,
-            obscureText: obscureText,
-            onChanged: onChanged,
-            decoration: InputDecoration(hintText: hintText, counterText: ''),
-          ),
-        ],
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: AppTextStyles.caption),
+            const SizedBox(height: TubaliTokens.s1),
+            TextField(
+              controller: controller,
+              keyboardType: keyboardType,
+              maxLength: maxLength,
+              obscureText: obscureText,
+              onChanged: onChanged,
+              decoration: InputDecoration(hintText: hintText, counterText: ''),
+            ),
+          ],
+        ),
       ),
     );
   }

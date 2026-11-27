@@ -23,5 +23,7 @@ export default async function globalSetup() {
         // Rate-limit counters live in the file cache and workspace ids repeat across runs, so start every run clean.
         execFileSync('php', ['artisan', 'cache:clear'], { cwd: a.dir, env: { ...env, DB_DATABASE: a.db, CACHE_STORE: 'file' }, stdio: 'pipe' });
         execFileSync('php', ['artisan', 'migrate', '--force'], { cwd: a.dir, env: { ...env, DB_DATABASE: a.db }, stdio: 'pipe' });
+        // MaiGida's State Rule Packs are reference data; a listing's `state` must exist in them.
+        if (a.dir.endsWith('mai-gida')) execFileSync('php', ['artisan', 'db:seed', '--force'], { cwd: a.dir, env: { ...env, DB_DATABASE: a.db }, stdio: 'pipe' });
     }
 }

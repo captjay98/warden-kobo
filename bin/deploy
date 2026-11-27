@@ -31,7 +31,7 @@ $root = dirname(__DIR__);
 $apps = [
     'waybill-safe' => ['commands' => ['migrate --force', 'warden:live', 'warden:staff']],
     'input-run' => ['commands' => ['migrate --force', 'warden:live', 'inputrun:live', 'warden:staff']],
-    'mai-gida' => ['commands' => ['migrate --force', 'warden:live', 'warden:staff']],
+    'mai-gida' => ['commands' => ['migrate --force', 'db:seed --force', 'warden:live', 'warden:staff']],
 ];
 
 $o = getopt('', ['app:', 'stage:', 'with:', 'region:', 'profile:', 'db-host:', 'budgets:', 'render', 'secrets-only', 'skip-assets', 'skip-migrate', 'help']);

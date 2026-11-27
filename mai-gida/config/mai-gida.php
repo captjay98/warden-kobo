@@ -50,6 +50,8 @@ return [
     // The WhatsApp Cloud API app secret. Set it in production; the webhook refuses unsigned calls there without it.
     'whatsapp' => [
         'app_secret' => env('WHATSAPP_APP_SECRET', ''),
+        // The token you type into the Meta app's webhook setup; the GET handshake echoes hub.challenge only when it matches.
+        'verify_token' => env('WHATSAPP_VERIFY_TOKEN', ''),
     ],
 
     'vtpass' => [

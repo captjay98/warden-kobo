@@ -426,6 +426,16 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - MaiGida M4.2: Playwright matrix at 4 widths, self-hosted Flutter fonts and engine, header/target fixes; tick M4.2
 - MaiGida: state at end of M4.2
 
+**[auto] 27 Nov 09:03 UTC.** 2 commits, tasks ticked 179 of 181.
+- MaiGida M3.6: debug APK built and checked, app name MaiGida on Android and iOS; tick M3.6
+- MaiGida: tick M3.6
+
+**[auto] 27 Nov 10:53 UTC.** 2 commits, tasks ticked 179 of 181.
+- MaiGida API gaps found by an HTTP-only full letting: payout account saved at bank check, agent invite/accept/list, tenant by phone, default agent, agency fee without agent refused
+- MaiGida app wiring: agent confirms keys on site, agent links in Settings, tenant by phone, tenant one-tap lock drafts for themselves
+
+[live] 27 Nov. MaiGida end-to-end through the real Flutter Web app. A Playwright spec (e2e/specs/letting-mai-gida.spec.ts) signs up a landlord, agent and tenant, verifies bank and property, posts a flat, locks, funds by signed bank webhook, hands over keys, enters the release code and checks the ledger (rent to the landlord, the agency fee to the agent). It found real bugs: the database never seeded the State Rule Packs, so posting a flat failed with "selected state is invalid" (DatabaseSeeder now seeds them, bin/deploy runs db:seed for mai-gida); the letting and codes screens kept stale data across visits (now autoDispose); a dead `/lettings/:ref/invite` route constant. A sweep of 22 routes at 390 and 1280 px found no blank screens, error text or sideways scroll; its screenshots are in docs/ui/flutter-web and replace the hand-drawn phone frames on the landing page. Added GET /api/v1/webhooks/whatsapp for the Meta hub.challenge handshake (WHATSAPP_VERIFY_TOKEN). Surprise: on web the sign-in token lives in memory, so a page reload signs the member out; left as is, a product decision.
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:

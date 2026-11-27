@@ -11,7 +11,7 @@ final lockRepositoryProvider = Provider<LockRepository>(
 );
 
 /// The letting terms for one ref — fetched live from `GET /api/v1/lettings/{ref}`.
-final lettingProvider = FutureProvider.family<LettingView, String>(
+final lettingProvider = FutureProvider.autoDispose.family<LettingView, String>(
   (ref, lettingRef) => ref.watch(lockRepositoryProvider).show(lettingRef),
 );
 

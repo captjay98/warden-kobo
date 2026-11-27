@@ -45,33 +45,7 @@
                 <p class="mg-micro">Sandbox preview · no real money moves.</p>
             </div>
             <div class="mg-hero__art" aria-hidden="true">
-                <div class="mg-phone">
-                    <div class="mg-phone__crown" aria-hidden="true"></div>
-                    <div class="mg-phone__head">
-                        <span class="mg-phone__brand">MaiGida</span>
-                        <span class="mg-phone__pill">Explore</span>
-                    </div>
-                    <div class="mg-phone__body">
-                        <div class="mg-flat">
-                            <div class="mg-flat__art" aria-hidden="true"></div>
-                            <span class="mg-flat__tag">Verified</span>
-                            <div class="mg-flat__pad">
-                                <strong>2-bed flat · Barnawa GRA, Kaduna</strong>
-                                <span class="mg-flat__sum">₦1,200,000 rent · ₦120,000 agency</span>
-                                <span class="mg-chip mg-chip--ok">All-in Year-1: ₦1,320,000</span>
-                            </div>
-                        </div>
-                        <div class="mg-flat">
-                            <div class="mg-flat__art mg-flat__art--b" aria-hidden="true"></div>
-                            <span class="mg-flat__tag mg-flat__tag--ext">External · Unverified</span>
-                            <div class="mg-flat__pad">
-                                <strong>3-bed flat · Gwarinpa, Abuja</strong>
-                                <span class="mg-flat__sum">Run the fee check before you pay</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mg-phone__tabs" aria-hidden="true"><span class="is-on">Explore</span><span>Holds</span><span>Check</span><span>Inbox</span></div>
-                </div>
+                <div class="mg-phone mg-phone--shot"><img src="{{ asset('img/app-explore.png') }}" width="390" height="844" alt="" ></div>
             </div>
         </div>
     </section>
@@ -136,65 +110,19 @@
             <p class="mg-lede">The Flutter app runs on Android, iPhone and the web — the same four tabs for landlords, tenants and agents.</p>
             <div class="mg-shots">
                 <figure class="mg-shot" data-screen="explore">
-                    <div class="mg-phone mg-phone--small">
-                        <div class="mg-phone__crown" aria-hidden="true"></div>
-                        <div class="mg-phone__head"><span class="mg-phone__brand">MaiGida</span><span class="mg-phone__pill">Explore</span></div>
-                        <div class="mg-phone__body">
-                            <div class="mg-flat"><div class="mg-flat__art" aria-hidden="true"></div><span class="mg-flat__tag">Verified</span><div class="mg-flat__pad"><strong>2-bed · Barnawa GRA</strong><span class="mg-flat__sum">₦1,320,000 all-in</span></div></div>
-                            <div class="mg-flat"><div class="mg-flat__art mg-flat__art--b" aria-hidden="true"></div><span class="mg-flat__tag mg-flat__tag--ext">External · Unverified</span><div class="mg-flat__pad"><strong>3-bed · Gwarinpa</strong><span class="mg-flat__sum">Check fees first</span></div></div>
-                        </div>
-                        <div class="mg-phone__tabs" aria-hidden="true"><span class="is-on">Explore</span><span>Holds</span><span>Check</span><span>Inbox</span></div>
-                    </div>
+                    <div class="mg-phone mg-phone--small mg-phone--shot"><img src="{{ asset('img/app-explore.png') }}" width="390" height="844" alt="Explore screen of the MaiGida app" loading="lazy"></div>
                     <figcaption>Explore flats — honest all-in totals, verified and external.</figcaption>
                 </figure>
                 <figure class="mg-shot" data-screen="quote">
-                    <div class="mg-phone mg-phone--small">
-                        <div class="mg-phone__crown" aria-hidden="true"></div>
-                        <div class="mg-phone__head"><span class="mg-phone__brand">Check Quote</span><span class="mg-phone__pill">Lagos</span></div>
-                        <div class="mg-phone__body">
-                            <div class="mg-audit">
-                                <div class="mg-audit__row"><span>Agency 15% (₦375,000)</span><span class="mg-chip mg-chip--stop">Over 10% law</span></div>
-                                <div class="mg-audit__row"><span>Caution + inspection (₦215,000)</span><span class="mg-chip mg-chip--stop">Refused</span></div>
-                                <div class="mg-audit__row mg-audit__row--sum"><span>Legal total</span><strong>₦2,750,000</strong></div>
-                            </div>
-                            <p class="mg-rule">You save ₦340,000 in refused fees.</p>
-                        </div>
-                        <div class="mg-phone__tabs" aria-hidden="true"><span>Explore</span><span>Holds</span><span class="is-on">Check</span><span>Inbox</span></div>
-                    </div>
+                    <div class="mg-phone mg-phone--small mg-phone--shot"><img src="{{ asset('img/app-check.png') }}" width="390" height="844" alt="Check Quote screen of the MaiGida app" loading="lazy"></div>
                     <figcaption>Check a quote — every fee against the state's own rule pack.</figcaption>
                 </figure>
                 <figure class="mg-shot" data-screen="deed">
-                    <div class="mg-phone mg-phone--small">
-                        <div class="mg-phone__crown" aria-hidden="true"></div>
-                        <div class="mg-phone__head"><span class="mg-phone__brand">The Deed</span><span class="mg-phone__pill">Review</span></div>
-                        <div class="mg-phone__body">
-                            <div class="mg-deed">
-                                <p><mark>Annual rent</mark> of ₦1,200,000 is held by MaiGida for <mark>the tenant</mark> until the flat is marked keys ready.</p>
-                                <div class="mg-split" aria-hidden="true"><span class="mg-split__a"></span><span class="mg-split__b"></span></div>
-                                <div class="mg-split__legend" aria-hidden="true"><span>Tenant refund</span><span>Landlord</span></div>
-                                <p class="mg-deed__lock">Locked · deed fingerprint unchanged</p>
-                            </div>
-                        </div>
-                        <div class="mg-phone__tabs" aria-hidden="true"><span>Explore</span><span>Holds</span><span class="is-on">Check</span><span>Inbox</span></div>
-                    </div>
+                    <div class="mg-phone mg-phone--small mg-phone--shot"><img src="{{ asset('img/app-deed.png') }}" width="390" height="844" alt="The Deed screen of the MaiGida app" loading="lazy"></div>
                     <figcaption>Review the deed — plain words, in English, Hausa or Pidgin.</figcaption>
                 </figure>
                 <figure class="mg-shot" data-screen="keypad">
-                    <div class="mg-phone mg-phone--small">
-                        <div class="mg-phone__crown" aria-hidden="true"></div>
-                        <div class="mg-phone__head"><span class="mg-phone__brand">Key Code</span><span class="mg-phone__pill">Handover</span></div>
-                        <div class="mg-phone__body">
-                            <div class="mg-keypad">
-                                <div class="mg-wells" aria-hidden="true"><span>5</span><span>8</span><span>3</span><span>9</span></div>
-                                <div class="mg-keys" aria-hidden="true">
-                                    @foreach (['1', '2', '3', '4', '5', '6', '7', '8', '9'] as $digit)
-                                        <span>{{ $digit }}</span>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                        <div class="mg-phone__tabs" aria-hidden="true"><span>Explore</span><span>Holds</span><span>Check</span><span class="is-on">Inbox</span></div>
-                    </div>
+                    <div class="mg-phone mg-phone--small mg-phone--shot"><img src="{{ asset('img/app-keypad.png') }}" width="390" height="844" alt="Enter Code keypad screen of the MaiGida app" loading="lazy"></div>
                     <figcaption>Sun-readable keypad — one single-use code opens the handover.</figcaption>
                 </figure>
             </div>

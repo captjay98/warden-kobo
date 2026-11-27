@@ -44,7 +44,6 @@ abstract final class AppRoutes {
   static const String flatDetail = '/explore/:id';
   static const String postFlat = '/explore/post';
   static const String newLetting = '/lettings/new';
-  static const String invite = '/lettings/:ref/invite';
   static const String guestInvite = '/invite/:token';
 
   // Lock, Checkout, Handover, Dispute, Receipt & Settings (12–23)

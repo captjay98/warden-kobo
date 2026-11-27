@@ -62,6 +62,6 @@ export default defineConfig({
         url: `http://127.0.0.1:${a.port}/up`,
         reuseExistingServer: false,
         timeout: 60_000,
-        env: { ...common, ...(name === 'input-run' ? agentEnv : {}), DB_DATABASE: a.db, MCP_SELF_URL: `http://127.0.0.1:${a.port}` },
+        env: { ...common, ...(name === 'input-run' ? agentEnv : {}), ...(name === 'mai-gida' ? { PAYSTACK_WEBHOOK_SECRET: 'e2e-paystack-secret' } : {}), DB_DATABASE: a.db, MCP_SELF_URL: `http://127.0.0.1:${a.port}` },
     }))],
 });

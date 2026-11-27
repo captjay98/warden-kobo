@@ -415,3 +415,4 @@ a { color: var(--brand); }
     .mg-btn:active { transform: scale(0.97); }
 }
 .mg-mono { font-family: var(--font-mono); }
+.mg-phone--shot img { display: block; width: 100%; height: auto; }

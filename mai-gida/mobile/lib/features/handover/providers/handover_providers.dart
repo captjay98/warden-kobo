@@ -11,7 +11,8 @@ final handoverRepositoryProvider = Provider<HandoverRepository>(
 
 /// The tenant's single-use codes for one letting — fetched when the handover screen opens
 /// (MG-R7.1) and kept only in that screen's state, never logged.
-final revealedCodesProvider = FutureProvider.family<CodePair, String>(
-  (ref, lettingRef) =>
-      ref.watch(handoverRepositoryProvider).revealCodes(lettingRef),
-);
+final revealedCodesProvider = FutureProvider.autoDispose
+    .family<CodePair, String>(
+      (ref, lettingRef) =>
+          ref.watch(handoverRepositoryProvider).revealCodes(lettingRef),
+    );

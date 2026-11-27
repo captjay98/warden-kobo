@@ -61,7 +61,10 @@ class _AgentLinksCardState extends ConsumerState<AgentLinksCard> {
     final invites = ref.watch(agentInvitesProvider).value ?? const [];
     final text = Theme.of(context).textTheme;
 
+    // semanticContainer: false — a Card folds all its children into one accessibility node by default, which made
+    // the field's accessible name the whole card's text.
     return Card(
+      semanticContainer: false,
       child: Padding(
         padding: const EdgeInsets.all(TubaliTokens.s4),
         child: Column(

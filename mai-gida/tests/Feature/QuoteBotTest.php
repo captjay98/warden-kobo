@@ -83,3 +83,17 @@ test('WhatsApp webhook returns plain audit + /l/token link', function (): void {
         ->and($row->blocked_fees_minor)->toBe(20_000_000)
         ->and($row->state)->toBe('LA');
 });
+
+it('answers the Meta webhook verification handshake with the challenge only for the right token', function () {
+    config(['mai-gida.whatsapp.verify_token' => 'hub-token-1']);
+
+    $this->get('/api/v1/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=hub-token-1&hub.challenge=1158201444')
+        ->assertOk()->assertSeeText('1158201444', false);
+
+    $this->get('/api/v1/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=1158201444')
+        ->assertForbidden();
+
+    config(['mai-gida.whatsapp.verify_token' => '']);
+    $this->get('/api/v1/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=&hub.challenge=1')
+        ->assertForbidden();
+});
