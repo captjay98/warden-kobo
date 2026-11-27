@@ -37,21 +37,28 @@ class InboxScreen extends ConsumerWidget {
               ),
             ]
           : [
-              for (final message in page.messages)
-                _MessageRow(message: message),
-              OutlinedButton(
-                onPressed: () {
-                  HapticFeedback.selectionClick();
-                  ref.invalidate(inboxProvider);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('All alerts marked read')),
-                  );
-                },
-                child: const Text('Mark all alerts read'),
+              // The mock's `.inbox-list`: one paper card, rows split by hairlines.
+              Container(
+                decoration: BoxDecoration(
+                  color: TubaliTokens.paper,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: TubaliTokens.hair),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    for (var i = 0; i < page.messages.length; i++)
+                      _MessageRow(
+                        message: page.messages[i],
+                        last: i == page.messages.length - 1,
+                      ),
+                  ],
+                ),
               ),
             ],
     );
     final unread = inbox.value?.unreadCount ?? 0;
+    final hasMessages = (inbox.value?.messages.isNotEmpty ?? false);
 
     return TubaliFormScaffold(
       icon: Icons.chat_bubble_outline,
@@ -62,22 +69,41 @@ class InboxScreen extends ConsumerWidget {
       alignTop: true,
       gap: 12,
       body: body,
+      footer: hasMessages
+          ? OutlinedButton(
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                ref.invalidate(inboxProvider);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('All alerts marked read')),
+                );
+              },
+              child: const Text('Mark all alerts read'),
+            )
+          : null,
     );
   }
 }
 
 class _MessageRow extends StatelessWidget {
-  const _MessageRow({required this.message});
+  const _MessageRow({required this.message, required this.last});
 
   final InboxMessage message;
+  final bool last;
 
   @override
   Widget build(BuildContext context) {
-    // No coloured left stripe: the unread signal is a dot and the weight of the title only.
-    return Padding(
-      padding: const EdgeInsets.only(bottom: TubaliTokens.s3),
+    // The mock's `.inbox-row`. No coloured left stripe: unread is a dot and a bold title only.
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        border: last
+            ? null
+            : const Border(bottom: BorderSide(color: TubaliTokens.hair)),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
@@ -91,27 +117,41 @@ class _MessageRow extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: TubaliTokens.s2),
+                const SizedBox(width: 8),
               ],
               Expanded(
                 child: Text(
-                  message.body,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  message.title,
+                  style: TextStyle(
+                    fontSize: 14,
                     fontWeight: message.unread
                         ? FontWeight.w700
-                        : FontWeight.w500,
+                        : FontWeight.w600,
                     color: message.unread
                         ? TubaliTokens.ink
                         : TubaliTokens.muted,
+                    height: 1.4,
                   ),
                 ),
               ),
-              const SizedBox(width: TubaliTokens.s2),
+              const SizedBox(width: 8),
               Text(
                 message.timeLabel,
-                style: Theme.of(context).textTheme.bodySmall,
+                style: const TextStyle(
+                  fontFamily: 'IBM Plex Mono',
+                  fontSize: 11,
+                  color: TubaliTokens.muted,
+                ),
               ),
             ],
+          ),
+          Text(
+            message.body,
+            style: const TextStyle(
+              fontSize: 13,
+              color: TubaliTokens.muted,
+              height: 1.4,
+            ),
           ),
         ],
       ),

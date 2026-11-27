@@ -7,6 +7,8 @@ class MemberProfile {
     required this.phoneVerified,
     required this.kind,
     required this.workspaceId,
+    this.payoutLabel,
+    this.meterLabel,
   });
 
   final int id;
@@ -15,6 +17,10 @@ class MemberProfile {
   final bool phoneVerified;
   final String kind;
   final int workspaceId;
+
+  /// Masked payout account ("Access Bank ••••8821") and verified meter ("KAEDCO 4501-8829-310"), or null.
+  final String? payoutLabel;
+  final String? meterLabel;
 
   factory MemberProfile.fromJson(Map<String, dynamic> json) => MemberProfile(
     id: json['id'] is int
@@ -25,7 +31,28 @@ class MemberProfile {
     phoneVerified: json['phone_verified'] == true,
     kind: (json['kind'] ?? 'member').toString(),
     workspaceId: json['workspace_id'] is int ? json['workspace_id'] as int : 0,
+    payoutLabel: json['payout_label'] as String?,
+    meterLabel: json['meter_label'] as String?,
   );
+
+  /// "gtbank ••••6789" from the server becomes "GTBank ••••6789" (names for the sandbox bank keys).
+  String? get payoutDisplay {
+    final label = payoutLabel;
+    if (label == null) {
+      return null;
+    }
+    const names = {
+      'access': 'Access Bank',
+      'gtbank': 'GTBank',
+      'zenith': 'Zenith Bank',
+      'kuda': 'Kuda',
+      'uba': 'UBA',
+      'firstbank': 'First Bank',
+    };
+    final i = label.indexOf(' ');
+    final key = i < 0 ? label : label.substring(0, i);
+    return '${names[key.toLowerCase()] ?? key}${i < 0 ? '' : label.substring(i)}';
+  }
 
   String get verifiedLabel => phoneVerified ? 'Verified' : 'Not verified yet';
 }

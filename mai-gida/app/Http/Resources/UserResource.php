@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
+use App\Models\PropertyVerification;
 use Illuminate\Http\Resources\Json\JsonResource;
+use WardenKobo\Accounts\PayoutAccountStore;
 use WardenKobo\Auth\WkUser;
 
 /**
@@ -25,6 +27,18 @@ final class UserResource extends JsonResource
             'phone_verified' => $this->phone_verified_at !== null,
             'kind' => (string) $this->kind,
             'workspace_id' => (int) $this->workspace_id,
+            // Settings (mock 20): the member's own masked payout account and verified meter, or null.
+            'payout_label' => app(PayoutAccountStore::class)->maskedLabel((int) $this->id),
+            'meter_label' => $this->meterLabel(),
         ];
+    }
+
+    private function meterLabel(): ?string
+    {
+        $meter = PropertyVerification::query()
+            ->where('user_id', $this->id)->where('proof_type', 'prepaid_meter')->where('status', 'verified')
+            ->latest('id')->first(['disco', 'meter_number']);
+
+        return $meter === null ? null : trim($meter->disco.' '.$meter->meter_number);
     }
 }

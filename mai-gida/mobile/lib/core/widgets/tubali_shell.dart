@@ -24,12 +24,8 @@ class TubaliAppShell extends ConsumerWidget {
   static bool tabless(String path) =>
       path.startsWith('/verify/') || path == '/check';
 
-  static const _tabs = [
-    (Icons.home_work_outlined, Icons.home_work, 'Lettings'),
-    (Icons.chat_bubble_outline, Icons.chat_bubble, 'Inbox'),
-    (Icons.account_balance_outlined, Icons.account_balance, 'Bank'),
-    (Icons.settings_outlined, Icons.settings, 'Settings'),
-  ];
+  /// Text only, as in the mock's `.ptab`.
+  static const _tabs = ['Lettings', 'Inbox', 'Bank', 'Settings'];
 
   void _onTabTap(WidgetRef ref, int index) {
     ref.invalidate(inboxUnreadProvider);
@@ -63,10 +59,7 @@ class TubaliAppShell extends ConsumerWidget {
                     for (var i = 0; i < _tabs.length; i++)
                       Expanded(
                         child: _Tab(
-                          icon: i == navigationShell.currentIndex
-                              ? _tabs[i].$2
-                              : _tabs[i].$1,
-                          label: _tabs[i].$3,
+                          label: _tabs[i],
                           selected: i == navigationShell.currentIndex,
                           dot: i == 1 && unread,
                           onTap: () => _onTabTap(ref, i),
@@ -82,14 +75,12 @@ class TubaliAppShell extends ConsumerWidget {
 
 class _Tab extends StatelessWidget {
   const _Tab({
-    required this.icon,
     required this.label,
     required this.selected,
     required this.dot,
     required this.onTap,
   });
 
-  final IconData icon;
   final String label;
   final bool selected;
   final bool dot;
@@ -114,20 +105,13 @@ class _Tab extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(icon, size: 20, color: color),
-                    const SizedBox(height: 2),
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: color,
-                      ),
-                    ),
-                  ],
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
                 ),
                 if (dot)
                   Positioned(

@@ -27,7 +27,8 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: TubaliTokens.ground,
+      // Transparent: the app builder paints the plaster ground with its dotted texture.
+      scaffoldBackgroundColor: Colors.transparent,
       fontFamily: 'Hanken Grotesk',
       textTheme: const TextTheme(
         displaySmall: AppTextStyles.display,

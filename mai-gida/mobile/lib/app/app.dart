@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/app/theme/app_theme.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
+import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
 
 class MaiGidaApp extends ConsumerWidget {
   const MaiGidaApp({super.key});
@@ -21,7 +22,15 @@ class MaiGidaApp extends ConsumerWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 390),
-            child: child,
+            // The mock's `.phone` ground: plaster with a dotted texture. Scaffolds are transparent
+            // (see AppTheme) so every screen shows it.
+            child: ColoredBox(
+              color: TubaliTokens.ground,
+              child: CustomPaint(
+                painter: const PlasterDotsPainter(),
+                child: child,
+              ),
+            ),
           ),
         ),
       ),

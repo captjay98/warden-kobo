@@ -24,6 +24,17 @@ class InboxMessage {
     unread: json['unread'] == true,
   );
 
+  /// The mock's bold line above the body. The API sends only a kind and the notice text, so the
+  /// title is the kind's plain name.
+  String get title => switch (kind) {
+    'arrival' => 'Keys ready',
+    'deadline' => 'A deadline passed',
+    'blocked' => 'Payment held back',
+    'dispute' => 'Dispute update',
+    'otp' => 'Verification code',
+    _ => 'Notice',
+  };
+
   /// "14:05" today, otherwise "26 Nov" — plain words, no jargon.
   String get timeLabel {
     final at = DateTime.tryParse(deliveredAt);

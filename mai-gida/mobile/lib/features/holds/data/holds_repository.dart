@@ -17,10 +17,23 @@ class HoldsRepository {
     if (raw is! List) {
       return const <LettingView>[];
     }
-    return raw
-        .whereType<Map<String, dynamic>>()
-        .map((json) => LettingView.fromJson(json))
-        .toList();
+    // The list carries no property name, so look each flat up (public, best effort, one per letting).
+    return Future.wait(
+      raw.whereType<Map<String, dynamic>>().map((json) async {
+        Map<String, dynamic>? listing;
+        final id = json['listing_id'];
+        if (id is int) {
+          try {
+            final res = await _dio.get<Map<String, dynamic>>('/listings/$id');
+            final d = res.data?['data'];
+            listing = d is Map<String, dynamic> ? d : null;
+          } on DioException {
+            listing = null; // the ref is the fallback title
+          }
+        }
+        return LettingView.fromJson(json, listing: listing);
+      }),
+    );
   });
 
   Future<T> _guard<T>(Future<T> Function() body) async {

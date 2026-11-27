@@ -1,0 +1,102 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:maigida_mobile/app/theme/design_tokens.dart';
+
+const _mono = 'IBM Plex Mono';
+
+/// The mock's `.row-item`: a paper row with a hairline, 14 px radius, 11/13 padding and 11 px gaps.
+/// [leading] is usually a [TubaliHouseIcon]; [trailing] a chip or a switch.
+class TubaliRowItem extends StatelessWidget {
+  const TubaliRowItem({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.monoSubtitle = false,
+    this.leading,
+    this.trailing,
+    this.onTap,
+  });
+
+  final String title;
+  final String? subtitle;
+
+  /// The mock's `.mono` sub-line (amounts, account and meter numbers).
+  final bool monoSubtitle;
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: TubaliTokens.paper,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: TubaliTokens.hair),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+          child: Row(
+            children: [
+              if (leading != null) ...[leading!, const SizedBox(width: 11)],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: TubaliTokens.ink,
+                        height: 1.4,
+                      ),
+                    ),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: TubaliTokens.muted,
+                          height: 1.4,
+                          fontFamily: monoSubtitle ? _mono : null,
+                          fontFamilyFallback: const ['Noto Sans Naira'],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (trailing != null) ...[const SizedBox(width: 11), trailing!],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The mock's `.house-ico`: a 36 px rounded tile holding a house glyph, tinted red-soft or [stop].
+class TubaliHouseIcon extends StatelessWidget {
+  const TubaliHouseIcon({super.key, this.stop = false});
+
+  final bool stop;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: stop ? TubaliTokens.stopSoft : TubaliTokens.brandSoft,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Icon(
+        Icons.home_outlined,
+        size: 18,
+        color: stop ? TubaliTokens.stop : TubaliTokens.brand,
+      ),
+    );
+  }
+}

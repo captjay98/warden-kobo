@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
+import 'package:maigida_mobile/core/widgets/tubali_rows.dart';
+import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
 import 'package:maigida_mobile/features/lock/data/letting_view.dart';
 import 'package:maigida_mobile/features/settings/providers/settings_providers.dart';
 
@@ -47,16 +49,11 @@ class MyHoldsScreen extends ConsumerWidget {
               _ProtectedTotal(lettings: lettings),
               for (final letting in lettings)
                 _HoldRow(letting: letting, meId: me?.id),
-              OutlinedButton.icon(
-                onPressed: () => context.go('/explore'),
-                icon: const Icon(Icons.add_home_outlined, size: 18),
-                label: const Text('New letting or check quote'),
-              ),
             ],
     );
 
     return TubaliFormScaffold(
-      icon: Icons.verified_user_outlined,
+      icon: Icons.home_outlined,
       kicker: 'My Lettings',
       subtitle: active == null
           ? 'Loading your holds…'
@@ -66,6 +63,12 @@ class MyHoldsScreen extends ConsumerWidget {
       alignTop: true,
       gap: 12,
       body: body,
+      // The mock's full-width primary button under the spacer.
+      footer: FilledButton(
+        key: const Key('holds-new-letting'),
+        onPressed: () => context.go('/explore'),
+        child: const Text('+ New letting or check quote'),
+      ),
     );
   }
 }
@@ -81,45 +84,60 @@ class _ProtectedTotal extends StatelessWidget {
         .where((l) => !l.isTerminal)
         .fold<int>(0, (sum, l) => sum + l.totalHoldMinor);
 
+    // The mock's `.bank-card`: a dark brown gradient, 18 px radius, 15 px padding, 12 px grid gap.
     return Container(
       key: const Key('holds-total'),
       width: double.infinity,
-      padding: const EdgeInsets.all(TubaliTokens.s4),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: TubaliTokens.brandDeep,
-        borderRadius: BorderRadius.circular(TubaliTokens.rMd),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF24160E), Color(0xFF3C2518), Color(0xFF5A2B17)],
+          stops: [0, .65, 1],
+        ),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x3324160E),
+            blurRadius: 24,
+            offset: Offset(0, 12),
+          ),
+        ],
       ),
       child: Column(
+        spacing: 12,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
             'Protected rent in hold',
-            style: TextStyle(fontSize: 12, color: TubaliTokens.paperWarm),
+            style: TextStyle(fontSize: 12, color: Color(0xFFE5D2C0)),
           ),
-          const SizedBox(height: TubaliTokens.s1),
           Text(
             _money(minor),
             style: const TextStyle(
               fontFamily: 'IBM Plex Mono',
+              fontFamilyFallback: ['Noto Sans Naira'],
               fontSize: 28,
               fontWeight: FontWeight.w700,
+              height: 1.4,
               color: TubaliTokens.onBrand,
             ),
           ),
-          const SizedBox(height: TubaliTokens.s1),
           const Text(
-            'Bank accounts and meters locked to each deed',
-            style: TextStyle(fontSize: 12, color: TubaliTokens.brass),
+            'Meters & landlord accounts locked',
+            style: TextStyle(fontSize: 12, color: Color(0xFF8CC7A6)),
           ),
         ],
       ),
     );
   }
 
+  /// Whole naira like the mock (`₦4,070,000`); kobo only when there are some.
   static String _money(int minor) {
     final abs = minor.abs();
     final naira = (abs ~/ 100).toString();
-    final kobo = (abs % 100).toString().padLeft(2, '0');
+    final kobo = abs % 100;
     final grouped = StringBuffer();
     for (var i = 0; i < naira.length; i++) {
       if (i > 0 && (naira.length - i) % 3 == 0) {
@@ -127,7 +145,7 @@ class _ProtectedTotal extends StatelessWidget {
       }
       grouped.write(naira[i]);
     }
-    return '₦$grouped.$kobo';
+    return '₦$grouped${kobo == 0 ? '' : '.${kobo.toString().padLeft(2, '0')}'}';
   }
 }
 
@@ -140,65 +158,30 @@ class _HoldRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final role = meId == null ? '' : letting.roleFor(meId!);
-    final chip = _chip(context);
-
-    return Card(
-      child: ListTile(
-        onTap: () => context.push('/lettings/${letting.ref}/codes'),
-        leading: Icon(_icon, color: TubaliTokens.brand),
-        title: Text(letting.placeLabel),
-        subtitle: Text(
-          [letting.totalHoldDisplay, if (role.isNotEmpty) role].join(' · '),
-          style: const TextStyle(fontFamily: 'IBM Plex Mono', fontSize: 13),
-        ),
-        trailing: chip,
-      ),
-    );
-  }
-
-  IconData get _icon => switch (letting.dealState) {
-    'completed_rejected_refunded' => Icons.home_outlined,
-    _ => Icons.home_work_outlined,
-  };
-
-  Widget _chip(BuildContext context) {
-    final (label, color, soft) = switch (letting.dealState) {
-      'completed_rejected_refunded' => (
-        'Rejected',
-        TubaliTokens.stop,
-        TubaliTokens.stopSoft,
-      ),
-      'completed_released' => (
-        'Released',
-        TubaliTokens.ok,
-        TubaliTokens.okSoft,
-      ),
-      'disputed_pending_resolution' => (
-        'In review',
-        TubaliTokens.stop,
-        TubaliTokens.stopSoft,
-      ),
-      'arrived' => ('Keys ready', TubaliTokens.ok, TubaliTokens.okSoft),
-      'dispatched' => ('Keys ready', TubaliTokens.ok, TubaliTokens.okSoft),
-      _ => ('Lock bank', TubaliTokens.brand, TubaliTokens.brandSoft),
+    final (label, tone) = switch (letting.dealState) {
+      'completed_rejected_refunded' => ('Rejected', MockChipTone.stop),
+      'completed_released' => ('Released', MockChipTone.ok),
+      'disputed_pending_resolution' => ('In review', MockChipTone.stop),
+      'arrived' || 'dispatched' => ('Keys ready', MockChipTone.ok),
+      _ => ('Lock bank', MockChipTone.brass),
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: TubaliTokens.s3,
-        vertical: TubaliTokens.s1,
-      ),
-      decoration: BoxDecoration(
-        color: soft,
-        borderRadius: BorderRadius.circular(TubaliTokens.rPill),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: color,
-        ),
-      ),
+    final stop = letting.dealState == 'completed_rejected_refunded';
+    final place = [
+      if ((letting.listingNeighborhood ?? '').isNotEmpty)
+        letting.listingNeighborhood!,
+      if ((letting.listingCity ?? '').isNotEmpty) letting.listingCity!,
+    ].join(', ');
+
+    return TubaliRowItem(
+      onTap: () => context.push('/lettings/${letting.ref}/codes'),
+      leading: TubaliHouseIcon(stop: stop),
+      title: place.isEmpty ? letting.placeLabel : place,
+      subtitle: [
+        letting.totalHoldDisplay.replaceFirst(RegExp(r'\.00$'), ''),
+        if (role.isNotEmpty) role,
+      ].join(' · '),
+      monoSubtitle: true,
+      trailing: MockChip(label, tone: tone),
     );
   }
 }

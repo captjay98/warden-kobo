@@ -482,7 +482,8 @@ void main() {
 
       expect(find.text('My Lettings'), findsOneWidget);
       expect(find.byKey(const Key('holds-total')), findsOneWidget);
-      expect(find.text('Barnawa GRA'), findsWidgets);
+      expect(find.textContaining('Barnawa GRA'), findsWidgets);
+      expect(find.text('+ New letting or check quote'), findsOneWidget);
     });
   });
 
@@ -494,7 +495,7 @@ void main() {
           messages: [
             InboxMessage(
               id: 1,
-              kind: 'notice',
+              kind: 'arrival',
               body: 'Keys ready at Barnawa GRA',
               deliveredAt: '2026-11-27T14:05:00+01:00',
               unread: true,
@@ -522,7 +523,9 @@ void main() {
 
       expect(find.text('Inbox'), findsOneWidget);
       expect(find.byKey(const Key('unread-dot')), findsOneWidget);
+      expect(find.text('Keys ready'), findsOneWidget);
       expect(find.text('Keys ready at Barnawa GRA'), findsOneWidget);
+      expect(find.text('Mark all alerts read'), findsOneWidget);
       // Zero coloured left-border stripes on inbox cards.
       expect(find.byKey(const Key('inbox-stripe')), findsNothing);
     });
@@ -545,9 +548,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Settings'), findsOneWidget);
-      expect(find.text('Hajiya Amina Sani'), findsWidgets);
+      expect(find.textContaining('Hajiya Amina Sani'), findsWidgets);
       expect(find.textContaining('Year-2 renewal alert'), findsOneWidget);
+      expect(find.text('Payout bank'), findsOneWidget);
+      expect(find.text('Verified meter'), findsOneWidget);
+      expect(find.text('Sign out of MaiGida'), findsOneWidget);
 
+      // Profile edit lives behind its own row, not inline.
+      expect(find.byKey(const Key('settings-name')), findsNothing);
+      await tester.tap(find.byKey(const Key('settings-details-row')));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('settings-name')),
         'Amina B.',

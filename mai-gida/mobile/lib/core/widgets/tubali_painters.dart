@@ -1,3 +1,5 @@
+import 'dart:ui' show PointMode;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 
@@ -89,4 +91,28 @@ class TubaliBandLatticePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant TubaliBandLatticePainter oldDelegate) => false;
+}
+
+/// The mock's `.phone` ground: plaster with a dotted texture, `radial-gradient(rgba(141,51,20,.085) 1px,
+/// transparent 1px)` on a 14 px grid (dot centred in each cell, 1 px radius).
+class PlasterDotsPainter extends CustomPainter {
+  const PlasterDotsPainter();
+
+  static const double cell = 14;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final dot = Paint()
+      ..color = const Color(0x168D3314)
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    final points = <Offset>[
+      for (var y = cell / 2; y < size.height; y += cell)
+        for (var x = cell / 2; x < size.width; x += cell) Offset(x, y),
+    ];
+    canvas.drawPoints(PointMode.points, points, dot);
+  }
+
+  @override
+  bool shouldRepaint(covariant PlasterDotsPainter oldDelegate) => false;
 }

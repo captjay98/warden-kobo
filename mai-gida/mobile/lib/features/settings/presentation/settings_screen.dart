@@ -6,6 +6,8 @@ import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/storage/token_storage.dart';
 import 'package:maigida_mobile/core/widgets/tubali_buttons.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
+import 'package:maigida_mobile/core/widgets/tubali_rows.dart';
+import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
 
 import 'package:maigida_mobile/features/agents/presentation/agent_links_card.dart';
 
@@ -14,8 +16,9 @@ import '../providers/settings_providers.dart';
 
 /// Screen 23 · Settings, Renewal & Security (MG-R11, design §10).
 ///
-/// The member's own account facts (`GET /api/v1/me`), their editable display name and email
-/// (`PATCH /api/v1/settings`), the Year-2 direct-renewal alert and haptics, and sign-out.
+/// The mock's four rows (payout bank, verified meter, Year-2 renewal alert, handover haptics) and a
+/// sign-out button at the bottom, all from `GET /api/v1/me`. Profile edit (`PATCH /api/v1/settings`)
+/// and the letting-agent links (R23.9) open from their own rows as sheets, not inline.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -24,40 +27,8 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  String? _nameValue;
-  String? _emailValue;
   bool _renewal = true;
   bool _haptics = true;
-  bool _busy = false;
-  String? _error;
-
-  Future<void> _save(MemberProfile profile) async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(settingsRepositoryProvider)
-          .update(name: _nameValue ?? profile.name, email: _emailValue);
-      if (!mounted) {
-        return;
-      }
-      HapticFeedback.mediumImpact();
-      ref.invalidate(meProvider);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Changes saved')));
-    } on ApiFailure catch (e) {
-      if (mounted) {
-        setState(() => _error = e.message);
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
 
   Future<void> _signOut() async {
     try {
@@ -71,6 +42,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         context,
       ).showSnackBar(const SnackBar(content: Text('Signed out of MaiGida')));
     }
+  }
+
+  void _sheet(Widget child) {
+    // A sheet lives under the Navigator, outside this screen's provider scope: pass the scope in.
+    final container = ProviderScope.containerOf(context);
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: TubaliTokens.ground,
+      builder: (sheet) => UncontrolledProviderScope(
+        container: container,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            16 + MediaQuery.of(sheet).viewInsets.bottom,
+          ),
+          child: SingleChildScrollView(child: child),
+        ),
+      ),
+    );
   }
 
   @override
@@ -96,206 +89,201 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],
-        data: (data) => _body(context, data),
+        data: (data) => _rows(data),
+      ),
+      footer: OutlinedButton(
+        key: const Key('settings-sign-out'),
+        onPressed: _signOut,
+        style: TubaliButtonStyles.dangerSoft,
+        child: const Text('Sign out of MaiGida'),
       ),
     );
   }
 
-  List<Widget> _body(BuildContext context, MemberProfile profile) {
+  List<Widget> _rows(MemberProfile profile) {
+    final payout = profile.payoutDisplay;
+    final meter = profile.meterLabel;
     return [
-      if (_error != null) ...[
-        _Rule(
-          color: TubaliTokens.stop,
-          heading: 'Could not save',
-          body: _error!,
-        ),
-      ],
-      Card(
-        child: Padding(
-          padding: const EdgeInsets.all(TubaliTokens.s4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Your details',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: TubaliTokens.s3),
-              TextFormField(
-                key: const Key('settings-name'),
-                initialValue: profile.name,
-                onChanged: (value) => _nameValue = value,
-                decoration: const InputDecoration(
-                  labelText: 'Display name',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: TubaliTokens.s3),
-              TextFormField(
-                key: const Key('settings-email'),
-                initialValue: '',
-                onChanged: (value) => _emailValue = value,
-                decoration: const InputDecoration(
-                  labelText: 'Email (optional)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: TubaliTokens.s4),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _busy ? null : () => _save(profile),
-                  child: const Text('Save changes'),
-                ),
-              ),
-            ],
-          ),
+      TubaliRowItem(
+        title: 'Payout bank',
+        subtitle: payout?.replaceFirst(' ••••', ' · ••••') ?? 'None saved yet',
+        monoSubtitle: payout != null,
+        trailing: payout == null
+            ? const MockChip('Not set', tone: MockChipTone.brass)
+            : const MockChip('Locked', tone: MockChipTone.ok),
+      ),
+      TubaliRowItem(
+        title: 'Verified meter',
+        subtitle: meter ?? 'No meter proof yet',
+        monoSubtitle: meter != null,
+        trailing: meter == null
+            ? const MockChip('Not set', tone: MockChipTone.brass)
+            : const MockChip('Bound', tone: MockChipTone.ok),
+      ),
+      TubaliRowItem(
+        title: 'Year-2 renewal alert',
+        subtitle: 'Direct renewal · ₦0 agent fee',
+        trailing: _MockSwitch(
+          key: const Key('settings-renewal'),
+          on: _renewal,
+          onChanged: (v) => setState(() => _renewal = v),
         ),
       ),
-      Card(
-        child: Column(
-          children: [
-            _Row(
-              title: 'Phone number',
-              subtitle: profile.phone,
-              chip: profile.verifiedLabel,
-            ),
-            const Divider(height: 1),
-            _Row(
-              title: 'Year-2 renewal alert',
-              subtitle: 'Direct renewal · ₦0 agent fee',
-              toggle: _renewal,
-              onToggle: (value) {
-                HapticFeedback.selectionClick();
-                setState(() => _renewal = value);
-              },
-            ),
-            const Divider(height: 1),
-            _Row(
-              title: 'Handover haptics',
-              subtitle: 'Tactile feedback on lock & keys',
-              toggle: _haptics,
-              onToggle: (value) {
-                HapticFeedback.selectionClick();
-                setState(() => _haptics = value);
-              },
-            ),
-          ],
+      TubaliRowItem(
+        title: 'Handover haptics',
+        subtitle: 'Tactile feedback on lock & keys',
+        trailing: _MockSwitch(
+          key: const Key('settings-haptics'),
+          on: _haptics,
+          onChanged: (v) => setState(() => _haptics = v),
         ),
       ),
-      const AgentLinksCard(),
-      OutlinedButton(
-        onPressed: _signOut,
-        style: TubaliButtonStyles.dangerSoft,
-        child: const Text('Sign out of MaiGida'),
+      // Not in the mock: kept reachable from a row because they are product features (profile edit,
+      // R23.9 agent links), opened as sheets so the screen itself stays as drawn.
+      TubaliRowItem(
+        key: const Key('settings-details-row'),
+        title: 'Your details',
+        subtitle: '${profile.name} · ${profile.phone}',
+        trailing: const Icon(Icons.chevron_right, color: TubaliTokens.muted),
+        onTap: () => _sheet(_DetailsSheet(profile: profile)),
+      ),
+      TubaliRowItem(
+        key: const Key('settings-agent-row'),
+        title: 'Your letting agent',
+        subtitle: 'Invite or accept an agent by phone',
+        trailing: const Icon(Icons.chevron_right, color: TubaliTokens.muted),
+        onTap: () => _sheet(const AgentLinksCard()),
       ),
     ];
   }
 }
 
-class _Row extends StatelessWidget {
-  const _Row({
-    required this.title,
-    required this.subtitle,
-    this.chip,
-    this.toggle,
-    this.onToggle,
-  });
+/// The mock's `.toggle-switch`: 46x26 pill, green when on, a 20 px white knob.
+class _MockSwitch extends StatelessWidget {
+  const _MockSwitch({super.key, required this.on, required this.onChanged});
 
-  final String title;
-  final String subtitle;
-  final String? chip;
-  final bool? toggle;
-  final ValueChanged<bool>? onToggle;
+  final bool on;
+  final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: TubaliTokens.s4,
-        vertical: TubaliTokens.s3,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+    return Semantics(
+      toggled: on,
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onChanged(!on);
+        },
+        child: SizedBox(
+          width: 46,
+          height: 44,
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: 46,
+              height: 26,
+              padding: const EdgeInsets.all(3),
+              alignment: on ? Alignment.centerRight : Alignment.centerLeft,
+              decoration: BoxDecoration(
+                color: on ? TubaliTokens.ok : TubaliTokens.hair,
+                borderRadius: BorderRadius.circular(99),
+              ),
+              child: Container(
+                width: 20,
+                height: 20,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(color: Color(0x33000000), blurRadius: 3),
+                  ],
                 ),
-                const SizedBox(height: TubaliTokens.s1),
-                Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-              ],
+              ),
             ),
           ),
-          if (chip != null)
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: TubaliTokens.s3,
-                vertical: TubaliTokens.s1,
-              ),
-              decoration: BoxDecoration(
-                color: TubaliTokens.okSoft,
-                borderRadius: BorderRadius.circular(TubaliTokens.rPill),
-              ),
-              child: Text(
-                chip!,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: TubaliTokens.ok,
-                ),
-              ),
-            ),
-          if (toggle != null) Switch(value: toggle!, onChanged: onToggle),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _Rule extends StatelessWidget {
-  const _Rule({required this.color, required this.heading, required this.body});
+/// Display name and email (`PATCH /api/v1/settings`), moved out of the screen into a sheet.
+class _DetailsSheet extends ConsumerStatefulWidget {
+  const _DetailsSheet({required this.profile});
 
-  final Color color;
-  final String heading;
-  final String body;
+  final MemberProfile profile;
+
+  @override
+  ConsumerState<_DetailsSheet> createState() => _DetailsSheetState();
+}
+
+class _DetailsSheetState extends ConsumerState<_DetailsSheet> {
+  String? _nameValue;
+  String? _emailValue;
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _save() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(settingsRepositoryProvider)
+          .update(name: _nameValue ?? widget.profile.name, email: _emailValue);
+      if (!mounted) {
+        return;
+      }
+      HapticFeedback.mediumImpact();
+      ref.invalidate(meProvider);
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Changes saved')));
+    } on ApiFailure catch (e) {
+      if (mounted) {
+        setState(() => _error = e.message);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(TubaliTokens.s3),
-      decoration: BoxDecoration(
-        color: TubaliTokens.paper,
-        borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-        border: Border.all(color: TubaliTokens.hair),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: TubaliTokens.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(heading, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: TubaliTokens.s1),
-                Text(body, style: Theme.of(context).textTheme.bodySmall),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return Column(
+      spacing: 12,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Your details', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          '${widget.profile.phone} · ${widget.profile.verifiedLabel}',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        if (_error != null)
+          Text(_error!, style: const TextStyle(color: TubaliTokens.stop)),
+        TextFormField(
+          key: const Key('settings-name'),
+          initialValue: widget.profile.name,
+          onChanged: (value) => _nameValue = value,
+          decoration: const InputDecoration(labelText: 'Display name'),
+        ),
+        TextFormField(
+          key: const Key('settings-email'),
+          initialValue: '',
+          onChanged: (value) => _emailValue = value,
+          decoration: const InputDecoration(labelText: 'Email (optional)'),
+        ),
+        FilledButton(
+          onPressed: _busy ? null : _save,
+          child: const Text('Save changes'),
+        ),
+      ],
     );
   }
 }

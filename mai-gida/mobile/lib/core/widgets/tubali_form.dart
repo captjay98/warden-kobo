@@ -19,9 +19,13 @@ class TubaliFormScaffold extends StatelessWidget {
     this.icon = Icons.home_work_outlined,
     this.alignTop = false,
     this.gap = 0,
+    this.footer,
   });
 
   final bool alignTop;
+
+  /// The mock's `.spacer` then a closing button: pinned to the bottom of the body area.
+  final Widget? footer;
 
   /// The mock's `.p-main` `gap:12px` between the body's children.
   final double gap;
@@ -48,7 +52,12 @@ class TubaliFormScaffold extends StatelessWidget {
             // The mock's `.p-main`: content sits at the bottom (justify-content:flex-end) and
             // scrolls when taller than the space; `alignTop` is its `.p-main--top`.
             Expanded(
-              child: TubaliMain(alignTop: alignTop, gap: gap, children: body),
+              child: TubaliMain(
+                alignTop: alignTop,
+                gap: gap,
+                footer: footer,
+                children: body,
+              ),
             ),
             ?dock,
           ],
@@ -66,8 +75,11 @@ class TubaliMain extends StatelessWidget {
     required this.children,
     this.alignTop = false,
     this.gap = 0,
+    this.footer,
   });
 
+  /// Pinned under a flexible gap (the mock's `.spacer`), so it sits at the bottom of a short body.
+  final Widget? footer;
   final List<Widget> children;
   final bool alignTop;
   final double gap;
@@ -79,14 +91,22 @@ class TubaliMain extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: box.maxHeight - 26),
-          child: Column(
-            spacing: gap,
-            mainAxisAlignment: alignTop
-                ? MainAxisAlignment.start
-                : MainAxisAlignment.end,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
-          ),
+          child: footer == null
+              ? Column(
+                  spacing: gap,
+                  mainAxisAlignment: alignTop
+                      ? MainAxisAlignment.start
+                      : MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
+                )
+              : IntrinsicHeight(
+                  child: Column(
+                    spacing: gap,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [...children, const Spacer(), footer!],
+                  ),
+                ),
         ),
       ),
     );
