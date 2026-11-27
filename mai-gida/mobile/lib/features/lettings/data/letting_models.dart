@@ -4,6 +4,8 @@
 /// display strings; never a code, hash or token.
 library;
 
+import 'package:maigida_mobile/features/quotes/data/quote_models.dart';
+
 /// A drafted letting: the deal the landlord will sign and the tenant will fund.
 class Letting {
   const Letting({
@@ -59,6 +61,7 @@ class InviteShare {
     this.amountLabel = 'All-in, year one',
     this.factLine,
     this.location,
+    this.verified,
   });
 
   final String url;
@@ -70,6 +73,9 @@ class InviteShare {
   /// What [amountDisplay] is: the all-in year-one total from a listing, or just the rent of a paste.
   final String amountLabel;
   final String? factLine;
+
+  /// Who verified the flat (the landlord, the masked meter, the other tenants on it); null when nobody has.
+  final VerifiedBy? verified;
 
   /// Where the flat is ("Yaba, Lagos"), shown on the picture tag.
   final String? location;

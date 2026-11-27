@@ -29,6 +29,8 @@ class PublishListingInput {
     this.unitLabel,
     this.bedrooms,
     this.agentUserId,
+    this.agencyFeeBps,
+    this.landlordPhone,
   });
 
   final String title;
@@ -44,8 +46,15 @@ class PublishListingInput {
   final int? bedrooms;
   final int? agentUserId;
 
+  /// The fee as a percent of the rent in basis points (1000 = 10%); the server works out the amount and wins over
+  /// [agencyFeeMinor] when both are sent.
+  final int? agencyFeeBps;
+
+  /// An agent names the landlord who linked them; the landlord then owns the listing and signs the deed.
+  final String? landlordPhone;
+
   Map<String, dynamic> toJson() => {
-    'title': title,
+    if (title.isNotEmpty) 'title': title,
     'state': state,
     'city': city,
     'street_address': streetAddress,
@@ -58,6 +67,9 @@ class PublishListingInput {
     if (unitLabel != null && unitLabel!.isNotEmpty) 'unit_label': unitLabel,
     if (bedrooms != null) 'bedrooms': bedrooms,
     if (agentUserId != null) 'agent_user_id': agentUserId,
+    if (agencyFeeBps != null) 'agency_fee_bps': agencyFeeBps,
+    if (landlordPhone != null && landlordPhone!.isNotEmpty)
+      'landlord_phone': landlordPhone,
   };
 }
 

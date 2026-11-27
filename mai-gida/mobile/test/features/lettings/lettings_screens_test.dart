@@ -52,8 +52,8 @@ void main() {
         '1200000',
       );
       await tester.enterText(
-        find.byKey(const Key('agentDraft.title')),
-        '2-Bed Flat',
+        find.byKey(const Key('agentDraft.landlordPhone')),
+        '08039999999',
       );
       await tester.enterText(
         find.byKey(const Key('agentDraft.city')),
@@ -101,7 +101,10 @@ void main() {
     testWidgets('the live strip shows the server verdict for the numbers', (
       tester,
     ) async {
-      final r = await open(tester, quotes: FakeQuotesRepository());
+      final r = await open(
+        tester,
+        quotes: FakeQuotesRepository()..audit = _platform,
+      );
       await tester.enterText(
         find.byKey(const Key('agentDraft.rent')),
         '1200000',
@@ -112,7 +115,18 @@ void main() {
 
       expect(r.quotes.checkCalls.last['text'], contains('agency fee 15%'));
       expect(r.quotes.checkCalls.last['state'], 'KD');
-      expect(find.text('Blocked · Kaduna rule pack'), findsOneWidget);
+      // A platform rule is brass and says it is not law; a statutory cap says it is illegal.
+      expect(
+        find.text('Over the Kaduna platform rule (not law)'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('agentDraft.state.LA')));
+      await tester.pump();
+      r.quotes.audit = FakeQuotesRepository().audit;
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
+      expect(find.text('Illegal under Lagos law'), findsOneWidget);
     });
 
     testWidgets('publishes the listing then drafts the letting', (
@@ -125,7 +139,9 @@ void main() {
 
       final listing = r.explore.publishCalls.single;
       expect(listing.rentMinor, 120000000);
-      expect(listing.agencyFeeMinor, 12000000);
+      // The server works the fee out from the percent; the landlord is named by phone.
+      expect(listing.agencyFeeBps, 1000);
+      expect(listing.landlordPhone, '08039999999');
       expect(listing.state, 'KD');
       final call = r.letting.draftCalls.single;
       expect(call['listing_id'], 99);
@@ -145,7 +161,10 @@ void main() {
     testWidgets('an over-cap fee is refused before anything is published', (
       tester,
     ) async {
-      final r = await open(tester, quotes: FakeQuotesRepository());
+      final r = await open(
+        tester,
+        quotes: FakeQuotesRepository()..audit = _platform,
+      );
       await fill(tester);
       await tester.tap(find.byKey(const Key('agentDraft.pct.15')));
       await tester.pump();
@@ -154,7 +173,10 @@ void main() {
 
       expect(r.explore.publishCalls, isEmpty);
       expect(r.letting.draftCalls, isEmpty);
-      expect(find.text('Blocked · Kaduna rule pack'), findsOneWidget);
+      expect(
+        find.text('Over the Kaduna platform rule (not law)'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('renders the state rule pack refusal inline', (tester) async {
@@ -215,6 +237,41 @@ void main() {
       expect(find.text('Review & claim with your phone'), findsOneWidget);
       expect(find.text('No payment happens on this screen'), findsOneWidget);
     });
+
+    testWidgets(
+      'names the verified landlord, the masked meter and the tenants on it',
+      (tester) async {
+        await pumpScreen(
+          tester,
+          const ShareableInviteScreen(
+            token: 'abcdef123456',
+            share: InviteShare(
+              url: 'https://maigida.app/l/abcdef123456',
+              token: 'abcdef123456',
+              message: 'Check it.',
+              title: '2-Bed Flat',
+              location: 'Barnawa GRA, Kaduna',
+              verified: VerifiedBy(
+                landlordName: 'Alhaji Musa Bello',
+                meterMasked: '••••••••8310',
+                otherTenants: 0,
+              ),
+            ),
+          ),
+          size: _tall,
+        );
+
+        expect(
+          find.text('Alhaji Musa Bello verified this house'),
+          findsOneWidget,
+        );
+        expect(find.text('2-Bed Flat · Barnawa GRA, Kaduna'), findsOneWidget);
+        expect(
+          find.text('Meter ••••••••8310 verified · 0 other tenants'),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets(
       'claim goes to sign up; the inviter can still copy the message',
@@ -281,4 +338,19 @@ const _clean = QuoteAudit(
   verdict: 'clean',
   violations: [],
   blockedFeesMinor: 0,
+);
+
+const _platform = QuoteAudit(
+  id: 3,
+  verdict: 'flagged',
+  violations: [
+    QuoteViolation(
+      code: 'agency_over_cap',
+      message: 'Agency fee of 15% exceeds the Kaduna State cap of 10%.',
+      label: 'Over 10% platform rule',
+      legalStatus: 'platform_rule',
+    ),
+  ],
+  blockedFeesMinor: 18000000,
+  ruleLegalStatus: 'platform_rule',
 );

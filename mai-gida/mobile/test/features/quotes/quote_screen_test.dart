@@ -47,7 +47,11 @@ void main() {
         find.byKey(const Key('quote.violation.agency_over_cap')),
         findsOneWidget,
       );
-      expect(find.text('Over the cap'), findsOneWidget);
+      // The server's own chip text and parsed line, and the legal total row.
+      expect(find.text('Over 10% Lagos law'), findsOneWidget);
+      expect(find.text('Agency 15% (₦375,000)'), findsOneWidget);
+      expect(find.text('Legal MaiGida total'), findsOneWidget);
+      expect(find.text('₦2,750,000'), findsOneWidget);
       // ₦340,000 formatted from the server's integer kobo (never "kobo" on screen).
       expect(find.text('Saves you ₦340,000 in blocked fees'), findsOneWidget);
       expect(

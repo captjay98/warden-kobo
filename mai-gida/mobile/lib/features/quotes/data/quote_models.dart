@@ -4,15 +4,52 @@ library;
 
 /// One refused fee from a State Rule Pack audit (`quote_checks.violations_json`).
 class QuoteViolation {
-  const QuoteViolation({required this.code, required this.message});
+  const QuoteViolation({
+    required this.code,
+    required this.message,
+    this.label,
+    this.legalStatus,
+  });
 
   factory QuoteViolation.fromJson(Map<String, dynamic> json) => QuoteViolation(
     code: (json['code'] ?? '').toString(),
     message: (json['message'] ?? '').toString(),
+    label: json['label']?.toString(),
+    legalStatus: json['legal_status']?.toString(),
   );
 
   final String code;
   final String message;
+
+  /// The server's short chip text ("Over 10% Lagos law"); null from an older server.
+  final String? label;
+
+  /// "law" or "platform_rule": red or brass in the mock.
+  final String? legalStatus;
+
+  bool get isLaw => legalStatus == 'law';
+}
+
+/// One parsed line of a quote: what it says, and whether it may stand ("ok", "over_cap", "refused").
+class QuoteLine {
+  const QuoteLine({
+    required this.key,
+    required this.label,
+    required this.display,
+    required this.status,
+  });
+
+  factory QuoteLine.fromJson(Map<String, dynamic> json) => QuoteLine(
+    key: (json['key'] ?? '').toString(),
+    label: (json['label'] ?? '').toString(),
+    display: (json['display'] ?? '').toString(),
+    status: (json['status'] ?? 'ok').toString(),
+  );
+
+  final String key;
+  final String label;
+  final String display;
+  final String status;
 }
 
 /// The audit result: a `clean` or `flagged` verdict and the exact blocked-fee total in kobo.
@@ -22,6 +59,9 @@ class QuoteAudit {
     required this.verdict,
     required this.violations,
     required this.blockedFeesMinor,
+    this.lines = const [],
+    this.legalTotalDisplay,
+    this.ruleLegalStatus,
   });
 
   factory QuoteAudit.fromJson(Map<String, dynamic> json) => QuoteAudit(
@@ -32,9 +72,22 @@ class QuoteAudit {
         .map((row) => QuoteViolation.fromJson(row.cast<String, dynamic>()))
         .toList(growable: false),
     blockedFeesMinor: (json['blocked_fees_minor'] as num?)?.toInt() ?? 0,
+    lines: (json['lines'] as List? ?? const [])
+        .cast<Map<dynamic, dynamic>>()
+        .map((row) => QuoteLine.fromJson(row.cast<String, dynamic>()))
+        .toList(growable: false),
+    legalTotalDisplay: json['legal_total_display']?.toString(),
+    ruleLegalStatus: (json['rule'] as Map?)?['legal_status']?.toString(),
   );
 
   final int id;
+  final List<QuoteLine> lines;
+
+  /// What the quote comes to once every refused fee is cut ("₦3,000,000"); null from an older server.
+  final String? legalTotalDisplay;
+
+  /// The state pack's own status: "law" (Lagos) or "platform_rule" (Kaduna, Abuja).
+  final String? ruleLegalStatus;
   final String verdict;
   final List<QuoteViolation> violations;
   final int blockedFeesMinor;
@@ -102,14 +155,20 @@ class ImportedInvite {
     required this.token,
     required this.url,
     required this.message,
+    this.verified,
   });
 
   factory ImportedInvite.fromJson(Map<String, dynamic> json) => ImportedInvite(
     token: (json['token'] ?? '').toString(),
     url: (json['url'] ?? '').toString(),
     message: (json['message'] ?? '').toString(),
+    verified: json['verified'] is Map
+        ? VerifiedBy.fromJson((json['verified'] as Map).cast<String, dynamic>())
+        : null,
   );
 
+  /// Who verified the flat, when the member sharing the invite has a verified meter.
+  final VerifiedBy? verified;
   final String token;
   final String url;
   final String message;
@@ -136,4 +195,28 @@ class ImportResult {
   final ImportedCard card;
   final QuoteAudit audit;
   final ImportedInvite invite;
+}
+
+/// Who stands behind a flat: the verified landlord's name, the meter with all but four digits hidden, and how many
+/// tenants already hold a letting on it (screen 08).
+class VerifiedBy {
+  const VerifiedBy({
+    required this.landlordName,
+    required this.meterMasked,
+    required this.otherTenants,
+  });
+
+  factory VerifiedBy.fromJson(Map<String, dynamic> json) => VerifiedBy(
+    landlordName: (json['landlord_name'] ?? '').toString(),
+    meterMasked: (json['meter_masked'] ?? '').toString(),
+    otherTenants: (json['other_tenants'] as num?)?.toInt() ?? 0,
+  );
+
+  final String landlordName;
+  final String meterMasked;
+  final int otherTenants;
+
+  /// "Meter •••••••4455 verified · 0 other tenants".
+  String get detail =>
+      'Meter $meterMasked verified · $otherTenants other tenant${otherTenants == 1 ? '' : 's'}';
 }

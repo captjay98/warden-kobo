@@ -4,6 +4,12 @@ import 'package:maigida_mobile/features/verification/data/verification_models.da
 
 /// Repository contract for `/api/v1/verifications/*` (MG-R4). Screens depend on this interface only.
 abstract interface class VerificationRepository {
+  /// The name behind a NUBAN (`POST /verifications/bank/resolve`); nothing is saved.
+  Future<ResolvedAccount> resolveBank({
+    required String bank,
+    required String accountNumber,
+  });
+
   Future<BankIdentity> verifyBank({
     required String bank,
     required String accountNumber,
@@ -45,6 +51,20 @@ class DioVerificationRepository implements VerificationRepository {
   DioVerificationRepository(this._dio);
 
   final Dio _dio;
+
+  @override
+  Future<ResolvedAccount> resolveBank({
+    required String bank,
+    required String accountNumber,
+  }) async {
+    final res = await _guard(
+      () => _dio.post<Map<String, dynamic>>(
+        '/verifications/bank/resolve',
+        data: {'bank': bank, 'account_number': accountNumber},
+      ),
+    );
+    return ResolvedAccount.fromJson(_data(res));
+  }
 
   @override
   Future<BankIdentity> verifyBank({

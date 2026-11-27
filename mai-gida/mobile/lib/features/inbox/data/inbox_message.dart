@@ -6,6 +6,7 @@ class InboxMessage {
     required this.body,
     required this.deliveredAt,
     required this.unread,
+    this.serverTitle,
   });
 
   final int id;
@@ -13,6 +14,9 @@ class InboxMessage {
   final String body;
   final String deliveredAt;
   final bool unread;
+
+  /// The server's title with the place ("Keys ready at Barnawa GRA"); null from an older server.
+  final String? serverTitle;
 
   factory InboxMessage.fromJson(Map<String, dynamic> json) => InboxMessage(
     id: json['id'] is int
@@ -22,18 +26,21 @@ class InboxMessage {
     body: (json['body'] ?? '').toString(),
     deliveredAt: (json['delivered_at'] ?? '').toString(),
     unread: json['unread'] == true,
+    serverTitle: json['title']?.toString(),
   );
 
   /// The mock's bold line above the body. The API sends only a kind and the notice text, so the
   /// title is the kind's plain name.
-  String get title => switch (kind) {
-    'arrival' => 'Keys ready',
-    'deadline' => 'A deadline passed',
-    'blocked' => 'Payment held back',
-    'dispute' => 'Dispute update',
-    'otp' => 'Verification code',
-    _ => 'Notice',
-  };
+  String get title => (serverTitle?.isNotEmpty ?? false)
+      ? serverTitle!
+      : switch (kind) {
+          'arrival' => 'Keys ready',
+          'deadline' => 'A deadline passed',
+          'blocked' => 'Payment held back',
+          'dispute' => 'Dispute update',
+          'otp' => 'Verification code',
+          _ => 'Notice',
+        };
 
   /// "14:05" today, otherwise "26 Nov" — plain words, no jargon.
   String get timeLabel {

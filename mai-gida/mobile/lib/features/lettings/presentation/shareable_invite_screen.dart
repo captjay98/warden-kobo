@@ -54,13 +54,20 @@ class _ShareableInviteScreenState extends State<ShareableInviteScreen> {
     final message = share?.message.isNotEmpty == true
         ? share!.message
         : 'Complete a quick MaiGida check so I can lock this flat safely: $link';
-    final title = share?.title?.isNotEmpty == true
+    final verified = share?.verified;
+    // The mock's headline names who verified the flat; without a verified landlord it is the listing's own title.
+    final title = verified != null
+        ? '${verified.landlordName} verified this house'
+        : share?.title?.isNotEmpty == true
         ? share!.title!
         : 'A MaiGida-protected flat';
     final location = share?.location?.isNotEmpty == true
         ? share!.location!
         : null;
-    final tag = location == null ? null : '$title · $location';
+    final flat = share?.title?.isNotEmpty == true
+        ? share!.title!
+        : 'A MaiGida-protected flat';
+    final tag = location == null ? null : '$flat · $location';
 
     return TubaliFormScaffold(
       kicker: 'MaiGida Invite',
@@ -110,7 +117,9 @@ class _ShareableInviteScreenState extends State<ShareableInviteScreen> {
                     TubaliRuleStrip(
                       key: const Key('invite.protected'),
                       title: 'Protected until you test the keys',
-                      detail: share?.factLine?.isNotEmpty == true
+                      detail: verified != null
+                          ? verified.detail
+                          : share?.factLine?.isNotEmpty == true
                           ? share!.factLine!
                           : 'The hold is only placed when you pay in the app, never from this link.',
                     ),

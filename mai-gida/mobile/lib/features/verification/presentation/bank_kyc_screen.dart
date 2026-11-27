@@ -37,28 +37,60 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
 
   final _accountNumber = TextEditingController();
   final _nin = TextEditingController();
-  final _accountName = TextEditingController();
   String _bank = 'access';
+  ResolvedAccount? _resolved;
   BankIdentity? _identity;
+  bool _resolving = false;
   bool _submitting = false;
   String? _error;
+  int _runs = 0;
 
   @override
   void dispose() {
     _accountNumber.dispose();
     _nin.dispose();
-    _accountName.dispose();
     super.dispose();
   }
 
+  /// The name behind the NUBAN appears as soon as the ten digits are typed (the mock shows it before Save).
+  Future<void> _resolve() async {
+    final run = ++_runs;
+    setState(() {
+      _resolved = null;
+      _identity = null;
+      _error = null;
+    });
+    if (_accountNumber.text.length != 10) {
+      return;
+    }
+    setState(() => _resolving = true);
+    try {
+      final resolved = await ref
+          .read(verificationRepositoryProvider)
+          .resolveBank(bank: _bank, accountNumber: _accountNumber.text);
+      if (mounted && run == _runs) {
+        setState(() => _resolved = resolved);
+      }
+    } on ApiFailure catch (e) {
+      if (mounted && run == _runs) {
+        setState(() => _error = e.message);
+      }
+    } catch (_) {
+      if (mounted && run == _runs) {
+        setState(() => _error = 'We could not look up that account.');
+      }
+    } finally {
+      if (mounted && run == _runs) {
+        setState(() => _resolving = false);
+      }
+    }
+  }
+
   Future<void> _submit() async {
-    if (_accountNumber.text.length != 10 ||
-        _nin.text.length != 11 ||
-        _accountName.text.trim().isEmpty) {
-      setState(
-        () => _error =
-            'Enter a 10-digit NUBAN, your 11-digit NIN and the account name.',
-      );
+    final resolved = _resolved;
+    // R4.1 asks for a NIN/BVN holder-name match, so the NIN is still typed once the name has resolved.
+    if (resolved == null || _nin.text.length != 11) {
+      setState(() => _error = 'Enter your 11-digit NIN to save this account.');
       return;
     }
     setState(() {
@@ -72,7 +104,7 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
             bank: _bank,
             accountNumber: _accountNumber.text,
             nin: _nin.text,
-            accountName: _accountName.text.trim(),
+            accountName: resolved.accountName,
           );
       setState(() => _identity = identity);
     } on ApiFailure catch (e) {
@@ -106,7 +138,10 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
                     key: Key('bank.pill.${entry.key}'),
                     label: entry.value,
                     selected: _bank == entry.key,
-                    onTap: () => setState(() => _bank = entry.key),
+                    onTap: () {
+                      _bank = entry.key;
+                      _resolve();
+                    },
                   ),
               ],
             ),
@@ -118,34 +153,35 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
               hintText: '0041928821',
               keyboardType: TextInputType.number,
               maxLength: 10,
+              onChanged: (_) => _resolve(),
             ),
-            // shortcut: the mock shows only the NUBAN, then the owner's name resolved. The API has no
-            // resolve endpoint: POST /verifications/bank needs the NIN and the account name typed in, so
-            // these two fields stay until the backend can resolve a NUBAN to a name.
-            TubaliTextField(
-              key: const Key('bank.nin'),
-              label: '11-digit NIN',
-              controller: _nin,
-              hintText: 'NIN / BVN holder',
-              keyboardType: TextInputType.number,
-              maxLength: 11,
-            ),
-            TubaliTextField(
-              key: const Key('bank.accountName'),
-              label: 'Account name',
-              controller: _accountName,
-              hintText: 'Exactly as the bank has it',
-            ),
-            if (identity != null)
+            if (_resolving)
+              Text(
+                'Looking up the account…',
+                key: const Key('bank.resolving'),
+                style: AppTextStyles.caption,
+              ),
+            if (_resolved != null)
               Padding(
                 key: const Key('bank.matched'),
                 padding: const EdgeInsets.only(bottom: TubaliTokens.s3),
                 child: TubaliPersonStrip(
-                  name: identity.accountName,
+                  name: _resolved!.accountName,
                   detail:
-                      '${_bankNames[identity.bank.toLowerCase()] ?? _banks[identity.bank.toLowerCase()] ?? identity.bank} · ${identity.accountNumberMasked}',
-                  chip: 'Matched',
+                      '${_bankNames[_resolved!.bank] ?? _banks[_resolved!.bank] ?? _resolved!.bank} · ${_resolved!.accountNumberMasked}',
+                  chip: _resolved!.nameMatchesProfile
+                      ? 'Matched'
+                      : 'Not your name',
                 ),
+              ),
+            if (_resolved != null && _identity == null)
+              TubaliTextField(
+                key: const Key('bank.nin'),
+                label: '11-digit NIN',
+                controller: _nin,
+                hintText: 'NIN / BVN holder',
+                keyboardType: TextInputType.number,
+                maxLength: 11,
               ),
             if (_error != null)
               Text(

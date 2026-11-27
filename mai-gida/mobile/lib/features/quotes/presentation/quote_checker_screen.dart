@@ -128,6 +128,7 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
           location: result.card.locationLine,
           amountDisplay: result.card.rentDisplay,
           amountLabel: 'Annual rent',
+          verified: result.invite.verified,
         ),
       );
     } on ApiFailure catch (e) {
@@ -147,10 +148,29 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
     }
   }
 
-  static (String, MockChipTone) _chipFor(String code) => switch (code) {
-    'inspection_fee_refused' => ('Refused here', MockChipTone.stop),
-    _ => ('Over the cap', MockChipTone.stop),
+  /// The line a violation is about: the server names the violation, and its parsed line says what it costs.
+  static const _lineOf = {
+    'agency_over_cap': 'agency',
+    'legal_over_cap': 'legal',
+    'inspection_fee_refused': 'inspection',
   };
+
+  /// The mock's row: "Agency 15% (₦375,000)" and a chip. Red for a law, brass for a MaiGida platform rule.
+  Widget _violationRow(QuoteAudit audit, QuoteViolation v) {
+    final line = audit.lines.where((l) => l.key == _lineOf[v.code]).firstOrNull;
+    final text = line == null ? v.message : '${line.label} (${line.display})';
+
+    return MockKv(
+      key: Key('quote.violation.${v.code}'),
+      left: Text(text, style: mockKvStyle),
+      right: MockChip(
+        v.label ?? 'Refused here',
+        tone: v.legalStatus == 'platform_rule'
+            ? MockChipTone.brass
+            : MockChipTone.stop,
+      ),
+    );
+  }
 
   Widget? _results(QuoteAudit? audit) {
     if (_checking && audit == null) {
@@ -185,12 +205,23 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
               children: [
                 for (var i = 0; i < audit.violations.length; i++) ...[
                   if (i > 0) const SizedBox(height: 8),
+                  _violationRow(audit, audit.violations[i]),
+                ],
+                if (audit.legalTotalDisplay != null) ...[
+                  const SizedBox(height: 8),
                   MockKv(
-                    key: Key('quote.violation.${audit.violations[i].code}'),
-                    left: Text(audit.violations[i].message, style: mockKvStyle),
-                    right: MockChip(
-                      _chipFor(audit.violations[i].code).$1,
-                      tone: _chipFor(audit.violations[i].code).$2,
+                    key: const Key('quote.legalTotal'),
+                    left: const Text(
+                      'Legal MaiGida total',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    right: Text(
+                      audit.legalTotalDisplay!,
+                      style: AppTextStyles.monoAmount.copyWith(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: TubaliTokens.ok,
+                      ),
                     ),
                   ),
                 ],

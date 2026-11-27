@@ -36,6 +36,31 @@ class BankIdentity {
   bool get isVerified => status == 'verified' || status == 'matched';
 }
 
+/// The name a NUBAN resolves to, before anything is saved (screen 04). The number only ever comes back masked.
+class ResolvedAccount {
+  const ResolvedAccount({
+    required this.accountName,
+    required this.bank,
+    required this.accountNumberMasked,
+    required this.nameMatchesProfile,
+  });
+
+  factory ResolvedAccount.fromJson(Map<String, dynamic> json) =>
+      ResolvedAccount(
+        accountName: (json['account_name'] ?? '').toString(),
+        bank: (json['bank'] ?? '').toString(),
+        accountNumberMasked: (json['account_number_masked'] ?? '').toString(),
+        nameMatchesProfile: json['name_matches_profile'] == true,
+      );
+
+  final String accountName;
+  final String bank;
+  final String accountNumberMasked;
+
+  /// True when the account name is the member's own registered name: the mock's "Matched" chip.
+  final bool nameMatchesProfile;
+}
+
 /// A property proof — one of the three flexible paths (MG-R4.2).
 class PropertyProof {
   const PropertyProof({

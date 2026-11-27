@@ -14,7 +14,7 @@ void main() {
     testWidgets(
       'verifies the NUBAN/NIN, shows the matched owner, then continues to proof',
       (tester) async {
-        final repo = FakeVerificationRepository();
+        final repo = FakeVerificationRepository()..resolvedName = 'Aisha Bello';
         await pumpScreen(
           tester,
           const BankKycScreen(),
@@ -28,13 +28,18 @@ void main() {
           find.byKey(const Key('bank.accountNumber')),
           '0123456789',
         );
+        await tester.pumpAndSettle();
+        // The name resolves from the NUBAN alone, before anything is saved.
+        expect(repo.resolveCalls.single, {
+          'bank': 'gtbank',
+          'account_number': '0123456789',
+        });
+        expect(find.text('Aisha Bello'), findsOneWidget);
+        expect(find.text('Matched'), findsOneWidget);
+        expect(repo.bankCalls, isEmpty);
         await tester.enterText(
           find.byKey(const Key('bank.nin')),
           '12345678901',
-        );
-        await tester.enterText(
-          find.byKey(const Key('bank.accountName')),
-          'Aisha Bello',
         );
         await tester.tap(find.byKey(const Key('bank.submit')));
         await tester.pumpAndSettle();
@@ -63,40 +68,47 @@ void main() {
       },
     );
 
-    testWidgets('a refused name match is shown, no matched strip', (
-      tester,
-    ) async {
-      final repo = FakeVerificationRepository()
-        ..bankError = const ApiFailure(
+    testWidgets(
+      'a name that is not the member\'s is flagged, and a refused save is shown',
+      (tester) async {
+        final repo = FakeVerificationRepository()
+          ..resolvedName = 'Someone Else'
+          ..resolvedMatchesProfile = false;
+        await pumpScreen(
+          tester,
+          const BankKycScreen(),
+          overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
+        );
+
+        await tester.tap(find.byKey(const Key('bank.pill.gtbank')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('bank.accountNumber')),
+          '0123456789',
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Someone Else'), findsOneWidget);
+        expect(find.text('Matched'), findsNothing);
+        expect(find.text('Not your name'), findsOneWidget);
+
+        repo.bankError = const ApiFailure(
           code: 'VALIDATION_ERROR',
           message: 'The account name does not match the NIN holder.',
         );
-      await pumpScreen(
-        tester,
-        const BankKycScreen(),
-        overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
-      );
+        await tester.enterText(
+          find.byKey(const Key('bank.nin')),
+          '12345678901',
+        );
+        await tester.tap(find.byKey(const Key('bank.submit')));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('bank.pill.gtbank')));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const Key('bank.accountNumber')),
-        '0123456789',
-      );
-      await tester.enterText(find.byKey(const Key('bank.nin')), '12345678901');
-      await tester.enterText(
-        find.byKey(const Key('bank.accountName')),
-        'Someone Else',
-      );
-      await tester.tap(find.byKey(const Key('bank.submit')));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text('The account name does not match the NIN holder.'),
-        findsOneWidget,
-      );
-      expect(find.byKey(const Key('bank.matched')), findsNothing);
-    });
+        expect(
+          find.text('The account name does not match the NIN holder.'),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('bank.continue')), findsNothing);
+      },
+    );
   });
 
   group('05 Flexible 3-Path Property Proof', () {

@@ -13,6 +13,7 @@ import 'package:maigida_mobile/features/explore/providers/explore_providers.dart
 import 'package:maigida_mobile/features/lettings/data/letting_models.dart';
 import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
 import 'package:maigida_mobile/features/lettings/providers/lettings_providers.dart';
+import 'package:maigida_mobile/features/quotes/data/quote_models.dart';
 import 'package:maigida_mobile/features/quotes/providers/quotes_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,7 +36,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
 
   final _rent = TextEditingController();
   final _caution = TextEditingController();
-  final _title = TextEditingController();
+  final _landlordPhone = TextEditingController();
   final _city = TextEditingController();
   final _street = TextEditingController();
   final _tenantPhone = TextEditingController();
@@ -48,7 +49,10 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
   Timer? _debounce;
   int _runs = 0;
   bool _checking = false;
-  List<String> _violations = const [];
+  List<QuoteViolation> _violations = const [];
+
+  /// The state pack's own status from the last check: "law" (red) or "platform_rule" (brass).
+  String? _ruleStatus;
 
   bool _submitting = false;
   int? _listingId;
@@ -59,7 +63,14 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
   @override
   void dispose() {
     _debounce?.cancel();
-    for (final c in [_rent, _caution, _title, _city, _street, _tenantPhone]) {
+    for (final c in [
+      _rent,
+      _caution,
+      _landlordPhone,
+      _city,
+      _street,
+      _tenantPhone,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -115,9 +126,10 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
           .read(quotesRepositoryProvider)
           .check(_quoteLine, state: _state);
       if (mounted && run == _runs) {
-        setState(
-          () => _violations = [for (final v in audit.violations) v.message],
-        );
+        setState(() {
+          _violations = audit.violations;
+          _ruleStatus = audit.ruleLegalStatus;
+        });
       }
     } catch (_) {
       // The live strip is advisory; Send runs the same check again and shows its error.
@@ -164,7 +176,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
         rent <= 0 ||
         fee == null ||
         caution == null ||
-        _title.text.trim().isEmpty ||
+        _landlordPhone.text.trim().isEmpty ||
         _city.text.trim().isEmpty ||
         _street.text.trim().isEmpty ||
         _tenantPhone.text.trim().isEmpty ||
@@ -172,7 +184,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
       setState(() {
         _refusal = null;
         _error =
-            'Enter the annual rent, the flat, the tenant\'s phone and the start date.';
+            'Enter the annual rent, the landlord\'s and tenant\'s phones, the address and the start date.';
       });
       return;
     }
@@ -189,9 +201,10 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
           .check(_quoteLine, state: _state);
       if (audit.violations.isNotEmpty) {
         if (mounted) {
-          setState(
-            () => _violations = [for (final v in audit.violations) v.message],
-          );
+          setState(() {
+            _violations = audit.violations;
+            _ruleStatus = audit.ruleLegalStatus;
+          });
         }
         return;
       }
@@ -201,12 +214,15 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
                   .read(exploreRepositoryProvider)
                   .publish(
                     PublishListingInput(
-                      title: _title.text.trim(),
+                      title: '',
                       state: _state,
                       city: _city.text.trim(),
                       streetAddress: _street.text.trim(),
                       rentMinor: rent,
-                      agencyFeeMinor: fee,
+                      // The server works the fee out from the percent (the amount below is ignored when bps is sent).
+                      agencyFeeMinor: 0,
+                      agencyFeeBps: _pct * 100,
+                      landlordPhone: _landlordPhone.text.trim(),
                       legalFeeMinor: 0,
                       cautionMinor: caution,
                     ),
@@ -263,17 +279,23 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
       );
     }
     if (_violations.isNotEmpty) {
+      // Red when the cap is law, brass when it is only a MaiGida platform rule (the mock's two strips).
+      final law = _violations.any((v) => v.isLaw);
+
       return TubaliRuleStrip(
         key: const Key('agentDraft.rule'),
-        title: 'Blocked · $_stateName rule pack',
-        detail: _violations.join(' '),
-        tone: TubaliRuleTone.stop,
+        title: law
+            ? 'Illegal under $_stateName law'
+            : 'Over the $_stateName platform rule (not law)',
+        detail: _violations.map((v) => v.message).join(' '),
+        tone: law ? TubaliRuleTone.stop : TubaliRuleTone.brass,
       );
     }
 
     return TubaliRuleStrip(
       key: const Key('agentDraft.rule'),
-      title: _state == 'LA'
+      title:
+          (_ruleStatus ?? (_state == 'LA' ? 'law' : 'platform_rule')) == 'law'
           ? 'Lagos · 10% cap (law)'
           : '$_stateName · 10% cap (platform rule, not law)',
       detail: _checking
@@ -421,10 +443,11 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
         TubaliCard(
           children: [
             TubaliTextField(
-              key: const Key('agentDraft.title'),
-              label: 'The flat',
-              controller: _title,
-              hintText: '2-Bed Flat',
+              key: const Key('agentDraft.landlordPhone'),
+              label: "Landlord's phone number",
+              controller: _landlordPhone,
+              keyboardType: TextInputType.phone,
+              hintText: '0803 123 4567',
             ),
             TubaliTextField(
               key: const Key('agentDraft.city'),

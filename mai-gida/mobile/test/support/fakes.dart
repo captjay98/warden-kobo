@@ -92,6 +92,30 @@ class FakeVerificationRepository implements VerificationRepository {
   @override
   Future<bool> bankMatched() async => bankIsMatched;
 
+  final List<Map<String, String>> resolveCalls = [];
+
+  /// The name every NUBAN resolves to in tests, and whether it is the member's own.
+  String resolvedName = 'Chinedu Eze';
+  bool resolvedMatchesProfile = true;
+
+  @override
+  Future<ResolvedAccount> resolveBank({
+    required String bank,
+    required String accountNumber,
+  }) async {
+    resolveCalls.add({'bank': bank, 'account_number': accountNumber});
+    if (bankError != null) {
+      throw bankError!;
+    }
+    return ResolvedAccount(
+      accountName: resolvedName,
+      bank: bank,
+      accountNumberMasked:
+          '••••••${accountNumber.substring(accountNumber.length - 4)}',
+      nameMatchesProfile: resolvedMatchesProfile,
+    );
+  }
+
   @override
   Future<BankIdentity> verifyBank({
     required String bank,
@@ -321,9 +345,21 @@ class FakeQuotesRepository implements QuotesRepository {
       QuoteViolation(
         code: 'agency_over_cap',
         message: 'Agency fee of 15% exceeds the Lagos State cap of 10%.',
+        label: 'Over 10% Lagos law',
+        legalStatus: 'law',
       ),
     ],
     blockedFeesMinor: 34000000,
+    lines: [
+      QuoteLine(
+        key: 'agency',
+        label: 'Agency 15%',
+        display: '₦375,000',
+        status: 'over_cap',
+      ),
+    ],
+    legalTotalDisplay: '₦2,750,000',
+    ruleLegalStatus: 'law',
   );
 
   ImportResult importResult = ImportResult(
