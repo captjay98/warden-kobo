@@ -25,8 +25,8 @@ final readonly class PropertyAddress
             $this->state,
             $this->lga,
             $this->streetAddress,
-            (string) $this->unitLabel,
         ]);
+        $parts[] = self::normalizeUnit($this->unitLabel);
 
         return hash('sha256', implode('|', $parts));
     }
@@ -47,8 +47,28 @@ final readonly class PropertyAddress
         return trim($this->lga);
     }
 
-    private static function normalize(string $value): string
+    /**
+     * "No. 12, Barnawa G.R.A." and "12 barnawa gra" are one place (R-08): lower case, no "No." or "number" before a digit,
+     * dots inside abbreviations removed (G.R.A. is GRA), other punctuation a space, common road words made one spelling.
+     */
+    public static function normalize(string $value): string
     {
-        return strtolower((string) preg_replace('/\s+/', ' ', trim($value)));
+        $v = strtolower(trim($value));
+        $v = (string) preg_replace('/(?<=\p{L})\.(?=\p{L}|\s|$)/u', '', $v);          // G.R.A. -> GRA
+        $v = (string) preg_replace('/[^\p{L}\p{N}\s]+/u', ' ', $v);                     // punctuation -> space
+        $v = (string) preg_replace('/\b(?:no|number|nr)\s*(?=\d)/u', '', $v);           // "no 12" -> "12"
+        $v = (string) preg_replace('/\s+/', ' ', trim($v));
+        $words = ['rd' => 'road', 'st' => 'street', 'ave' => 'avenue', 'cres' => 'crescent', 'est' => 'estate'];
+
+        return implode(' ', array_map(static fn (string $w): string => $words[$w] ?? $w, explode(' ', $v)));
+    }
+
+    /** The unit as the landlord names it: "Flat B", "flat b" and "B" are one unit (R-08). */
+    public static function normalizeUnit(?string $unit): string
+    {
+        $v = self::normalize((string) $unit);
+        $v = (string) preg_replace('/^(?:flat|apartment|apt|unit|room|block)\s+/u', '', $v);
+
+        return str_replace(' ', '', $v);
     }
 }

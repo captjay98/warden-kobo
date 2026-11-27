@@ -40,12 +40,23 @@ final class SandboxVirtualAccount implements VirtualAccountInterface
      */
     public function simulateChargeSuccess(VirtualAccount $va): array
     {
+        return $this->simulateTransfer($va, (int) $va->expected_minor, 900_000 + (int) $va->letting_id);
+    }
+
+    /**
+     * One bank transfer of any amount onto the account (a part payment, an exact one, an over-payment). Each real
+     * transfer has its own event id, so a replay of the same id is the only duplicate.
+     *
+     * @return array<string, mixed>
+     */
+    public function simulateTransfer(VirtualAccount $va, int $amountMinor, int $eventId): array
+    {
         return [
             'event' => 'charge.success',
             'data' => [
-                'id' => 900_000 + (int) $va->letting_id,
+                'id' => $eventId,
                 'reference' => (string) $va->provider_ref,
-                'amount' => (int) $va->expected_minor, // Paystack amounts are integer kobo already
+                'amount' => $amountMinor, // Paystack amounts are integer kobo already
                 'status' => 'success',
             ],
         ];

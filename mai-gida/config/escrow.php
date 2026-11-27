@@ -25,4 +25,16 @@ return [
         'return' => 72,
         'collection' => 48,
     ],
+
+    // Realism R-07: rent windows count from the tenancy start (a date in this time zone), not from payment.
+    // The landlord marks the flat ready by start + dispatch_days_after_start; the tenant tests the keys within
+    // pickup_days of keys ready, never ending before start + pickup_days; reminders go at these percentages of each
+    // window; the tenant may extend the pickup window once by extend_hours.
+    'rent_windows' => [
+        'timezone' => 'Africa/Lagos',
+        'dispatch_days_after_start' => 7,
+        'pickup_days' => 5,
+        'reminder_percents' => [50, 80, 95],
+        'extend_hours' => 48,
+    ],
 ];

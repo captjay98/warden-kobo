@@ -9,6 +9,7 @@ use App\Http\Resources\LettingResource;
 use App\Services\Lettings\LettingLookup;
 use App\Services\Lettings\LettingService;
 use App\Services\Payments\VirtualAccountService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use WardenKobo\Money\Money;
@@ -72,7 +73,8 @@ final class LettingController extends ApiController
             'expected_minor' => (int) $account->expected_minor,
             'expected_display' => NairaFormatter::format(Money::kobo((int) $account->expected_minor)),
             'status' => (string) $account->status,
-            'expires_at' => $account->expires_at === null ? null : \Carbon\CarbonImmutable::parse((string) $account->expires_at)->toIso8601String(),
+            'expires_at' => $account->expires_at === null ? null : CarbonImmutable::parse((string) $account->expires_at)->toIso8601String(),
+            'transfer' => $this->accounts->transferStatus($letting),
         ]);
     }
 }

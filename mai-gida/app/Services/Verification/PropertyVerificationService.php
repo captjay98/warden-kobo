@@ -36,7 +36,7 @@ final class PropertyVerificationService
     ) {}
 
     /** Option A — a verified prepaid electricity meter (MG-R4.2a). */
-    public function verifyMeter(int $workspaceId, int $userId, string $disco, string $meterNumber): PropertyVerification
+    public function verifyMeter(int $workspaceId, int $userId, string $disco, string $meterNumber, ?string $unitLabel = null): PropertyVerification
     {
         $reading = $this->meters->verify($disco, $meterNumber);
 
@@ -46,7 +46,7 @@ final class PropertyVerificationService
             'proof_type' => PropertyProofType::PrepaidMeter->value,
             'disco' => $reading->disco,
             'meter_number' => $reading->meterNumber,
-            'property_fingerprint' => SandboxMeterVerifier::normalizeMeter($reading->meterNumber),
+            'property_fingerprint' => self::meterFingerprint($reading->meterNumber, $unitLabel),
             'verified_owner_name' => $reading->customerName,
             'verified_address' => $reading->address,
             'status' => 'verified',
@@ -60,15 +60,16 @@ final class PropertyVerificationService
      *
      * @return array{disco: string, meter_masked: string, holder_name: string, address: string, active_lettings: int}
      */
-    public function lookupMeter(int $workspaceId, string $disco, string $meterNumber): array
+    public function lookupMeter(int $workspaceId, string $disco, string $meterNumber, ?string $unitLabel = null): array
     {
         $reading = $this->meters->verify($disco, $meterNumber);
-        $fingerprint = SandboxMeterVerifier::normalizeMeter($reading->meterNumber);
+        $fingerprint = self::meterFingerprint($reading->meterNumber, $unitLabel);
+        $meter = SandboxMeterVerifier::normalizeMeter($reading->meterNumber);
 
         return [
             'disco' => $reading->disco,
             // shortcut: the meter is always masked to its last four digits (as VerifiedLandlordSummary does); unmask only if policy allows.
-            'meter_masked' => str_repeat('•', max(0, strlen($fingerprint) - 4)).substr($fingerprint, -4),
+            'meter_masked' => str_repeat('•', max(0, strlen($meter) - 4)).substr($meter, -4),
             'holder_name' => $reading->customerName,
             'address' => $reading->address,
             'active_lettings' => DB::table('lettings')
@@ -78,6 +79,18 @@ final class PropertyVerificationService
                 ->whereIn('escrow_deals.state', PropertyDoubleLettingGuard::ACTIVE_STATES)
                 ->count(),
         ];
+    }
+
+    /**
+     * One meter often feeds several flats (R-08), so the flat is the meter plus its unit label. No unit label keeps the
+     * plain meter number, which is the whole-meter claim.
+     */
+    public static function meterFingerprint(string $meterNumber, ?string $unitLabel): string
+    {
+        $meter = SandboxMeterVerifier::normalizeMeter($meterNumber);
+        $unit = PropertyAddress::normalizeUnit($unitLabel);
+
+        return $unit === '' ? $meter : "{$meter}#{$unit}";
     }
 
     /** Option B — an estate service-charge / postpaid utility bill dated within 90 days (MG-R4.2b). */

@@ -64,6 +64,7 @@ final class VerificationController extends ApiController
             (int) $request->user()->id,
             (string) $request->validated('disco'),
             (string) $request->validated('meter_number'),
+            $request->validated('unit_label') === null ? null : (string) $request->validated('unit_label'),
         );
 
         return $this->envelope(new VerificationResource($proof));
@@ -75,6 +76,7 @@ final class VerificationController extends ApiController
             (int) $request->user()->workspace_id,
             (string) $request->validated('disco'),
             (string) $request->validated('meter_number'),
+            $request->validated('unit_label') === null ? null : (string) $request->validated('unit_label'),
         ));
     }
 

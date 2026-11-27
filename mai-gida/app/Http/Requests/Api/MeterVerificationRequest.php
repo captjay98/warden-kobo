@@ -20,6 +20,8 @@ final class MeterVerificationRequest extends FormRequest
         return [
             'disco' => ['required', 'string', 'max:40'],
             'meter_number' => ['required', 'string', 'max:40'],
+            // R-08: one meter can feed several flats; the unit label tells them apart ("Flat B", "Room 3").
+            'unit_label' => ['nullable', 'string', 'max:60'],
         ];
     }
 }

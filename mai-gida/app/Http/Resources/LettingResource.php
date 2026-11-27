@@ -6,12 +6,14 @@ namespace App\Http\Resources;
 
 use App\Models\Letting;
 use App\Policies\LettingPolicy;
+use App\Services\Banks\BankDirectory;
 use App\Services\Disputes\DisputeService;
+use App\Services\Handover\RentWindowService;
 use App\Services\Lettings\LettingLookup;
+use App\Services\Payments\VirtualAccountService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\DB;
-use WardenKobo\Accounts\PayoutAccountStore;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\Clocks;
 use WardenKobo\Kobo\Kobo;
@@ -53,6 +55,8 @@ final class LettingResource extends JsonResource
             'tenancy_end_date' => $this->tenancy_end_date?->toDateString(),
             'keys_ready_at' => $this->keys_ready_at?->toISOString(),
             'receipt_ready' => $this->receipt_pdf_key !== null,
+            'transfer' => app(VirtualAccountService::class)->transferStatus($this->resource),
+            'window' => app(RentWindowService::class)->status($this->resource),
         ] + $this->landlordPayoutBlock($request) + $this->disputeBlock($request);
     }
 
@@ -71,7 +75,7 @@ final class LettingResource extends JsonResource
         $locked = $isParty && DB::table('landlord_approvals')->where('letting_id', $this->id)->exists();
 
         return [
-            'landlord_payout' => $locked ? app(\App\Services\Banks\BankDirectory::class)->maskedLabel((int) $this->landlord_user_id) : null,
+            'landlord_payout' => $locked ? app(BankDirectory::class)->maskedLabel((int) $this->landlord_user_id) : null,
             'landlord_verified' => $locked,
         ];
     }

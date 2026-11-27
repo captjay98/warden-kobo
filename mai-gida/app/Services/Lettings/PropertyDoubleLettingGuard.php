@@ -20,6 +20,13 @@ final class PropertyDoubleLettingGuard
     public const ACTIVE_STATES = ['funded', 'dispatched', 'arrived', 'disputed_pending_resolution'];
 
     /**
+     * @var list<string> States that block a second, overlapping letting: the active ones plus a letting already released
+     *                   to the landlord. A completed tenancy keeps the flat until its `tenancy_end_date` (R-08); the date
+     *                   overlap test below is what ends the guard, so a refunded or expired deal never blocks.
+     */
+    public const GUARD_STATES = [...self::ACTIVE_STATES, 'completed_released', 'completed_auto_released'];
+
+    /**
      * @return object|null the conflicting active letting row, or null when the flat is free
      */
     public function conflictFor(int $workspaceId, string $fingerprint, string $startDate, string $endDate, ?int $excludeLettingId = null): ?object
@@ -32,7 +39,7 @@ final class PropertyDoubleLettingGuard
             ->join('escrow_deals', 'escrow_deals.id', '=', 'lettings.deal_id')
             ->where('lettings.workspace_id', $workspaceId)
             ->where('lettings.property_fingerprint', $fingerprint)
-            ->whereIn('escrow_deals.state', self::ACTIVE_STATES)
+            ->whereIn('escrow_deals.state', self::GUARD_STATES)
             ->where('lettings.tenancy_start_date', '<=', $endDate)
             ->where('lettings.tenancy_end_date', '>=', $startDate)
             ->when($excludeLettingId !== null, fn ($q) => $q->where('lettings.id', '!=', $excludeLettingId))

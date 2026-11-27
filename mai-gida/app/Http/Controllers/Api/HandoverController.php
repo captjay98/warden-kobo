@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\Api\SubmitCodeRequest;
 use App\Services\Handover\HandoverService;
+use App\Services\Handover\RentWindowService;
 use App\Services\Lettings\LettingLookup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,6 +38,16 @@ final class HandoverController extends ApiController
         $letting = $this->lookup->forParty($request->user(), $ref);
 
         return $this->envelope($this->handover->keysReady($request->user(), $letting));
+    }
+
+    /** R-07: the tenant's one extra 48 hours to test the keys before the rent is paid out on silence. */
+    public function extend(Request $request, string $ref): JsonResponse
+    {
+        $letting = $this->lookup->forParty($request->user(), $ref);
+        $windows = app(RentWindowService::class);
+        $windows->extendPickup($request->user(), $letting);
+
+        return $this->envelope(['window' => $windows->status($letting)]);
     }
 
     /** The tenant alone receives the Release and Reject Codes, once (MG-R7.1, R22.11). */

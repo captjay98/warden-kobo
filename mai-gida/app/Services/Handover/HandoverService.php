@@ -56,6 +56,7 @@ final class HandoverService
 
         if ($letting->keys_ready_at === null) {
             $letting->forceFill(['keys_ready_at' => Clocks::forWorkspace((int) $letting->workspace_id)->now()])->save();
+            app(RentWindowService::class)->alignPickup($letting); // R-07: five days, never before the tenancy start
         }
 
         return $result;

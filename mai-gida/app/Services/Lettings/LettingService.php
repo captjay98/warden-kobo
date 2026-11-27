@@ -9,7 +9,9 @@ use App\Models\Letting as LettingModel;
 use App\Models\Listing;
 use App\Models\PropertyVerification;
 use App\Models\StateRulePack;
+use App\Services\Handover\RentWindowService;
 use App\Services\Listings\ListingHoldService;
+use App\Services\Verification\PropertyVerificationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -185,6 +187,7 @@ final class LettingService
 
             $letting->forceFill(['deal_id' => $deal->id])->save();
             $this->holds->markHeld((int) $letting->listing_id);
+            app(RentWindowService::class)->alignDispatch($letting); // R-07: counted from the tenancy start
 
             return $deal;
         });
@@ -252,18 +255,32 @@ final class LettingService
     {
         $proof = $letting->property_verification_id !== null
             ? PropertyVerification::query()->find((int) $letting->property_verification_id)
-            : PropertyVerification::query()
-                ->where('workspace_id', $letting->workspace_id)
-                ->where('user_id', $letting->landlord_user_id)
-                ->where('status', 'verified')
-                ->orderByDesc('id')
-                ->first();
+            : $this->proofForUnit($letting);
 
         if ($proof === null) {
             throw LettingRefusedException::propertyProofMissing();
         }
 
         return $proof;
+    }
+
+    /**
+     * R-08: a landlord with several flats on one meter verifies it once per unit. Take the newest meter proof for this
+     * listing's unit; with none, the newest proof of any kind (the address paths carry their own unit).
+     */
+    private function proofForUnit(LettingModel $letting): ?PropertyVerification
+    {
+        $proofs = PropertyVerification::query()
+            ->where('workspace_id', $letting->workspace_id)
+            ->where('user_id', $letting->landlord_user_id)
+            ->where('status', 'verified')
+            ->orderByDesc('id')
+            ->get();
+        $unit = (string) Listing::query()->whereKey((int) $letting->listing_id)->value('unit_label');
+
+        return $proofs->first(fn (PropertyVerification $p): bool => $p->meter_number !== null
+            && (string) $p->property_fingerprint === PropertyVerificationService::meterFingerprint((string) $p->meter_number, $unit))
+            ?? $proofs->first();
     }
 
     /**

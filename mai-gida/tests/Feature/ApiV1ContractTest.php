@@ -157,7 +157,7 @@ test('end-to-end happy path & reject path over /api/v1/*', function (): void {
     $this->postJson('/api/v1/verifications/bank', [
         'bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello',
     ])->assertOk()->assertJsonPath('data.kind', 'bank_identity')->assertJsonPath('data.account_number_masked', '••••••6789');
-    $this->postJson('/api/v1/verifications/property/meter', ['disco' => 'kaduna-electric', 'meter_number' => '041122334455'])
+    $this->postJson('/api/v1/verifications/property/meter', ['disco' => 'kaduna-electric', 'meter_number' => '041122334455', 'unit_label' => 'Flat B'])
         ->assertOk()->assertJsonPath('data.kind', 'property_proof');
 
     $ref = $this->postJson('/api/v1/lettings', [
@@ -223,6 +223,8 @@ test('end-to-end happy path & reject path over /api/v1/*', function (): void {
         'tenancy_start_date' => '2027-01-01', 'tenancy_end_date' => '2027-12-31',
     ])->assertCreated()->json('data.ref');
 
+    // R-08: one meter can feed several flats; the landlord verifies it for each unit.
+    $this->postJson('/api/v1/verifications/property/meter', ['disco' => 'kaduna-electric', 'meter_number' => '041122334455', 'unit_label' => 'Flat C'])->assertOk();
     $this->postJson("/api/v1/lettings/{$ref2}/landlord-lock", [])->assertOk();
 
     Sanctum::actingAs($tenant);

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace WardenKobo\Escrow;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use WardenKobo\Clock\Clock;
+use WardenKobo\Inbox\DealNotices;
 use WardenKobo\Kobo\Kobo;
 use WardenKobo\Warden\Canonical;
 use WardenKobo\Warden\ExecuteProfile;
@@ -162,7 +164,7 @@ final class Escrow
             'meta' => $meta === null ? null : json_encode($meta, JSON_THROW_ON_ERROR),
             'created_at' => $now->toIso8601String(),
         ]);
-        $this->memberNoticed = \WardenKobo\Inbox\DealNotices::write($deal, $event, $this->clock);
+        $this->memberNoticed = DealNotices::write($deal, $event, $this->clock);
 
         return $result;
     }
@@ -275,6 +277,30 @@ final class Escrow
             $deal = Deal::find($this->workspaceId, $dealId) ?? throw new RuntimeException("deal {$dealId} vanished");
             $this->transition($deal, $state, TransitionTable::target($state, EscrowEvent::PaymentBlocked), EscrowEvent::PaymentBlocked, 'system', $blockedKey, [
                 'check' => $e->check, 'reason' => $e->getMessage(), 'frozen_minor' => $remaining,
+            ]);
+        });
+    }
+
+    /**
+     * Push the running deadline later (an app's own window rule, e.g. one counted from a tenancy start, or a one-time
+     * extension the buyer asked for). Never earlier, never a different kind: a deadline that has passed or changed kind
+     * is the sweeper's, not the caller's. No money moves and no state changes, so no event row is written.
+     *
+     * @throws \DomainException when the deal has no running deadline of that kind, or $at is not later than it
+     */
+    public function moveDeadline(int $dealId, string $kind, CarbonImmutable $at): void
+    {
+        DB::transaction(function () use ($dealId, $kind, $at): void {
+            $row = $this->lockDeal($dealId);
+            $now = $this->clock->now();
+            if ($row->deadline_kind !== $kind || $row->deadline_at === null || ! $now->lessThan(CarbonImmutable::parse($row->deadline_at))) {
+                throw new \DomainException("deal {$dealId} has no running {$kind} deadline to move");
+            }
+            if (! $at->greaterThan(CarbonImmutable::parse($row->deadline_at))) {
+                throw new \DomainException("a {$kind} deadline only moves later");
+            }
+            DB::table('escrow_deals')->where('id', $dealId)->update([
+                'deadline_at' => $at->toIso8601String(), 'version' => (int) $row->version + 1, 'updated_at' => $now->toIso8601String(),
             ]);
         });
     }

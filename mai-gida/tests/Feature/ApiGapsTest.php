@@ -5,11 +5,15 @@ declare(strict_types=1);
 use App\Models\VirtualAccount;
 use App\Services\Payments\SandboxVirtualAccount;
 use App\Services\Quotes\RegexQuoteParser;
+use Carbon\CarbonImmutable;
 use Database\Seeders\StateRulePackSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use WardenKobo\Auth\WkUser;
+use WardenKobo\Clock\FakeClock;
+use WardenKobo\Workspace\Engine;
 use WardenKobo\Workspace\Workspace;
 
 // The API gaps the phone mock needs closed (screens 04, 06, 07, 08, 19), each proved over HTTP only.
@@ -345,8 +349,8 @@ test('a caution deposit is allowed outside Lagos, and a Lagos letting drafted wi
 /** A tenant at the checkout of a locked letting, the clock frozen at a known time. Returns [ref, FakeClock]. */
 function gapCheckoutReady(): array
 {
-    $clock = new \WardenKobo\Clock\FakeClock(\Carbon\CarbonImmutable::parse('2026-12-01T10:00:00+01:00'));
-    app()->instance(\WardenKobo\Workspace\Engine::BASE_CLOCK, $clock);
+    $clock = new FakeClock(CarbonImmutable::parse('2026-12-01T10:00:00+01:00'));
+    app()->instance(Engine::BASE_CLOCK, $clock);
     config(['mai-gida.payments.webhook_secret' => 'whsec_test_maigida']);
     [$landlord, $agent, $tenant, $tenantPhone, $landlordPhone] = gapCast();
     Sanctum::actingAs($agent);
@@ -359,38 +363,47 @@ function gapCheckoutReady(): array
     return [$ref, $clock];
 }
 
-function gapPay(VirtualAccount $va): \Illuminate\Testing\TestResponse
+function gapPay(VirtualAccount $va): TestResponse
 {
     $payload = app(SandboxVirtualAccount::class)->simulateChargeSuccess($va);
 
     return test()->postJson('/api/v1/webhooks/nip', $payload, ['x-paystack-signature' => hash_hmac('sha512', (string) json_encode($payload, JSON_THROW_ON_ERROR), 'whsec_test_maigida')]);
 }
 
-test('the virtual account carries a 30 minute expires_at from the app clock, and the same account is shown until then', function (): void {
+test('the virtual account lasts 24 hours from the app clock, and asking again restarts the count on the same account', function (): void {
     [$ref, $clock] = gapCheckoutReady();
 
     $first = $this->postJson("/api/v1/lettings/{$ref}/checkout", [])->assertOk()->json('data');
-    expect(\Carbon\CarbonImmutable::parse($first['expires_at'])->equalTo(\Carbon\CarbonImmutable::parse('2026-12-01T10:30:00+01:00')))->toBeTrue()->and($first['status'])->toBe('pending');
+    expect(CarbonImmutable::parse($first['expires_at'])->equalTo(CarbonImmutable::parse('2026-12-02T10:00:00+01:00')))->toBeTrue()->and($first['status'])->toBe('pending');
 
-    $clock->advanceSeconds(29 * 60);
+    $clock->advanceSeconds(3 * 3600);
     $again = $this->postJson("/api/v1/lettings/{$ref}/checkout", [])->assertOk()->json('data');
-    expect($again['account_number'])->toBe($first['account_number'])->and($again['expires_at'])->toBe($first['expires_at']);
+    // restarted, but never past the deed's own end (24 hours from drafting, also 2 Dec 10:00 here)
+    expect($again['account_number'])->toBe($first['account_number'])
+        ->and(CarbonImmutable::parse($again['expires_at'])->equalTo(CarbonImmutable::parse('2026-12-02T10:00:00+01:00')))->toBeTrue();
+
+    config(['mai-gida.payments.account_hours' => 6]);
+    $short = $this->postJson("/api/v1/lettings/{$ref}/checkout", [])->assertOk()->json('data');
+    expect(CarbonImmutable::parse($short['expires_at'])->equalTo(CarbonImmutable::parse('2026-12-01T19:00:00+01:00')))->toBeTrue();
 });
 
-test('a transfer after the 30 minutes is refused with a clear message, and asking again gives a fresh account that can be paid', function (): void {
+test('a transfer after the account closes is not lost: it becomes a paid_late refund, and asking again gives a fresh account that can be paid', function (): void {
+    config(['mai-gida.payments.account_hours' => 6]); // inside the deed's 24 hours, so a fresh account can still fund it
     [$ref, $clock] = gapCheckoutReady();
     $first = $this->postJson("/api/v1/lettings/{$ref}/checkout", [])->assertOk()->json('data');
     $old = VirtualAccount::query()->where('account_number', $first['account_number'])->firstOrFail();
 
-    $clock->advanceSeconds(30 * 60 + 1);
+    $clock->advanceSeconds(6 * 3600 + 1);
     $late = gapPay($old)->assertOk()->json('data');
-    expect($late['credited'])->toBeFalse()->and($late['reason'])->toBe('account_expired')
-        ->and($late['message'])->toContain('expired')->toContain('new account');
+    expect($late['credited'])->toBeFalse()->and($late['reason'])->toBe('paid_late')
+        ->and($late['message'])->toContain('will be returned')->not->toContain('no money was taken in');
     expect($old->refresh()->status)->toBe('expired')->and($old->funded_at)->toBeNull();
 
     $fresh = $this->postJson("/api/v1/lettings/{$ref}/checkout", [])->assertOk()->json('data');
     expect($fresh['account_number'])->not->toBe($first['account_number'])
-        ->and(\Carbon\CarbonImmutable::parse($fresh['expires_at'])->equalTo(\Carbon\CarbonImmutable::parse('2026-12-01T11:00:01+01:00')))->toBeTrue()->and($fresh['status'])->toBe('pending');
+        ->and(CarbonImmutable::parse($fresh['expires_at'])->equalTo(CarbonImmutable::parse('2026-12-01T22:00:01+01:00')))->toBeTrue()->and($fresh['status'])->toBe('pending');
 
-    gapPay(VirtualAccount::query()->where('account_number', $fresh['account_number'])->firstOrFail())->assertOk()->assertJsonPath('data.credited', true);
+    $payload = app(SandboxVirtualAccount::class)->simulateTransfer(VirtualAccount::query()->where('account_number', $fresh['account_number'])->firstOrFail(), (int) $fresh['expected_minor'], 777);
+    $this->postJson('/api/v1/webhooks/nip', $payload, ['x-paystack-signature' => hash_hmac('sha512', (string) json_encode($payload, JSON_THROW_ON_ERROR), 'whsec_test_maigida')])
+        ->assertOk()->assertJsonPath('data.credited', true);
 });

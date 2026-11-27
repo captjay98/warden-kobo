@@ -50,6 +50,8 @@ return [
     'payments' => [
         'live' => (bool) env('MAIGIDA_PAYMENTS_LIVE', false),
         'webhook_secret' => env('PAYSTACK_WEBHOOK_SECRET', env('PAYSTACK_SECRET_KEY', '')),
+        // R-06: a letting's virtual account lasts this long, and restarts when the tenant asks for it again.
+        'account_hours' => 24,
     ],
 
     // The WhatsApp Cloud API app secret. Set it in production; the webhook refuses unsigned calls there without it.

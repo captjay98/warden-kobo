@@ -6,16 +6,28 @@ namespace App\Services\Payments;
 
 use App\Contracts\VirtualAccountInterface;
 use App\Models\Letting;
+use App\Models\RefundTask;
+use App\Models\TransferReceipt;
 use App\Models\VirtualAccount;
+use App\Services\Lettings\LettingRefusedException;
 use App\Services\Lettings\LettingService;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\Clocks;
+use WardenKobo\Inbox\Notifier;
+use WardenKobo\Money\Money;
+use WardenKobo\Money\NairaFormatter;
 
 /**
- * NIP checkout (MG-R6, design §4 step 3): issue one dedicated virtual account per letting and settle
- * `charge.success` webhooks idempotently — the unique `provider_event_id` claim credits the hold at
- * most once, and the actual crediting is the tenant's `PartyGate::approve` inside `LettingService`.
+ * NIP checkout (MG-R6, design §4 step 3, realism R-06): issue one dedicated virtual account per letting and settle
+ * `charge.success` webhooks idempotently.
+ *
+ * A real bank transfer is never "no money was taken in". Every transfer is a receipt. Part payments wait as the letting's
+ * pending balance (an app record, not a ledger row) until the exact hold total is in; only then does the tenant's
+ * `PartyGate::approve` (inside `LettingService::fund`) place the Kobo hold. Money that cannot fund the hold becomes an
+ * open refund task and an inbox notice naming the amount: underpaid (the account closed with a part payment in it),
+ * overpaid (the excess) and paid_late (it arrived after the account closed, or after the letting was funded).
  */
 final class VirtualAccountService
 {
@@ -24,21 +36,46 @@ final class VirtualAccountService
         private readonly LettingService $lettings,
     ) {}
 
-    /** An account is good for this long; after it the tenant asks for a fresh one (owner/conductor ruling 27 Nov 2026). */
-    public const LIFETIME_MINUTES = 30;
+    /** Hours an account lasts (config `mai-gida.payments.account_hours`, 24); asking again restarts the count. */
+    private function lifetimeHours(): int
+    {
+        return (int) config('mai-gida.payments.account_hours', 24);
+    }
 
-    /** Issue the letting's dedicated NIP account: the open one while it lasts, else a fresh one (an old one is marked expired). */
+    /**
+     * Issue the letting's dedicated NIP account: the open one while it lasts (its countdown restarts because the tenant
+     * asked again), else a fresh one. An account that ran out is closed first, which refunds any part payment left in it.
+     */
     public function issueFor(Letting $letting): VirtualAccount
     {
-        $now = Clocks::forWorkspace((int) $letting->workspace_id)->now();
-        $open = VirtualAccount::query()
-            ->where('letting_id', $letting->id)
-            ->where('status', 'pending')
-            ->first();
-        if ($open !== null && ! $this->isExpired($open, $now)) {
-            return $open;
+        // R-09: someone must confirm the keys on site. With no agent that is a named caretaker (a linked carrier on a
+        // ₦0 fee); the landlord cannot hold that role. Refused before any money is asked for.
+        if ($letting->agent_user_id === null && $letting->deal_id === null) {
+            throw new LettingRefusedException('no_caretaker', [[
+                'code' => 'no_caretaker',
+                'message' => 'Name a caretaker before payment: the person who hands over the keys and enters the code. The landlord links them in Settings, Your letting agent, with a ₦0 fee.',
+            ]]);
         }
-        $open?->update(['status' => 'expired']);
+
+        $now = Clocks::forWorkspace((int) $letting->workspace_id)->now();
+        $this->closeExpired($letting);
+        // shortcut: the account never outlives the deed it pays (the package's draft lasts Warden::DRAFT_TTL_HOURS from
+        // drafting), so money after that is paid_late, not a failed fund. Upgrade when the draft life becomes config.
+        $deedEnds = $this->lettings->openDraft($letting)->expiresAt;
+        if ($letting->deal_id === null && ! $now->lessThan($deedEnds)) {
+            throw new LettingRefusedException('deed_expired', [[
+                'code' => 'deed_expired',
+                'message' => 'This deed has expired, so it can no longer be paid. Ask the landlord or agent to send the letting again.',
+            ]]);
+        }
+        $until = fn (): string => $now->addHours($this->lifetimeHours())->min($deedEnds)->toIso8601String();
+
+        $open = VirtualAccount::query()->where('letting_id', $letting->id)->where('status', 'pending')->first();
+        if ($open !== null) {
+            $open->update(['expires_at' => $until()]);
+
+            return $open->refresh();
+        }
 
         $attempt = VirtualAccount::query()->where('letting_id', $letting->id)->count();
         $issued = $this->accounts->issue((int) $letting->workspace_id, (int) $letting->id, (int) $letting->total_hold_minor, $attempt);
@@ -52,22 +89,102 @@ final class VirtualAccountService
             'expected_minor' => (int) $letting->total_hold_minor,
             'provider_ref' => $issued->providerRef,
             'status' => 'pending',
-            'expires_at' => $now->addMinutes(self::LIFETIME_MINUTES)->toIso8601String(),
+            'expires_at' => $until(),
         ]);
     }
 
-    private function isExpired(VirtualAccount $va, \Carbon\CarbonInterface $now): bool
+    private function isExpired(VirtualAccount $va, CarbonImmutable $now): bool
     {
-        return $va->expires_at !== null && $now->greaterThanOrEqualTo(\Carbon\CarbonImmutable::parse((string) $va->expires_at));
+        return $va->expires_at !== null && $now->greaterThanOrEqualTo(CarbonImmutable::parse((string) $va->expires_at));
     }
 
     /**
-     * Settle one `charge.success` delivery. The claim is a single conditional UPDATE on the unique
-     * `provider_event_id`: the first delivery wins and funds the hold, every replay of the same
-     * event (or any later event for an already-funded account) is a no-op (MG-R6.2, R4.6).
+     * Close the letting's open account if its time is up. A part payment left in it is the underpaid state: it becomes a
+     * refund task and the tenant is told the amount. Safe to call at any time and from the sweeper (it acts once).
+     */
+    public function closeExpired(Letting $letting): void
+    {
+        DB::transaction(function () use ($letting): void {
+            $now = Clocks::forWorkspace((int) $letting->workspace_id)->now();
+            $va = VirtualAccount::query()->where('letting_id', $letting->id)->where('status', 'pending')->lockForUpdate()->first();
+            if ($va === null || ! $this->isExpired($va, $now)) {
+                return;
+            }
+            $va->update(['status' => 'expired']);
+
+            $pending = $this->pendingMinor((int) $letting->id);
+            if ($pending > 0) {
+                TransferReceipt::query()->where('letting_id', $letting->id)->where('outcome', 'pending')->update(['outcome' => 'refund_due']);
+                $this->refund($letting, $pending, 'underpaid', 'transfer_underpaid');
+            }
+        });
+    }
+
+    /** Every open account that ran out, in this workspace's own clock (the scheduled sweep). */
+    public function closeAllExpired(): int
+    {
+        $closed = 0;
+        foreach (VirtualAccount::query()->where('status', 'pending')->orderBy('id')->get() as $va) {
+            $letting = Letting::query()->find((int) $va->letting_id);
+            if ($letting !== null) {
+                $this->closeExpired($letting);
+                $closed += VirtualAccount::query()->whereKey($va->id)->where('status', 'expired')->count();
+            }
+        }
+
+        return $closed;
+    }
+
+    /** Kobo received into the letting's balance and not yet applied or returned. */
+    public function pendingMinor(int $lettingId): int
+    {
+        return (int) TransferReceipt::query()->where('letting_id', $lettingId)->where('outcome', 'pending')->sum('amount_minor');
+    }
+
+    /**
+     * What the transfer screen shows (R-06): `state` is awaiting | partial | paid | underpaid, the pending and remaining
+     * kobo, when the account closes, and every open refund with its amount.
+     *
+     * @return array<string, mixed>
+     */
+    public function transferStatus(Letting $letting): array
+    {
+        $expected = (int) $letting->total_hold_minor;
+        $pending = $this->pendingMinor((int) $letting->id);
+        $va = VirtualAccount::query()->where('letting_id', $letting->id)->orderByDesc('id')->first();
+        $refunds = RefundTask::query()->where('letting_id', $letting->id)->orderBy('id')->get();
+
+        $state = match (true) {
+            $letting->deal_id !== null => 'paid',
+            $pending > 0 => 'partial',
+            $refunds->contains(fn (RefundTask $r): bool => $r->reason === 'underpaid' && $r->status === 'open') => 'underpaid',
+            default => 'awaiting',
+        };
+        $fmt = fn (int $minor): string => NairaFormatter::format(Money::kobo($minor));
+
+        return [
+            'state' => $state,
+            'expected_minor' => $expected,
+            'pending_minor' => $pending,
+            'pending_display' => $fmt($pending),
+            'remaining_minor' => $letting->deal_id !== null ? 0 : max(0, $expected - $pending),
+            'remaining_display' => $fmt($letting->deal_id !== null ? 0 : max(0, $expected - $pending)),
+            'account_status' => $va?->status,
+            'expires_at' => $va?->expires_at === null || $va->status !== 'pending' ? null : CarbonImmutable::parse((string) $va->expires_at)->toIso8601String(),
+            'refunds' => $refunds->map(fn (RefundTask $r): array => [
+                'reason' => (string) $r->reason, 'status' => (string) $r->status,
+                'amount_minor' => (int) $r->amount_minor, 'amount_display' => $fmt((int) $r->amount_minor),
+            ])->values()->all(),
+        ];
+    }
+
+    /**
+     * Settle one `charge.success` delivery. The receipt row is unique on the provider's event id: a replay of the same
+     * event is a no-op (MG-R6.2, R4.6). A different transfer is added to the letting's pending balance; when the balance
+     * reaches the exact hold total the hold is placed once, and anything above the total is refunded.
      *
      * @param  array<string, mixed>  $payload
-     * @return array{credited: bool, reason?: string, letting_ref?: string}
+     * @return array<string, mixed>
      */
     public function settleChargeSuccess(array $payload): array
     {
@@ -76,48 +193,87 @@ final class VirtualAccountService
         }
 
         $data = is_array($payload['data'] ?? null) ? $payload['data'] : [];
-        $va = VirtualAccount::query()
-            ->where('provider_ref', (string) ($data['reference'] ?? ''))
-            ->first();
-
+        $va = VirtualAccount::query()->where('provider_ref', (string) ($data['reference'] ?? ''))->first();
         if ($va === null) {
             return ['credited' => false, 'reason' => 'unknown_reference'];
         }
-
-        $now = Clocks::forWorkspace((int) $va->workspace_id)->now();
-        if ($va->status === 'expired' || ($va->status === 'pending' && $this->isExpired($va, $now))) {
-            $va->update(['status' => 'expired']);
-
-            return ['credited' => false, 'reason' => 'account_expired', 'message' => 'This account expired after 30 minutes and no money was taken in. Open the payment screen again to get a new account, then send the transfer to that one.'];
+        $amount = (int) ($data['amount'] ?? 0);
+        if ($amount <= 0) {
+            return ['credited' => false, 'reason' => 'amount_invalid'];
         }
 
-        // The transfer must be the exact hold total in integer kobo — no partial NIP credit pretends.
-        if ((int) ($data['amount'] ?? 0) !== (int) $va->expected_minor) {
-            return ['credited' => false, 'reason' => 'amount_mismatch'];
-        }
+        return DB::transaction(function () use ($va, $data, $amount): array {
+            // Serialise every transfer for this letting: two webhooks cannot both read the same balance.
+            $letting = Letting::query()->whereKey((int) $va->letting_id)->lockForUpdate()->firstOrFail();
+            $eventId = 'charge.success:'.(string) ($data['id'] ?? '');
+            $now = Clocks::forWorkspace((int) $va->workspace_id)->now();
 
-        $credited = DB::transaction(function () use ($va, $data): bool {
-            // Atomic idempotency claim: only the first delivery flips the row.
-            $claimed = VirtualAccount::query()
-                ->whereKey((int) $va->id)
-                ->whereNull('provider_event_id')
-                ->update([
-                    'provider_event_id' => 'charge.success:'.(string) ($data['id'] ?? ''),
-                    'status' => 'funded',
-                    'funded_at' => Clocks::forWorkspace($va->workspace_id)->now()->toIso8601String(),
-                ]);
-            if ($claimed === 0) {
-                return false;
+            if (TransferReceipt::query()->where('provider_event_id', $eventId)->exists()) {
+                return ['credited' => false, 'reason' => 'duplicate'];
             }
 
-            $letting = $va->letting()->firstOrFail();
+            $this->closeExpired($letting);
+            $va->refresh();
+            $receipt = fn (string $outcome): TransferReceipt => TransferReceipt::query()->create([
+                'workspace_id' => $va->workspace_id, 'letting_id' => $letting->id, 'virtual_account_id' => $va->id,
+                'provider_event_id' => $eventId, 'amount_minor' => $amount, 'outcome' => $outcome,
+            ]);
+            $fmt = fn (int $minor): string => NairaFormatter::format(Money::kobo($minor));
+
+            // The letting is already paid for: this is money it does not need.
+            if ($letting->deal_id !== null) {
+                $receipt('excess');
+                $this->refund($letting, $amount, 'overpaid', 'transfer_overpaid');
+
+                return ['credited' => false, 'reason' => 'overpaid', 'refund_minor' => $amount, 'message' => "The letting was already paid for. The {$fmt($amount)} you sent will be returned to you."];
+            }
+
+            // The account closed before this transfer arrived. The bank took the money; it is sent back.
+            if ($va->status === 'expired') {
+                $receipt('late');
+                $this->refund($letting, $amount, 'paid_late', 'transfer_late');
+
+                return ['credited' => false, 'reason' => 'paid_late', 'refund_minor' => $amount, 'message' => "This account closed after {$this->lifetimeHours()} hours. The {$fmt($amount)} you sent will be returned to you. Open the payment screen again to get a new account."];
+            }
+
+            $expected = (int) $va->expected_minor;
+            $balance = $this->pendingMinor((int) $letting->id) + $amount;
+
+            if ($balance < $expected) {
+                $receipt('pending');
+                $this->tell($letting, 'transfer', 'transfer_partial', ['amount' => $fmt($amount), 'received' => $fmt($balance), 'remaining' => $fmt($expected - $balance)]);
+
+                return ['credited' => false, 'reason' => 'partial', 'pending_minor' => $balance, 'remaining_minor' => $expected - $balance, 'letting_ref' => (string) $letting->ref];
+            }
+
+            $receipt('applied');
+            TransferReceipt::query()->where('letting_id', $letting->id)->where('outcome', 'pending')->update(['outcome' => 'applied']);
+            $va->forceFill(['provider_event_id' => $eventId, 'status' => 'funded', 'funded_at' => $now->toIso8601String()])->save();
             $this->lettings->fund(WkUser::query()->findOrFail($letting->tenant_user_id), $letting);
 
-            return true;
-        });
+            $excess = $balance - $expected;
+            if ($excess > 0) {
+                $this->refund($letting, $excess, 'overpaid', 'transfer_overpaid');
+            }
 
-        return $credited
-            ? ['credited' => true, 'letting_ref' => (string) $va->letting->refresh()->ref]
-            : ['credited' => false, 'reason' => 'duplicate'];
+            return ['credited' => true, 'letting_ref' => (string) $letting->ref] + ($excess > 0 ? ['refund_minor' => $excess] : []);
+        });
+    }
+
+    private function refund(Letting $letting, int $amount, string $reason, string $notice): void
+    {
+        RefundTask::query()->create([
+            'workspace_id' => $letting->workspace_id, 'letting_id' => $letting->id, 'amount_minor' => $amount, 'reason' => $reason, 'status' => 'open',
+        ]);
+        $this->tell($letting, 'refund', $notice, ['amount' => NairaFormatter::format(Money::kobo($amount))]);
+    }
+
+    /** @param array<string, scalar|null> $params */
+    private function tell(Letting $letting, string $kind, string $key, array $params): void
+    {
+        $tenant = WkUser::query()->find((int) $letting->tenant_user_id);
+        if ($tenant !== null) {
+            (new Notifier)->to($tenant, $kind, $key, $params + ['place' => (string) $letting->ref], $letting->deal_id === null ? null : (int) $letting->deal_id, 'member');
+        }
     }
 }
