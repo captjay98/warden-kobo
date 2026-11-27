@@ -1,0 +1,145 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/features/verification/providers/verification_providers.dart';
+import 'package:maigida_mobile/features/verification/presentation/bank_kyc_screen.dart';
+import 'package:maigida_mobile/features/verification/presentation/property_proof_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/fakes.dart';
+import '../../support/screen_harness.dart';
+
+void main() {
+  group('04 Payout Bank (NUBAN + NIN)', () {
+    testWidgets('verifies the NUBAN/NIN, shows the matched owner, then continues to proof',
+        (tester) async {
+      final repo = FakeVerificationRepository();
+      await pumpScreen(
+        tester,
+        const BankKycScreen(),
+        overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
+      );
+
+      expect(find.text('Payout Bank'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('bank.pill.gtbank')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('bank.accountNumber')), '0123456789');
+      await tester.enterText(find.byKey(const Key('bank.nin')), '12345678901');
+      await tester.enterText(find.byKey(const Key('bank.accountName')), 'Aisha Bello');
+      await tester.tap(find.byKey(const Key('bank.submit')));
+      await tester.pumpAndSettle();
+
+      expect(repo.bankCalls.single, {
+        'bank': 'gtbank',
+        'account_number': '0123456789',
+        'nin': '12345678901',
+        'account_name': 'Aisha Bello',
+      });
+
+      // The matched strip appears (masked account, never the full NUBAN) and Continue advances.
+      expect(find.byKey(const Key('bank.matched')), findsOneWidget);
+      expect(find.text('Aisha Bello'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('bank.continue')));
+      await tester.pumpAndSettle();
+      expect(find.text('PROOF_NEXT'), findsOneWidget);
+    });
+
+    testWidgets('a refused name match is shown, no matched strip', (tester) async {
+      final repo = FakeVerificationRepository()
+        ..bankError = const ApiFailure(
+          code: 'VALIDATION_ERROR',
+          message: 'The account name does not match the NIN holder.',
+        );
+      await pumpScreen(
+        tester,
+        const BankKycScreen(),
+        overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
+      );
+
+      await tester.tap(find.byKey(const Key('bank.pill.gtbank')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('bank.accountNumber')), '0123456789');
+      await tester.enterText(find.byKey(const Key('bank.nin')), '12345678901');
+      await tester.enterText(find.byKey(const Key('bank.accountName')), 'Someone Else');
+      await tester.tap(find.byKey(const Key('bank.submit')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('The account name does not match the NIN holder.'), findsOneWidget);
+      expect(find.byKey(const Key('bank.matched')), findsNothing);
+    });
+  });
+
+  group('05 Flexible 3-Path Property Proof', () {
+    testWidgets('Option A — the prepaid meter path verifies and shows the bound flat',
+        (tester) async {
+      final repo = FakeVerificationRepository();
+      await pumpScreen(
+        tester,
+        const PropertyProofScreen(),
+        overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
+      );
+
+      expect(find.text('Prepaid meter'), findsOneWidget);
+      expect(find.text('Utility bill'), findsOneWidget);
+      expect(find.text('Live video'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('proof.meterNumber')), '4501-8829-310');
+      await tester.tap(find.byKey(const Key('proof.submit')));
+      await tester.pumpAndSettle();
+
+      expect(repo.meterCalls.single, {'disco': 'kaduna-electric', 'meter_number': '4501-8829-310'});
+      expect(find.byKey(const Key('proof.result')), findsOneWidget);
+      expect(find.textContaining('Aisha Bello'), findsOneWidget);
+    });
+
+    testWidgets('Option B — the utility/estate bill path posts the address tuple', (tester) async {
+      final repo = FakeVerificationRepository();
+      await pumpScreen(
+        tester,
+        const PropertyProofScreen(),
+        overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
+      );
+
+      await tester.tap(find.byKey(const Key('proof.tab.bill')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('proof.bill.mediaKey')), 'bills/estate-jan.pdf');
+      await tester.enterText(find.byKey(const Key('proof.bill.state')), 'KD');
+      await tester.enterText(find.byKey(const Key('proof.bill.lga')), 'Kaduna North');
+      await tester.enterText(find.byKey(const Key('proof.bill.street')), '12 Kachia Road');
+      await tester.enterText(find.byKey(const Key('proof.bill.unit')), 'Flat 2B');
+      await tester.tap(find.byKey(const Key('proof.submit')));
+      await tester.pumpAndSettle();
+
+      expect(repo.billCalls.single['state'], 'KD');
+      expect(repo.billCalls.single['street_address'], '12 Kachia Road');
+      expect(repo.billCalls.single['unit_label'], 'Flat 2B');
+      expect(find.byKey(const Key('proof.result')), findsOneWidget);
+    });
+
+    testWidgets('Option C — the live video path posts GPS and the capture source', (tester) async {
+      final repo = FakeVerificationRepository();
+      await pumpScreen(
+        tester,
+        const PropertyProofScreen(),
+        overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
+      );
+
+      await tester.tap(find.byKey(const Key('proof.tab.liveVideo')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('proof.live.mediaKey')), 'video/walkthrough.mp4');
+      await tester.enterText(find.byKey(const Key('proof.live.lat')), '10.5222');
+      await tester.enterText(find.byKey(const Key('proof.live.lng')), '7.4383');
+      await tester.enterText(find.byKey(const Key('proof.live.state')), 'KD');
+      await tester.enterText(find.byKey(const Key('proof.live.lga')), 'Kaduna North');
+      await tester.enterText(find.byKey(const Key('proof.live.street')), '12 Kachia Road');
+      await tester.tap(find.byKey(const Key('proof.submit')));
+      await tester.pumpAndSettle();
+
+      expect(repo.liveCalls.single['capture_source'], 'camera');
+      expect(repo.liveCalls.single['lat'], 10.5222);
+      expect(repo.liveCalls.single['lng'], 7.4383);
+      expect(find.byKey(const Key('proof.result')), findsOneWidget);
+    });
+  });
+}
