@@ -87,6 +87,8 @@ class AppServiceProvider extends ServiceProvider
         config([
             'warden-kobo.accounts.home' => '/app/',
             'warden-kobo.judge.home' => '/console',
+            'warden-kobo.console.layout' => 'layouts.console',
+            'warden-kobo.console.roles' => $this->consoleRoles(),
             'warden-kobo.demo.naive_mcp' => true,
             'warden-kobo.connect' => [
                 'path' => '/mcp/mai-gida', 'ability' => MaiGidaServer::ABILITY, 'server' => 'mai-gida',
@@ -107,5 +109,20 @@ class AppServiceProvider extends ServiceProvider
             LandlordApprovalCondition::class,
             StateRulePackCondition::class,
         ], Warden::LIVE_CONDITIONS_TAG);
+    }
+
+    /**
+     * The Judge Console's role tabs (MG-R12.1): MaiGida's own labels from config/roles.php. MaiGida's
+     * member screens live in the Flutter app (/app/), so a role pane stays empty and the console says
+     * so — the deal state, the Warden inspector, the ledger tape and the drawer bar carry the show.
+     *
+     * @return list<array{key: string, label: string, screens: array<string, array{0: ?string, 1: ?string}>, default: array{0: null, 1: null}}>
+     */
+    private function consoleRoles(): array
+    {
+        $label = fn (string $role): string => (string) config('roles.'.$role.'.label');
+        $pane = fn (string $role): array => ['key' => $role, 'label' => $label($role), 'default' => [null, null], 'screens' => []];
+
+        return [$pane('seller'), $pane('buyer'), $pane('carrier'), $pane('resolver')];
     }
 }
