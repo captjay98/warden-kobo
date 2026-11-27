@@ -1,30 +1,19 @@
 # MaiGida build state (Kiro owns this file)
 
-Board: `hermes kanban --board mai-gida list`. Profile `farmhand`; model per card (DeepSeek-V4.1-Flash or FW-GLM-5.3-Flash on `custom:azure-foundry`).
+Board: `hermes kanban --board mai-gida list`. Watcher: `.kiro/workflows/mai-gida-watch.workflow.json` (runs `_watch.py` on Haiku, wakes Kiro on a card change).
 
-## Done on `build`
-- M0.1 to M0.5 and M1.1 to M1.4 ticked and merged (`mg/m1a` and `mg/m1b`).
-- Batch 1 run times: M1.1 797s and M1.2 590s (DeepSeek), M1.3 788s and M1.4 965s (GLM). All four exit 0, one run each.
-- Review fixes by Kiro on `build`: unowned external listings (no fake user, `owner_user_id` nullable, letting refuses `listing_unowned`), `QuoteCheckService` uses `Clocks`. `mai-gida` suite 30 green.
-- Defect tally for model choice: DeepSeek 0 rule violations (renamed columns, documented, and a broken `DatabaseSeeder`); GLM 2 on M1.3 (users insert, `now()`), 0 found on M1.4.
+## Done on `build` (27 Nov)
+- Ticked: M0.1-M0.5, M1.1-M1.5, M2.1-M2.4, M3.1-M3.5, M4.1, M4.2.
+- Green: package 1,050 Pest; `mai-gida` 80 Pest; Flutter analyze clean and 42 widget tests; Playwright matrix 5/5 at 1440, 1024, 390, 360 (`e2e/specs/matrix-mai-gida.spec.ts`, run with `WK_E2E_PREFIX=wk_mg_e2e WK_E2E_PORT=8201 WK_E2E_AGENT_PORT=8290 npx playwright test --project=mai-gida`); hooks all pass.
+- Flutter Web: `bin/build-flutter-web` builds into `mai-gida/public/app/` (gitignored build output, engine and fonts self-hosted).
+- Security note: `docs/notes/mai-gida-security.md` (gitignored folder, kept locally).
 
-## Done on `build` (26 Nov)
-- M0.1-M0.5, M1.1-M1.5, M2.1-M2.4 ticked and merged. mai-gida 63 Pest green, package 1,050 green.
-- Kiro-fixed at review: Row 18 reject code through the package, unowned external listings, Clocks, double-letting fingerprint linked at lock and asserted at funding.
+## Open
+- M3.6, Android part only: `flutter build apk --debug` is not verified. The shared `~/.gradle` cache lost the Kotlin build-tools impl jars in the disk-full crash, and a clean cache needs about 6 GB plus headroom. Fix: owner frees about 15 GB, or repairs the shared cache (`~/.gradle/caches/9.5.0/transforms` and the `org.jetbrains.kotlin/kotlin-build-tools-impl` entries), then run `flutter build apk --debug` in `mai-gida/mobile`. Hermes card `t_4dae443c` is in triage with this note.
+- One unexplained flake: package property test DP2 failed once in a full run, then passed in 22 isolated runs and a second full run. Its message was not captured.
+- Not done by design: M4.3 (cost check, live deploy, live Playwright). Needs the owner's go-ahead. No push has been made.
+- Owner: drop the leftover databases `wk_lane_*` and `wk_lane_review*` when convenient (the shell guard blocks `dropdb`).
 
-## Batch 3 cards (dispatched 26 Nov; three lanes run at once)
-| card | task | lane | model | parents |
-|---|---|---|---|---|
-| t_db095a8a | M3.1 | m3a | GLM | none |
-| t_e62c27af | M3.2 | m3b | DeepSeek | none |
-| t_c3364173 | M3.3 | m3b | DeepSeek | M3.2 |
-| t_46e25040 | M3.4 | m3c | DeepSeek | none |
-| t_26e2f9c4 | M3.5 | m3c | DeepSeek | M3.4 |
-| t_4dae443c | M3.6 | m3c | DeepSeek | M3.5, M3.3 |
-
-M3.6 needs all 23 screens: when M3.3 is done, merge `mg/m3b` into `mg/m3c` (expect router conflicts) BEFORE M3.6 starts, or it will block by design.
-
-## After Batch 3
-1. Review once at the end of the slice (Option D): arch test, Pest, `flutter analyze && flutter test`, `post-task-verify.php`; merge m3a, m3b, m3c; tick M3.1-M3.6.
-2. Batch 4 lane m4 (GLM): M4.1 security audit, M4.2 Playwright matrix. Stop after M4.2. No M4.3 deploy and no push without owner go-ahead.
-3. Owner: drop leftover DBs `wk_lane_review`, `wk_lane_review_test`.
+## Model and lane notes
+- Hermes ran 13 cards: M1.1-M1.5, M2.1, M2.3, M3.1-M3.6. Kiro did M0.2, M0.3, M2.2, M2.4, M4.1, M4.2 and every review.
+- Review caught defects in Hermes work that its own tests passed: fake users row, `now()`, an app copy of the code verifier writing package tables, empty double-letting fingerprint, no double-letting check at funding, a deed link that opened nothing, colours outside the theme, CDN-loaded Flutter engine and fonts.
