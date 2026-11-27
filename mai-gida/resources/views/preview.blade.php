@@ -36,6 +36,10 @@
             @endif
 
             <p class="mg-guest__note">MaiGida holds the annual rent in escrow until the flat is marked keys ready — the landlord sees it held, and the money moves only when the tenancy starts.</p>
+        @elseif ($deed !== null)
+            <h1 class="mg-h1 mg-h1--guest">{{ $deed['title'] }}</h1>
+            <p class="mg-guest__verdict mg-guest__verdict--ok">Open deed {{ $deed['ref'] }}{{ $deed['open'] ? '' : ' (withdrawn)' }}. All in, the tenant pays <strong>{{ $deed['total_display'] }}</strong>.</p>
+            <p class="mg-guest__note">Deed fingerprint <span class="mg-mono">{{ $deed['fingerprint'] }}</span>. The tenant reads the exact deed, approves it in the app and the rent is held until the keys are ready. No one can change it after that without a new deed.</p>
         @else
             <h1 class="mg-h1 mg-h1--guest">You've been invited to MaiGida</h1>
             <p class="mg-lede">Check any rent quote against your state's own rules before you pay — then lock the flat in MaiGida, where the rent is held in escrow until the keys are ready.</p>

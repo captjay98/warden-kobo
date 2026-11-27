@@ -38,4 +38,14 @@
     --r-md: 12px;
     --r-lg: 18px;
     --r-pill: 999px;
+    --brass-hover: #d9b049;
+    --scrim: rgba(36, 22, 14, 0.28);
+    --art-warm-1: #e9d6be;
+    --art-warm-2: #f6ede1;
+    --art-warm-3: #dfbfa1;
+    --art-cool-1: #e2e5db;
+    --art-cool-2: #f2f1e8;
+    --art-cool-3: #cfd6c2;
+    --scrim-strong: rgba(36, 22, 14, 0.86);
+    --tag-ext: #7a6a24;
 }

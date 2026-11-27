@@ -2,12 +2,21 @@
 
 declare(strict_types=1);
 
+use App\Services\Lettings\LettingService;
+use App\Services\Listings\ListingService;
+use App\Services\Preview\GuestPreviewService;
 use App\Services\Quotes\QuoteCheckService;
 use Database\Seeders\StateRulePackSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Judge;
+use WardenKobo\Accounts\PayoutAccountStore;
+use WardenKobo\Auth\WkUser;
+use WardenKobo\Clock\Clocks;
+use WardenKobo\Mcp\Context\DraftOrigin;
+use WardenKobo\Mcp\Gateway\DraftGateway;
 use WardenKobo\Workspace\CurrentWorkspace;
+use WardenKobo\Workspace\Workspace;
 
 // M3.1 (MG-R12, MG-R13, design §11): the four web surfaces. The landing is one static page for
 // everyone (EDGE-R1): no session, no cookie, no database work, cached at the edge with the live
@@ -128,4 +137,27 @@ test('the console needs a judge and shows the roles, the heist and Connect your 
         ->toContain('Deal state')->toContain('Warden inspector')->toContain('Ledger tape')
         // The 9-move Heist and Connect Your Own AI on the drawer bar.
         ->toContain('Break It')->toContain('Connect your own AI');
+});
+
+test('the link a draft_letting call hands out opens a plain deed preview, with no codes and no payout details', function (): void {
+    $this->seed(StateRulePackSeeder::class);
+    $workspace = Workspace::live();
+    $landlord = WkUser::forceCreate([
+        'name' => 'Landlord', 'email' => 'l-'.uniqid().'@maigida.test', 'password' => 'x', 'kind' => 'member',
+        'phone' => '+2348031112233', 'phone_verified_at' => now(), 'workspace_id' => $workspace->id,
+    ]);
+    app(PayoutAccountStore::class)->save($landlord, 'gtbank', '0123456789');
+    $listing = app(ListingService::class)->create($landlord, [
+        'title' => '2-bed flat, Barnawa GRA', 'state' => 'KD', 'city' => 'Kaduna', 'neighborhood' => 'Barnawa GRA',
+        'street_address' => '12 Kachia Road', 'unit_label' => 'Flat B', 'bedrooms' => 2,
+        'rent_minor' => 120_000_000, 'agency_fee_minor' => 12_000_000, 'legal_fee_minor' => 0, 'caution_minor' => 0,
+    ]);
+    $gateway = DraftGateway::forWorkspace((int) $workspace->id, Clocks::forWorkspace((int) $workspace->id), 'Kiro', null, 'user:'.$landlord->id);
+    $draft = app(LettingService::class)->draftOpen($gateway, DraftOrigin::Mcp, $landlord, $listing, 120_000_000, 12_000_000, 0);
+
+    $handle = GuestPreviewService::handle('draft', (int) $draft->id);
+    $html = $this->get('/l/'.$handle)->assertOk()->getContent();
+
+    expect($html)->toContain($draft->ref)->toContain('₦1,320,000')->toContain('Open deed')
+        ->not->toContain('0123456789')->not->toContain($draft->token)->not->toContain('payout')->not->toContain('Release Code');
 });

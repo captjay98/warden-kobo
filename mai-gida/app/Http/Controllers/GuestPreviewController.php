@@ -15,8 +15,11 @@ final class GuestPreviewController extends Controller
 
     public function __invoke(string $token): View
     {
+        $check = $this->previews->quoteCheck($token);
+
         return view('preview', [
-            'check' => $this->previews->quoteCheck($token),
+            'check' => $check,
+            'deed' => $check === null ? $this->previews->deed($token) : null,
         ]);
     }
 }

@@ -100,7 +100,7 @@ a { color: var(--brand); }
 .mg-btn--ghost:hover { background: var(--brand-soft); }
 .mg-btn--big { min-height: 52px; padding: 0 26px; }
 .mg-btn--board { border-color: var(--brass); background: var(--brass); color: var(--ink); }
-.mg-btn--board:hover { background: #d9b049; border-color: #d9b049; }
+.mg-btn--board:hover { background: var(--brass-hover); border-color: var(--brass-hover); }
 
 /* Header */
 .mg-head {
@@ -213,7 +213,7 @@ a { color: var(--brand); }
 .mg-phone__pill {
     padding: 3px 10px;
     border-radius: var(--r-pill);
-    background: rgba(36, 22, 14, 0.28);
+    background: var(--scrim);
     font-size: 12px;
 }
 .mg-phone__body { padding: 12px 14px; display: grid; gap: 10px; min-height: 190px; }
@@ -228,18 +228,18 @@ a { color: var(--brand); }
     border-radius: var(--r-lg);
     overflow: hidden;
 }
-.mg-flat__art { height: 56px; background: linear-gradient(160deg, #e9d6be 0%, #f6ede1 65%, #dfbfa1 100%); }
-.mg-flat__art--b { background: linear-gradient(160deg, #e2e5db 0%, #f2f1e8 65%, #cfd6c2 100%); }
+.mg-flat__art { height: 56px; background: linear-gradient(160deg, var(--art-warm-1) 0%, var(--art-warm-2) 65%, var(--art-warm-3) 100%); }
+.mg-flat__art--b { background: linear-gradient(160deg, var(--art-cool-1) 0%, var(--art-cool-2) 65%, var(--art-cool-3) 100%); }
 .mg-flat__tag {
     position: absolute; top: 8px; left: 10px;
     padding: 3px 9px;
     border-radius: var(--r-pill);
-    background: rgba(36, 22, 14, 0.86);
+    background: var(--scrim-strong);
     color: var(--on-brand);
     font-size: 11px;
     font-weight: 700;
 }
-.mg-flat__tag--ext { background: #7a6a24; }
+.mg-flat__tag--ext { background: var(--tag-ext); }
 .mg-flat__pad { padding: 10px 12px; display: grid; gap: 6px; font-size: 13px; }
 .mg-flat__sum { color: var(--muted); font-family: var(--font-mono); font-size: 12px; }
 
@@ -406,3 +406,4 @@ a { color: var(--brand); }
 @media (prefers-reduced-motion: no-preference) {
     .mg-btn:active { transform: scale(0.97); }
 }
+.mg-mono { font-family: var(--font-mono); }

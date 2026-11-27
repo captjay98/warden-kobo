@@ -7,6 +7,7 @@ namespace App\Services\Preview;
 use Illuminate\Support\Facades\DB;
 use WardenKobo\Money\Money;
 use WardenKobo\Money\NairaFormatter;
+use WardenKobo\Warden\Canonical;
 
 /**
  * The `/l/{token}` guest preview (MG-R12.1, design §5): a share handle a WhatsApp message or an
@@ -50,6 +51,36 @@ final class GuestPreviewService
                 )),
                 'blocked_fees_display' => NairaFormatter::format(Money::kobo((int) $row->blocked_fees_minor)),
                 'when' => (string) $row->created_at,
+            ];
+        }
+
+        return null;
+    }
+
+    /**
+     * The open deed behind a `draft_letting` link, or null. Shows what the tenant would see first: the reference, the flat and
+     * the all-in total in Naira. Never a payout detail, a code or the draft's own token.
+     *
+     * @return array{ref: string, title: string, total_display: string, fingerprint: string, open: bool}|null
+     */
+    public function deed(string $token): ?array
+    {
+        $rows = DB::table('warden_drafts')->orderByDesc('id')->limit(self::SCAN)->get(['id', 'ref', 'payload', 'payload_hash', 'cancelled_at']);
+        foreach ($rows as $row) {
+            if (! hash_equals(self::handle('draft', (int) $row->id), $token)) {
+                continue;
+            }
+
+            $payload = json_decode((string) $row->payload, true);
+            $description = (string) ($payload['item']['description'] ?? '');
+            $title = str_contains($description, ' — ') ? trim(explode(' — ', $description, 2)[1]) : $description;
+
+            return [
+                'ref' => (string) $row->ref,
+                'title' => $title,
+                'total_display' => NairaFormatter::format(Money::kobo((int) ($payload['total_minor'] ?? 0))),
+                'fingerprint' => Canonical::shortHash((string) $row->payload_hash),
+                'open' => $row->cancelled_at === null,
             ];
         }
 

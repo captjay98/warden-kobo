@@ -7,7 +7,7 @@
       "type": "step",
       "id": "watch",
       "agent": "wf-coder",
-      "modelId": "claude-haiku-4.5",
+      "modelId": "claude-haiku-5.5",
       "prompt": "You are a watcher. You do exactly the steps below and nothing else. Do not edit, create, delete or commit any file. Do not run git commands that change anything. Do not touch the Hermes board except through the script. Do not try to fix anything you see.\n\n1. From the repo root /Users/captjay98/projects/warden-kobo run `python3 docs/mai-gida/briefs/_watch.py --minutes 27` as a foreground command with a timeout of 1750000 milliseconds. It prints one report and exits.\n2. If the report's first line starts with `NOCHANGE`, run the same command again. You may run it at most 4 times in total.\n3. As soon as a report's first line starts with `EVENT`, call send_message with sessionId `parent`, severity `info`, and the whole report as the message (cut it to 3900 characters if needed). Then finish with send_message severity `success` and the same first line.\n4. If all 4 runs print NOCHANGE, call send_message with sessionId `parent`, severity `info`, and the last NOCHANGE line, then finish with send_message severity `success`.\n5. If the script crashes or prints nothing, call send_message with sessionId `parent`, severity `warning`, and the error text.\n\nNever paste more than the report. Never include secrets."
     }
   ]
