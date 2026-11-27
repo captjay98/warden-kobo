@@ -12,16 +12,16 @@ class InboxRepository {
 
   /// `GET /api/v1/inbox` — opening it also delivers the member's due notices and marks them read.
   Future<InboxPage> fetch({int page = 1}) => _guard(() async {
-        final res = await _dio.get<Map<String, dynamic>>(
-          '/inbox',
-          queryParameters: {'page': '$page'},
-        );
-        final data = res.data?['data'];
-        if (data is Map<String, dynamic>) {
-          return InboxPage.fromJson(data);
-        }
-        return const InboxPage(messages: [], hasMore: false);
-      });
+    final res = await _dio.get<Map<String, dynamic>>(
+      '/inbox',
+      queryParameters: {'page': '$page'},
+    );
+    final data = res.data?['data'];
+    if (data is Map<String, dynamic>) {
+      return InboxPage.fromJson(data);
+    }
+    return const InboxPage(messages: [], hasMore: false);
+  });
 
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {
@@ -34,7 +34,8 @@ class InboxRepository {
           ? failure
           : const ApiFailure(
               code: 'NETWORK_ERROR',
-              message: 'Could not reach MaiGida. Check your connection and try again.',
+              message:
+                  'Could not reach MaiGida. Check your connection and try again.',
             );
     }
   }

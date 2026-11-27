@@ -16,14 +16,14 @@ class BankIdentity {
   });
 
   factory BankIdentity.fromJson(Map<String, dynamic> json) => BankIdentity(
-        id: (json['id'] as num?)?.toInt() ?? 0,
-        status: (json['status'] ?? '').toString(),
-        bank: (json['bank'] ?? '').toString(),
-        accountNumberMasked: (json['account_number_masked'] ?? '').toString(),
-        accountName: (json['account_name'] ?? '').toString(),
-        provider: (json['provider'] ?? '').toString(),
-        verifiedAt: json['verified_at']?.toString(),
-      );
+    id: (json['id'] as num?)?.toInt() ?? 0,
+    status: (json['status'] ?? '').toString(),
+    bank: (json['bank'] ?? '').toString(),
+    accountNumberMasked: (json['account_number_masked'] ?? '').toString(),
+    accountName: (json['account_name'] ?? '').toString(),
+    provider: (json['provider'] ?? '').toString(),
+    verifiedAt: json['verified_at']?.toString(),
+  );
 
   final int id;
   final String status;
@@ -49,14 +49,14 @@ class PropertyProof {
   });
 
   factory PropertyProof.fromJson(Map<String, dynamic> json) => PropertyProof(
-        id: (json['id'] as num?)?.toInt() ?? 0,
-        status: (json['status'] ?? '').toString(),
-        proofType: (json['proof_type'] ?? '').toString(),
-        propertyFingerprint: (json['property_fingerprint'] ?? '').toString(),
-        verifiedOwnerName: (json['verified_owner_name'] ?? '').toString(),
-        verifiedAddress: (json['verified_address'] ?? '').toString(),
-        verifiedAt: json['verified_at']?.toString(),
-      );
+    id: (json['id'] as num?)?.toInt() ?? 0,
+    status: (json['status'] ?? '').toString(),
+    proofType: (json['proof_type'] ?? '').toString(),
+    propertyFingerprint: (json['property_fingerprint'] ?? '').toString(),
+    verifiedOwnerName: (json['verified_owner_name'] ?? '').toString(),
+    verifiedAddress: (json['verified_address'] ?? '').toString(),
+    verifiedAt: json['verified_at']?.toString(),
+  );
 
   final int id;
   final String status;

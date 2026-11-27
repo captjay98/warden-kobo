@@ -41,11 +41,14 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
       _error = null;
     });
     try {
-      final result = await ref.read(handoverRepositoryProvider).submitCode(
+      final result = await ref
+          .read(handoverRepositoryProvider)
+          .submitCode(
             widget.ref,
             kind: _kind,
             code: _digits,
-            key: 'keypad:${widget.ref}:$_kind:${DateTime.now().microsecondsSinceEpoch}',
+            key:
+                'keypad:${widget.ref}:$_kind:${DateTime.now().microsecondsSinceEpoch}',
           );
       if (!mounted) {
         return;
@@ -66,6 +69,31 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
     }
   }
 
+  /// The keys are at the flat: move the letting to `arrived` so the tenant's codes can be entered.
+  Future<void> _confirmKeys() async {
+    if (_busy) {
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(handoverRepositoryProvider).keysReady(widget.ref);
+      HapticFeedback.mediumImpact();
+      ref.invalidate(lettingProvider(widget.ref));
+      await ref.read(lettingProvider(widget.ref).future);
+    } on ApiFailure catch (e) {
+      if (mounted) {
+        setState(() => _error = e.message);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
   void _press(String key) {
     HapticFeedback.selectionClick();
     if (_result != null) {
@@ -75,7 +103,9 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
       if (key == 'clr') {
         _digits = '';
       } else if (key == 'del') {
-        _digits = _digits.isEmpty ? '' : _digits.substring(0, _digits.length - 1);
+        _digits = _digits.isEmpty
+            ? ''
+            : _digits.substring(0, _digits.length - 1);
       } else if (_digits.length < 4) {
         _digits += key;
       }
@@ -89,6 +119,8 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
   Widget build(BuildContext context) {
     final letting = ref.watch(lettingProvider(widget.ref));
     final view = letting.value;
+    // Before the keys are confirmed on site no code can act: the agent confirms them first.
+    final awaitingKeys = view?.dealState == 'dispatched';
 
     return Scaffold(
       body: SafeArea(
@@ -119,6 +151,27 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
                   TubaliTokens.s4,
                 ),
                 children: [
+                  if (awaitingKeys) ...[
+                    _Rule(
+                      color: TubaliTokens.brass,
+                      heading: 'At the flat with the keys?',
+                      body:
+                          _error ??
+                          'Confirm the keys are here. The tenant then has 48 hours to check the flat and read you a code.',
+                    ),
+                    const SizedBox(height: TubaliTokens.s3),
+                    SizedBox(
+                      height: TubaliTokens.minTap + 4,
+                      child: FilledButton(
+                        key: const Key('keys-on-site'),
+                        onPressed: _busy ? null : _confirmKeys,
+                        child: Text(
+                          _busy ? 'Confirming…' : 'The keys are at the flat',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: TubaliTokens.s4),
+                  ],
                   _Wells(digits: _digits),
                   const SizedBox(height: TubaliTokens.s3),
                   _KindToggle(
@@ -154,7 +207,7 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
             color: TubaliTokens.paper,
             border: Border(top: BorderSide(color: TubaliTokens.hair)),
           ),
-          child: _Keypad(onKey: _press),
+          child: _Keypad(onKey: awaitingKeys ? (_) {} : _press),
         ),
       ),
     );
@@ -179,7 +232,9 @@ class _Wells extends StatelessWidget {
                 color: TubaliTokens.paper,
                 borderRadius: BorderRadius.circular(TubaliTokens.rMd),
                 border: Border.all(
-                  color: i < digits.length ? TubaliTokens.brand : TubaliTokens.edge,
+                  color: i < digits.length
+                      ? TubaliTokens.brand
+                      : TubaliTokens.edge,
                   width: 2,
                 ),
               ),
@@ -284,7 +339,9 @@ class _Status extends StatelessWidget {
     }
     return _Rule(
       color: TubaliTokens.brass,
-      heading: kind == 'release' ? 'Tap the release code' : 'Tap the reject code',
+      heading: kind == 'release'
+          ? 'Tap the release code'
+          : 'Tap the reject code',
       body: 'Release pays $agencyFeeDisplay · Reject pays ₦0.',
     );
   }
@@ -347,39 +404,39 @@ class _Keypad extends StatelessWidget {
     ];
 
     Widget key(String value) => Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(TubaliTokens.s1),
-            child: Material(
-              color: TubaliTokens.paper,
-              borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-              child: InkWell(
-                key: Key('key-$value'),
+      child: Padding(
+        padding: const EdgeInsets.all(TubaliTokens.s1),
+        child: Material(
+          color: TubaliTokens.paper,
+          borderRadius: BorderRadius.circular(TubaliTokens.rMd),
+          child: InkWell(
+            key: Key('key-$value'),
+            borderRadius: BorderRadius.circular(TubaliTokens.rMd),
+            onTap: () => onKey(value),
+            child: Container(
+              height: 52,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-                onTap: () => onKey(value),
-                child: Container(
-                  height: 52,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-                    border: Border.all(color: TubaliTokens.edge),
-                  ),
-                  child: Text(
-                    switch (value) {
-                      'clr' => 'CLR',
-                      'del' => 'DEL',
-                      _ => value,
-                    },
-                    style: const TextStyle(
-                      fontFamily: 'IBM Plex Mono',
-                      fontSize: 19,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                border: Border.all(color: TubaliTokens.edge),
+              ),
+              child: Text(
+                switch (value) {
+                  'clr' => 'CLR',
+                  'del' => 'DEL',
+                  _ => value,
+                },
+                style: const TextStyle(
+                  fontFamily: 'IBM Plex Mono',
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
           ),
-        );
+        ),
+      ),
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,

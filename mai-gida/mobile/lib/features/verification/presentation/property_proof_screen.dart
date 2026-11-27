@@ -20,7 +20,8 @@ class PropertyProofScreen extends ConsumerStatefulWidget {
   const PropertyProofScreen({super.key});
 
   @override
-  ConsumerState<PropertyProofScreen> createState() => _PropertyProofScreenState();
+  ConsumerState<PropertyProofScreen> createState() =>
+      _PropertyProofScreenState();
 }
 
 class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
@@ -79,31 +80,35 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
       final repo = ref.read(verificationRepositoryProvider);
       final PropertyProof proof = switch (_path) {
         PropertyProofPath.meter => await repo.verifyMeter(
-            disco: _disco,
-            meterNumber: _meterNumber.text.trim(),
-          ),
+          disco: _disco,
+          meterNumber: _meterNumber.text.trim(),
+        ),
         PropertyProofPath.bill => await repo.verifyBill(
-            mediaKey: _billMediaKey.text.trim(),
-            state: _billState.text.trim(),
-            lga: _billLga.text.trim(),
-            streetAddress: _billStreet.text.trim(),
-            unitLabel: _billUnit.text.trim().isEmpty ? null : _billUnit.text.trim(),
-          ),
+          mediaKey: _billMediaKey.text.trim(),
+          state: _billState.text.trim(),
+          lga: _billLga.text.trim(),
+          streetAddress: _billStreet.text.trim(),
+          unitLabel: _billUnit.text.trim().isEmpty
+              ? null
+              : _billUnit.text.trim(),
+        ),
         PropertyProofPath.liveVideo => await repo.verifyLiveVideo(
-            mediaKey: _liveMediaKey.text.trim(),
-            captureSource: 'camera',
-            lat: double.tryParse(_liveLat.text.trim()) ?? 0,
-            lng: double.tryParse(_liveLng.text.trim()) ?? 0,
-            state: _liveState.text.trim(),
-            lga: _liveLga.text.trim(),
-            streetAddress: _liveStreet.text.trim(),
-          ),
+          mediaKey: _liveMediaKey.text.trim(),
+          captureSource: 'camera',
+          lat: double.tryParse(_liveLat.text.trim()) ?? 0,
+          lng: double.tryParse(_liveLng.text.trim()) ?? 0,
+          state: _liveState.text.trim(),
+          lga: _liveLga.text.trim(),
+          streetAddress: _liveStreet.text.trim(),
+        ),
       };
       setState(() => _proof = proof);
     } on ApiFailure catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
-      setState(() => _error = 'We could not verify this flat. Please try again.');
+      setState(
+        () => _error = 'We could not verify this flat. Please try again.',
+      );
     } finally {
       if (mounted) {
         setState(() => _submitting = false);
@@ -112,10 +117,10 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
   }
 
   String get _submitLabel => switch (_path) {
-        PropertyProofPath.meter => 'Bind meter to this flat',
-        PropertyProofPath.bill => 'Verify bill & address',
-        PropertyProofPath.liveVideo => 'Verify live walkthrough',
-      };
+    PropertyProofPath.meter => 'Bind meter to this flat',
+    PropertyProofPath.bill => 'Verify bill & address',
+    PropertyProofPath.liveVideo => 'Verify live walkthrough',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -160,7 +165,9 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
                     const SizedBox(height: TubaliTokens.s2),
                     Text(
                       'Fingerprint ${proof.propertyFingerprint}',
-                      style: AppTextStyles.caption.copyWith(fontFamily: 'IBM Plex Mono'),
+                      style: AppTextStyles.caption.copyWith(
+                        fontFamily: 'IBM Plex Mono',
+                      ),
                     ),
                   ],
                 ),
@@ -269,7 +276,9 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
                   label: 'GPS latitude',
                   controller: _liveLat,
                   hintText: '10.5222',
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                 ),
               ),
               const SizedBox(width: TubaliTokens.s2),
@@ -279,7 +288,9 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
                   label: 'GPS longitude',
                   controller: _liveLng,
                   hintText: '7.4383',
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                 ),
               ),
             ],

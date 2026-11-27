@@ -56,11 +56,11 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
   }
 
   ResolveAllocation get _allocation => ResolveAllocation(
-        buyer: _minorOf(_buyer),
-        seller: _minorOf(_seller),
-        carrier: _minorOf(_carrier),
-        platform: _minorOf(_platform),
-      );
+    buyer: _minorOf(_buyer),
+    seller: _minorOf(_seller),
+    carrier: _minorOf(_carrier),
+    platform: _minorOf(_platform),
+  );
 
   Future<void> _resolve(int holdMinor) async {
     final allocation = _allocation;
@@ -109,7 +109,9 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
             TubaliScreenHead(
               icon: Icons.balance_outlined,
               title: 'Resolve Dispute',
-              subtitle: view == null ? 'Loading…' : 'Frozen: ${view.totalHoldDisplay}',
+              subtitle: view == null
+                  ? 'Loading…'
+                  : 'Frozen: ${view.totalHoldDisplay}',
               pill: 'Arbiter',
             ),
             Expanded(
@@ -119,7 +121,9 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(TubaliTokens.s6),
                     child: Text(
-                      e is ApiFailure ? e.message : 'Could not load this dispute.',
+                      e is ApiFailure
+                          ? e.message
+                          : 'Could not load this dispute.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
@@ -148,7 +152,11 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
       ),
       children: [
         if (_error != null) ...[
-          _Rule(color: TubaliTokens.stop, heading: 'Could not settle the dispute', body: _error!),
+          _Rule(
+            color: TubaliTokens.stop,
+            heading: 'Could not settle the dispute',
+            body: _error!,
+          ),
           const SizedBox(height: TubaliTokens.s3),
         ],
         Card(
@@ -158,7 +166,10 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('What happened so far', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'What happened so far',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: TubaliTokens.s2),
                 for (final bullet in DisputeSummary.forLetting(view))
                   Padding(
@@ -177,7 +188,10 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
                         ),
                         const SizedBox(width: TubaliTokens.s3),
                         Expanded(
-                          child: Text(bullet, style: Theme.of(context).textTheme.bodySmall),
+                          child: Text(
+                            bullet,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
                         ),
                       ],
                     ),
@@ -201,12 +215,35 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
                   ),
                 ),
                 const SizedBox(height: TubaliTokens.s3),
-                Text('Share the frozen hold', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'Share the frozen hold',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: TubaliTokens.s3),
-                _Field(label: 'Refund to Tenant', controller: _buyer, fieldKey: const Key('alloc-buyer'), onChanged: () => setState(() {})),
-                _Field(label: 'Payout to Landlord', controller: _seller, fieldKey: const Key('alloc-seller'), onChanged: () => setState(() {})),
-                _Field(label: 'Payout to Agent', controller: _carrier, fieldKey: const Key('alloc-carrier'), onChanged: () => setState(() {})),
-                _Field(label: 'Platform fee', controller: _platform, fieldKey: const Key('alloc-platform'), onChanged: () => setState(() {})),
+                _Field(
+                  label: 'Refund to Tenant',
+                  controller: _buyer,
+                  fieldKey: const Key('alloc-buyer'),
+                  onChanged: () => setState(() {}),
+                ),
+                _Field(
+                  label: 'Payout to Landlord',
+                  controller: _seller,
+                  fieldKey: const Key('alloc-seller'),
+                  onChanged: () => setState(() {}),
+                ),
+                _Field(
+                  label: 'Payout to Agent',
+                  controller: _carrier,
+                  fieldKey: const Key('alloc-carrier'),
+                  onChanged: () => setState(() {}),
+                ),
+                _Field(
+                  label: 'Platform fee',
+                  controller: _platform,
+                  fieldKey: const Key('alloc-platform'),
+                  onChanged: () => setState(() {}),
+                ),
                 const Divider(height: TubaliTokens.s5),
                 Row(
                   children: [
@@ -224,10 +261,10 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
                         '${_money(left)} left to allocate',
                         key: const Key('left-to-allocate'),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              fontFamily: 'IBM Plex Mono',
-                              fontWeight: FontWeight.w700,
-                              color: balanced ? TubaliTokens.ok : TubaliTokens.ink,
-                            ),
+                          fontFamily: 'IBM Plex Mono',
+                          fontWeight: FontWeight.w700,
+                          color: balanced ? TubaliTokens.ok : TubaliTokens.ink,
+                        ),
                       ),
                     ),
                   ],
@@ -242,8 +279,14 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
                   width: double.infinity,
                   child: FilledButton(
                     key: const Key('resolve-submit'),
-                    onPressed: (balanced && !_busy && !_done) ? () => _resolve(view.totalHoldMinor) : null,
-                    child: Text(_done ? 'Dispute settled' : 'Settle & refund ${view.totalHoldDisplay}'),
+                    onPressed: (balanced && !_busy && !_done)
+                        ? () => _resolve(view.totalHoldMinor)
+                        : null,
+                    child: Text(
+                      _done
+                          ? 'Dispute settled'
+                          : 'Settle & refund ${view.totalHoldDisplay}',
+                    ),
                   ),
                 ),
               ],

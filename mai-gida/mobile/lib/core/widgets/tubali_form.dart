@@ -51,9 +51,14 @@ class TubaliFormScaffold extends StatelessWidget {
                     height: 40,
                     decoration: const BoxDecoration(
                       color: TubaliTokens.brandSoft,
-                      borderRadius: BorderRadius.all(Radius.circular(TubaliTokens.rMd)),
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(TubaliTokens.rMd),
+                      ),
                     ),
-                    child: const Icon(Icons.home_work_outlined, color: TubaliTokens.brand),
+                    child: const Icon(
+                      Icons.home_work_outlined,
+                      color: TubaliTokens.brand,
+                    ),
                   ),
                   const SizedBox(width: TubaliTokens.s3),
                   Expanded(
@@ -81,7 +86,13 @@ class TubaliFormScaffold extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 10, child: CustomPaint(size: Size.infinite, painter: HausaLatticePainter())),
+            const SizedBox(
+              height: 10,
+              child: CustomPaint(
+                size: Size.infinite,
+                painter: HausaLatticePainter(),
+              ),
+            ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
@@ -113,7 +124,13 @@ class TubaliCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 12, child: CustomPaint(size: Size.infinite, painter: HausaLatticePainter())),
+          const SizedBox(
+            height: 12,
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: HausaLatticePainter(),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.all(TubaliTokens.s4),
             child: Column(
@@ -143,10 +160,10 @@ class TubaliRuleStrip extends StatelessWidget {
   final TubaliRuleTone tone;
 
   Color get _dot => switch (tone) {
-        TubaliRuleTone.ok => TubaliTokens.ok,
-        TubaliRuleTone.stop => TubaliTokens.stop,
-        TubaliRuleTone.brass => TubaliTokens.brass,
-      };
+    TubaliRuleTone.ok => TubaliTokens.ok,
+    TubaliRuleTone.stop => TubaliTokens.stop,
+    TubaliRuleTone.brass => TubaliTokens.brass,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -221,10 +238,7 @@ class TubaliTextField extends StatelessWidget {
             maxLength: maxLength,
             obscureText: obscureText,
             onChanged: onChanged,
-            decoration: InputDecoration(
-              hintText: hintText,
-              counterText: '',
-            ),
+            decoration: InputDecoration(hintText: hintText, counterText: ''),
           ),
         ],
       ),

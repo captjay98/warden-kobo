@@ -26,7 +26,9 @@ class VirtualAccount {
       bankName: (json['bank_name'] ?? 'Dedicated account').toString(),
       accountNumber: (json['account_number'] ?? '').toString(),
       accountName: (json['account_name'] ?? '').toString(),
-      expectedMinor: json['expected_minor'] is int ? json['expected_minor'] as int : 0,
+      expectedMinor: json['expected_minor'] is int
+          ? json['expected_minor'] as int
+          : 0,
       expectedDisplay: (json['expected_display'] ?? '₦0').toString(),
       status: (json['status'] ?? 'pending').toString(),
     );

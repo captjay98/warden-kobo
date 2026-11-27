@@ -33,9 +33,9 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
       return;
     }
     HapticFeedback.selectionClick();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Account number copied.')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Account number copied.')));
   }
 
   void _iHaveSent() {
@@ -75,7 +75,9 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(TubaliTokens.s6),
                     child: Text(
-                      e is ApiFailure ? e.message : 'Could not issue the account.',
+                      e is ApiFailure
+                          ? e.message
+                          : 'Could not issue the account.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
@@ -111,9 +113,12 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
       ),
       bottomNavigationBar: account.maybeWhen(
         data: (view) => TubaliThumbDock(
-          primaryLabel: funded ? 'Rent is held' : 'I have sent ${view.expectedDisplay}',
+          primaryLabel: funded
+              ? 'Rent is held'
+              : 'I have sent ${view.expectedDisplay}',
           onPrimaryPressed: funded ? null : _iHaveSent,
-          helperText: 'Send the exact amount so the hold confirms automatically.',
+          helperText:
+              'Send the exact amount so the hold confirms automatically.',
         ),
         orElse: () => null,
       ),
@@ -144,19 +149,19 @@ class _BankCard extends StatelessWidget {
                 child: Text(
                   '${account.bankName.toUpperCase()} · ESCROW HOLD',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: TubaliTokens.paperWarm,
-                        letterSpacing: 1.1,
-                        fontSize: 11,
-                      ),
+                    color: TubaliTokens.paperWarm,
+                    letterSpacing: 1.1,
+                    fontSize: 11,
+                  ),
                 ),
               ),
               Text(
                 'EXACT AMOUNT',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: TubaliTokens.brass,
-                      letterSpacing: 1.1,
-                      fontSize: 11,
-                    ),
+                  color: TubaliTokens.brass,
+                  letterSpacing: 1.1,
+                  fontSize: 11,
+                ),
               ),
             ],
           ),
@@ -165,10 +170,10 @@ class _BankCard extends StatelessWidget {
             account.accountNumberSpaced,
             key: const Key('nip-account-number'),
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: TubaliTokens.onBrand,
-                  fontFamily: 'IBM Plex Mono',
-                  letterSpacing: 2,
-                ),
+              color: TubaliTokens.onBrand,
+              fontFamily: 'IBM Plex Mono',
+              letterSpacing: 2,
+            ),
           ),
           const SizedBox(height: TubaliTokens.s3),
           Row(
@@ -181,19 +186,19 @@ class _BankCard extends StatelessWidget {
                     Text(
                       account.accountName,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: TubaliTokens.onBrand,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: TubaliTokens.onBrand,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: TubaliTokens.s1),
                     Text(
                       account.expectedDisplay,
                       key: const Key('nip-amount'),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: TubaliTokens.brass,
-                            fontFamily: 'IBM Plex Mono',
-                            fontSize: 20,
-                          ),
+                        color: TubaliTokens.brass,
+                        fontFamily: 'IBM Plex Mono',
+                        fontSize: 20,
+                      ),
                     ),
                   ],
                 ),

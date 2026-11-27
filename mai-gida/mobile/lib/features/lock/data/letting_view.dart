@@ -63,8 +63,10 @@ class LettingView {
     Map<String, dynamic> json, {
     Map<String, dynamic>? listing,
   }) {
-    int asInt(Object? value) => value is int ? value : int.tryParse('$value') ?? 0;
-    int? asIntOrNull(Object? value) => value is int ? value : int.tryParse('$value');
+    int asInt(Object? value) =>
+        value is int ? value : int.tryParse('$value') ?? 0;
+    int? asIntOrNull(Object? value) =>
+        value is int ? value : int.tryParse('$value');
     String asString(Object? value, String fallback) =>
         value is String && value.isNotEmpty ? value : fallback;
 
@@ -105,7 +107,9 @@ class LettingView {
           listingCity!.isNotEmpty)
         listingCity!,
     ];
-    return parts.isEmpty ? 'Letting ${ref.isEmpty ? '' : ref}'.trim() : parts.join(' · ');
+    return parts.isEmpty
+        ? 'Letting ${ref.isEmpty ? '' : ref}'.trim()
+        : parts.join(' · ');
   }
 
   String get placeLabel {
@@ -120,27 +124,28 @@ class LettingView {
 
   /// Plain words for the state word the API returns (MG-R11.4 — never ledger jargon).
   String get dealStateLabel => switch (dealState) {
-        'draft' => 'Waiting for the landlord',
-        'funded' => 'Rent held safely',
-        'dispatched' => 'Flat & keys marked ready',
-        'arrived' => 'Keys ready to test',
-        'completed_released' => 'Completed',
-        'completed_rejected_refunded' => 'Refunded',
-        'disputed_pending_resolution' => 'In review',
-        _ => 'In progress',
-      };
+    'draft' => 'Waiting for the landlord',
+    'funded' => 'Rent held safely',
+    'dispatched' => 'Flat & keys marked ready',
+    'arrived' => 'Keys ready to test',
+    'completed_released' => 'Completed',
+    'completed_rejected_refunded' => 'Refunded',
+    'disputed_pending_resolution' => 'In review',
+    _ => 'In progress',
+  };
 
   bool get isFunded => dealState == 'funded';
   bool get isDispatched => dealState == 'dispatched';
   bool get isArrived => dealState == 'arrived';
-  bool get isTerminal => dealState.startsWith('completed') || dealState == 'resolved';
+  bool get isTerminal =>
+      dealState.startsWith('completed') || dealState == 'resolved';
 
   /// "2027-01-01 – 2027-12-31" for the letting's term, or a plain fallback.
   String get tenancyLabel {
-    final parts = [tenancyStartDate, tenancyEndDate]
-        .whereType<String>()
-        .where((d) => d.isNotEmpty)
-        .toList();
+    final parts = [
+      tenancyStartDate,
+      tenancyEndDate,
+    ].whereType<String>().where((d) => d.isNotEmpty).toList();
     return parts.isEmpty ? 'On this letting' : parts.join(' – ');
   }
 

@@ -58,7 +58,9 @@ class MyHoldsScreen extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(TubaliTokens.s6),
                     child: Text(
-                      e is ApiFailure ? e.message : 'Could not load your holds.',
+                      e is ApiFailure
+                          ? e.message
+                          : 'Could not load your holds.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
@@ -87,7 +89,9 @@ class MyHoldsScreen extends ConsumerWidget {
                           const SizedBox(height: TubaliTokens.s3),
                           for (final letting in lettings)
                             Padding(
-                              padding: const EdgeInsets.only(bottom: TubaliTokens.s2),
+                              padding: const EdgeInsets.only(
+                                bottom: TubaliTokens.s2,
+                              ),
                               child: _HoldRow(letting: letting, meId: me?.id),
                             ),
                           const SizedBox(height: TubaliTokens.s2),
@@ -185,10 +189,7 @@ class _HoldRow extends StatelessWidget {
         leading: Icon(_icon, color: TubaliTokens.brand),
         title: Text(letting.placeLabel),
         subtitle: Text(
-          [
-            letting.totalHoldDisplay,
-            if (role.isNotEmpty) role,
-          ].join(' · '),
+          [letting.totalHoldDisplay, if (role.isNotEmpty) role].join(' · '),
           style: const TextStyle(fontFamily: 'IBM Plex Mono', fontSize: 13),
         ),
         trailing: chip,
@@ -197,15 +198,27 @@ class _HoldRow extends StatelessWidget {
   }
 
   IconData get _icon => switch (letting.dealState) {
-        'completed_rejected_refunded' => Icons.home_outlined,
-        _ => Icons.home_work_outlined,
-      };
+    'completed_rejected_refunded' => Icons.home_outlined,
+    _ => Icons.home_work_outlined,
+  };
 
   Widget _chip(BuildContext context) {
     final (label, color, soft) = switch (letting.dealState) {
-      'completed_rejected_refunded' => ('Rejected', TubaliTokens.stop, TubaliTokens.stopSoft),
-      'completed_released' => ('Released', TubaliTokens.ok, TubaliTokens.okSoft),
-      'disputed_pending_resolution' => ('In review', TubaliTokens.stop, TubaliTokens.stopSoft),
+      'completed_rejected_refunded' => (
+        'Rejected',
+        TubaliTokens.stop,
+        TubaliTokens.stopSoft,
+      ),
+      'completed_released' => (
+        'Released',
+        TubaliTokens.ok,
+        TubaliTokens.okSoft,
+      ),
+      'disputed_pending_resolution' => (
+        'In review',
+        TubaliTokens.stop,
+        TubaliTokens.stopSoft,
+      ),
       'arrived' => ('Keys ready', TubaliTokens.ok, TubaliTokens.okSoft),
       'dispatched' => ('Keys ready', TubaliTokens.ok, TubaliTokens.okSoft),
       _ => ('Lock bank', TubaliTokens.brand, TubaliTokens.brandSoft),
@@ -221,7 +234,11 @@ class _HoldRow extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
       ),
     );
   }

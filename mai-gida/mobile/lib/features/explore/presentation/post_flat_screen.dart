@@ -42,7 +42,18 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
 
   @override
   void dispose() {
-    for (final controller in [_title, _city, _neighborhood, _street, _unit, _bedrooms, _rent, _agency, _legal, _caution]) {
+    for (final controller in [
+      _title,
+      _city,
+      _neighborhood,
+      _street,
+      _unit,
+      _bedrooms,
+      _rent,
+      _agency,
+      _legal,
+      _caution,
+    ]) {
       controller.dispose();
     }
     super.dispose();
@@ -54,11 +65,16 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
     final legalMinor = Naira.minorFromNairaInput(_legal.text);
     final cautionMinor = Naira.minorFromNairaInput(_caution.text);
 
-    if (_title.text.trim().isEmpty || _city.text.trim().isEmpty || _street.text.trim().isEmpty) {
+    if (_title.text.trim().isEmpty ||
+        _city.text.trim().isEmpty ||
+        _street.text.trim().isEmpty) {
       setState(() => _error = 'Add a title, city and street address.');
       return;
     }
-    if (rentMinor == null || agencyMinor == null || legalMinor == null || cautionMinor == null) {
+    if (rentMinor == null ||
+        agencyMinor == null ||
+        legalMinor == null ||
+        cautionMinor == null) {
       setState(() => _error = 'Enter each amount as a whole number of Naira.');
       return;
     }
@@ -68,7 +84,9 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
       _error = null;
     });
     try {
-      final listing = await ref.read(exploreRepositoryProvider).publish(
+      final listing = await ref
+          .read(exploreRepositoryProvider)
+          .publish(
             PublishListingInput(
               title: _title.text.trim(),
               state: _state,
@@ -112,7 +130,11 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
             Wrap(
               spacing: TubaliTokens.s2,
               children: [
-                for (final entry in const {'KD': 'Kaduna', 'FC': 'Abuja', 'LA': 'Lagos'}.entries)
+                for (final entry in const {
+                  'KD': 'Kaduna',
+                  'FC': 'Abuja',
+                  'LA': 'Lagos',
+                }.entries)
                   TubaliSelectPill(
                     key: Key('postFlat.state.${entry.key}'),
                     label: entry.value,
@@ -122,12 +144,43 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
               ],
             ),
             const SizedBox(height: TubaliTokens.s4),
-            TubaliTextField(key: const Key('postFlat.title'), label: 'Listing title', controller: _title, hintText: '2-bed flat, Barnawa GRA'),
-            TubaliTextField(key: const Key('postFlat.city'), label: 'City', controller: _city, hintText: 'Kaduna'),
-            TubaliTextField(key: const Key('postFlat.neighborhood'), label: 'Neighbourhood (optional)', controller: _neighborhood, hintText: 'Barnawa GRA'),
-            TubaliTextField(key: const Key('postFlat.street'), label: 'Street address', controller: _street, hintText: '12 Kachia Road'),
-            TubaliTextField(key: const Key('postFlat.unit'), label: 'Unit (optional)', controller: _unit, hintText: 'Flat 2B'),
-            TubaliTextField(key: const Key('postFlat.bedrooms'), label: 'Bedrooms', controller: _bedrooms, hintText: '2', keyboardType: TextInputType.number),
+            TubaliTextField(
+              key: const Key('postFlat.title'),
+              label: 'Listing title',
+              controller: _title,
+              hintText: '2-bed flat, Barnawa GRA',
+            ),
+            TubaliTextField(
+              key: const Key('postFlat.city'),
+              label: 'City',
+              controller: _city,
+              hintText: 'Kaduna',
+            ),
+            TubaliTextField(
+              key: const Key('postFlat.neighborhood'),
+              label: 'Neighbourhood (optional)',
+              controller: _neighborhood,
+              hintText: 'Barnawa GRA',
+            ),
+            TubaliTextField(
+              key: const Key('postFlat.street'),
+              label: 'Street address',
+              controller: _street,
+              hintText: '12 Kachia Road',
+            ),
+            TubaliTextField(
+              key: const Key('postFlat.unit'),
+              label: 'Unit (optional)',
+              controller: _unit,
+              hintText: 'Flat 2B',
+            ),
+            TubaliTextField(
+              key: const Key('postFlat.bedrooms'),
+              label: 'Bedrooms',
+              controller: _bedrooms,
+              hintText: '2',
+              keyboardType: TextInputType.number,
+            ),
           ],
         ),
         const SizedBox(height: TubaliTokens.s3),
@@ -135,12 +188,39 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
           children: [
             const Text('Honest amounts (Naira)', style: AppTextStyles.title),
             const SizedBox(height: TubaliTokens.s1),
-            const Text('Nothing is hidden — the all-in Year-1 total is shown on your card.', style: AppTextStyles.caption),
+            const Text(
+              'Nothing is hidden — the all-in Year-1 total is shown on your card.',
+              style: AppTextStyles.caption,
+            ),
             const SizedBox(height: TubaliTokens.s3),
-            TubaliTextField(key: const Key('postFlat.rent'), label: 'Annual rent', controller: _rent, hintText: '1,200,000', keyboardType: TextInputType.number),
-            TubaliTextField(key: const Key('postFlat.agency'), label: 'Agency fee', controller: _agency, hintText: '120,000', keyboardType: TextInputType.number),
-            TubaliTextField(key: const Key('postFlat.legal'), label: 'Legal fee', controller: _legal, hintText: '120,000', keyboardType: TextInputType.number),
-            TubaliTextField(key: const Key('postFlat.caution'), label: 'Caution deposit', controller: _caution, hintText: '50,000', keyboardType: TextInputType.number),
+            TubaliTextField(
+              key: const Key('postFlat.rent'),
+              label: 'Annual rent',
+              controller: _rent,
+              hintText: '1,200,000',
+              keyboardType: TextInputType.number,
+            ),
+            TubaliTextField(
+              key: const Key('postFlat.agency'),
+              label: 'Agency fee',
+              controller: _agency,
+              hintText: '120,000',
+              keyboardType: TextInputType.number,
+            ),
+            TubaliTextField(
+              key: const Key('postFlat.legal'),
+              label: 'Legal fee',
+              controller: _legal,
+              hintText: '120,000',
+              keyboardType: TextInputType.number,
+            ),
+            TubaliTextField(
+              key: const Key('postFlat.caution'),
+              label: 'Caution deposit',
+              controller: _caution,
+              hintText: '50,000',
+              keyboardType: TextInputType.number,
+            ),
           ],
         ),
         if (published != null) ...[
@@ -148,7 +228,8 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
           TubaliRuleStrip(
             key: const Key('postFlat.published'),
             title: 'Posted · ${published.status.replaceAll('_', ' ')}',
-            detail: 'All-in Year 1 ${published.totalYearOneDisplay}. It is live on Explore now.',
+            detail:
+                'All-in Year 1 ${published.totalYearOneDisplay}. It is live on Explore now.',
           ),
         ],
         if (_error != null) ...[

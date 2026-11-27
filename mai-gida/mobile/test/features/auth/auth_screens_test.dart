@@ -11,35 +11,48 @@ import '../../support/screen_harness.dart';
 
 void main() {
   group('01 Sign Up', () {
-    testWidgets('sends name, phone and password to the repository, then advances to OTP',
-        (tester) async {
-      final repo = FakeAuthRepository();
-      await pumpScreen(
-        tester,
-        const SignUpScreen(),
-        overrides: [authRepositoryProvider.overrideWithValue(repo)],
-      );
+    testWidgets(
+      'sends name, phone and password to the repository, then advances to OTP',
+      (tester) async {
+        final repo = FakeAuthRepository();
+        await pumpScreen(
+          tester,
+          const SignUpScreen(),
+          overrides: [authRepositoryProvider.overrideWithValue(repo)],
+        );
 
-      expect(find.text('Create your account'), findsOneWidget);
-      expect(find.text('Tenant'), findsOneWidget);
-      expect(find.text('Landlord'), findsOneWidget);
-      expect(find.text('Agent'), findsOneWidget);
+        expect(find.text('Create your account'), findsOneWidget);
+        expect(find.text('Tenant'), findsOneWidget);
+        expect(find.text('Landlord'), findsOneWidget);
+        expect(find.text('Agent'), findsOneWidget);
 
-      await tester.enterText(find.byKey(const Key('signUp.name')), 'Hajiya Amina Sani');
-      await tester.enterText(find.byKey(const Key('signUp.phone')), '08034421908');
-      await tester.enterText(find.byKey(const Key('signUp.password')), 'correct-horse');
-      await tester.tap(find.byKey(const Key('signUp.submit')));
-      await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('signUp.name')),
+          'Hajiya Amina Sani',
+        );
+        await tester.enterText(
+          find.byKey(const Key('signUp.phone')),
+          '08034421908',
+        );
+        await tester.enterText(
+          find.byKey(const Key('signUp.password')),
+          'correct-horse',
+        );
+        await tester.tap(find.byKey(const Key('signUp.submit')));
+        await tester.pumpAndSettle();
 
-      expect(repo.registerCalls.single, {
-        'name': 'Hajiya Amina Sani',
-        'phone': '08034421908',
-        'password': 'correct-horse',
-      });
-      expect(find.text('OTP_NEXT'), findsOneWidget);
-    });
+        expect(repo.registerCalls.single, {
+          'name': 'Hajiya Amina Sani',
+          'phone': '08034421908',
+          'password': 'correct-horse',
+        });
+        expect(find.text('OTP_NEXT'), findsOneWidget);
+      },
+    );
 
-    testWidgets('surfaces the server refusal message and never advances', (tester) async {
+    testWidgets('surfaces the server refusal message and never advances', (
+      tester,
+    ) async {
       final repo = FakeAuthRepository()
         ..registerError = const ApiFailure(
           code: 'VALIDATION_ERROR',
@@ -51,13 +64,25 @@ void main() {
         overrides: [authRepositoryProvider.overrideWithValue(repo)],
       );
 
-      await tester.enterText(find.byKey(const Key('signUp.name')), 'Hajiya Amina Sani');
-      await tester.enterText(find.byKey(const Key('signUp.phone')), '08034421908');
-      await tester.enterText(find.byKey(const Key('signUp.password')), 'correct-horse');
+      await tester.enterText(
+        find.byKey(const Key('signUp.name')),
+        'Hajiya Amina Sani',
+      );
+      await tester.enterText(
+        find.byKey(const Key('signUp.phone')),
+        '08034421908',
+      );
+      await tester.enterText(
+        find.byKey(const Key('signUp.password')),
+        'correct-horse',
+      );
       await tester.tap(find.byKey(const Key('signUp.submit')));
       await tester.pumpAndSettle();
 
-      expect(find.text('That phone number is already registered.'), findsOneWidget);
+      expect(
+        find.text('That phone number is already registered.'),
+        findsOneWidget,
+      );
       expect(find.text('OTP_NEXT'), findsNothing);
     });
 
@@ -77,7 +102,9 @@ void main() {
   });
 
   group('02 Sign In', () {
-    testWidgets('signs in with phone + password and lands on Explore', (tester) async {
+    testWidgets('signs in with phone + password and lands on Explore', (
+      tester,
+    ) async {
       final repo = FakeAuthRepository();
       await pumpScreen(
         tester,
@@ -86,12 +113,21 @@ void main() {
       );
 
       expect(find.text('Welcome Back'), findsOneWidget);
-      await tester.enterText(find.byKey(const Key('signIn.phone')), '08034421908');
-      await tester.enterText(find.byKey(const Key('signIn.password')), 'correct-horse');
+      await tester.enterText(
+        find.byKey(const Key('signIn.phone')),
+        '08034421908',
+      );
+      await tester.enterText(
+        find.byKey(const Key('signIn.password')),
+        'correct-horse',
+      );
       await tester.tap(find.byKey(const Key('signIn.submit')));
       await tester.pumpAndSettle();
 
-      expect(repo.loginCalls.single, {'phone': '08034421908', 'password': 'correct-horse'});
+      expect(repo.loginCalls.single, {
+        'phone': '08034421908',
+        'password': 'correct-horse',
+      });
       expect(find.text('EXPLORE_NEXT'), findsOneWidget);
     });
 
@@ -107,17 +143,25 @@ void main() {
         overrides: [authRepositoryProvider.overrideWithValue(repo)],
       );
 
-      await tester.enterText(find.byKey(const Key('signIn.phone')), '08034421908');
+      await tester.enterText(
+        find.byKey(const Key('signIn.phone')),
+        '08034421908',
+      );
       await tester.enterText(find.byKey(const Key('signIn.password')), 'wrong');
       await tester.tap(find.byKey(const Key('signIn.submit')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Those details did not match an account.'), findsOneWidget);
+      expect(
+        find.text('Those details did not match an account.'),
+        findsOneWidget,
+      );
     });
   });
 
   group('03 SMS OTP', () {
-    testWidgets('verifies the six-digit code and lands on Explore', (tester) async {
+    testWidgets('verifies the six-digit code and lands on Explore', (
+      tester,
+    ) async {
       final repo = FakeAuthRepository();
       await pumpScreen(
         tester,

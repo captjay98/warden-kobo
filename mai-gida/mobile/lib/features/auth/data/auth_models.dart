@@ -12,13 +12,13 @@ class AuthUser {
   });
 
   factory AuthUser.fromJson(Map<String, dynamic> json) => AuthUser(
-        id: (json['id'] as num).toInt(),
-        name: (json['name'] ?? '').toString(),
-        phone: (json['phone'] ?? '').toString(),
-        phoneVerified: json['phone_verified'] == true,
-        kind: (json['kind'] ?? 'member').toString(),
-        workspaceId: (json['workspace_id'] as num?)?.toInt() ?? 0,
-      );
+    id: (json['id'] as num).toInt(),
+    name: (json['name'] ?? '').toString(),
+    phone: (json['phone'] ?? '').toString(),
+    phoneVerified: json['phone_verified'] == true,
+    kind: (json['kind'] ?? 'member').toString(),
+    workspaceId: (json['workspace_id'] as num?)?.toInt() ?? 0,
+  );
 
   final int id;
   final String name;
@@ -33,9 +33,9 @@ class AuthSession {
   const AuthSession({required this.token, required this.user});
 
   factory AuthSession.fromJson(Map<String, dynamic> json) => AuthSession(
-        token: (json['token'] ?? '').toString(),
-        user: AuthUser.fromJson((json['user'] as Map).cast<String, dynamic>()),
-      );
+    token: (json['token'] ?? '').toString(),
+    user: AuthUser.fromJson((json['user'] as Map).cast<String, dynamic>()),
+  );
 
   final String token;
   final AuthUser user;

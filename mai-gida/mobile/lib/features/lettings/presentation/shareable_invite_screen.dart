@@ -44,7 +44,9 @@ class _ShareableInviteScreenState extends State<ShareableInviteScreen> {
   @override
   Widget build(BuildContext context) {
     final share = widget.share;
-    final link = share?.url.isNotEmpty == true ? share!.url : '/l/${widget.token}';
+    final link = share?.url.isNotEmpty == true
+        ? share!.url
+        : '/l/${widget.token}';
     final message = share?.message.isNotEmpty == true
         ? share!.message
         : 'Complete a quick MaiGida check so I can lock this flat safely: $link';
@@ -56,7 +58,9 @@ class _ShareableInviteScreenState extends State<ShareableInviteScreen> {
         TubaliCard(
           children: [
             Text(
-              share?.title?.isNotEmpty == true ? share!.title! : 'A MaiGida-protected flat',
+              share?.title?.isNotEmpty == true
+                  ? share!.title!
+                  : 'A MaiGida-protected flat',
               style: AppTextStyles.heading,
             ),
             if (share?.factLine?.isNotEmpty == true) ...[
@@ -67,7 +71,9 @@ class _ShareableInviteScreenState extends State<ShareableInviteScreen> {
               const SizedBox(height: TubaliTokens.s3),
               Row(
                 children: [
-                  const Expanded(child: Text('All-in, Year 1', style: AppTextStyles.caption)),
+                  const Expanded(
+                    child: Text('All-in, Year 1', style: AppTextStyles.caption),
+                  ),
                   Text(share!.amountDisplay!, style: AppTextStyles.monoAmount),
                 ],
               ),
@@ -75,14 +81,22 @@ class _ShareableInviteScreenState extends State<ShareableInviteScreen> {
             const SizedBox(height: TubaliTokens.s3),
             Text('Invite link', style: AppTextStyles.caption),
             const SizedBox(height: TubaliTokens.s1),
-            Text(link, key: const Key('invite.link'), style: AppTextStyles.monoCode.copyWith(fontSize: 16, letterSpacing: 1)),
+            Text(
+              link,
+              key: const Key('invite.link'),
+              style: AppTextStyles.monoCode.copyWith(
+                fontSize: 16,
+                letterSpacing: 1,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: TubaliTokens.s3),
         const TubaliRuleStrip(
           key: Key('invite.protected'),
           title: 'Protected until you test the keys',
-          detail: 'No payment happens on this screen — the hold is only placed when the guest pays.',
+          detail:
+              'No payment happens on this screen — the hold is only placed when the guest pays.',
         ),
         if (_copied != null) ...[
           const SizedBox(height: TubaliTokens.s3),
@@ -97,7 +111,8 @@ class _ShareableInviteScreenState extends State<ShareableInviteScreen> {
       dock: TubaliThumbDock(
         primaryKey: const Key('invite.copyMessage'),
         primaryLabel: 'Copy the WhatsApp message',
-        onPrimaryPressed: () => _copy(message, 'Invite message copied — paste it in WhatsApp.'),
+        onPrimaryPressed: () =>
+            _copy(message, 'Invite message copied — paste it in WhatsApp.'),
         secondaryKey: const Key('invite.copyLink'),
         secondaryLabel: 'Copy just the link',
         onSecondaryPressed: () => _copy(link, 'Invite link copied.'),

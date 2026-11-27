@@ -49,7 +49,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     } on ApiFailure catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
-      setState(() => _error = 'We could not load flats right now. Pull to try again.');
+      setState(
+        () => _error = 'We could not load flats right now. Pull to try again.',
+      );
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -58,12 +60,23 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   }
 
   void _selectState(String? state) {
-    setState(() => _filters = _filters.copyWith(state: state, clearState: state == null, verifiedOnly: _filters.verifiedOnly));
+    setState(
+      () => _filters = _filters.copyWith(
+        state: state,
+        clearState: state == null,
+        verifiedOnly: _filters.verifiedOnly,
+      ),
+    );
     _load();
   }
 
   void _toggleVerified() {
-    setState(() => _filters = _filters.copyWith(state: _filters.state, verifiedOnly: !_filters.verifiedOnly));
+    setState(
+      () => _filters = _filters.copyWith(
+        state: _filters.state,
+        verifiedOnly: !_filters.verifiedOnly,
+      ),
+    );
     _load();
   }
 
@@ -83,12 +96,18 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               spacing: TubaliTokens.s2,
               runSpacing: TubaliTokens.s2,
               children: [
-                for (final entry in const {'KD': 'Kaduna', 'FC': 'Abuja', 'LA': 'Lagos'}.entries)
+                for (final entry in const {
+                  'KD': 'Kaduna',
+                  'FC': 'Abuja',
+                  'LA': 'Lagos',
+                }.entries)
                   TubaliSelectPill(
                     key: Key('explore.state.${entry.key}'),
                     label: entry.value,
                     selected: _filters.state == entry.key,
-                    onTap: () => _selectState(_filters.state == entry.key ? null : entry.key),
+                    onTap: () => _selectState(
+                      _filters.state == entry.key ? null : entry.key,
+                    ),
                   ),
                 TubaliSelectPill(
                   key: const Key('explore.verifiedOnly'),
@@ -102,7 +121,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         ),
         const SizedBox(height: TubaliTokens.s3),
         if (_loading)
-          const _ExploreStatus(key: Key('explore.loading'), text: 'Loading flats…')
+          const _ExploreStatus(
+            key: Key('explore.loading'),
+            text: 'Loading flats…',
+          )
         else if (_error != null)
           TubaliRuleStrip(
             key: const Key('explore.error'),
@@ -151,7 +173,9 @@ class _ListingCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Expanded(child: Text(listing.title, style: AppTextStyles.title)),
+                  Expanded(
+                    child: Text(listing.title, style: AppTextStyles.title),
+                  ),
                   _TierBadge(listing: listing),
                 ],
               ),
@@ -166,11 +190,17 @@ class _ListingCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('All-in, Year 1', style: AppTextStyles.caption),
-                        Text(listing.totalYearOneDisplay, style: AppTextStyles.monoAmount),
+                        Text(
+                          listing.totalYearOneDisplay,
+                          style: AppTextStyles.monoAmount,
+                        ),
                       ],
                     ),
                   ),
-                  Text('Rent ${listing.rentDisplay}', style: AppTextStyles.caption),
+                  Text(
+                    'Rent ${listing.rentDisplay}',
+                    style: AppTextStyles.caption,
+                  ),
                 ],
               ),
             ],
@@ -192,13 +222,18 @@ class _TierBadge extends StatelessWidget {
     final verified = listing.isVerified;
     final background = verified
         ? TubaliTokens.okSoft
-        : (listing.isExternal ? TubaliTokens.paperWarm : TubaliTokens.brassSoft);
+        : (listing.isExternal
+              ? TubaliTokens.paperWarm
+              : TubaliTokens.brassSoft);
     final border = verified
         ? TubaliTokens.ok
         : (listing.isExternal ? TubaliTokens.edge : TubaliTokens.brass);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: TubaliTokens.s2, vertical: TubaliTokens.s1),
+      padding: const EdgeInsets.symmetric(
+        horizontal: TubaliTokens.s2,
+        vertical: TubaliTokens.s1,
+      ),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(TubaliTokens.rPill),
@@ -227,7 +262,7 @@ class _ExploreStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(TubaliTokens.s4),
-        child: Center(child: Text(text, style: AppTextStyles.caption)),
-      );
+    padding: const EdgeInsets.all(TubaliTokens.s4),
+    child: Center(child: Text(text, style: AppTextStyles.caption)),
+  );
 }

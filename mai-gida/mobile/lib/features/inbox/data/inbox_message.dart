@@ -15,12 +15,14 @@ class InboxMessage {
   final bool unread;
 
   factory InboxMessage.fromJson(Map<String, dynamic> json) => InboxMessage(
-        id: json['id'] is int ? json['id'] as int : int.tryParse('${json['id']}') ?? 0,
-        kind: (json['kind'] ?? '').toString(),
-        body: (json['body'] ?? '').toString(),
-        deliveredAt: (json['delivered_at'] ?? '').toString(),
-        unread: json['unread'] == true,
-      );
+    id: json['id'] is int
+        ? json['id'] as int
+        : int.tryParse('${json['id']}') ?? 0,
+    kind: (json['kind'] ?? '').toString(),
+    body: (json['body'] ?? '').toString(),
+    deliveredAt: (json['delivered_at'] ?? '').toString(),
+    unread: json['unread'] == true,
+  );
 
   /// "14:05" today, otherwise "26 Nov" — plain words, no jargon.
   String get timeLabel {
@@ -29,15 +31,26 @@ class InboxMessage {
       return '';
     }
     final now = DateTime.now();
-    final isToday = at.year == now.year && at.month == now.month && at.day == now.day;
+    final isToday =
+        at.year == now.year && at.month == now.month && at.day == now.day;
     if (isToday) {
       final h = at.hour.toString().padLeft(2, '0');
       final m = at.minute.toString().padLeft(2, '0');
       return '$h:$m';
     }
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${at.day} ${months[at.month - 1]}';
   }
@@ -55,7 +68,10 @@ class InboxPage {
   factory InboxPage.fromJson(Map<String, dynamic> json) {
     final raw = json['messages'];
     final messages = raw is List
-        ? raw.whereType<Map<String, dynamic>>().map(InboxMessage.fromJson).toList()
+        ? raw
+              .whereType<Map<String, dynamic>>()
+              .map(InboxMessage.fromJson)
+              .toList()
         : const <InboxMessage>[];
     return InboxPage(messages: messages, hasMore: json['has_more'] == true);
   }

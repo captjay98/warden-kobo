@@ -12,19 +12,21 @@ class CheckoutRepository {
 
   /// `POST /api/v1/lettings/{ref}/checkout` — issue (or re-read) the dedicated NIP account.
   Future<VirtualAccount> issue(String ref) => _guard(() async {
-        final res = await _dio.post<Map<String, dynamic>>('/lettings/$ref/checkout');
-        final data = res.data?['data'];
-        if (data is Map<String, dynamic>) {
-          return VirtualAccount.fromJson(data);
-        }
-        throw DioException(
-          requestOptions: res.requestOptions,
-          error: const ApiFailure(
-            code: 'BAD_ENVELOPE',
-            message: 'MaiGida sent an unexpected response. Please try again.',
-          ),
-        );
-      });
+    final res = await _dio.post<Map<String, dynamic>>(
+      '/lettings/$ref/checkout',
+    );
+    final data = res.data?['data'];
+    if (data is Map<String, dynamic>) {
+      return VirtualAccount.fromJson(data);
+    }
+    throw DioException(
+      requestOptions: res.requestOptions,
+      error: const ApiFailure(
+        code: 'BAD_ENVELOPE',
+        message: 'MaiGida sent an unexpected response. Please try again.',
+      ),
+    );
+  });
 
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {
@@ -37,7 +39,8 @@ class CheckoutRepository {
           ? failure
           : const ApiFailure(
               code: 'NETWORK_ERROR',
-              message: 'Could not reach MaiGida. Check your connection and try again.',
+              message:
+                  'Could not reach MaiGida. Check your connection and try again.',
             );
     }
   }

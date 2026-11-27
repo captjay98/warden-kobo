@@ -41,9 +41,9 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
         return;
       }
       HapticFeedback.mediumImpact();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('PDF receipt downloaded')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('PDF receipt downloaded')));
     } on ApiFailure catch (e) {
       if (mounted) {
         setState(() => _error = e.message);
@@ -79,7 +79,11 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
               subtitle: view == null
                   ? 'Loading…'
                   : '${view.placeLabel} · ${view.tenancyLabel}',
-              pill: view == null ? null : (view.dealState == 'completed_rejected_refunded' ? 'Refunded' : 'Settled'),
+              pill: view == null
+                  ? null
+                  : (view.dealState == 'completed_rejected_refunded'
+                        ? 'Refunded'
+                        : 'Settled'),
             ),
             Expanded(
               child: letting.when(
@@ -88,7 +92,9 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(TubaliTokens.s6),
                     child: Text(
-                      e is ApiFailure ? e.message : 'Could not load this receipt.',
+                      e is ApiFailure
+                          ? e.message
+                          : 'Could not load this receipt.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
@@ -122,7 +128,9 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rejected = view.dealState == 'completed_rejected_refunded';
-    final heroLabel = rejected ? 'Refunded to the tenant' : 'Paid to the landlord';
+    final heroLabel = rejected
+        ? 'Refunded to the tenant'
+        : 'Paid to the landlord';
     final heroAmount = rejected ? view.totalHoldDisplay : view.rentDisplay;
     final agentFee = rejected ? '₦0' : view.agencyFeeDisplay;
 
@@ -135,7 +143,11 @@ class _Body extends StatelessWidget {
       ),
       children: [
         if (error != null) ...[
-          _Rule(color: TubaliTokens.stop, heading: 'Could not download the receipt', body: error!),
+          _Rule(
+            color: TubaliTokens.stop,
+            heading: 'Could not download the receipt',
+            body: error!,
+          ),
           const SizedBox(height: TubaliTokens.s3),
         ],
         Card(
@@ -155,7 +167,10 @@ class _Body extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(heroLabel, style: Theme.of(context).textTheme.bodySmall),
+                      child: Text(
+                        heroLabel,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -163,7 +178,9 @@ class _Body extends StatelessWidget {
                         vertical: TubaliTokens.s1,
                       ),
                       decoration: BoxDecoration(
-                        color: rejected ? TubaliTokens.stopSoft : TubaliTokens.okSoft,
+                        color: rejected
+                            ? TubaliTokens.stopSoft
+                            : TubaliTokens.okSoft,
                         borderRadius: BorderRadius.circular(TubaliTokens.rPill),
                       ),
                       child: Text(
@@ -181,10 +198,10 @@ class _Body extends StatelessWidget {
                 Text(
                   heroAmount,
                   key: const Key('receipt-amount'),
-                  style: Theme.of(context)
-                      .textTheme
-                      .displaySmall
-                      ?.copyWith(fontFamily: 'IBM Plex Mono', fontSize: 30),
+                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                    fontFamily: 'IBM Plex Mono',
+                    fontSize: 30,
+                  ),
                 ),
                 const SizedBox(height: TubaliTokens.s4),
                 _Kv(label: 'Agent fee', value: agentFee),
@@ -197,7 +214,8 @@ class _Body extends StatelessWidget {
         _Rule(
           color: TubaliTokens.ok,
           heading: 'Year-2 renewal: ₦0 agent fee',
-          body: 'We remind you before the tenancy ends so you can renew direct, with no agent fee.',
+          body:
+              'We remind you before the tenancy ends so you can renew direct, with no agent fee.',
         ),
       ],
     );
@@ -220,7 +238,10 @@ class _Kv extends StatelessWidget {
           Expanded(child: Text(label, style: style)),
           Text(
             value,
-            style: style?.copyWith(fontFamily: 'IBM Plex Mono', fontWeight: FontWeight.w500),
+            style: style?.copyWith(
+              fontFamily: 'IBM Plex Mono',
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),

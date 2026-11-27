@@ -12,7 +12,7 @@ class CodePair {
   final String reject;
 
   factory CodePair.fromJson(Map<String, dynamic> json) => CodePair(
-        release: (json['release'] ?? '').toString(),
-        reject: (json['reject'] ?? '').toString(),
-      );
+    release: (json['release'] ?? '').toString(),
+    reject: (json['reject'] ?? '').toString(),
+  );
 }

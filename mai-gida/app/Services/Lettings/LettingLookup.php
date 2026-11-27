@@ -9,6 +9,7 @@ use App\Models\Listing;
 use App\Policies\LettingPolicy;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use WardenKobo\Accounts\PhoneNumber;
 use WardenKobo\Auth\WkUser;
 
@@ -108,6 +109,51 @@ final class LettingLookup
             ->where('phone', $formatted)->whereNotNull('phone_verified_at')->value('id');
 
         return $id === null ? throw (new ModelNotFoundException)->setModel(WkUser::class, [$phone]) : (int) $id;
+    }
+
+    /**
+     * Who may draft a deed for a listing, and for which tenant (design §4 step 1, MG-R3). The listing's owner names the
+     * tenant (by phone or id). Any other verified member may only lock an available direct flat for themselves: the
+     * tenant is the caller, and naming anyone else is "not found". The landlord still signs the exact deed before funding.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array{0: Listing, 1: array<string, mixed>}
+     *
+     * @throws ModelNotFoundException
+     */
+    public function draftRequest(WkUser $user, int $listingId, array $input): array
+    {
+        $listing = Listing::query()->where('id', $listingId)->where('workspace_id', (int) $user->workspace_id)->first();
+        if ($listing === null) {
+            throw (new ModelNotFoundException)->setModel(Listing::class, [$listingId]);
+        }
+
+        if ((int) $listing->owner_user_id === (int) $user->id) {
+            if (! isset($input['tenant_id'])) {
+                if (! isset($input['tenant_phone'])) {
+                    throw ValidationException::withMessages(['tenant_phone' => "Enter the tenant's phone number."]);
+                }
+                $input['tenant_id'] = $this->tenantByPhone($user, (string) $input['tenant_phone']);
+            }
+
+            return [$listing, $input];
+        }
+
+        $self = isset($input['tenant_id']) || isset($input['tenant_phone'])
+            ? (isset($input['tenant_id']) ? (int) $input['tenant_id'] === (int) $user->id : $this->samePhone($user, (string) $input['tenant_phone']))
+            : true;
+        if (! $self || $listing->source->value !== 'direct' || $listing->status->value !== 'available') {
+            throw (new ModelNotFoundException)->setModel(Listing::class, [$listingId]);
+        }
+        $input['tenant_id'] = (int) $user->id;
+        unset($input['agent_id']); // a tenant does not choose the landlord's agent
+
+        return [$listing, $input];
+    }
+
+    private function samePhone(WkUser $user, string $phone): bool
+    {
+        return PhoneNumber::parse($phone)->format() === (string) $user->phone;
     }
 
     /** The letting's escrow state word (`funded`, `arrived`, `completed_released`, …), null on a draft. */

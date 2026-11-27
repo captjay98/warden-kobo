@@ -30,33 +30,38 @@ import 'package:maigida_mobile/features/settings/providers/settings_providers.da
 import 'package:material_ui/material_ui.dart';
 
 /// A letting exactly as the API shapes it (the ApiV1ContractTest fixtures).
-LettingView sampleLetting({String dealState = 'arrived', bool receiptReady = false}) =>
-    LettingView.fromJson({
-      'ref': 'MG-8F3K',
-      'state': 'draft',
-      'deal_state': dealState,
-      'listing_id': 7,
-      'tenant_user_id': 2,
-      'landlord_user_id': 1,
-      'agent_user_id': 3,
-      'rent_minor': 120000000,
-      'agency_fee_minor': 12000000,
-      'legal_fee_minor': 12000000,
-      'caution_minor': 5000000,
-      'total_hold_minor': 149000000,
-      'rent_display': '₦1,200,000',
-      'agency_fee_display': '₦120,000',
-      'legal_fee_display': '₦120,000',
-      'caution_display': '₦50,000',
-      'total_hold_display': '₦1,490,000',
-      'tenancy_start_date': '2027-01-01',
-      'tenancy_end_date': '2027-12-31',
-      'receipt_ready': receiptReady,
-    }, listing: {
-      'title': '2-bed flat, Barnawa GRA',
-      'neighborhood': 'Barnawa GRA',
-      'city': 'Kaduna',
-    });
+LettingView sampleLetting({
+  String dealState = 'arrived',
+  bool receiptReady = false,
+}) => LettingView.fromJson(
+  {
+    'ref': 'MG-8F3K',
+    'state': 'draft',
+    'deal_state': dealState,
+    'listing_id': 7,
+    'tenant_user_id': 2,
+    'landlord_user_id': 1,
+    'agent_user_id': 3,
+    'rent_minor': 120000000,
+    'agency_fee_minor': 12000000,
+    'legal_fee_minor': 12000000,
+    'caution_minor': 5000000,
+    'total_hold_minor': 149000000,
+    'rent_display': '₦1,200,000',
+    'agency_fee_display': '₦120,000',
+    'legal_fee_display': '₦120,000',
+    'caution_display': '₦50,000',
+    'total_hold_display': '₦1,490,000',
+    'tenancy_start_date': '2027-01-01',
+    'tenancy_end_date': '2027-12-31',
+    'receipt_ready': receiptReady,
+  },
+  listing: {
+    'title': '2-bed flat, Barnawa GRA',
+    'neighborhood': 'Barnawa GRA',
+    'city': 'Kaduna',
+  },
+);
 
 class FakeLockRepository extends LockRepository {
   FakeLockRepository(this.view) : super(Dio());
@@ -72,8 +77,10 @@ class FakeHandoverRepository extends HandoverRepository {
   String? lastKind;
   String? lastCode;
   CodePair codes = const CodePair(release: '4829', reject: '7314');
-  CodeSubmitResult result =
-      const CodeSubmitResult(event: 'release', to: 'completed_released');
+  CodeSubmitResult result = const CodeSubmitResult(
+    event: 'release',
+    to: 'completed_released',
+  );
 
   @override
   Future<CodePair> revealCodes(String ref) async {
@@ -96,6 +103,11 @@ class FakeHandoverRepository extends HandoverRepository {
 
   @override
   Future<List<int>> receiptPdf(String ref) async => const [37, 80, 68, 70];
+
+  int keysReadyCalls = 0;
+
+  @override
+  Future<void> keysReady(String ref) async => keysReadyCalls++;
 }
 
 class FakeDisputeRepository extends DisputeRepository {
@@ -106,7 +118,10 @@ class FakeDisputeRepository extends DisputeRepository {
   ResolveAllocation? lastAllocation;
 
   @override
-  Future<void> open(String ref, {required List<DisputeEvidence> evidence}) async {
+  Future<void> open(
+    String ref, {
+    required List<DisputeEvidence> evidence,
+  }) async {
     openCalls++;
     lastEvidence = evidence;
   }
@@ -166,7 +181,8 @@ class FakeSettingsRepository extends SettingsRepository {
 }
 
 /// Host an already-scoped screen in a themed MaterialApp.
-Widget host(ProviderScope scope) => MaterialApp(theme: AppTheme.light(), home: scope);
+Widget host(ProviderScope scope) =>
+    MaterialApp(theme: AppTheme.light(), home: scope);
 
 /// A tall surface so list screens render their primary controls on-screen for taps.
 void _big(WidgetTester tester) {
@@ -186,44 +202,82 @@ const MemberProfile _sampleProfile = MemberProfile(
 
 void main() {
   group('Screen 16 · Tenant key handover & codes', () {
-    testWidgets('reveals the single-use codes on open and shows the check tiles',
-        (tester) async {
-      _big(tester);
-      final handover = FakeHandoverRepository();
-      await tester.pumpWidget(
-        host(
-          ProviderScope(
-            overrides: [
-              lockRepositoryProvider.overrideWithValue(FakeLockRepository(sampleLetting())),
-              handoverRepositoryProvider.overrideWithValue(handover),
-            ],
-            child: const KeyHandoverScreen(ref: 'MG-8F3K'),
+    testWidgets(
+      'reveals the single-use codes on open and shows the check tiles',
+      (tester) async {
+        _big(tester);
+        final handover = FakeHandoverRepository();
+        await tester.pumpWidget(
+          host(
+            ProviderScope(
+              overrides: [
+                lockRepositoryProvider.overrideWithValue(
+                  FakeLockRepository(sampleLetting()),
+                ),
+                handoverRepositoryProvider.overrideWithValue(handover),
+              ],
+              child: const KeyHandoverScreen(ref: 'MG-8F3K'),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(handover.revealCalls, 1);
-      expect(find.text('Test the Keys'), findsOneWidget);
-      expect(find.byKey(const Key('code-release')), findsOneWidget);
-      expect(find.text('4829'), findsOneWidget);
-      expect(find.byKey(const Key('code-reject')), findsOneWidget);
-      expect(find.text('7314'), findsOneWidget);
-      expect(find.text('Keys open every door'), findsOneWidget);
-      expect(find.text('Flat matches listing & meter'), findsOneWidget);
-      expect(find.text('Empty & ready to move in'), findsOneWidget);
-    });
+        expect(handover.revealCalls, 1);
+        expect(find.text('Test the Keys'), findsOneWidget);
+        expect(find.byKey(const Key('code-release')), findsOneWidget);
+        expect(find.text('4829'), findsOneWidget);
+        expect(find.byKey(const Key('code-reject')), findsOneWidget);
+        expect(find.text('7314'), findsOneWidget);
+        expect(find.text('Keys open every door'), findsOneWidget);
+        expect(find.text('Flat matches listing & meter'), findsOneWidget);
+        expect(find.text('Empty & ready to move in'), findsOneWidget);
+      },
+    );
   });
 
   group('Screen 17 · Agent code keypad', () {
-    testWidgets('entering the release code submits kind=release', (tester) async {
+    testWidgets(
+      'while the flat is ready but the keys are not yet confirmed, the agent confirms them on site first',
+      (tester) async {
+        _big(tester);
+        final handover = FakeHandoverRepository();
+        final lock = FakeLockRepository(sampleLetting(dealState: 'dispatched'));
+        await tester.pumpWidget(
+          host(
+            ProviderScope(
+              overrides: [
+                lockRepositoryProvider.overrideWithValue(lock),
+                handoverRepositoryProvider.overrideWithValue(handover),
+              ],
+              child: const AgentKeypadScreen(ref: 'MG-8F3K'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('keys-on-site')), findsOneWidget);
+        lock.view = sampleLetting();
+        await tester.tap(find.byKey(const Key('keys-on-site')));
+        await tester.pumpAndSettle();
+
+        expect(handover.keysReadyCalls, 1);
+        expect(find.byKey(const Key('keys-on-site')), findsNothing);
+        expect(find.text('Tap the release code'), findsOneWidget);
+      },
+    );
+
+    testWidgets('entering the release code submits kind=release', (
+      tester,
+    ) async {
       _big(tester);
       final handover = FakeHandoverRepository();
       await tester.pumpWidget(
         host(
           ProviderScope(
             overrides: [
-              lockRepositoryProvider.overrideWithValue(FakeLockRepository(sampleLetting())),
+              lockRepositoryProvider.overrideWithValue(
+                FakeLockRepository(sampleLetting()),
+              ),
               handoverRepositoryProvider.overrideWithValue(handover),
             ],
             child: const AgentKeypadScreen(ref: 'MG-8F3K'),
@@ -247,12 +301,16 @@ void main() {
       _big(tester);
       final handover = FakeHandoverRepository()
         ..result = const CodeSubmitResult(
-            event: 'reject_no_return', to: 'completed_rejected_refunded');
+          event: 'reject_no_return',
+          to: 'completed_rejected_refunded',
+        );
       await tester.pumpWidget(
         host(
           ProviderScope(
             overrides: [
-              lockRepositoryProvider.overrideWithValue(FakeLockRepository(sampleLetting())),
+              lockRepositoryProvider.overrideWithValue(
+                FakeLockRepository(sampleLetting()),
+              ),
               handoverRepositoryProvider.overrideWithValue(handover),
             ],
             child: const AgentKeypadScreen(ref: 'MG-8F3K'),
@@ -281,7 +339,9 @@ void main() {
         host(
           ProviderScope(
             overrides: [
-              lockRepositoryProvider.overrideWithValue(FakeLockRepository(sampleLetting())),
+              lockRepositoryProvider.overrideWithValue(
+                FakeLockRepository(sampleLetting()),
+              ),
               disputeRepositoryProvider.overrideWithValue(disputes),
             ],
             child: const OpenDisputeScreen(ref: 'MG-8F3K'),
@@ -306,54 +366,61 @@ void main() {
   });
 
   group('Screen 19 · Human dispute resolver', () {
-    testWidgets('submit stays disabled until the split sums to the whole hold',
-        (tester) async {
-      _big(tester);
-      final disputes = FakeDisputeRepository();
-      await tester.pumpWidget(
-        host(
-          ProviderScope(
-            overrides: [
-              lockRepositoryProvider.overrideWithValue(
-                  FakeLockRepository(sampleLetting(dealState: 'disputed_pending_resolution'))),
-              disputeRepositoryProvider.overrideWithValue(disputes),
-            ],
-            child: const ResolverScreen(ref: 'MG-8F3K'),
+    testWidgets(
+      'submit stays disabled until the split sums to the whole hold',
+      (tester) async {
+        _big(tester);
+        final disputes = FakeDisputeRepository();
+        await tester.pumpWidget(
+          host(
+            ProviderScope(
+              overrides: [
+                lockRepositoryProvider.overrideWithValue(
+                  FakeLockRepository(
+                    sampleLetting(dealState: 'disputed_pending_resolution'),
+                  ),
+                ),
+                disputeRepositoryProvider.overrideWithValue(disputes),
+              ],
+              child: const ResolverScreen(ref: 'MG-8F3K'),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Resolve Dispute'), findsOneWidget);
-      // Neutral, no-fault summary derived from the letting's own facts.
-      expect(find.byKey(const Key('resolver-summary')), findsOneWidget);
-      expect(find.textContaining('names no fault'), findsWidgets);
+        expect(find.text('Resolve Dispute'), findsOneWidget);
+        // Neutral, no-fault summary derived from the letting's own facts.
+        expect(find.byKey(const Key('resolver-summary')), findsOneWidget);
+        expect(find.textContaining('names no fault'), findsWidgets);
 
-      final submit = tester.widget<FilledButton>(
-        find.byKey(const Key('resolve-submit')),
-      );
-      expect(submit.onPressed, isNull);
+        final submit = tester.widget<FilledButton>(
+          find.byKey(const Key('resolve-submit')),
+        );
+        expect(submit.onPressed, isNull);
 
-      await tester.enterText(find.byKey(const Key('alloc-buyer')), '1490000');
-      await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const Key('alloc-buyer')), '1490000');
+        await tester.pumpAndSettle();
 
-      expect(find.text('₦0.00 left to allocate'), findsOneWidget);
-      final enabled = tester.widget<FilledButton>(
-        find.byKey(const Key('resolve-submit')),
-      );
-      expect(enabled.onPressed, isNotNull);
+        expect(find.text('₦0.00 left to allocate'), findsOneWidget);
+        final enabled = tester.widget<FilledButton>(
+          find.byKey(const Key('resolve-submit')),
+        );
+        expect(enabled.onPressed, isNotNull);
 
-      await tester.tap(find.byKey(const Key('resolve-submit')));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('resolve-submit')));
+        await tester.pumpAndSettle();
 
-      expect(disputes.resolveCalls, 1);
-      expect(disputes.lastAllocation!.buyer, 149000000);
-      expect(disputes.lastAllocation!.leftToAllocate(149000000), 0);
-    });
+        expect(disputes.resolveCalls, 1);
+        expect(disputes.lastAllocation!.buyer, 149000000);
+        expect(disputes.lastAllocation!.leftToAllocate(149000000), 0);
+      },
+    );
   });
 
   group('Screen 20 · Stamped receipt & Year-2 renewal', () {
-    testWidgets('derives the released outcome and downloads the PDF', (tester) async {
+    testWidgets('derives the released outcome and downloads the PDF', (
+      tester,
+    ) async {
       _big(tester);
       final handover = FakeHandoverRepository();
       await tester.pumpWidget(
@@ -361,7 +428,12 @@ void main() {
           ProviderScope(
             overrides: [
               lockRepositoryProvider.overrideWithValue(
-                FakeLockRepository(sampleLetting(dealState: 'completed_released', receiptReady: true)),
+                FakeLockRepository(
+                  sampleLetting(
+                    dealState: 'completed_released',
+                    receiptReady: true,
+                  ),
+                ),
               ),
               handoverRepositoryProvider.overrideWithValue(handover),
             ],
@@ -373,7 +445,10 @@ void main() {
 
       expect(find.text('Rent Receipt'), findsOneWidget);
       expect(find.textContaining('Paid to the landlord'), findsOneWidget);
-      expect(find.textContaining('Year-2 renewal: ₦0 agent fee'), findsOneWidget);
+      expect(
+        find.textContaining('Year-2 renewal: ₦0 agent fee'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Download stamped PDF receipt'));
       await tester.pumpAndSettle();
@@ -382,7 +457,9 @@ void main() {
   });
 
   group('Screen 21 · My holds', () {
-    testWidgets('lists the member\'s lettings with a protected total', (tester) async {
+    testWidgets('lists the member\'s lettings with a protected total', (
+      tester,
+    ) async {
       _big(tester);
       final holds = FakeHoldsRepository([
         sampleLetting(dealState: 'arrived'),
@@ -393,7 +470,9 @@ void main() {
           ProviderScope(
             overrides: [
               holdsRepositoryProvider.overrideWithValue(holds),
-              settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository(_sampleProfile)),
+              settingsRepositoryProvider.overrideWithValue(
+                FakeSettingsRepository(_sampleProfile),
+              ),
             ],
             child: const MyHoldsScreen(),
           ),
@@ -450,7 +529,9 @@ void main() {
   });
 
   group('Screen 23 · Settings & security', () {
-    testWidgets('shows the account facts and saves the display name', (tester) async {
+    testWidgets('shows the account facts and saves the display name', (
+      tester,
+    ) async {
       _big(tester);
       final settings = FakeSettingsRepository(_sampleProfile);
       await tester.pumpWidget(
@@ -467,7 +548,10 @@ void main() {
       expect(find.text('Hajiya Amina Sani'), findsWidgets);
       expect(find.textContaining('Year-2 renewal alert'), findsOneWidget);
 
-      await tester.enterText(find.byKey(const Key('settings-name')), 'Amina B.');
+      await tester.enterText(
+        find.byKey(const Key('settings-name')),
+        'Amina B.',
+      );
       await tester.tap(find.text('Save changes'));
       await tester.pumpAndSettle();
 

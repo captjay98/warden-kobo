@@ -19,8 +19,8 @@ final class CreateLettingRequest extends FormRequest
     {
         return [
             'listing_id' => ['required', 'integer', 'exists:listings,id'],
-            'tenant_id' => ['required_without:tenant_phone', 'integer', 'exists:users,id'],
-            'tenant_phone' => ['required_without:tenant_id', 'string', 'max:20'],
+            'tenant_id' => ['nullable', 'integer', 'exists:users,id'],
+            'tenant_phone' => ['nullable', 'string', 'max:20'],
             'agent_id' => ['nullable', 'integer', 'exists:users,id'],
             'tenancy_start_date' => ['required', 'date'],
             'tenancy_end_date' => ['required', 'date', 'after:tenancy_start_date'],

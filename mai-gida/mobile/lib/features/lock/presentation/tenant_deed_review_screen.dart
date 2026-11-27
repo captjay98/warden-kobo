@@ -28,7 +28,8 @@ class TenantDeedReviewScreen extends ConsumerStatefulWidget {
       _TenantDeedReviewScreenState();
 }
 
-class _TenantDeedReviewScreenState extends ConsumerState<TenantDeedReviewScreen> {
+class _TenantDeedReviewScreenState
+    extends ConsumerState<TenantDeedReviewScreen> {
   bool _rejected = false;
 
   @override
@@ -93,7 +94,8 @@ class _TenantDeedReviewScreenState extends ConsumerState<TenantDeedReviewScreen>
           onPrimaryPressed: view.isFunded || view.isDispatched || view.isArrived
               ? null
               : () => context.push('/lettings/${widget.ref}/checkout'),
-          helperText: 'Nothing is charged until you send the transfer yourself.',
+          helperText:
+              'Nothing is charged until you send the transfer yourself.',
         ),
         orElse: () => null,
       ),
@@ -150,10 +152,10 @@ class _Body extends StatelessWidget {
                 Text(
                   view.totalHoldDisplay,
                   key: const Key('deed-total'),
-                  style: Theme.of(context)
-                      .textTheme
-                      .displaySmall
-                      ?.copyWith(fontFamily: 'IBM Plex Mono', fontSize: 30),
+                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                    fontFamily: 'IBM Plex Mono',
+                    fontSize: 30,
+                  ),
                 ),
                 const SizedBox(height: TubaliTokens.s4),
                 _SplitToggle(rejected: rejected, onChanged: onToggleRejected),
@@ -175,14 +177,21 @@ class _Body extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('What you are paying', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'What you are paying',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: TubaliTokens.s3),
                 _KvRow(label: 'Rent', value: view.rentDisplay),
                 _KvRow(label: 'Agent fee', value: view.agencyFeeDisplay),
                 _KvRow(label: 'Legal fee', value: view.legalFeeDisplay),
                 _KvRow(label: 'Caution', value: view.cautionDisplay),
                 const Divider(height: TubaliTokens.s5),
-                _KvRow(label: 'Total in hold', value: view.totalHoldDisplay, strong: true),
+                _KvRow(
+                  label: 'Total in hold',
+                  value: view.totalHoldDisplay,
+                  strong: true,
+                ),
               ],
             ),
           ),
@@ -194,7 +203,10 @@ class _Body extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('In plain words', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'In plain words',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: TubaliTokens.s3),
                 _LanguageToggle(current: locale, onChanged: onLocale),
                 const SizedBox(height: TubaliTokens.s3),
@@ -349,13 +361,20 @@ class _SplitLegend extends StatelessWidget {
     if (rejected) {
       return Row(
         children: [
-          const Icon(Icons.verified_user_outlined, size: 16, color: TubaliTokens.ok),
+          const Icon(
+            Icons.verified_user_outlined,
+            size: 16,
+            color: TubaliTokens.ok,
+          ),
           const SizedBox(width: TubaliTokens.s2),
           Expanded(
             child: Text(
               'You get ${view.totalHoldDisplay} back',
               key: const Key('deed-legend-all'),
-              style: style?.copyWith(color: TubaliTokens.ok, fontWeight: FontWeight.w600),
+              style: style?.copyWith(
+                color: TubaliTokens.ok,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -368,15 +387,25 @@ class _SplitLegend extends StatelessWidget {
         Expanded(
           child: Text(
             'Landlord ${view.rentDisplay}',
-            style: style?.copyWith(color: TubaliTokens.ok, fontWeight: FontWeight.w600),
+            style: style?.copyWith(
+              color: TubaliTokens.ok,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
-        const Icon(Icons.handshake_outlined, size: 16, color: TubaliTokens.brand),
+        const Icon(
+          Icons.handshake_outlined,
+          size: 16,
+          color: TubaliTokens.brand,
+        ),
         const SizedBox(width: TubaliTokens.s2),
         Expanded(
           child: Text(
             'Agent ${view.agencyFeeDisplay}',
-            style: style?.copyWith(color: TubaliTokens.brand, fontWeight: FontWeight.w600),
+            style: style?.copyWith(
+              color: TubaliTokens.brand,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],
@@ -404,10 +433,14 @@ class _LanguageToggle extends StatelessWidget {
                 vertical: TubaliTokens.s2,
               ),
               decoration: BoxDecoration(
-                color: current == locale ? TubaliTokens.brandSoft : TubaliTokens.paper,
+                color: current == locale
+                    ? TubaliTokens.brandSoft
+                    : TubaliTokens.paper,
                 borderRadius: BorderRadius.circular(TubaliTokens.rPill),
                 border: Border.all(
-                  color: current == locale ? TubaliTokens.brand : TubaliTokens.edge,
+                  color: current == locale
+                      ? TubaliTokens.brand
+                      : TubaliTokens.edge,
                 ),
               ),
               child: Text(
@@ -415,7 +448,9 @@ class _LanguageToggle extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: current == locale ? TubaliTokens.brandDeep : TubaliTokens.ink,
+                  color: current == locale
+                      ? TubaliTokens.brandDeep
+                      : TubaliTokens.ink,
                 ),
               ),
             ),

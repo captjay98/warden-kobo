@@ -69,7 +69,10 @@ class _LandlordLockScreenState extends ConsumerState<LandlordLockScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Not ready to lock?', style: Theme.of(context).textTheme.headlineSmall),
+            Text(
+              'Not ready to lock?',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
             const SizedBox(height: TubaliTokens.s2),
             Text(
               'Nothing has moved. The hold only opens after you sign. Tell your agent to '
@@ -113,7 +116,9 @@ class _LandlordLockScreenState extends ConsumerState<LandlordLockScreen> {
               child: letting.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => _ErrorBody(
-                  message: e is ApiFailure ? e.message : 'Could not load this letting.',
+                  message: e is ApiFailure
+                      ? e.message
+                      : 'Could not load this letting.',
                   onRetry: () => ref.invalidate(lettingProvider(widget.ref)),
                 ),
                 data: (view) => _Body(view: view, error: _error),
@@ -127,7 +132,8 @@ class _LandlordLockScreenState extends ConsumerState<LandlordLockScreen> {
           primaryLabel: view.isFunded || view.isDispatched || view.isArrived
               ? 'Deed signed'
               : 'Lock account & approve',
-          onPrimaryPressed: (view.isFunded || view.isDispatched || view.isArrived || _busy)
+          onPrimaryPressed:
+              (view.isFunded || view.isDispatched || view.isArrived || _busy)
               ? null
               : _lock,
           helperText: 'Approving locks your payout account to this deed.',
@@ -178,7 +184,10 @@ class _Body extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: TubaliTokens.s3),
-                Text('Your annual rent', style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  'Your annual rent',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
                 const SizedBox(height: TubaliTokens.s1),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -187,10 +196,11 @@ class _Body extends StatelessWidget {
                       child: Text(
                         view.rentDisplay,
                         key: const Key('lock-rent'),
-                        style: Theme.of(context)
-                            .textTheme
-                            .displaySmall
-                            ?.copyWith(fontFamily: 'IBM Plex Mono', fontSize: 30),
+                        style: Theme.of(context).textTheme.displaySmall
+                            ?.copyWith(
+                              fontFamily: 'IBM Plex Mono',
+                              fontSize: 30,
+                            ),
                       ),
                     ),
                     _Chip(
@@ -215,16 +225,19 @@ class _Body extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.gpp_good_outlined,
-                        color: TubaliTokens.brass, size: 16),
+                    const Icon(
+                      Icons.gpp_good_outlined,
+                      color: TubaliTokens.brass,
+                      size: 16,
+                    ),
                     const SizedBox(width: TubaliTokens.s2),
                     Text(
                       'LOCKED',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: TubaliTokens.brass,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.5,
-                          ),
+                        color: TubaliTokens.brass,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.5,
+                      ),
                     ),
                   ],
                 ),
@@ -232,26 +245,25 @@ class _Body extends StatelessWidget {
                 Text(
                   'YOUR PAYOUT ACCOUNT',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: TubaliTokens.paperWarm,
-                        letterSpacing: 1.2,
-                        fontSize: 11,
-                      ),
+                    color: TubaliTokens.paperWarm,
+                    letterSpacing: 1.2,
+                    fontSize: 11,
+                  ),
                 ),
                 const SizedBox(height: TubaliTokens.s2),
                 Text(
                   'Locked to this deed at approval',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(color: TubaliTokens.onBrand),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: TubaliTokens.onBrand,
+                  ),
                 ),
                 const SizedBox(height: TubaliTokens.s2),
                 Text(
                   'The rent can only be paid to the account you verified. It cannot change '
                   'at handover — that is the Dagi lock.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: TubaliTokens.paperWarm,
-                      ),
+                    color: TubaliTokens.paperWarm,
+                  ),
                 ),
               ],
             ),
@@ -270,7 +282,11 @@ class _Body extends StatelessWidget {
 }
 
 class _InlineRule extends StatelessWidget {
-  const _InlineRule({required this.color, required this.heading, required this.body});
+  const _InlineRule({
+    required this.color,
+    required this.heading,
+    required this.body,
+  });
 
   final Color color;
   final String heading;

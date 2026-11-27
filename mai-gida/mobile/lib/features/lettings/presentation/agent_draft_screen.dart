@@ -26,7 +26,7 @@ class AgentDraftScreen extends ConsumerStatefulWidget {
 
 class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
   final _listingId = TextEditingController();
-  final _tenantId = TextEditingController();
+  final _tenantPhone = TextEditingController();
   final _start = TextEditingController();
   final _end = TextEditingController();
   final _inspection = TextEditingController();
@@ -39,7 +39,14 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
 
   @override
   void dispose() {
-    for (final controller in [_listingId, _tenantId, _start, _end, _inspection, _advance]) {
+    for (final controller in [
+      _listingId,
+      _tenantPhone,
+      _start,
+      _end,
+      _inspection,
+      _advance,
+    ]) {
       controller.dispose();
     }
     super.dispose();
@@ -47,16 +54,23 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
 
   Future<void> _submit() async {
     final listingId = int.tryParse(_listingId.text.trim());
-    final tenantId = int.tryParse(_tenantId.text.trim());
-    if (listingId == null || tenantId == null || _start.text.trim().isEmpty || _end.text.trim().isEmpty) {
+    final tenantPhone = _tenantPhone.text.trim();
+    if (listingId == null ||
+        tenantPhone.isEmpty ||
+        _start.text.trim().isEmpty ||
+        _end.text.trim().isEmpty) {
       setState(() {
         _refusal = null;
         _error = 'Enter the listing id, the tenant id and both tenancy dates.';
       });
       return;
     }
-    final inspection = _inspection.text.trim().isEmpty ? null : Naira.minorFromNairaInput(_inspection.text);
-    final advance = _advance.text.trim().isEmpty ? null : int.tryParse(_advance.text.trim());
+    final inspection = _inspection.text.trim().isEmpty
+        ? null
+        : Naira.minorFromNairaInput(_inspection.text);
+    final advance = _advance.text.trim().isEmpty
+        ? null
+        : int.tryParse(_advance.text.trim());
 
     setState(() {
       _submitting = true;
@@ -65,9 +79,11 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
       _draft = null;
     });
     try {
-      final letting = await ref.read(lettingsRepositoryProvider).draft(
+      final letting = await ref
+          .read(lettingsRepositoryProvider)
+          .draft(
             listingId: listingId,
-            tenantId: tenantId,
+            tenantPhone: tenantPhone,
             tenancyStartDate: _start.text.trim(),
             tenancyEndDate: _end.text.trim(),
             inspectionMinor: inspection,
@@ -81,7 +97,9 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
       // A State Rule Pack refusal is the inline strip, not a generic error.
       setState(() => _refusal = e);
     } catch (_) {
-      setState(() => _error = 'We could not draft this letting. Please try again.');
+      setState(
+        () => _error = 'We could not draft this letting. Please try again.',
+      );
     } finally {
       if (mounted) {
         setState(() => _submitting = false);
@@ -102,10 +120,32 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
           children: [
             const Text('Build the deed', style: AppTextStyles.title),
             const SizedBox(height: TubaliTokens.s3),
-            TubaliTextField(key: const Key('agentDraft.listingId'), label: 'Listing id', controller: _listingId, hintText: '12', keyboardType: TextInputType.number),
-            TubaliTextField(key: const Key('agentDraft.tenantId'), label: 'Tenant id', controller: _tenantId, hintText: '7', keyboardType: TextInputType.number),
-            TubaliTextField(key: const Key('agentDraft.start'), label: 'Tenancy start (YYYY-MM-DD)', controller: _start, hintText: '2027-01-01'),
-            TubaliTextField(key: const Key('agentDraft.end'), label: 'Tenancy end (YYYY-MM-DD)', controller: _end, hintText: '2027-12-31'),
+            TubaliTextField(
+              key: const Key('agentDraft.listingId'),
+              label: 'Listing id',
+              controller: _listingId,
+              hintText: '12',
+              keyboardType: TextInputType.number,
+            ),
+            TubaliTextField(
+              key: const Key('agentDraft.tenantPhone'),
+              label: "Tenant's phone number",
+              controller: _tenantPhone,
+              keyboardType: TextInputType.phone,
+              hintText: '0803 123 4567',
+            ),
+            TubaliTextField(
+              key: const Key('agentDraft.start'),
+              label: 'Tenancy start (YYYY-MM-DD)',
+              controller: _start,
+              hintText: '2027-01-01',
+            ),
+            TubaliTextField(
+              key: const Key('agentDraft.end'),
+              label: 'Tenancy end (YYYY-MM-DD)',
+              controller: _end,
+              hintText: '2027-12-31',
+            ),
           ],
         ),
         const SizedBox(height: TubaliTokens.s3),
@@ -113,8 +153,20 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
           children: [
             const Text('Optional charges', style: AppTextStyles.title),
             const SizedBox(height: TubaliTokens.s3),
-            TubaliTextField(key: const Key('agentDraft.inspection'), label: 'Inspection fee (Naira, if any)', controller: _inspection, hintText: '0', keyboardType: TextInputType.number),
-            TubaliTextField(key: const Key('agentDraft.advance'), label: 'Advance rent months (if any)', controller: _advance, hintText: '12', keyboardType: TextInputType.number),
+            TubaliTextField(
+              key: const Key('agentDraft.inspection'),
+              label: 'Inspection fee (Naira, if any)',
+              controller: _inspection,
+              hintText: '0',
+              keyboardType: TextInputType.number,
+            ),
+            TubaliTextField(
+              key: const Key('agentDraft.advance'),
+              label: 'Advance rent months (if any)',
+              controller: _advance,
+              hintText: '12',
+              keyboardType: TextInputType.number,
+            ),
           ],
         ),
         const SizedBox(height: TubaliTokens.s3),
@@ -122,12 +174,15 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
           TubaliRuleStrip(
             key: const Key('agentDraft.rule'),
             title: 'Draft ready — fees pass the state rule pack',
-            detail: 'Deed ${draft.ref} · total hold ${draft.totalHoldDisplay}. Send it to the landlord to lock.',
+            detail:
+                'Deed ${draft.ref} · total hold ${draft.totalHoldDisplay}. Send it to the landlord to lock.',
           )
         else if (refusal != null)
           TubaliRuleStrip(
             key: const Key('agentDraft.rule'),
-            title: refusal.code == 'STATE_RULE_VIOLATION' ? 'Refused by the state rule pack' : 'Refused',
+            title: refusal.code == 'STATE_RULE_VIOLATION'
+                ? 'Refused by the state rule pack'
+                : 'Refused',
             detail: refusal.message,
             tone: TubaliRuleTone.stop,
           )
@@ -135,7 +190,8 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
           const TubaliRuleStrip(
             key: Key('agentDraft.rule'),
             title: 'Rules are checked live on send',
-            detail: 'Kaduna and Abuja carry a MaiGida 10% platform cap; Lagos carries statutory caps.',
+            detail:
+                'Kaduna and Abuja carry a MaiGida 10% platform cap; Lagos carries statutory caps.',
             tone: TubaliRuleTone.brass,
           ),
         if (_error != null) ...[
@@ -156,9 +212,12 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
             )
           : TubaliThumbDock(
               primaryKey: const Key('agentDraft.submit'),
-              primaryLabel: _submitting ? 'Sending…' : 'Send to landlord to lock',
+              primaryLabel: _submitting
+                  ? 'Sending…'
+                  : 'Send to landlord to lock',
               onPrimaryPressed: _submitting ? null : _submit,
-              helperText: 'Guarantees your fee the second the tenant accepts the keys.',
+              helperText:
+                  'Guarantees your fee the second the tenant accepts the keys.',
             ),
     );
   }

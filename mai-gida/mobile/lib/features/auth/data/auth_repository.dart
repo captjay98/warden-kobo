@@ -10,10 +10,7 @@ abstract interface class AuthRepository {
     required String password,
   });
 
-  Future<AuthSession> login({
-    required String phone,
-    required String password,
-  });
+  Future<AuthSession> login({required String phone, required String password});
 
   Future<AuthUser> verifyOtp({required String code});
 

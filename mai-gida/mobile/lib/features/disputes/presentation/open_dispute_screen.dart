@@ -44,10 +44,9 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
       _error = null;
     });
     try {
-      await ref.read(disputeRepositoryProvider).open(
-            widget.ref,
-            evidence: List.of(_evidence),
-          );
+      await ref
+          .read(disputeRepositoryProvider)
+          .open(widget.ref, evidence: List.of(_evidence));
       if (!mounted) {
         return;
       }
@@ -95,7 +94,9 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(TubaliTokens.s6),
                     child: Text(
-                      e is ApiFailure ? e.message : 'Could not load this letting.',
+                      e is ApiFailure
+                          ? e.message
+                          : 'Could not load this letting.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
@@ -110,7 +111,11 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
                   ),
                   children: [
                     if (_error != null) ...[
-                      _Rule(color: TubaliTokens.stop, heading: 'Could not open the dispute', body: _error!),
+                      _Rule(
+                        color: TubaliTokens.stop,
+                        heading: 'Could not open the dispute',
+                        body: _error!,
+                      ),
                       const SizedBox(height: TubaliTokens.s3),
                     ],
                     Card(
@@ -127,11 +132,16 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
                               ),
                             ),
                             const SizedBox(height: TubaliTokens.s3),
-                            Text('What is wrong?', style: Theme.of(context).textTheme.titleMedium),
+                            Text(
+                              'What is wrong?',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
                             const SizedBox(height: TubaliTokens.s3),
                             for (final (i, reason) in _reasons.indexed)
                               Padding(
-                                padding: const EdgeInsets.only(bottom: TubaliTokens.s2),
+                                padding: const EdgeInsets.only(
+                                  bottom: TubaliTokens.s2,
+                                ),
                                 child: _CheckTile(
                                   label: reason,
                                   ticked: _reason == i,
@@ -146,10 +156,10 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  _evidence.isEmpty ? 'No evidence attached' : 'Evidence photo attached',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
+                                  _evidence.isEmpty
+                                      ? 'No evidence attached'
+                                      : 'Evidence photo attached',
+                                  style: Theme.of(context).textTheme.bodyMedium
                                       ?.copyWith(fontWeight: FontWeight.w600),
                                 ),
                                 Text(
@@ -168,10 +178,13 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
                                         : () {
                                             HapticFeedback.selectionClick();
                                             setState(() {
-                                              _evidence.add(DisputeEvidence(
-                                                type: 'photo',
-                                                key: 'disputes/${widget.ref}/evidence_${_evidence.length + 1}.jpg',
-                                              ));
+                                              _evidence.add(
+                                                DisputeEvidence(
+                                                  type: 'photo',
+                                                  key:
+                                                      'disputes/${widget.ref}/evidence_${_evidence.length + 1}.jpg',
+                                                ),
+                                              );
                                             });
                                           },
                                     child: const Text('Attach photo'),
@@ -192,7 +205,7 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
                       body: _opened
                           ? 'The $hold hold is frozen for review. A person reviews all the evidence; no AI decides.'
                           : 'The $hold hold is frozen immediately and the clocks stop. A person reviews all the '
-                              'evidence and decides how the money is shared.',
+                                'evidence and decides how the money is shared.',
                     ),
                   ],
                 ),
@@ -204,16 +217,23 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
       bottomNavigationBar: view == null
           ? null
           : TubaliThumbDock(
-              primaryLabel: _opened ? 'Dispute already open' : 'Freeze $hold & open dispute',
+              primaryLabel: _opened
+                  ? 'Dispute already open'
+                  : 'Freeze $hold & open dispute',
               onPrimaryPressed: (_opened || _busy) ? null : _open,
-              helperText: 'A human resolver reviews all evidence; no AI decides.',
+              helperText:
+                  'A human resolver reviews all evidence; no AI decides.',
             ),
     );
   }
 }
 
 class _CheckTile extends StatelessWidget {
-  const _CheckTile({required this.label, required this.ticked, required this.onTap});
+  const _CheckTile({
+    required this.label,
+    required this.ticked,
+    required this.onTap,
+  });
 
   final String label;
   final bool ticked;
@@ -232,7 +252,9 @@ class _CheckTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: ticked ? TubaliTokens.brandSoft : TubaliTokens.paper,
           borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-          border: Border.all(color: ticked ? TubaliTokens.brand : TubaliTokens.edge),
+          border: Border.all(
+            color: ticked ? TubaliTokens.brand : TubaliTokens.edge,
+          ),
         ),
         child: Row(
           children: [
@@ -242,15 +264,26 @@ class _CheckTile extends StatelessWidget {
               decoration: BoxDecoration(
                 color: ticked ? TubaliTokens.brand : Colors.transparent,
                 shape: BoxShape.circle,
-                border: Border.all(color: ticked ? TubaliTokens.brand : TubaliTokens.edge, width: 2),
+                border: Border.all(
+                  color: ticked ? TubaliTokens.brand : TubaliTokens.edge,
+                  width: 2,
+                ),
               ),
-              child: ticked ? const Icon(Icons.check, size: 15, color: TubaliTokens.onBrand) : null,
+              child: ticked
+                  ? const Icon(
+                      Icons.check,
+                      size: 15,
+                      color: TubaliTokens.onBrand,
+                    )
+                  : null,
             ),
             const SizedBox(width: TubaliTokens.s3),
             Expanded(
               child: Text(
                 label,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
           ],

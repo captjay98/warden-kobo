@@ -31,7 +31,10 @@ class AuthSessionController extends Notifier<AuthUser?> {
     return session.user;
   }
 
-  Future<AuthUser> login({required String phone, required String password}) async {
+  Future<AuthUser> login({
+    required String phone,
+    required String password,
+  }) async {
     final session = await ref
         .read(authRepositoryProvider)
         .login(phone: phone, password: password);

@@ -54,7 +54,9 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
     } on ApiFailure catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
-      setState(() => _error = 'We could not complete that check. Please try again.');
+      setState(
+        () => _error = 'We could not complete that check. Please try again.',
+      );
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -63,20 +65,24 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
   }
 
   void _checkFees() => _run(() async {
-        final audit = await ref.read(quotesRepositoryProvider).check(_text.text.trim(), state: _state);
-        setState(() {
-          _audit = audit;
-          _import = null;
-        });
-      });
+    final audit = await ref
+        .read(quotesRepositoryProvider)
+        .check(_text.text.trim(), state: _state);
+    setState(() {
+      _audit = audit;
+      _import = null;
+    });
+  });
 
   void _importListing() => _run(() async {
-        final result = await ref.read(quotesRepositoryProvider).importListing(_text.text.trim(), state: _state);
-        setState(() {
-          _import = result;
-          _audit = result.audit;
-        });
-      });
+    final result = await ref
+        .read(quotesRepositoryProvider)
+        .importListing(_text.text.trim(), state: _state);
+    setState(() {
+      _import = result;
+      _audit = result.audit;
+    });
+  });
 
   void _openInvite(ImportResult result) {
     context.push(
@@ -105,7 +111,11 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
               spacing: TubaliTokens.s2,
               runSpacing: TubaliTokens.s2,
               children: [
-                for (final entry in const {'KD': 'Kaduna', 'FC': 'Abuja', 'LA': 'Lagos'}.entries)
+                for (final entry in const {
+                  'KD': 'Kaduna',
+                  'FC': 'Abuja',
+                  'LA': 'Lagos',
+                }.entries)
                   TubaliSelectPill(
                     key: Key('quote.state.${entry.key}'),
                     label: entry.value,
@@ -128,7 +138,9 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
           TubaliCard(
             children: [
               Text(
-                audit.isClean ? 'This quote checks out' : '${audit.violations.length} problem(s) found',
+                audit.isClean
+                    ? 'This quote checks out'
+                    : '${audit.violations.length} problem(s) found',
                 style: AppTextStyles.title,
               ),
               const SizedBox(height: TubaliTokens.s2),
@@ -144,8 +156,10 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
               if (audit.blockedFeesMinor > 0)
                 TubaliRuleStrip(
                   key: const Key('quote.blocked'),
-                  title: 'Saves you ${Naira.fromMinor(audit.blockedFeesMinor)} in blocked fees',
-                  detail: 'The same audit runs through the MaiGida WhatsApp bot.',
+                  title:
+                      'Saves you ${Naira.fromMinor(audit.blockedFeesMinor)} in blocked fees',
+                  detail:
+                      'The same audit runs through the MaiGida WhatsApp bot.',
                 )
               else
                 const TubaliRuleStrip(
@@ -169,7 +183,10 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
               ),
               if (imported.card.rentDisplay != null) ...[
                 const SizedBox(height: TubaliTokens.s2),
-                Text('Rent ${imported.card.rentDisplay}', style: AppTextStyles.monoAmount),
+                Text(
+                  'Rent ${imported.card.rentDisplay}',
+                  style: AppTextStyles.monoAmount,
+                ),
               ],
               const SizedBox(height: TubaliTokens.s3),
               OutlinedButton(

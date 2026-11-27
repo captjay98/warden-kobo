@@ -1,0 +1,143 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:maigida_mobile/app/theme/design_tokens.dart';
+import 'package:maigida_mobile/core/errors/api_failure.dart';
+
+import '../providers/agents_providers.dart';
+
+/// "Your letting agent" on the settings screen (R23.9). A landlord invites their agent by phone; the agent sees the
+/// invite here and accepts it. Only a linked agent can carry the landlord's lettings, and the first one accepted is
+/// used when a flat is posted without naming one.
+class AgentLinksCard extends ConsumerStatefulWidget {
+  const AgentLinksCard({super.key});
+
+  @override
+  ConsumerState<AgentLinksCard> createState() => _AgentLinksCardState();
+}
+
+class _AgentLinksCardState extends ConsumerState<AgentLinksCard> {
+  final _phone = TextEditingController();
+  bool _busy = false;
+  String? _note;
+
+  @override
+  void dispose() {
+    _phone.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run(Future<void> Function() action, String done) async {
+    if (_busy) {
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _note = null;
+    });
+    try {
+      await action();
+      HapticFeedback.mediumImpact();
+      ref
+        ..invalidate(linkedAgentsProvider)
+        ..invalidate(agentInvitesProvider);
+      if (mounted) {
+        setState(() => _note = done);
+      }
+    } on ApiFailure catch (e) {
+      if (mounted) {
+        setState(() => _note = e.message);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final agents = ref.watch(linkedAgentsProvider).value ?? const [];
+    final invites = ref.watch(agentInvitesProvider).value ?? const [];
+    final text = Theme.of(context).textTheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(TubaliTokens.s4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Your letting agent', style: text.titleMedium),
+            const SizedBox(height: TubaliTokens.s1),
+            Text(
+              agents.isEmpty
+                  ? 'No agent linked yet. Invite yours by phone; they accept in their own MaiGida app.'
+                  : 'Linked: ${agents.map((a) => a.isDefault ? '${a.name} (default)' : a.name).join(', ')}',
+              key: const Key('agents-linked'),
+              style: text.bodySmall,
+            ),
+            const SizedBox(height: TubaliTokens.s3),
+            TextField(
+              key: const Key('agents-phone'),
+              controller: _phone,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: "Agent's phone number",
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: TubaliTokens.s2),
+            SizedBox(
+              width: double.infinity,
+              height: TubaliTokens.minTap,
+              child: OutlinedButton(
+                key: const Key('agents-invite'),
+                onPressed: _busy
+                    ? null
+                    : () => _run(
+                        () => ref
+                            .read(agentsRepositoryProvider)
+                            .invite(_phone.text.trim()),
+                        'Invite sent. Your agent accepts it in their app.',
+                      ),
+                child: const Text('Invite my agent'),
+              ),
+            ),
+            for (final invite in invites) ...[
+              const SizedBox(height: TubaliTokens.s3),
+              Text(
+                '${invite.fromName} wants you as their letting agent.',
+                style: text.bodyMedium,
+              ),
+              const SizedBox(height: TubaliTokens.s2),
+              SizedBox(
+                width: double.infinity,
+                height: TubaliTokens.minTap,
+                child: FilledButton(
+                  key: Key('agents-accept-${invite.id}'),
+                  onPressed: _busy
+                      ? null
+                      : () => _run(
+                          () => ref
+                              .read(agentsRepositoryProvider)
+                              .accept(invite.id),
+                          'You are now ${invite.fromName}\'s agent.',
+                        ),
+                  child: const Text('Accept'),
+                ),
+              ),
+            ],
+            if (_note != null) ...[
+              const SizedBox(height: TubaliTokens.s2),
+              Text(
+                _note!,
+                key: const Key('agents-note'),
+                style: text.bodySmall,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

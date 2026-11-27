@@ -45,19 +45,20 @@ class PublishListingInput {
   final int? agentUserId;
 
   Map<String, dynamic> toJson() => {
-        'title': title,
-        'state': state,
-        'city': city,
-        'street_address': streetAddress,
-        'rent_minor': rentMinor,
-        'agency_fee_minor': agencyFeeMinor,
-        'legal_fee_minor': legalFeeMinor,
-        'caution_minor': cautionMinor,
-        if (neighborhood != null && neighborhood!.isNotEmpty) 'neighborhood': neighborhood,
-        if (unitLabel != null && unitLabel!.isNotEmpty) 'unit_label': unitLabel,
-        if (bedrooms != null) 'bedrooms': bedrooms,
-        if (agentUserId != null) 'agent_user_id': agentUserId,
-      };
+    'title': title,
+    'state': state,
+    'city': city,
+    'street_address': streetAddress,
+    'rent_minor': rentMinor,
+    'agency_fee_minor': agencyFeeMinor,
+    'legal_fee_minor': legalFeeMinor,
+    'caution_minor': cautionMinor,
+    if (neighborhood != null && neighborhood!.isNotEmpty)
+      'neighborhood': neighborhood,
+    if (unitLabel != null && unitLabel!.isNotEmpty) 'unit_label': unitLabel,
+    if (bedrooms != null) 'bedrooms': bedrooms,
+    if (agentUserId != null) 'agent_user_id': agentUserId,
+  };
 }
 
 /// Dio-backed Explore repository (thin wrapper — no business logic, no money math).
@@ -73,7 +74,8 @@ class DioExploreRepository implements ExploreRepository {
       queryParameters: filters.toQuery(),
     );
     final data = _data(res);
-    final rows = (data['listings'] as List? ?? const []).cast<Map<dynamic, dynamic>>();
+    final rows = (data['listings'] as List? ?? const [])
+        .cast<Map<dynamic, dynamic>>();
 
     return rows
         .map((row) => Listing.fromJson(row.cast<String, dynamic>()))

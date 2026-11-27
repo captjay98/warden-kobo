@@ -21,7 +21,8 @@ class ApiErrorInterceptor extends Interceptor {
         err.copyWith(
           error: ApiFailure(
             code: (error['code'] ?? 'API_ERROR').toString(),
-            message: (error['message'] ?? 'Request could not be completed.').toString(),
+            message: (error['message'] ?? 'Request could not be completed.')
+                .toString(),
             statusCode: err.response?.statusCode,
             fields: parsedFields,
           ),
@@ -34,7 +35,8 @@ class ApiErrorInterceptor extends Interceptor {
       err.copyWith(
         error: ApiFailure(
           code: 'NETWORK_ERROR',
-          message: 'Could not reach MaiGida. Check your connection and try again.',
+          message:
+              'Could not reach MaiGida. Check your connection and try again.',
           statusCode: err.response?.statusCode,
         ),
       ),

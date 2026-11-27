@@ -61,7 +61,9 @@ class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(TubaliTokens.s6),
                     child: Text(
-                      e is ApiFailure ? e.message : 'Could not load this letting.',
+                      e is ApiFailure
+                          ? e.message
+                          : 'Could not load this letting.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
@@ -79,7 +81,9 @@ class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
                         children: [
                           for (final (i, label) in _checks.indexed)
                             Padding(
-                              padding: const EdgeInsets.only(bottom: TubaliTokens.s2),
+                              padding: const EdgeInsets.only(
+                                bottom: TubaliTokens.s2,
+                              ),
                               child: _CheckTile(
                                 label: label,
                                 ticked: _ticked.contains(i),
@@ -114,7 +118,10 @@ class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
                               HapticFeedback.selectionClick();
                               context.push('/lettings/${widget.ref}/dispute');
                             },
-                            icon: const Icon(Icons.report_problem_outlined, size: 18),
+                            icon: const Icon(
+                              Icons.report_problem_outlined,
+                              size: 18,
+                            ),
                             label: const Text('Report a problem instead'),
                           ),
                         ],
@@ -134,18 +141,23 @@ class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
   ];
 
   Widget _notYet(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(TubaliTokens.s6),
-        child: _Rule(
-          color: TubaliTokens.brass,
-          heading: 'No code is needed now',
-          body: 'The codes appear once the landlord marks the flat and keys ready and the keys '
-              'are confirmed on site.',
-        ),
-      );
+    padding: const EdgeInsets.all(TubaliTokens.s6),
+    child: _Rule(
+      color: TubaliTokens.brass,
+      heading: 'No code is needed now',
+      body:
+          'The codes appear once the landlord marks the flat and keys ready and the keys '
+          'are confirmed on site.',
+    ),
+  );
 }
 
 class _CheckTile extends StatelessWidget {
-  const _CheckTile({required this.label, required this.ticked, required this.onTap});
+  const _CheckTile({
+    required this.label,
+    required this.ticked,
+    required this.onTap,
+  });
 
   final String label;
   final bool ticked;
@@ -164,7 +176,9 @@ class _CheckTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: ticked ? TubaliTokens.okSoft : TubaliTokens.paper,
           borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-          border: Border.all(color: ticked ? TubaliTokens.ok : TubaliTokens.edge),
+          border: Border.all(
+            color: ticked ? TubaliTokens.ok : TubaliTokens.edge,
+          ),
         ),
         child: Row(
           children: [
@@ -174,7 +188,10 @@ class _CheckTile extends StatelessWidget {
               decoration: BoxDecoration(
                 color: ticked ? TubaliTokens.ok : Colors.transparent,
                 shape: BoxShape.circle,
-                border: Border.all(color: ticked ? TubaliTokens.ok : TubaliTokens.edge, width: 2),
+                border: Border.all(
+                  color: ticked ? TubaliTokens.ok : TubaliTokens.edge,
+                  width: 2,
+                ),
               ),
               child: ticked
                   ? const Icon(Icons.check, size: 15, color: TubaliTokens.onOk)
@@ -184,10 +201,9 @@ class _CheckTile extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
           ],

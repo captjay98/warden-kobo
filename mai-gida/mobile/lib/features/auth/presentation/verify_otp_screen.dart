@@ -51,7 +51,9 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
     } on ApiFailure catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
-      setState(() => _error = 'We could not verify that code. Please try again.');
+      setState(
+        () => _error = 'We could not verify that code. Please try again.',
+      );
     } finally {
       if (mounted) {
         setState(() => _submitting = false);

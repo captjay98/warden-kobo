@@ -8,7 +8,11 @@ abstract interface class QuotesRepository {
 
   /// Import a pasted Jiji / PropertyPro / WhatsApp listing (`POST /api/v1/listings/import`):
   /// a structured card, the fee audit and a one-tap `/l/{token}` invite.
-  Future<ImportResult> importListing(String rawText, {String? state, String? sourceUrl});
+  Future<ImportResult> importListing(
+    String rawText, {
+    String? state,
+    String? sourceUrl,
+  });
 }
 
 /// Dio-backed quotes repository (thin wrapper over the shared `dioProvider`).
@@ -31,7 +35,11 @@ class DioQuotesRepository implements QuotesRepository {
   }
 
   @override
-  Future<ImportResult> importListing(String rawText, {String? state, String? sourceUrl}) async {
+  Future<ImportResult> importListing(
+    String rawText, {
+    String? state,
+    String? sourceUrl,
+  }) async {
     final res = await _dio.post<Map<String, dynamic>>(
       '/listings/import',
       data: {

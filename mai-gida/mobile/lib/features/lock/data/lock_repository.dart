@@ -13,36 +13,38 @@ class LockRepository {
   /// `GET /api/v1/lettings/{ref}` — the deed terms both the landlord and the tenant read.
   /// The public listing is fetched alongside for the property title (best effort).
   Future<LettingView> show(String ref) => _guard(() async {
-        final letting = _unwrap(
-          await _dio.get<Map<String, dynamic>>('/lettings/$ref'),
+    final letting = _unwrap(
+      await _dio.get<Map<String, dynamic>>('/lettings/$ref'),
+    );
+
+    Map<String, dynamic>? listing;
+    final listingId = letting['listing_id'];
+    if (listingId is int) {
+      try {
+        listing = _unwrap(
+          await _dio.get<Map<String, dynamic>>('/listings/$listingId'),
         );
+      } on DioException {
+        listing =
+            null; // the title is a nicety; the letting itself is the source of truth.
+      }
+    }
 
-        Map<String, dynamic>? listing;
-        final listingId = letting['listing_id'];
-        if (listingId is int) {
-          try {
-            listing = _unwrap(
-              await _dio.get<Map<String, dynamic>>('/listings/$listingId'),
-            );
-          } on DioException {
-            listing = null; // the title is a nicety; the letting itself is the source of truth.
-          }
-        }
-
-        return LettingView.fromJson(letting, listing: listing);
-      });
+    return LettingView.fromJson(letting, listing: listing);
+  });
 
   /// `POST /api/v1/lettings/{ref}/landlord-lock` — the landlord signs the canonical deed hash.
   Future<LettingView> approveDeed(String ref) => _guard(() async {
-        final res =
-            await _dio.post<Map<String, dynamic>>('/lettings/$ref/landlord-lock');
-        return LettingView.fromJson(_unwrap(res));
-      });
+    final res = await _dio.post<Map<String, dynamic>>(
+      '/lettings/$ref/landlord-lock',
+    );
+    return LettingView.fromJson(_unwrap(res));
+  });
 
   /// `POST /api/v1/lettings/{ref}/flat-ready` — the landlord confirms the flat and keys are ready.
   Future<void> markFlatReady(String ref) => _guard(() async {
-        await _dio.post<Map<String, dynamic>>('/lettings/$ref/flat-ready');
-      });
+    await _dio.post<Map<String, dynamic>>('/lettings/$ref/flat-ready');
+  });
 
   /// Turn a transport/HTTP failure into the typed [ApiFailure] the screens already render.
   Future<T> _guard<T>(Future<T> Function() body) async {
@@ -56,7 +58,8 @@ class LockRepository {
           ? failure
           : const ApiFailure(
               code: 'NETWORK_ERROR',
-              message: 'Could not reach MaiGida. Check your connection and try again.',
+              message:
+                  'Could not reach MaiGida. Check your connection and try again.',
             );
     }
   }

@@ -21,7 +21,8 @@ class DisputeRepository {
   final Dio _dio;
 
   /// `POST /api/v1/lettings/{ref}/disputes` — the tenant freezes the hold with photo/video evidence.
-  Future<void> open(String ref, {required List<DisputeEvidence> evidence}) => _guard(() async {
+  Future<void> open(String ref, {required List<DisputeEvidence> evidence}) =>
+      _guard(() async {
         await _dio.post<Map<String, dynamic>>(
           '/lettings/$ref/disputes',
           data: {'evidence': evidence.map((e) => e.toJson()).toList()},
@@ -29,7 +30,8 @@ class DisputeRepository {
       });
 
   /// `POST /api/v1/lettings/{ref}/resolve` — the human resolver's exact-sum integer-kobo split.
-  Future<void> resolve(String ref, ResolveAllocation allocation) => _guard(() async {
+  Future<void> resolve(String ref, ResolveAllocation allocation) =>
+      _guard(() async {
         await _dio.post<Map<String, dynamic>>(
           '/lettings/$ref/resolve',
           data: allocation.toJson(),
@@ -47,7 +49,8 @@ class DisputeRepository {
           ? failure
           : const ApiFailure(
               code: 'NETWORK_ERROR',
-              message: 'Could not reach MaiGida. Check your connection and try again.',
+              message:
+                  'Could not reach MaiGida. Check your connection and try again.',
             );
     }
   }

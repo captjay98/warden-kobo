@@ -43,10 +43,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       _error = null;
     });
     try {
-      await ref.read(authSessionProvider.notifier).login(
-            phone: _phone.text.trim(),
-            password: _password.text,
-          );
+      await ref
+          .read(authSessionProvider.notifier)
+          .login(phone: _phone.text.trim(), password: _password.text);
       if (!mounted) {
         return;
       }
@@ -64,7 +63,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   void _reset() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('We will send a reset code to your SMS inbox.')),
+      const SnackBar(
+        content: Text('We will send a reset code to your SMS inbox.'),
+      ),
     );
   }
 

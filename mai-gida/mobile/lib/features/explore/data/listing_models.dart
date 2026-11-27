@@ -33,30 +33,31 @@ class Listing {
   });
 
   factory Listing.fromJson(Map<String, dynamic> json) => Listing(
-        id: (json['id'] as num?)?.toInt() ?? 0,
-        title: (json['title'] ?? '').toString(),
-        source: (json['source'] ?? 'direct').toString(),
-        verificationStatus: (json['verification_status'] ?? 'pending_verification').toString(),
-        status: (json['status'] ?? 'available').toString(),
-        state: (json['state'] ?? '').toString(),
-        city: (json['city'] ?? '').toString(),
-        neighborhood: (json['neighborhood'] ?? '').toString(),
-        streetAddress: (json['street_address'] ?? '').toString(),
-        unitLabel: (json['unit_label'] ?? '').toString(),
-        bedrooms: (json['bedrooms'] as num?)?.toInt(),
-        rentMinor: (json['rent_minor'] as num?)?.toInt() ?? 0,
-        agencyFeeMinor: (json['agency_fee_minor'] as num?)?.toInt() ?? 0,
-        legalFeeMinor: (json['legal_fee_minor'] as num?)?.toInt() ?? 0,
-        cautionMinor: (json['caution_minor'] as num?)?.toInt() ?? 0,
-        totalYearOneMinor: (json['total_year_one_minor'] as num?)?.toInt() ?? 0,
-        rentDisplay: (json['rent_display'] ?? '').toString(),
-        agencyFeeDisplay: (json['agency_fee_display'] ?? '').toString(),
-        legalFeeDisplay: (json['legal_fee_display'] ?? '').toString(),
-        cautionDisplay: (json['caution_display'] ?? '').toString(),
-        totalYearOneDisplay: (json['total_year_one_display'] ?? '').toString(),
-        sourceName: (json['source_name'] ?? '').toString(),
-        sourceUrl: (json['source_url'] ?? '').toString(),
-      );
+    id: (json['id'] as num?)?.toInt() ?? 0,
+    title: (json['title'] ?? '').toString(),
+    source: (json['source'] ?? 'direct').toString(),
+    verificationStatus: (json['verification_status'] ?? 'pending_verification')
+        .toString(),
+    status: (json['status'] ?? 'available').toString(),
+    state: (json['state'] ?? '').toString(),
+    city: (json['city'] ?? '').toString(),
+    neighborhood: (json['neighborhood'] ?? '').toString(),
+    streetAddress: (json['street_address'] ?? '').toString(),
+    unitLabel: (json['unit_label'] ?? '').toString(),
+    bedrooms: (json['bedrooms'] as num?)?.toInt(),
+    rentMinor: (json['rent_minor'] as num?)?.toInt() ?? 0,
+    agencyFeeMinor: (json['agency_fee_minor'] as num?)?.toInt() ?? 0,
+    legalFeeMinor: (json['legal_fee_minor'] as num?)?.toInt() ?? 0,
+    cautionMinor: (json['caution_minor'] as num?)?.toInt() ?? 0,
+    totalYearOneMinor: (json['total_year_one_minor'] as num?)?.toInt() ?? 0,
+    rentDisplay: (json['rent_display'] ?? '').toString(),
+    agencyFeeDisplay: (json['agency_fee_display'] ?? '').toString(),
+    legalFeeDisplay: (json['legal_fee_display'] ?? '').toString(),
+    cautionDisplay: (json['caution_display'] ?? '').toString(),
+    totalYearOneDisplay: (json['total_year_one_display'] ?? '').toString(),
+    sourceName: (json['source_name'] ?? '').toString(),
+    sourceUrl: (json['source_url'] ?? '').toString(),
+  );
 
   final int id;
   final String title;
@@ -102,9 +103,10 @@ class Listing {
 
   /// "Barnawa GRA, Kaduna" — the location line under the title.
   String get locationLine {
-    final parts = [neighborhood, city]
-        .where((part) => part.trim().isNotEmpty)
-        .toList();
+    final parts = [
+      neighborhood,
+      city,
+    ].where((part) => part.trim().isNotEmpty).toList();
 
     return parts.isEmpty ? state : parts.join(', ');
   }
@@ -127,24 +129,24 @@ class ExploreFilters {
   final bool verifiedOnly;
 
   Map<String, dynamic> toQuery() => {
-        if (state != null && state!.isNotEmpty) 'state': state,
-        if (city != null && city!.isNotEmpty) 'city': city,
-        if (bedrooms != null) 'bedrooms': bedrooms,
-        if (maxTotalYearOneMinor != null) 'max_total_year_one_minor': maxTotalYearOneMinor,
-        if (verifiedOnly) 'verified_only': 1,
-      };
+    if (state != null && state!.isNotEmpty) 'state': state,
+    if (city != null && city!.isNotEmpty) 'city': city,
+    if (bedrooms != null) 'bedrooms': bedrooms,
+    if (maxTotalYearOneMinor != null)
+      'max_total_year_one_minor': maxTotalYearOneMinor,
+    if (verifiedOnly) 'verified_only': 1,
+  };
 
   ExploreFilters copyWith({
     String? state,
     bool clearState = false,
     String? city,
     bool verifiedOnly = false,
-  }) =>
-      ExploreFilters(
-        state: clearState ? null : (state ?? this.state),
-        city: city ?? this.city,
-        bedrooms: bedrooms,
-        maxTotalYearOneMinor: maxTotalYearOneMinor,
-        verifiedOnly: verifiedOnly,
-      );
+  }) => ExploreFilters(
+    state: clearState ? null : (state ?? this.state),
+    city: city ?? this.city,
+    bedrooms: bedrooms,
+    maxTotalYearOneMinor: maxTotalYearOneMinor,
+    verifiedOnly: verifiedOnly,
+  );
 }

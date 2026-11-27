@@ -18,33 +18,33 @@ import 'package:material_ui/material_ui.dart';
 
 /// A letting exactly as the API shapes it (the ApiV1ContractTest fixtures).
 LettingView sampleLetting({String dealState = 'draft'}) => LettingView.fromJson(
-      {
-        'ref': 'MG-8F3K',
-        'state': 'draft',
-        'deal_state': dealState,
-        'listing_id': 7,
-        'tenant_user_id': 2,
-        'landlord_user_id': 1,
-        'agent_user_id': 3,
-        'rent_minor': 120000000,
-        'agency_fee_minor': 12000000,
-        'legal_fee_minor': 12000000,
-        'caution_minor': 5000000,
-        'total_hold_minor': 149000000,
-        'rent_display': '₦1,200,000',
-        'agency_fee_display': '₦120,000',
-        'legal_fee_display': '₦120,000',
-        'caution_display': '₦50,000',
-        'total_hold_display': '₦1,490,000',
-        'tenancy_start_date': '2027-01-01',
-        'tenancy_end_date': '2027-12-31',
-      },
-      listing: {
-        'title': '2-bed flat, Barnawa GRA',
-        'neighborhood': 'Barnawa GRA',
-        'city': 'Kaduna',
-      },
-    );
+  {
+    'ref': 'MG-8F3K',
+    'state': 'draft',
+    'deal_state': dealState,
+    'listing_id': 7,
+    'tenant_user_id': 2,
+    'landlord_user_id': 1,
+    'agent_user_id': 3,
+    'rent_minor': 120000000,
+    'agency_fee_minor': 12000000,
+    'legal_fee_minor': 12000000,
+    'caution_minor': 5000000,
+    'total_hold_minor': 149000000,
+    'rent_display': '₦1,200,000',
+    'agency_fee_display': '₦120,000',
+    'legal_fee_display': '₦120,000',
+    'caution_display': '₦50,000',
+    'total_hold_display': '₦1,490,000',
+    'tenancy_start_date': '2027-01-01',
+    'tenancy_end_date': '2027-12-31',
+  },
+  listing: {
+    'title': '2-bed flat, Barnawa GRA',
+    'neighborhood': 'Barnawa GRA',
+    'city': 'Kaduna',
+  },
+);
 
 class FakeLockRepository extends LockRepository {
   FakeLockRepository(this.view) : super(Dio());
@@ -57,7 +57,10 @@ class FakeLockRepository extends LockRepository {
   @override
   Future<LettingView> show(String ref) async {
     if (fail) {
-      throw const ApiFailure(code: 'NOT_FOUND', message: 'This letting was not found.');
+      throw const ApiFailure(
+        code: 'NOT_FOUND',
+        message: 'This letting was not found.',
+      );
     }
     return view;
   }
@@ -93,7 +96,9 @@ Widget host(ProviderScope scope) =>
 
 void main() {
   group('Screen 12 · Landlord Dagi lock', () {
-    testWidgets('shows the deed terms and signs the deed on lock', (tester) async {
+    testWidgets('shows the deed terms and signs the deed on lock', (
+      tester,
+    ) async {
       final repo = FakeLockRepository(sampleLetting());
       await tester.pumpWidget(
         host(
@@ -114,7 +119,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repo.approveCalls, 1);
-      expect(find.text('Deed signed. Your payout account is locked.'), findsOneWidget);
+      expect(
+        find.text('Deed signed. Your payout account is locked.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('surfaces a load failure with a retry', (tester) async {
@@ -135,8 +143,9 @@ void main() {
   });
 
   group('Screen 13 · Tenant deed review', () {
-    testWidgets('shows the split bar, the terms and the En/Ha/Pcm highlights',
-        (tester) async {
+    testWidgets('shows the split bar, the terms and the En/Ha/Pcm highlights', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1200, 3200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -161,7 +170,10 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [lockRepositoryProvider.overrideWithValue(repo)],
-          child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+          child: MaterialApp.router(
+            theme: AppTheme.light(),
+            routerConfig: router,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -188,8 +200,9 @@ void main() {
   });
 
   group('Screen 14 · NIP virtual account checkout', () {
-    testWidgets('shows the dedicated account, the amount and the CBN note',
-        (tester) async {
+    testWidgets('shows the dedicated account, the amount and the CBN note', (
+      tester,
+    ) async {
       final repo = FakeCheckoutRepository(
         const VirtualAccount(
           bankName: 'Wema Bank',
@@ -227,7 +240,9 @@ void main() {
   });
 
   group('Screen 15 · Landlord marks keys ready', () {
-    testWidgets('confirms the flat and keys ready through the API', (tester) async {
+    testWidgets('confirms the flat and keys ready through the API', (
+      tester,
+    ) async {
       final repo = FakeLockRepository(sampleLetting());
       await tester.pumpWidget(
         host(
@@ -239,8 +254,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Confirm keys are ready for inspection'), findsOneWidget);
-      expect(find.text('2-bed flat, Barnawa GRA · Barnawa GRA'), findsOneWidget);
+      expect(
+        find.text('Confirm keys are ready for inspection'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('2-bed flat, Barnawa GRA · Barnawa GRA'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Mark keys ready for inspection'));
       await tester.pumpAndSettle();

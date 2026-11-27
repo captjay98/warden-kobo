@@ -108,7 +108,8 @@ class FakeVerificationRepository implements VerificationRepository {
       id: 1,
       status: 'verified',
       bank: bank,
-      accountNumberMasked: '••••••${accountNumber.substring(accountNumber.length - 4)}',
+      accountNumberMasked:
+          '••••••${accountNumber.substring(accountNumber.length - 4)}',
       accountName: accountName,
       provider: 'sandbox',
       verifiedAt: '2027-01-01T00:00:00Z',
@@ -169,7 +170,8 @@ class FakeVerificationRepository implements VerificationRepository {
     return _proof('live_video', 'Aisha Bello', '$streetAddress, $lga');
   }
 
-  PropertyProof _proof(String type, String owner, String address) => PropertyProof(
+  PropertyProof _proof(String type, String owner, String address) =>
+      PropertyProof(
         id: 9,
         status: 'verified',
         proofType: type,
@@ -186,63 +188,71 @@ Listing sampleListing({
   String title = '2-bed flat, Barnawa GRA',
   String source = 'direct',
   String verificationStatus = 'verified',
-}) =>
-    Listing(
-      id: id,
-      title: title,
-      source: source,
-      verificationStatus: verificationStatus,
-      status: 'available',
-      state: 'KD',
-      city: 'Kaduna',
-      neighborhood: 'Barnawa GRA',
-      streetAddress: '12 Kachia Road',
-      unitLabel: 'Flat B',
-      bedrooms: 2,
-      rentMinor: 120000000,
-      agencyFeeMinor: 12000000,
-      legalFeeMinor: 12000000,
-      cautionMinor: 5000000,
-      totalYearOneMinor: 149000000,
-      rentDisplay: '₦1,200,000',
-      agencyFeeDisplay: '₦120,000',
-      legalFeeDisplay: '₦120,000',
-      cautionDisplay: '₦50,000',
-      totalYearOneDisplay: '₦1,490,000',
-      sourceName: '',
-      sourceUrl: '',
-    );
+}) => Listing(
+  id: id,
+  title: title,
+  source: source,
+  verificationStatus: verificationStatus,
+  status: 'available',
+  state: 'KD',
+  city: 'Kaduna',
+  neighborhood: 'Barnawa GRA',
+  streetAddress: '12 Kachia Road',
+  unitLabel: 'Flat B',
+  bedrooms: 2,
+  rentMinor: 120000000,
+  agencyFeeMinor: 12000000,
+  legalFeeMinor: 12000000,
+  cautionMinor: 5000000,
+  totalYearOneMinor: 149000000,
+  rentDisplay: '₦1,200,000',
+  agencyFeeDisplay: '₦120,000',
+  legalFeeDisplay: '₦120,000',
+  cautionDisplay: '₦50,000',
+  totalYearOneDisplay: '₦1,490,000',
+  sourceName: '',
+  sourceUrl: '',
+);
 
 /// A Tier-2 external, unverified listing fixture (external feed or pasted import).
 Listing sampleExternalListing({int id = 44}) => Listing(
-      id: id,
-      title: '3-bed flat, Yaba (Jiji)',
-      source: 'imported',
-      verificationStatus: 'external_unverified',
-      status: 'available',
-      state: 'LA',
-      city: 'Lagos',
-      neighborhood: 'Yaba',
-      streetAddress: '5 Herbert Macaulay Way',
-      unitLabel: '',
-      bedrooms: 3,
-      rentMinor: 250000000,
-      agencyFeeMinor: 37500000,
-      legalFeeMinor: 25000000,
-      cautionMinor: 20000000,
-      totalYearOneMinor: 332500000,
-      rentDisplay: '₦2,500,000',
-      agencyFeeDisplay: '₦375,000',
-      legalFeeDisplay: '₦250,000',
-      cautionDisplay: '₦200,000',
-      totalYearOneDisplay: '₦3,325,000',
-      sourceName: 'Jiji (pasted)',
-      sourceUrl: 'https://jiji.ng/yaba-flat',
-    );
+  id: id,
+  title: '3-bed flat, Yaba (Jiji)',
+  source: 'imported',
+  verificationStatus: 'external_unverified',
+  status: 'available',
+  state: 'LA',
+  city: 'Lagos',
+  neighborhood: 'Yaba',
+  streetAddress: '5 Herbert Macaulay Way',
+  unitLabel: '',
+  bedrooms: 3,
+  rentMinor: 250000000,
+  agencyFeeMinor: 37500000,
+  legalFeeMinor: 25000000,
+  cautionMinor: 20000000,
+  totalYearOneMinor: 332500000,
+  rentDisplay: '₦2,500,000',
+  agencyFeeDisplay: '₦375,000',
+  legalFeeDisplay: '₦250,000',
+  cautionDisplay: '₦200,000',
+  totalYearOneDisplay: '₦3,325,000',
+  sourceName: 'Jiji (pasted)',
+  sourceUrl: 'https://jiji.ng/yaba-flat',
+);
 
 /// A signed-in session for tests that need a viewer id (e.g. One-Tap Lock).
 class FakeAuthSession extends AuthSessionController {
-  FakeAuthSession({this.user = const AuthUser(id: 5, name: 'Tenant', phone: '08034421908', phoneVerified: true, kind: 'member', workspaceId: 1)});
+  FakeAuthSession({
+    this.user = const AuthUser(
+      id: 5,
+      name: 'Tenant',
+      phone: '08034421908',
+      phoneVerified: true,
+      kind: 'member',
+      workspaceId: 1,
+    ),
+  });
 
   final AuthUser user;
 
@@ -258,7 +268,10 @@ class FakeExploreRepository implements ExploreRepository {
 
   List<Listing> listings = [sampleListing()];
   Listing? found;
-  Listing published = sampleListing(id: 99, verificationStatus: 'pending_verification');
+  Listing published = sampleListing(
+    id: 99,
+    verificationStatus: 'pending_verification',
+  );
 
   ApiFailure? exploreError;
   ApiFailure? findError;
@@ -300,7 +313,12 @@ class FakeQuotesRepository implements QuotesRepository {
   QuoteAudit audit = const QuoteAudit(
     id: 1,
     verdict: 'flagged',
-    violations: [QuoteViolation(code: 'agency_over_cap', message: 'Agency fee of 15% exceeds the Lagos State cap of 10%.')],
+    violations: [
+      QuoteViolation(
+        code: 'agency_over_cap',
+        message: 'Agency fee of 15% exceeds the Lagos State cap of 10%.',
+      ),
+    ],
     blockedFeesMinor: 34000000,
   );
 
@@ -318,11 +336,17 @@ class FakeQuotesRepository implements QuotesRepository {
       legalDisplay: '10%',
       cautionDisplay: '₦200,000',
     ),
-    audit: const QuoteAudit(id: 1, verdict: 'flagged', violations: [], blockedFeesMinor: 34000000),
+    audit: const QuoteAudit(
+      id: 1,
+      verdict: 'flagged',
+      violations: [],
+      blockedFeesMinor: 34000000,
+    ),
     invite: const ImportedInvite(
       token: 'abcdef123456',
       url: 'https://maigida.app/l/abcdef123456',
-      message: 'Hi, I saw your 3-bed flat in Yaba. Complete a quick MaiGida check.',
+      message:
+          'Hi, I saw your 3-bed flat in Yaba. Complete a quick MaiGida check.',
     ),
   );
 
@@ -339,8 +363,16 @@ class FakeQuotesRepository implements QuotesRepository {
   }
 
   @override
-  Future<ImportResult> importListing(String rawText, {String? state, String? sourceUrl}) async {
-    importCalls.add({'raw_text': rawText, 'state': state, 'source_url': sourceUrl});
+  Future<ImportResult> importListing(
+    String rawText, {
+    String? state,
+    String? sourceUrl,
+  }) async {
+    importCalls.add({
+      'raw_text': rawText,
+      'state': state,
+      'source_url': sourceUrl,
+    });
     if (importError != null) {
       throw importError!;
     }
@@ -371,7 +403,7 @@ class FakeLettingsRepository implements LettingsRepository {
   @override
   Future<Letting> draft({
     required int listingId,
-    required int tenantId,
+    String? tenantPhone,
     required String tenancyStartDate,
     required String tenancyEndDate,
     int? agentId,
@@ -380,7 +412,7 @@ class FakeLettingsRepository implements LettingsRepository {
   }) async {
     draftCalls.add({
       'listing_id': listingId,
-      'tenant_id': tenantId,
+      'tenant_phone': tenantPhone,
       'tenancy_start_date': tenancyStartDate,
       'tenancy_end_date': tenancyEndDate,
       'agent_id': agentId,

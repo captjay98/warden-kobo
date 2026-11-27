@@ -5,10 +5,7 @@ import 'package:maigida_mobile/app/theme/design_tokens.dart';
 
 /// 4-tab thumb-zone shell (`Explore`, `Holds`, `Check`, `Inbox`) with header profile entry.
 class TubaliAppShell extends StatelessWidget {
-  const TubaliAppShell({
-    super.key,
-    required this.navigationShell,
-  });
+  const TubaliAppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
@@ -42,7 +39,10 @@ class TubaliAppShell extends StatelessWidget {
             ),
             NavigationDestination(
               icon: Icon(Icons.verified_user_outlined),
-              selectedIcon: Icon(Icons.verified_user, color: TubaliTokens.brand),
+              selectedIcon: Icon(
+                Icons.verified_user,
+                color: TubaliTokens.brand,
+              ),
               label: 'Holds',
             ),
             NavigationDestination(
@@ -52,7 +52,10 @@ class TubaliAppShell extends StatelessWidget {
             ),
             NavigationDestination(
               icon: Icon(Icons.mark_chat_unread_outlined),
-              selectedIcon: Icon(Icons.mark_chat_unread, color: TubaliTokens.brand),
+              selectedIcon: Icon(
+                Icons.mark_chat_unread,
+                color: TubaliTokens.brand,
+              ),
               label: 'Inbox',
             ),
           ],

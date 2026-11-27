@@ -39,8 +39,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   }
 
   Future<void> _submit() async {
-    if (_name.text.trim().isEmpty || _phone.text.trim().isEmpty || _password.text.length < 8) {
-      setState(() => _error = 'Enter your name, phone and a password of at least 8 characters.');
+    if (_name.text.trim().isEmpty ||
+        _phone.text.trim().isEmpty ||
+        _password.text.length < 8) {
+      setState(
+        () => _error =
+            'Enter your name, phone and a password of at least 8 characters.',
+      );
       return;
     }
     setState(() {
@@ -48,7 +53,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       _error = null;
     });
     try {
-      await ref.read(authSessionProvider.notifier).register(
+      await ref
+          .read(authSessionProvider.notifier)
+          .register(
             name: _name.text.trim(),
             phone: _phone.text.trim(),
             password: _password.text,
@@ -60,7 +67,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     } on ApiFailure catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
-      setState(() => _error = 'We could not create your account. Please try again.');
+      setState(
+        () => _error = 'We could not create your account. Please try again.',
+      );
     } finally {
       if (mounted) {
         setState(() => _submitting = false);
@@ -122,7 +131,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       ],
       dock: TubaliThumbDock(
         primaryKey: const Key('signUp.submit'),
-        primaryLabel: _submitting ? 'Sending SMS code…' : 'Continue with SMS code',
+        primaryLabel: _submitting
+            ? 'Sending SMS code…'
+            : 'Continue with SMS code',
         onPrimaryPressed: _submitting ? null : _submit,
         secondaryKey: const Key('signUp.signInLink'),
         secondaryLabel: 'I already have an account',

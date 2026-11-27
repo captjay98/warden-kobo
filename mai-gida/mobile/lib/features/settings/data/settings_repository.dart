@@ -12,23 +12,31 @@ class SettingsRepository {
 
   /// `GET /api/v1/me` — the member's own account facts (name, phone, verification).
   Future<MemberProfile> me() => _guard(() async {
-        final res = await _dio.get<Map<String, dynamic>>('/me');
-        return MemberProfile.fromJson(_unwrap(res)['user'] as Map<String, dynamic>? ?? const {});
-      });
+    final res = await _dio.get<Map<String, dynamic>>('/me');
+    return MemberProfile.fromJson(
+      _unwrap(res)['user'] as Map<String, dynamic>? ?? const {},
+    );
+  });
 
   /// `PATCH /api/v1/settings` — the profile fields the member owns (display name, optional email).
-  Future<MemberProfile> update({required String name, String? email}) => _guard(() async {
+  Future<MemberProfile> update({required String name, String? email}) =>
+      _guard(() async {
         final res = await _dio.patch<Map<String, dynamic>>(
           '/settings',
-          data: {'name': name, if (email != null && email.isNotEmpty) 'email': email},
+          data: {
+            'name': name,
+            if (email != null && email.isNotEmpty) 'email': email,
+          },
         );
-        return MemberProfile.fromJson(_unwrap(res)['user'] as Map<String, dynamic>? ?? const {});
+        return MemberProfile.fromJson(
+          _unwrap(res)['user'] as Map<String, dynamic>? ?? const {},
+        );
       });
 
   /// `POST /api/v1/auth/logout` — revoke the member's Sanctum token.
   Future<void> logout() => _guard(() async {
-        await _dio.post<Map<String, dynamic>>('/auth/logout');
-      });
+    await _dio.post<Map<String, dynamic>>('/auth/logout');
+  });
 
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {
@@ -41,7 +49,8 @@ class SettingsRepository {
           ? failure
           : const ApiFailure(
               code: 'NETWORK_ERROR',
-              message: 'Could not reach MaiGida. Check your connection and try again.',
+              message:
+                  'Could not reach MaiGida. Check your connection and try again.',
             );
     }
   }

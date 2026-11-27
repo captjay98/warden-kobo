@@ -16,7 +16,9 @@ const Size _tall = Size(600, 3000);
 
 void main() {
   group('06 Explore Flats', () {
-    testWidgets('renders the two tiers with the honest all-in Year-1 total', (tester) async {
+    testWidgets('renders the two tiers with the honest all-in Year-1 total', (
+      tester,
+    ) async {
       final repo = FakeExploreRepository()
         ..listings = [sampleListing(), sampleExternalListing()];
       await pumpScreen(
@@ -37,7 +39,9 @@ void main() {
       expect(repo.exploreCalls.single.state, isNull);
     });
 
-    testWidgets('a state filter re-queries the feed with that state', (tester) async {
+    testWidgets('a state filter re-queries the feed with that state', (
+      tester,
+    ) async {
       final repo = FakeExploreRepository();
       await pumpScreen(
         tester,
@@ -85,55 +89,65 @@ void main() {
   });
 
   group('07 Flat Detail', () {
-    testWidgets('a direct flat shows the breakdown and locks via the lettings repository', (tester) async {
-      final explore = FakeExploreRepository()..found = sampleListing(id: 12);
-      final lettings = FakeLettingsRepository();
-      await pumpScreen(
-        tester,
-        const FlatDetailScreen(listingId: 12),
-        overrides: [
-          exploreRepositoryProvider.overrideWithValue(explore),
-          lettingsRepositoryProvider.overrideWithValue(lettings),
-          authSessionProvider.overrideWith(FakeAuthSession.new),
-        ],
-        size: _tall,
-      );
+    testWidgets(
+      'a direct flat shows the breakdown and locks via the lettings repository',
+      (tester) async {
+        final explore = FakeExploreRepository()..found = sampleListing(id: 12);
+        final lettings = FakeLettingsRepository();
+        await pumpScreen(
+          tester,
+          const FlatDetailScreen(listingId: 12),
+          overrides: [
+            exploreRepositoryProvider.overrideWithValue(explore),
+            lettingsRepositoryProvider.overrideWithValue(lettings),
+            authSessionProvider.overrideWith(FakeAuthSession.new),
+          ],
+          size: _tall,
+        );
 
-      expect(explore.findCalls.single, 12);
-      expect(find.text('₦1,490,000'), findsOneWidget);
+        expect(explore.findCalls.single, 12);
+        expect(find.text('₦1,490,000'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('flatDetail.lock')));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('flatDetail.lock')));
+        await tester.pumpAndSettle();
 
-      expect(lettings.draftCalls.single['listing_id'], 12);
-      expect(lettings.draftCalls.single['tenant_id'], 5);
-      expect(find.byKey(const Key('flatDetail.locked')), findsOneWidget);
-    });
+        expect(lettings.draftCalls.single['listing_id'], 12);
+        // No tenant is named: the server makes the signed-in member the tenant.
+        expect(lettings.draftCalls.single['tenant_phone'], isNull);
+        expect(find.byKey(const Key('flatDetail.locked')), findsOneWidget);
+      },
+    );
 
-    testWidgets('an external flat invites the agent and opens the shareable invite', (tester) async {
-      final explore = FakeExploreRepository()..found = sampleExternalListing(id: 44);
-      final quotes = FakeQuotesRepository();
-      await pumpScreen(
-        tester,
-        const FlatDetailScreen(listingId: 44),
-        overrides: [
-          exploreRepositoryProvider.overrideWithValue(explore),
-          quotesRepositoryProvider.overrideWithValue(quotes),
-        ],
-        size: _tall,
-      );
+    testWidgets(
+      'an external flat invites the agent and opens the shareable invite',
+      (tester) async {
+        final explore = FakeExploreRepository()
+          ..found = sampleExternalListing(id: 44);
+        final quotes = FakeQuotesRepository();
+        await pumpScreen(
+          tester,
+          const FlatDetailScreen(listingId: 44),
+          overrides: [
+            exploreRepositoryProvider.overrideWithValue(explore),
+            quotesRepositoryProvider.overrideWithValue(quotes),
+          ],
+          size: _tall,
+        );
 
-      expect(find.text('Invite agent to MaiGida Hold'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('flatDetail.invite')));
-      await tester.pumpAndSettle();
+        expect(find.text('Invite agent to MaiGida Hold'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('flatDetail.invite')));
+        await tester.pumpAndSettle();
 
-      expect(quotes.importCalls.single['state'], 'LA');
-      expect(find.text('INVITE_NEXT'), findsOneWidget);
-    });
+        expect(quotes.importCalls.single['state'], 'LA');
+        expect(find.text('INVITE_NEXT'), findsOneWidget);
+      },
+    );
   });
 
   group('08 Post a Flat', () {
-    testWidgets('publishes a direct listing with integer-kobo amounts', (tester) async {
+    testWidgets('publishes a direct listing with integer-kobo amounts', (
+      tester,
+    ) async {
       final repo = FakeExploreRepository();
       await pumpScreen(
         tester,
@@ -142,13 +156,28 @@ void main() {
         size: _tall,
       );
 
-      await tester.enterText(find.byKey(const Key('postFlat.title')), '2-bed flat, Barnawa GRA');
+      await tester.enterText(
+        find.byKey(const Key('postFlat.title')),
+        '2-bed flat, Barnawa GRA',
+      );
       await tester.enterText(find.byKey(const Key('postFlat.city')), 'Kaduna');
-      await tester.enterText(find.byKey(const Key('postFlat.street')), '12 Kachia Road');
-      await tester.enterText(find.byKey(const Key('postFlat.rent')), '1,200,000');
-      await tester.enterText(find.byKey(const Key('postFlat.agency')), '120000');
+      await tester.enterText(
+        find.byKey(const Key('postFlat.street')),
+        '12 Kachia Road',
+      );
+      await tester.enterText(
+        find.byKey(const Key('postFlat.rent')),
+        '1,200,000',
+      );
+      await tester.enterText(
+        find.byKey(const Key('postFlat.agency')),
+        '120000',
+      );
       await tester.enterText(find.byKey(const Key('postFlat.legal')), '120000');
-      await tester.enterText(find.byKey(const Key('postFlat.caution')), '50000');
+      await tester.enterText(
+        find.byKey(const Key('postFlat.caution')),
+        '50000',
+      );
       await tester.tap(find.byKey(const Key('postFlat.submit')));
       await tester.pumpAndSettle();
 
@@ -161,7 +190,9 @@ void main() {
       expect(find.byKey(const Key('postFlat.published')), findsOneWidget);
     });
 
-    testWidgets('refuses a non-numeric amount before calling the API', (tester) async {
+    testWidgets('refuses a non-numeric amount before calling the API', (
+      tester,
+    ) async {
       final repo = FakeExploreRepository();
       await pumpScreen(
         tester,
@@ -172,11 +203,20 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('postFlat.title')), 'Flat');
       await tester.enterText(find.byKey(const Key('postFlat.city')), 'Kaduna');
-      await tester.enterText(find.byKey(const Key('postFlat.street')), '1 Road');
+      await tester.enterText(
+        find.byKey(const Key('postFlat.street')),
+        '1 Road',
+      );
       await tester.enterText(find.byKey(const Key('postFlat.rent')), 'lots');
-      await tester.enterText(find.byKey(const Key('postFlat.agency')), '120000');
+      await tester.enterText(
+        find.byKey(const Key('postFlat.agency')),
+        '120000',
+      );
       await tester.enterText(find.byKey(const Key('postFlat.legal')), '120000');
-      await tester.enterText(find.byKey(const Key('postFlat.caution')), '50000');
+      await tester.enterText(
+        find.byKey(const Key('postFlat.caution')),
+        '50000',
+      );
       await tester.tap(find.byKey(const Key('postFlat.submit')));
       await tester.pumpAndSettle();
 

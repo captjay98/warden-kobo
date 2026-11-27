@@ -29,9 +29,9 @@ class ResolveAllocation {
   int leftToAllocate(int holdMinor) => holdMinor - total;
 
   Map<String, int> toJson() => {
-        'buyer': buyer,
-        'seller': seller,
-        'carrier': carrier,
-        'platform': platform,
-      };
+    'buyer': buyer,
+    'seller': seller,
+    'carrier': carrier,
+    'platform': platform,
+  };
 }

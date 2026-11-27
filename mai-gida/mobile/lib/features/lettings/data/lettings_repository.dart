@@ -3,13 +3,13 @@ import 'package:maigida_mobile/features/lettings/data/letting_models.dart';
 
 /// Repository contract for drafting a letting (`POST /api/v1/lettings`, design §4 step 1).
 ///
-/// The client sends only what the member typed; the server validates the deed's fees against the
+/// The client sends only what the member typed (the tenant by their phone number, never an internal id); the server validates the deed's fees against the
 /// listing's State Rule Pack and refuses an over-cap draft with a `STATE_RULE_VIOLATION`. No fee
 /// cap is ever applied in the app (MG-R9.1).
 abstract interface class LettingsRepository {
   Future<Letting> draft({
     required int listingId,
-    required int tenantId,
+    String? tenantPhone,
     required String tenancyStartDate,
     required String tenancyEndDate,
     int? agentId,
@@ -27,7 +27,7 @@ class DioLettingsRepository implements LettingsRepository {
   @override
   Future<Letting> draft({
     required int listingId,
-    required int tenantId,
+    String? tenantPhone,
     required String tenancyStartDate,
     required String tenancyEndDate,
     int? agentId,
@@ -38,7 +38,7 @@ class DioLettingsRepository implements LettingsRepository {
       '/lettings',
       data: {
         'listing_id': listingId,
-        'tenant_id': tenantId,
+        'tenant_phone': ?tenantPhone,
         'tenancy_start_date': tenancyStartDate,
         'tenancy_end_date': tenancyEndDate,
         'agent_id': ?agentId,

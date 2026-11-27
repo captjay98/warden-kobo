@@ -148,3 +148,38 @@ test('a flat posted without an agent uses the landlord\'s default linked agent, 
     $letting = $draft($flat())->assertCreated()->json('data');
     expect((int) DB::table('lettings')->where('ref', $letting['ref'])->value('agent_user_id'))->toBe((int) $agent->id);
 });
+
+test('a tenant one-tap locks a direct flat for themselves, but cannot name anyone else', function (): void {
+    [$landlord] = httpMember('Landlord');
+    [$agent, $agentPhone] = httpMember('Agent');
+    [$tenant] = httpMember('Tenant');
+    [, $otherPhone] = httpMember('Other');
+    Sanctum::actingAs($landlord);
+    $this->postJson('/api/v1/verifications/bank', ['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
+    Sanctum::actingAs($agent);
+    $this->postJson('/api/v1/verifications/bank', ['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
+    Sanctum::actingAs($landlord);
+    $this->postJson('/api/v1/agents/invite', ['phone' => $agentPhone])->assertCreated();
+    Sanctum::actingAs($agent);
+    $this->postJson('/api/v1/agents/invites/'.$this->getJson('/api/v1/agents/invites')->json('data.0.id').'/accept', [])->assertOk();
+    Sanctum::actingAs($landlord);
+    $listingId = $this->postJson('/api/v1/listings', [
+        'title' => '2-bed flat', 'state' => 'KD', 'city' => 'Kaduna', 'street_address' => '12 Kachia Road', 'rent_minor' => 120_000_000,
+        'agency_fee_minor' => 12_000_000, 'legal_fee_minor' => 0, 'caution_minor' => 0,
+    ])->assertCreated()->json('data.id');
+
+    Sanctum::actingAs($tenant);
+    $dates = ['tenancy_start_date' => '2027-01-01', 'tenancy_end_date' => '2027-12-31'];
+    $this->postJson('/api/v1/lettings', ['listing_id' => $listingId, 'tenant_phone' => $otherPhone] + $dates)->assertNotFound();
+
+    $ref = $this->postJson('/api/v1/lettings', ['listing_id' => $listingId] + $dates)->assertCreated()->json('data.ref');
+    $row = DB::table('lettings')->where('ref', $ref)->first();
+    expect((int) $row->tenant_user_id)->toBe((int) $tenant->id)
+        ->and((int) $row->landlord_user_id)->toBe((int) $landlord->id)
+        ->and((int) $row->agent_user_id)->toBe((int) $agent->id);
+
+    // The landlord still signs the exact deed before any money can move.
+    Sanctum::actingAs($landlord);
+    $this->postJson('/api/v1/verifications/property/meter', ['disco' => 'kaduna-electric', 'meter_number' => '041122334455'])->assertOk();
+    $this->postJson("/api/v1/lettings/{$ref}/landlord-lock", [])->assertOk();
+});

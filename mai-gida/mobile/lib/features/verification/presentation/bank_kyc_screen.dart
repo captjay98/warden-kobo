@@ -51,7 +51,10 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
     if (_accountNumber.text.length != 10 ||
         _nin.text.length != 11 ||
         _accountName.text.trim().isEmpty) {
-      setState(() => _error = 'Enter a 10-digit NUBAN, your 11-digit NIN and the account name.');
+      setState(
+        () => _error =
+            'Enter a 10-digit NUBAN, your 11-digit NIN and the account name.',
+      );
       return;
     }
     setState(() {
@@ -59,7 +62,9 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
       _error = null;
     });
     try {
-      final identity = await ref.read(verificationRepositoryProvider).verifyBank(
+      final identity = await ref
+          .read(verificationRepositoryProvider)
+          .verifyBank(
             bank: _bank,
             accountNumber: _accountNumber.text,
             nin: _nin.text,
@@ -69,7 +74,9 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
     } on ApiFailure catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
-      setState(() => _error = 'We could not verify that account. Please try again.');
+      setState(
+        () => _error = 'We could not verify that account. Please try again.',
+      );
     } finally {
       if (mounted) {
         setState(() => _submitting = false);
@@ -127,7 +134,8 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
                 key: const Key('bank.matched'),
                 padding: const EdgeInsets.only(bottom: TubaliTokens.s3),
                 child: TubaliRuleStrip(
-                  title: '${identity.accountName} · ${identity.accountNumberMasked}',
+                  title:
+                      '${identity.accountName} · ${identity.accountNumberMasked}',
                   detail: 'NIN + bank name match confirmed.',
                 ),
               ),
@@ -147,7 +155,9 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
             )
           : TubaliThumbDock(
               primaryKey: const Key('bank.submit'),
-              primaryLabel: _submitting ? 'Checking…' : 'Save verified bank account',
+              primaryLabel: _submitting
+                  ? 'Checking…'
+                  : 'Save verified bank account',
               onPrimaryPressed: _submitting ? null : _submit,
             ),
     );

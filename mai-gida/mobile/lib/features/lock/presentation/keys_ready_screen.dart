@@ -55,7 +55,8 @@ class _KeysReadyScreenState extends ConsumerState<KeysReadyScreen> {
   Widget build(BuildContext context) {
     final letting = ref.watch(lettingProvider(widget.ref));
     final view = letting.value;
-    final alreadyReady = _done || (view?.isDispatched ?? false) || (view?.isArrived ?? false);
+    final alreadyReady =
+        _done || (view?.isDispatched ?? false) || (view?.isArrived ?? false);
 
     return Scaffold(
       body: SafeArea(
@@ -84,7 +85,9 @@ class _KeysReadyScreenState extends ConsumerState<KeysReadyScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(TubaliTokens.s6),
                     child: Text(
-                      e is ApiFailure ? e.message : 'Could not load this letting.',
+                      e is ApiFailure
+                          ? e.message
+                          : 'Could not load this letting.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
@@ -134,15 +137,17 @@ class _KeysReadyScreenState extends ConsumerState<KeysReadyScreen> {
                     ),
                     const SizedBox(height: TubaliTokens.s3),
                     _Rule(
-                      color: alreadyReady ? TubaliTokens.ok : TubaliTokens.brass,
+                      color: alreadyReady
+                          ? TubaliTokens.ok
+                          : TubaliTokens.brass,
                       heading: alreadyReady
                           ? 'Keys marked ready'
                           : 'What happens when you confirm',
                       body: alreadyReady
                           ? 'Your tenant is told the flat is ready. The ${data.totalHoldDisplay} '
-                              'stays in the hold until the tenant tests the keys.'
+                                'stays in the hold until the tenant tests the keys.'
                           : 'The tenant is told the flat is ready. The ${data.totalHoldDisplay} '
-                              'stays in the hold — nobody is paid until the tenant tests the keys.',
+                                'stays in the hold — nobody is paid until the tenant tests the keys.',
                     ),
                   ],
                 ),
@@ -154,9 +159,12 @@ class _KeysReadyScreenState extends ConsumerState<KeysReadyScreen> {
       bottomNavigationBar: view == null
           ? null
           : TubaliThumbDock(
-              primaryLabel: alreadyReady ? 'Keys already marked ready' : 'Mark keys ready for inspection',
+              primaryLabel: alreadyReady
+                  ? 'Keys already marked ready'
+                  : 'Mark keys ready for inspection',
               onPrimaryPressed: (alreadyReady || _busy) ? null : _markReady,
-              helperText: 'The hold only releases when the tenant accepts the keys.',
+              helperText:
+                  'The hold only releases when the tenant accepts the keys.',
             ),
     );
   }
@@ -220,7 +228,10 @@ class _Kv extends StatelessWidget {
         children: [
           SizedBox(
             width: 92,
-            child: Text(label, style: style?.copyWith(color: TubaliTokens.muted)),
+            child: Text(
+              label,
+              style: style?.copyWith(color: TubaliTokens.muted),
+            ),
           ),
           Expanded(
             child: Text(

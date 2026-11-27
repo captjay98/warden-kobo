@@ -7,6 +7,8 @@ import 'package:maigida_mobile/core/storage/token_storage.dart';
 import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
 
+import 'package:maigida_mobile/features/agents/presentation/agent_links_card.dart';
+
 import '../data/member_profile.dart';
 import '../providers/settings_providers.dart';
 
@@ -35,18 +37,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _error = null;
     });
     try {
-      await ref.read(settingsRepositoryProvider).update(
-            name: _nameValue ?? profile.name,
-            email: _emailValue,
-          );
+      await ref
+          .read(settingsRepositoryProvider)
+          .update(name: _nameValue ?? profile.name, email: _emailValue);
       if (!mounted) {
         return;
       }
       HapticFeedback.mediumImpact();
       ref.invalidate(meProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Changes saved')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Changes saved')));
     } on ApiFailure catch (e) {
       if (mounted) {
         setState(() => _error = e.message);
@@ -66,9 +67,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
     await ref.read(tokenStorageProvider).clearToken();
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Signed out of MaiGida')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Signed out of MaiGida')));
     }
   }
 
@@ -103,7 +104,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(TubaliTokens.s6),
                     child: Text(
-                      e is ApiFailure ? e.message : 'Could not load your settings.',
+                      e is ApiFailure
+                          ? e.message
+                          : 'Could not load your settings.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
@@ -128,7 +131,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       children: [
         if (_error != null) ...[
-          _Rule(color: TubaliTokens.stop, heading: 'Could not save', body: _error!),
+          _Rule(
+            color: TubaliTokens.stop,
+            heading: 'Could not save',
+            body: _error!,
+          ),
           const SizedBox(height: TubaliTokens.s3),
         ],
         Card(
@@ -137,7 +144,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Your details', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'Your details',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: TubaliTokens.s3),
                 TextFormField(
                   key: const Key('settings-name'),
@@ -203,6 +213,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ),
         const SizedBox(height: TubaliTokens.s3),
+        const AgentLinksCard(),
+        const SizedBox(height: TubaliTokens.s3),
         OutlinedButton(
           onPressed: _signOut,
           style: OutlinedButton.styleFrom(foregroundColor: TubaliTokens.stop),
@@ -243,10 +255,9 @@ class _Row extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodyMedium
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: TubaliTokens.s1),
                 Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
@@ -265,14 +276,14 @@ class _Row extends StatelessWidget {
               ),
               child: Text(
                 chip!,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: TubaliTokens.ok),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: TubaliTokens.ok,
+                ),
               ),
             ),
-          if (toggle != null)
-            Switch(
-              value: toggle!,
-              onChanged: onToggle,
-            ),
+          if (toggle != null) Switch(value: toggle!, onChanged: onToggle),
         ],
       ),
     );

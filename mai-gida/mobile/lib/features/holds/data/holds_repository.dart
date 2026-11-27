@@ -11,17 +11,17 @@ class HoldsRepository {
 
   /// `GET /api/v1/lettings` — every letting the member is a party on, newest first.
   Future<List<LettingView>> mine() => _guard(() async {
-        final res = await _dio.get<Map<String, dynamic>>('/lettings');
-        final data = res.data?['data'];
-        final raw = data is Map<String, dynamic> ? data['lettings'] : null;
-        if (raw is! List) {
-          return const <LettingView>[];
-        }
-        return raw
-            .whereType<Map<String, dynamic>>()
-            .map((json) => LettingView.fromJson(json))
-            .toList();
-      });
+    final res = await _dio.get<Map<String, dynamic>>('/lettings');
+    final data = res.data?['data'];
+    final raw = data is Map<String, dynamic> ? data['lettings'] : null;
+    if (raw is! List) {
+      return const <LettingView>[];
+    }
+    return raw
+        .whereType<Map<String, dynamic>>()
+        .map((json) => LettingView.fromJson(json))
+        .toList();
+  });
 
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {
@@ -34,7 +34,8 @@ class HoldsRepository {
           ? failure
           : const ApiFailure(
               code: 'NETWORK_ERROR',
-              message: 'Could not reach MaiGida. Check your connection and try again.',
+              message:
+                  'Could not reach MaiGida. Check your connection and try again.',
             );
     }
   }

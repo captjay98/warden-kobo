@@ -7,9 +7,9 @@ class QuoteViolation {
   const QuoteViolation({required this.code, required this.message});
 
   factory QuoteViolation.fromJson(Map<String, dynamic> json) => QuoteViolation(
-        code: (json['code'] ?? '').toString(),
-        message: (json['message'] ?? '').toString(),
-      );
+    code: (json['code'] ?? '').toString(),
+    message: (json['message'] ?? '').toString(),
+  );
 
   final String code;
   final String message;
@@ -25,14 +25,14 @@ class QuoteAudit {
   });
 
   factory QuoteAudit.fromJson(Map<String, dynamic> json) => QuoteAudit(
-        id: (json['id'] as num?)?.toInt() ?? 0,
-        verdict: (json['verdict'] ?? '').toString(),
-        violations: (json['violations'] as List? ?? const [])
-            .cast<Map<dynamic, dynamic>>()
-            .map((row) => QuoteViolation.fromJson(row.cast<String, dynamic>()))
-            .toList(growable: false),
-        blockedFeesMinor: (json['blocked_fees_minor'] as num?)?.toInt() ?? 0,
-      );
+    id: (json['id'] as num?)?.toInt() ?? 0,
+    verdict: (json['verdict'] ?? '').toString(),
+    violations: (json['violations'] as List? ?? const [])
+        .cast<Map<dynamic, dynamic>>()
+        .map((row) => QuoteViolation.fromJson(row.cast<String, dynamic>()))
+        .toList(growable: false),
+    blockedFeesMinor: (json['blocked_fees_minor'] as num?)?.toInt() ?? 0,
+  );
 
   final int id;
   final String verdict;
@@ -59,18 +59,18 @@ class ImportedCard {
   });
 
   factory ImportedCard.fromJson(Map<String, dynamic> json) => ImportedCard(
-        title: (json['title'] ?? '').toString(),
-        sourceName: (json['source_name'] ?? '').toString(),
-        sourceUrl: json['source_url']?.toString(),
-        verdict: (json['verdict'] ?? '').toString(),
-        city: json['city']?.toString(),
-        neighborhood: json['neighborhood']?.toString(),
-        bedrooms: (json['bedrooms'] as num?)?.toInt(),
-        rentDisplay: json['rent_display']?.toString(),
-        agencyDisplay: json['agency_display']?.toString(),
-        legalDisplay: json['legal_display']?.toString(),
-        cautionDisplay: json['caution_display']?.toString(),
-      );
+    title: (json['title'] ?? '').toString(),
+    sourceName: (json['source_name'] ?? '').toString(),
+    sourceUrl: json['source_url']?.toString(),
+    verdict: (json['verdict'] ?? '').toString(),
+    city: json['city']?.toString(),
+    neighborhood: json['neighborhood']?.toString(),
+    bedrooms: (json['bedrooms'] as num?)?.toInt(),
+    rentDisplay: json['rent_display']?.toString(),
+    agencyDisplay: json['agency_display']?.toString(),
+    legalDisplay: json['legal_display']?.toString(),
+    cautionDisplay: json['caution_display']?.toString(),
+  );
 
   final String title;
   final String sourceName;
@@ -98,13 +98,17 @@ class ImportedCard {
 
 /// The one-tap WhatsApp invite payload: a `/l/{token}` onboarding link and its message (MG-R3.6).
 class ImportedInvite {
-  const ImportedInvite({required this.token, required this.url, required this.message});
+  const ImportedInvite({
+    required this.token,
+    required this.url,
+    required this.message,
+  });
 
   factory ImportedInvite.fromJson(Map<String, dynamic> json) => ImportedInvite(
-        token: (json['token'] ?? '').toString(),
-        url: (json['url'] ?? '').toString(),
-        message: (json['message'] ?? '').toString(),
-      );
+    token: (json['token'] ?? '').toString(),
+    url: (json['url'] ?? '').toString(),
+    message: (json['message'] ?? '').toString(),
+  );
 
   final String token;
   final String url;
@@ -113,13 +117,21 @@ class ImportedInvite {
 
 /// The whole import response: card + audit + invite (design §5).
 class ImportResult {
-  const ImportResult({required this.card, required this.audit, required this.invite});
+  const ImportResult({
+    required this.card,
+    required this.audit,
+    required this.invite,
+  });
 
   factory ImportResult.fromJson(Map<String, dynamic> json) => ImportResult(
-        card: ImportedCard.fromJson((json['card'] as Map).cast<String, dynamic>()),
-        audit: QuoteAudit.fromJson((json['quote_check'] as Map).cast<String, dynamic>()),
-        invite: ImportedInvite.fromJson((json['invite'] as Map).cast<String, dynamic>()),
-      );
+    card: ImportedCard.fromJson((json['card'] as Map).cast<String, dynamic>()),
+    audit: QuoteAudit.fromJson(
+      (json['quote_check'] as Map).cast<String, dynamic>(),
+    ),
+    invite: ImportedInvite.fromJson(
+      (json['invite'] as Map).cast<String, dynamic>(),
+    ),
+  );
 
   final ImportedCard card;
   final QuoteAudit audit;

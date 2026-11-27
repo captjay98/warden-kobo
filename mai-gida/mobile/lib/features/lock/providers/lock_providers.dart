@@ -16,8 +16,9 @@ final lettingProvider = FutureProvider.family<LettingView, String>(
 );
 
 /// The tenant's chosen deed-highlight language (Screen 13), default English.
-final deedLocaleProvider =
-    NotifierProvider<DeedLocaleNotifier, DeedLocale>(DeedLocaleNotifier.new);
+final deedLocaleProvider = NotifierProvider<DeedLocaleNotifier, DeedLocale>(
+  DeedLocaleNotifier.new,
+);
 
 class DeedLocaleNotifier extends Notifier<DeedLocale> {
   @override

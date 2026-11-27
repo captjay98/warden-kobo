@@ -37,7 +37,9 @@ class InboxScreen extends ConsumerWidget {
                 icon: Icons.chat_bubble_outline,
                 title: 'Inbox',
                 subtitle: 'Alerts & SMS notices',
-                pill: page.unreadCount == 0 ? null : '${page.unreadCount} Unread',
+                pill: page.unreadCount == 0
+                    ? null
+                    : '${page.unreadCount} Unread',
               ),
               orElse: () => const TubaliScreenHead(
                 icon: Icons.chat_bubble_outline,
@@ -52,7 +54,9 @@ class InboxScreen extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(TubaliTokens.s6),
                     child: Text(
-                      e is ApiFailure ? e.message : 'Could not load your inbox.',
+                      e is ApiFailure
+                          ? e.message
+                          : 'Could not load your inbox.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
@@ -85,7 +89,9 @@ class InboxScreen extends ConsumerWidget {
                               HapticFeedback.selectionClick();
                               ref.invalidate(inboxProvider);
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('All alerts marked read')),
+                                const SnackBar(
+                                  content: Text('All alerts marked read'),
+                                ),
                               );
                             },
                             child: const Text('Mark all alerts read'),
@@ -132,13 +138,20 @@ class _MessageRow extends StatelessWidget {
                 child: Text(
                   message.body,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: message.unread ? FontWeight.w700 : FontWeight.w500,
-                        color: message.unread ? TubaliTokens.ink : TubaliTokens.muted,
-                      ),
+                    fontWeight: message.unread
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: message.unread
+                        ? TubaliTokens.ink
+                        : TubaliTokens.muted,
+                  ),
                 ),
               ),
               const SizedBox(width: TubaliTokens.s2),
-              Text(message.timeLabel, style: Theme.of(context).textTheme.bodySmall),
+              Text(
+                message.timeLabel,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
           ),
         ],

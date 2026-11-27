@@ -21,18 +21,18 @@ class Letting {
   });
 
   factory Letting.fromJson(Map<String, dynamic> json) => Letting(
-        ref: (json['ref'] ?? '').toString(),
-        state: (json['state'] ?? '').toString(),
-        dealState: json['deal_state']?.toString(),
-        listingId: (json['listing_id'] as num?)?.toInt() ?? 0,
-        rentDisplay: (json['rent_display'] ?? '').toString(),
-        agencyFeeDisplay: (json['agency_fee_display'] ?? '').toString(),
-        legalFeeDisplay: (json['legal_fee_display'] ?? '').toString(),
-        cautionDisplay: (json['caution_display'] ?? '').toString(),
-        totalHoldDisplay: (json['total_hold_display'] ?? '').toString(),
-        tenancyStartDate: json['tenancy_start_date']?.toString(),
-        tenancyEndDate: json['tenancy_end_date']?.toString(),
-      );
+    ref: (json['ref'] ?? '').toString(),
+    state: (json['state'] ?? '').toString(),
+    dealState: json['deal_state']?.toString(),
+    listingId: (json['listing_id'] as num?)?.toInt() ?? 0,
+    rentDisplay: (json['rent_display'] ?? '').toString(),
+    agencyFeeDisplay: (json['agency_fee_display'] ?? '').toString(),
+    legalFeeDisplay: (json['legal_fee_display'] ?? '').toString(),
+    cautionDisplay: (json['caution_display'] ?? '').toString(),
+    totalHoldDisplay: (json['total_hold_display'] ?? '').toString(),
+    tenancyStartDate: json['tenancy_start_date']?.toString(),
+    tenancyEndDate: json['tenancy_end_date']?.toString(),
+  );
 
   final String ref;
   final String state;

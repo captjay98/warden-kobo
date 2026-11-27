@@ -15,7 +15,8 @@ class CodeSubmitResult {
 
   bool get released => event == 'release';
 
-  factory CodeSubmitResult.fromJson(Map<String, dynamic> json) => CodeSubmitResult(
+  factory CodeSubmitResult.fromJson(Map<String, dynamic> json) =>
+      CodeSubmitResult(
         event: (json['event'] ?? '').toString(),
         to: (json['to'] ?? '').toString(),
       );
@@ -28,11 +29,19 @@ class HandoverRepository {
 
   final Dio _dio;
 
+  /// `POST /api/v1/lettings/{ref}/keys-ready` — the agent confirms the keys on site at the flat (`dispatched` ->
+  /// `arrived`). This opens the 48-hour handover window; only now can the tenant's codes be entered.
+  Future<void> keysReady(String ref) => _guard(() async {
+    await _dio.post<Map<String, dynamic>>('/lettings/$ref/keys-ready');
+  });
+
   /// `POST /api/v1/lettings/{ref}/codes/reveal` — the tenant's Release and Reject Codes, once.
   Future<CodePair> revealCodes(String ref) => _guard(() async {
-        final res = await _dio.post<Map<String, dynamic>>('/lettings/$ref/codes/reveal');
-        return CodePair.fromJson(_unwrap(res));
-      });
+    final res = await _dio.post<Map<String, dynamic>>(
+      '/lettings/$ref/codes/reveal',
+    );
+    return CodePair.fromJson(_unwrap(res));
+  });
 
   /// `POST /api/v1/lettings/{ref}/codes/submit` — the agent enters the tenant's code.
   /// `key` is the client's idempotency key: a retried submit replays instead of moving money twice.
@@ -41,23 +50,22 @@ class HandoverRepository {
     required String kind,
     required String code,
     required String key,
-  }) =>
-      _guard(() async {
-        final res = await _dio.post<Map<String, dynamic>>(
-          '/lettings/$ref/codes/submit',
-          data: {'kind': kind, 'code': code, 'key': key},
-        );
-        return CodeSubmitResult.fromJson(_unwrap(res));
-      });
+  }) => _guard(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '/lettings/$ref/codes/submit',
+      data: {'kind': kind, 'code': code, 'key': key},
+    );
+    return CodeSubmitResult.fromJson(_unwrap(res));
+  });
 
   /// `GET /api/v1/lettings/{ref}/receipt.pdf` — the stamped tenancy receipt bytes.
   Future<List<int>> receiptPdf(String ref) => _guard(() async {
-        final res = await _dio.get<List<int>>(
-          '/lettings/$ref/receipt.pdf',
-          options: Options(responseType: ResponseType.bytes),
-        );
-        return res.data ?? const <int>[];
-      });
+    final res = await _dio.get<List<int>>(
+      '/lettings/$ref/receipt.pdf',
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return res.data ?? const <int>[];
+  });
 
   /// Turn a transport/HTTP failure into the typed [ApiFailure] the screens already render.
   Future<T> _guard<T>(Future<T> Function() body) async {
@@ -71,7 +79,8 @@ class HandoverRepository {
           ? failure
           : const ApiFailure(
               code: 'NETWORK_ERROR',
-              message: 'Could not reach MaiGida. Check your connection and try again.',
+              message:
+                  'Could not reach MaiGida. Check your connection and try again.',
             );
     }
   }

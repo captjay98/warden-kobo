@@ -28,7 +28,12 @@ abstract final class DeedHighlights {
       ':caution': letting.cautionDisplay,
     };
     return _templates[locale]!
-        .map((line) => terms.entries.fold(line, (acc, e) => acc.replaceAll(e.key, e.value)))
+        .map(
+          (line) => terms.entries.fold(
+            line,
+            (acc, e) => acc.replaceAll(e.key, e.value),
+          ),
+        )
         .toList(growable: false);
   }
 

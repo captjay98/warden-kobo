@@ -23,7 +23,8 @@ abstract final class DisputeSummary {
         'The tenant opened a dispute, so the hold is frozen and the clocks are stopped until a person decides.',
       'arrived' =>
         'The keys were confirmed on site at the flat, opening the 48-hour handover window.',
-      'dispatched' => 'The landlord told MaiGida the flat and keys were ready for handover.',
+      'dispatched' =>
+        'The landlord told MaiGida the flat and keys were ready for handover.',
       _ => 'The terms are agreed and the rent is held for this letting.',
     };
 
