@@ -234,12 +234,15 @@ Listing sampleListing({
   String title = '2-bed flat, Barnawa GRA',
   String source = 'direct',
   String verificationStatus = 'verified',
+  String status = 'available',
+  VerifiedBy? verified,
+  List<String> photos = const [],
 }) => Listing(
   id: id,
   title: title,
   source: source,
   verificationStatus: verificationStatus,
-  status: 'available',
+  status: status,
   state: 'KD',
   city: 'Kaduna',
   neighborhood: 'Barnawa GRA',
@@ -258,6 +261,8 @@ Listing sampleListing({
   totalYearOneDisplay: '₦1,490,000',
   sourceName: '',
   sourceUrl: '',
+  verified: verified,
+  photos: photos,
 );
 
 /// A Tier-2 external, unverified listing fixture (external feed or pasted import).

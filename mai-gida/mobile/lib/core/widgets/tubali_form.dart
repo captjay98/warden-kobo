@@ -203,7 +203,8 @@ class TubaliRuleStrip extends StatelessWidget {
                   style: AppTextStyles.caption.copyWith(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w400,
-                    height: 1.4,
+                    // The mock's detail is an inline span in a 15 px / 1.4 line: each line is 21 px tall.
+                    height: 21 / 12.5,
                   ),
                 ),
               ],
@@ -277,8 +278,9 @@ class TubaliTextField extends StatelessWidget {
                         'monospace',
                       ],
                       fontSize: 14,
+                      letterSpacing: 0,
                     )
-                  : AppTextStyles.body.copyWith(fontSize: 14),
+                  : AppTextStyles.body.copyWith(fontSize: 14, letterSpacing: 0),
               decoration: InputDecoration(hintText: hintText, counterText: ''),
             ),
           ],
@@ -342,12 +344,16 @@ class TubaliPillButton extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.tubali = false,
+    this.minHeight = 42,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
   final bool tubali;
+
+  /// The mock's `.pill-btn` is 42 px; its `--sm` size (filter sheets, state rows) is 38.
+  final double minHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -370,7 +376,7 @@ class TubaliPillButton extends StatelessWidget {
           ),
           onTap: onTap,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 42),
+            constraints: BoxConstraints(minHeight: minHeight),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Text(

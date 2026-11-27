@@ -31,6 +31,7 @@ class PublishListingInput {
     this.agentUserId,
     this.agencyFeeBps,
     this.landlordPhone,
+    this.photos = const [],
   });
 
   final String title;
@@ -53,6 +54,9 @@ class PublishListingInput {
   /// An agent names the landlord who linked them; the landlord then owns the listing and signs the deed.
   final String? landlordPhone;
 
+  /// Photo references (file names) the poster attached; at most 6 (`photos_json`, max 10 on the server).
+  final List<String> photos;
+
   Map<String, dynamic> toJson() => {
     if (title.isNotEmpty) 'title': title,
     'state': state,
@@ -70,6 +74,7 @@ class PublishListingInput {
     if (agencyFeeBps != null) 'agency_fee_bps': agencyFeeBps,
     if (landlordPhone != null && landlordPhone!.isNotEmpty)
       'landlord_phone': landlordPhone,
+    if (photos.isNotEmpty) 'photos_json': photos,
   };
 }
 

@@ -1,26 +1,30 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
-import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
-import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
 import 'package:maigida_mobile/features/explore/data/listing_models.dart';
+import 'package:maigida_mobile/features/explore/presentation/widgets/browse_parts.dart';
 import 'package:maigida_mobile/features/explore/providers/explore_providers.dart';
 import 'package:maigida_mobile/features/lettings/data/letting_models.dart';
+import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
 import 'package:maigida_mobile/features/lettings/providers/lettings_providers.dart';
+import 'package:maigida_mobile/features/lock/presentation/pay_parts.dart';
+import 'package:maigida_mobile/features/quotes/data/quote_models.dart';
 import 'package:maigida_mobile/features/quotes/providers/quotes_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Screen 07 — Flat Detail with One-Tap Lock / Invite (MG-R3), wired to
-/// `GET /api/v1/listings/{id}`, `POST /api/v1/lettings` and `POST /api/v1/listings/import`.
+/// Flat Detail with One-Tap Lock / Invite (D1-D3 in `docs/ui/mocks/mai-gida-browse.html`, MG-R3.2, R3.6),
+/// wired to `GET /api/v1/listings/{id}`, `POST /api/v1/quotes/check`, `POST /api/v1/lettings` and
+/// `POST /api/v1/listings/import`.
 ///
 /// A Direct/Verified listing offers One-Tap Lock: the app drafts the letting through the real API and
 /// the server is the sole authority on who may draft and whether the fees pass the State Rule Pack.
 /// An External · Unverified listing offers the one-tap "Invite to MaiGida Hold": the pasted listing
-/// runs through the importer and returns a `/l/{token}` WhatsApp invite.
+/// runs through the importer and returns a `/l/{token}` WhatsApp invite. The fee check runs once when
+/// the page opens; the app only shows the server's words.
 class FlatDetailScreen extends ConsumerStatefulWidget {
   const FlatDetailScreen({super.key, required this.listingId});
 
@@ -32,8 +36,10 @@ class FlatDetailScreen extends ConsumerStatefulWidget {
 
 class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
   Listing? _listing;
+  QuoteAudit? _audit;
   Letting? _locked;
   bool _busy = false;
+  String? _loadError;
   String? _error;
 
   @override
@@ -43,6 +49,7 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
   }
 
   Future<void> _load() async {
+    setState(() => _loadError = null);
     try {
       final listing = await ref
           .read(exploreRepositoryProvider)
@@ -51,10 +58,35 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
         return;
       }
       setState(() => _listing = listing);
+      _checkFees(listing);
     } on ApiFailure catch (e) {
-      setState(() => _error = e.message);
+      if (mounted) {
+        setState(() => _loadError = e.message);
+      }
     } catch (_) {
-      setState(() => _error = 'We could not open this flat. Please try again.');
+      if (mounted) {
+        setState(
+          () => _loadError = 'We could not open this flat. Please try again.',
+        );
+      }
+    }
+  }
+
+  /// The fee check on the listing's own amounts, run once on open. A failed check only hides the strip.
+  Future<void> _checkFees(Listing listing) async {
+    try {
+      final audit = await ref
+          .read(quotesRepositoryProvider)
+          .check(
+            'Rent ${listing.rentDisplay} per year, agency fee ${listing.agencyFeeDisplay}, '
+            'legal fee ${listing.legalFeeDisplay}, caution ${listing.cautionDisplay}.',
+            state: listing.state,
+          );
+      if (mounted) {
+        setState(() => _audit = audit);
+      }
+    } catch (_) {
+      // shortcut: no retry, the page is useful without the strip; the server re-checks at lock.
     }
   }
 
@@ -85,11 +117,19 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
               DateTime(today.year + 1, today.month, today.day),
             ),
           );
-      setState(() => _locked = letting);
+      if (mounted) {
+        setState(() => _locked = letting);
+      }
     } on ApiFailure catch (e) {
-      setState(() => _error = e.message);
+      if (mounted) {
+        setState(() => _error = e.message);
+      }
     } catch (_) {
-      setState(() => _error = 'We could not lock this flat. Please try again.');
+      if (mounted) {
+        setState(
+          () => _error = 'We could not lock this flat. Please try again.',
+        );
+      }
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -136,11 +176,15 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
         ),
       );
     } on ApiFailure catch (e) {
-      setState(() => _error = e.message);
+      if (mounted) {
+        setState(() => _error = e.message);
+      }
     } catch (_) {
-      setState(
-        () => _error = 'We could not create an invite. Please try again.',
-      );
+      if (mounted) {
+        setState(
+          () => _error = 'We could not create an invite. Please try again.',
+        );
+      }
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -156,143 +200,283 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
     final listing = _listing;
     if (listing == null) {
       return TubaliFormScaffold(
+        icon: Icons.home_outlined,
         kicker: 'Flat Detail',
-        subtitle: 'Loading the flat…',
+        subtitle: _loadError == null ? 'Opening the flat…' : 'Could not open',
+        alignTop: true,
+        gap: 12,
         body: [
-          if (_error != null)
-            TubaliRuleStrip(
+          if (_loadError != null) ...[
+            BrowseRuleBox(
               key: const Key('flatDetail.error'),
               title: 'Could not open this flat',
-              detail: _error!,
+              detail: _loadError!,
               tone: TubaliRuleTone.stop,
-            )
-          else
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.all(TubaliTokens.s6),
-                child: Text('Loading…'),
+            ),
+            OutlinedButton(
+              key: const Key('flatDetail.retry'),
+              onPressed: _load,
+              child: const Text('Try again'),
+            ),
+          ] else
+            const Padding(
+              padding: EdgeInsets.all(TubaliTokens.s6),
+              child: Center(
+                child: Text(
+                  'Loading…',
+                  key: Key('flatDetail.loading'),
+                  style: TextStyle(fontSize: 13, color: TubaliTokens.muted),
+                ),
               ),
             ),
         ],
-        dock: TubaliThumbDock(
-          primaryLabel: 'Close',
-          onPrimaryPressed: () => context.pop(),
+        dock: BrowseDock(
+          label: 'Back to Explore',
+          primaryKey: const Key('flatDetail.back'),
+          onPressed: () => context.pop(),
         ),
       );
     }
 
     final locked = _locked;
+    final external = listing.isExternal;
+    final audit = _audit;
+    final violations = audit?.violations ?? const <QuoteViolation>[];
+
     return TubaliFormScaffold(
+      icon: locked != null ? Icons.lock_outline : Icons.home_outlined,
       kicker: 'Flat Detail',
       subtitle: listing.locationLine,
-      pill: listing.tierLabel,
+      pill: locked != null
+          ? 'Locked'
+          : (external ? 'External' : listing.tierLabel),
+      alignTop: true,
+      gap: 12,
       body: [
-        TubaliCard(
+        PayCard(
+          lattice: !external,
+          top: external
+              ? null
+              : Stack(
+                  children: [
+                    PayPropArt(tag: listing.pictureTag),
+                    if (locked != null)
+                      const Positioned(
+                        top: 10,
+                        right: 12,
+                        child: BrowseLockedStamp(),
+                      ),
+                  ],
+                ),
           children: [
-            Text(listing.title, style: AppTextStyles.heading),
-            const SizedBox(height: TubaliTokens.s1),
-            Text(listing.streetAddress, style: AppTextStyles.caption),
-            const SizedBox(height: TubaliTokens.s3),
-            _MoneyLine(label: 'Annual rent', value: listing.rentDisplay),
-            _MoneyLine(label: 'Agency fee', value: listing.agencyFeeDisplay),
-            _MoneyLine(label: 'Legal fee', value: listing.legalFeeDisplay),
-            _MoneyLine(label: 'Caution deposit', value: listing.cautionDisplay),
-            const Divider(height: TubaliTokens.s5),
-            _MoneyLine(
-              label: 'All-in, Year 1',
-              value: listing.totalYearOneDisplay,
-              strong: true,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        listing.title,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          height: 1.4,
+                          color: TubaliTokens.ink,
+                        ),
+                      ),
+                      Text(
+                        _addressLine(listing),
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          height: 1.4,
+                          color: TubaliTokens.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (external)
+                  const BrowseChip(
+                    'External · Unverified',
+                    tone: BrowseChipTone.plain,
+                  ),
+              ],
             ),
-            if (listing.isExternal && listing.sourceName.isNotEmpty) ...[
-              const SizedBox(height: TubaliTokens.s2),
+            _Kv('Annual rent', listing.rentDisplay),
+            _Kv('Agency fee', listing.agencyFeeDisplay),
+            _Kv('Legal fee', listing.legalFeeDisplay),
+            _Kv('Caution deposit', listing.cautionDisplay),
+            Container(
+              padding: const EdgeInsets.only(top: 10),
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: TubaliTokens.hair)),
+              ),
+              child: _Kv(
+                'All-in, Year 1',
+                listing.totalYearOneDisplay,
+                total: true,
+              ),
+            ),
+            if (external && listing.sourceName.isNotEmpty)
               Text(
                 'Source: ${listing.sourceName}',
-                style: AppTextStyles.caption,
+                style: const TextStyle(
+                  fontSize: 12,
+                  height: 1.4,
+                  color: TubaliTokens.muted,
+                ),
               ),
-            ],
           ],
         ),
-        const SizedBox(height: TubaliTokens.s3),
-        if (listing.isExternal)
-          const TubaliRuleStrip(
+        if (!external && listing.verified != null)
+          KeyedSubtree(
+            key: const Key('flatDetail.person'),
+            child: PayPersonStrip(
+              avatar: Text(
+                _initials(listing.verified!.landlordName),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: TubaliTokens.ok,
+                ),
+              ),
+              title: listing.verified!.landlordName,
+              meta: 'Landlord · meter ${listing.verified!.meterMasked}',
+              monoMeta: true,
+              chip: const BrowseChip('Verified'),
+            ),
+          ),
+        for (final violation in violations)
+          BrowseRuleBox(
+            key: const Key('flatDetail.feeFlag'),
+            title: violation.message,
+            detail: violation.isLaw
+                ? '${listing.stateName} law caps this fee. The fee check ran when you opened this listing.'
+                : '${listing.stateName} is a platform rule, not state law. The fee check ran when you opened this listing.',
+            tone: TubaliRuleTone.stop,
+          ),
+        if (external)
+          const BrowseRuleBox(
             key: Key('flatDetail.externalNote'),
             title: 'External listing — not verified by MaiGida',
             detail:
                 'Invite the agent to a MaiGida hold so your rent is protected.',
             tone: TubaliRuleTone.brass,
           )
-        else
-          const TubaliRuleStrip(
-            key: Key('flatDetail.directNote'),
-            title: 'One-tap lock, held by MaiGida',
-            detail: 'Your rent stays held until you test the keys at handover.',
-          ),
-        if (locked != null) ...[
-          const SizedBox(height: TubaliTokens.s3),
-          TubaliRuleStrip(
+        else if (locked != null)
+          BrowseRuleBox(
             key: const Key('flatDetail.locked'),
-            title: 'Locked — deed ${locked.ref} drafted',
+            title: 'Locked · deed ${locked.ref} drafted',
             detail:
                 'Total held ${locked.totalHoldDisplay}. The landlord signs next.',
+            filled: true,
+          )
+        else
+          BrowseRuleBox(
+            key: const Key('flatDetail.directNote'),
+            title: audit != null && audit.isClean
+                ? '${listing.stateName} · fees pass the ${audit.ruleLegalStatus == 'law' ? 'state law' : 'platform rule'}'
+                : 'One-tap lock, held by MaiGida',
+            detail: audit != null && audit.isClean
+                ? 'One-tap lock, held by MaiGida. Your rent stays held until you test the keys at handover.'
+                : 'Your rent stays held until you test the keys at handover.',
           ),
-        ],
-        if (_error != null) ...[
-          const SizedBox(height: TubaliTokens.s3),
-          TubaliRuleStrip(
+        if (_error != null)
+          BrowseRuleBox(
             key: const Key('flatDetail.error'),
             title: 'That did not work',
             detail: _error!,
             tone: TubaliRuleTone.stop,
           ),
-        ],
       ],
-      dock: TubaliThumbDock(
-        primaryKey: Key(
-          listing.isExternal ? 'flatDetail.invite' : 'flatDetail.lock',
-        ),
-        primaryLabel: listing.isExternal
-            ? (_busy ? 'Preparing invite…' : 'Invite agent to MaiGida Hold')
-            : (_busy ? 'Locking…' : 'One-tap lock this flat'),
-        onPrimaryPressed: (_busy || locked != null)
+      dock: BrowseDock(
+        primaryKey: Key(external ? 'flatDetail.invite' : 'flatDetail.lock'),
+        label: locked != null
+            ? 'Locked · landlord signs next ✓'
+            : (external
+                  ? (_busy
+                        ? 'Preparing invite…'
+                        : 'Invite agent to MaiGida Hold')
+                  : (_busy ? 'Locking…' : 'One-tap lock this flat')),
+        done: locked != null,
+        onPressed: (_busy || locked != null)
             ? null
-            : (listing.isExternal ? _invite : _lock),
+            : (external ? _invite : _lock),
         secondaryKey: const Key('flatDetail.back'),
         secondaryLabel: 'Back to Explore',
-        onSecondaryPressed: () => context.pop(),
+        onSecondary: () => context.pop(),
+        helper: external
+            ? 'Sends a WhatsApp invite with a link. Nothing is charged.'
+            : null,
       ),
     );
   }
+
+  /// "12 Kachia Road, Flat 2B" (the street, then the unit when there is one).
+  static String _addressLine(Listing listing) => [
+    listing.streetAddress,
+    listing.unitLabel,
+  ].where((part) => part.trim().isNotEmpty).join(', ');
+
+  /// Two letters for the avatar, skipping a title ("Alhaji Musa Bello" is MB, as in the mock).
+  static String _initials(String name) {
+    const titles = {
+      'alhaji',
+      'alhaja',
+      'hajiya',
+      'chief',
+      'mr',
+      'mrs',
+      'ms',
+      'dr',
+      'engr',
+    };
+    final words = name
+        .split(RegExp(r'\s+'))
+        .where(
+          (w) =>
+              w.isNotEmpty &&
+              !titles.contains(w.toLowerCase().replaceAll('.', '')),
+        )
+        .toList();
+    final pool = words.isEmpty ? name.split(RegExp(r'\s+')) : words;
+
+    return pool.take(2).map((w) => w.isEmpty ? '' : w[0].toUpperCase()).join();
+  }
 }
 
-class _MoneyLine extends StatelessWidget {
-  const _MoneyLine({
-    required this.label,
-    required this.value,
-    this.strong = false,
-  });
+/// The mock's `.kv`: a 13.5 px label and a mono bold value; the total row is 700 with an 18 px value.
+class _Kv extends StatelessWidget {
+  const _Kv(this.label, this.value, {this.total = false});
 
   final String label;
   final String value;
-  final bool strong;
+  final bool total;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: TubaliTokens.s1),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: strong ? AppTextStyles.title : AppTextStyles.caption,
-          ),
+  Widget build(BuildContext context) {
+    return MockKv(
+      left: Text(
+        label,
+        style: mockKvStyle.copyWith(
+          fontWeight: total ? FontWeight.w700 : FontWeight.w400,
+          color: TubaliTokens.ink,
+          height: 1.4,
         ),
-        Text(
-          value,
-          style: strong
-              ? AppTextStyles.monoAmount
-              : AppTextStyles.monoCode.copyWith(fontSize: 16, letterSpacing: 1),
+      ),
+      right: Text(
+        value,
+        style: TextStyle(
+          fontFamily: 'IBM Plex Mono',
+          fontFamilyFallback: const ['Noto Sans Naira', 'monospace'],
+          fontSize: total ? 18 : 13.5,
+          fontWeight: FontWeight.w700,
+          height: 1.4,
+          color: TubaliTokens.ink,
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

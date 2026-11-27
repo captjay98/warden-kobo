@@ -4,6 +4,8 @@
 /// (`*_display`); the card shows the server's display string so screens never do money math.
 library;
 
+import 'package:maigida_mobile/features/quotes/data/quote_models.dart';
+
 /// One Explore card — a Tier-1 direct listing or a Tier-2 external/unverified listing.
 class Listing {
   const Listing({
@@ -30,6 +32,8 @@ class Listing {
     required this.totalYearOneDisplay,
     required this.sourceName,
     required this.sourceUrl,
+    this.photos = const [],
+    this.verified,
   });
 
   factory Listing.fromJson(Map<String, dynamic> json) => Listing(
@@ -57,6 +61,12 @@ class Listing {
     totalYearOneDisplay: (json['total_year_one_display'] ?? '').toString(),
     sourceName: (json['source_name'] ?? '').toString(),
     sourceUrl: (json['source_url'] ?? '').toString(),
+    photos: (json['photos'] as List? ?? const [])
+        .map((p) => p.toString())
+        .toList(growable: false),
+    verified: json['verified'] is Map
+        ? VerifiedBy.fromJson((json['verified'] as Map).cast<String, dynamic>())
+        : null,
   );
 
   final int id;
@@ -83,6 +93,12 @@ class Listing {
   final String sourceName;
   final String sourceUrl;
 
+  /// Photo references the poster attached (strings; the server stores them as sent).
+  final List<String> photos;
+
+  /// Who stands behind the flat (single-listing reads only); null when no verified meter.
+  final VerifiedBy? verified;
+
   /// A Tier-2 listing that has not been verified by MaiGida (external feed or a pasted import).
   bool get isExternal => source == 'external_feed' || source == 'imported';
 
@@ -101,6 +117,17 @@ class Listing {
     return 'Pending verification';
   }
 
+  /// "Kaduna" for `KD`; the code itself for a state the app does not name.
+  String get stateName => exploreStates[state] ?? state;
+
+  /// The mock's picture tag: "2-Bed Flat · Barnawa GRA".
+  String get pictureTag {
+    final place = neighborhood.trim().isEmpty ? city : neighborhood;
+    final flat = bedrooms == null ? 'Flat' : '$bedrooms-Bed Flat';
+
+    return place.trim().isEmpty ? flat : '$flat · $place';
+  }
+
   /// "Barnawa GRA, Kaduna" — the location line under the title.
   String get locationLine {
     final parts = [
@@ -110,7 +137,18 @@ class Listing {
 
     return parts.isEmpty ? state : parts.join(', ');
   }
+
+  /// The mock's row sub-line: "Barnawa GRA, Kaduna · 2 bed".
+  String get rowLocationLine =>
+      bedrooms == null ? locationLine : '$locationLine · $bedrooms bed';
 }
+
+/// State codes the Explore filter offers, with the word the mock shows.
+const Map<String, String> exploreStates = {
+  'KD': 'Kaduna',
+  'FC': 'Abuja',
+  'LA': 'Lagos',
+};
 
 /// The Explore feed filters (`GET /api/v1/listings` query, MG-R3.1). Only set fields are sent.
 class ExploreFilters {
@@ -137,16 +175,58 @@ class ExploreFilters {
     if (verifiedOnly) 'verified_only': 1,
   };
 
+  /// Each `clear*` flag sets that field back to "any" (a null argument alone means "keep").
   ExploreFilters copyWith({
     String? state,
     bool clearState = false,
     String? city,
-    bool verifiedOnly = false,
+    bool clearCity = false,
+    int? bedrooms,
+    bool clearBedrooms = false,
+    int? maxTotalYearOneMinor,
+    bool clearBudget = false,
+    bool? verifiedOnly,
   }) => ExploreFilters(
     state: clearState ? null : (state ?? this.state),
-    city: city ?? this.city,
-    bedrooms: bedrooms,
-    maxTotalYearOneMinor: maxTotalYearOneMinor,
-    verifiedOnly: verifiedOnly,
+    city: clearCity ? null : (city ?? this.city),
+    bedrooms: clearBedrooms ? null : (bedrooms ?? this.bedrooms),
+    maxTotalYearOneMinor: clearBudget
+        ? null
+        : (maxTotalYearOneMinor ?? this.maxTotalYearOneMinor),
+    verifiedOnly: verifiedOnly ?? this.verifiedOnly,
   );
+
+  /// How many of the Filters-sheet controls are set (the badge on the Filters button). The state
+  /// chips sit on the bar itself, so they are not counted.
+  int get activeCount =>
+      ((city ?? '').trim().isEmpty ? 0 : 1) +
+      (bedrooms == null ? 0 : 1) +
+      (maxTotalYearOneMinor == null ? 0 : 1) +
+      (verifiedOnly ? 1 : 0);
+
+  /// The mock's `.active-line`: "Kaduna · any bedrooms · any budget".
+  String get summary {
+    final place = [if ((city ?? '').trim().isNotEmpty) city!.trim()];
+    final first = state == null
+        ? (place.isEmpty ? 'All states' : place.join(', '))
+        : [exploreStates[state] ?? state!, ...place].join(' · ');
+    final beds = bedrooms == null
+        ? 'any bedrooms'
+        : (bedrooms! >= 4 ? '4+ bed' : '$bedrooms bed');
+    final budget = maxTotalYearOneMinor == null
+        ? 'any budget'
+        : 'up to ${_short(maxTotalYearOneMinor!)}';
+
+    return [first, beds, budget, if (verifiedOnly) 'Verified only'].join(' · ');
+  }
+
+  /// "₦1.5m" from kobo (the budget choices are whole or half millions).
+  static String _short(int minor) {
+    final millions = minor / 100 / 1000000;
+    final text = millions == millions.roundToDouble()
+        ? millions.toInt().toString()
+        : millions.toString();
+
+    return '₦${text}m';
+  }
 }

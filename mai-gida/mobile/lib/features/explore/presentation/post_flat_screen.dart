@@ -1,21 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
-import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/format/naira.dart';
-import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/explore/data/explore_repository.dart';
 import 'package:maigida_mobile/features/explore/data/listing_models.dart';
+import 'package:maigida_mobile/features/explore/data/listing_photo_picker.dart';
+import 'package:maigida_mobile/features/explore/presentation/widgets/browse_parts.dart';
+import 'package:maigida_mobile/features/explore/presentation/widgets/post_flat_photos.dart';
 import 'package:maigida_mobile/features/explore/providers/explore_providers.dart';
+import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
+import 'package:maigida_mobile/features/lock/presentation/pay_parts.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Screen 08 — Post a Flat in 20 seconds (MG-R3.2), wired to `POST /api/v1/listings`.
+/// Post a Flat in 20 seconds (P1-P3 in `docs/ui/mocks/mai-gida-browse.html`, MG-R3.2), wired to
+/// `POST /api/v1/listings`.
 ///
 /// Zero upfront KYC wall: a direct listing saves as `pending_verification` and appears on Explore
-/// immediately; the honest, all-in Year-1 total is computed by the server from integer kobo.
+/// immediately; the server works out the all-in Year-1 total from integer kobo. The "All-in" figure
+/// shown while typing is only a preview of the same four amounts added up.
 class PostFlatScreen extends ConsumerStatefulWidget {
   const PostFlatScreen({super.key});
 
@@ -24,6 +29,8 @@ class PostFlatScreen extends ConsumerStatefulWidget {
 }
 
 class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
+  static const _maxPhotos = 6;
+
   final _title = TextEditingController();
   final _city = TextEditingController();
   final _neighborhood = TextEditingController();
@@ -36,6 +43,7 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
   final _caution = TextEditingController();
 
   String _state = 'KD';
+  final List<PickedPhoto> _photos = [];
   bool _submitting = false;
   Listing? _published;
   String? _error;
@@ -59,11 +67,55 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
     super.dispose();
   }
 
+  void _refresh([String? _]) => setState(() {});
+
+  int? get _rentMinor => Naira.minorFromNairaInput(_rent.text);
+  int? get _agencyMinor => Naira.minorFromNairaInput(_agency.text);
+  int? get _legalMinor => Naira.minorFromNairaInput(_legal.text);
+  int? get _cautionMinor => Naira.minorFromNairaInput(_caution.text);
+
+  /// The four amounts added up, or null until each one is a whole number of Naira.
+  int? get _allInMinor {
+    final parts = [_rentMinor, _agencyMinor, _legalMinor, _cautionMinor];
+    if (parts.any((part) => part == null)) {
+      return null;
+    }
+
+    return parts.fold<int>(0, (sum, part) => sum + part!);
+  }
+
+  bool get _complete =>
+      _title.text.trim().isNotEmpty &&
+      _city.text.trim().isNotEmpty &&
+      _street.text.trim().isNotEmpty &&
+      _allInMinor != null;
+
+  Future<void> _addPhotos() async {
+    final room = _maxPhotos - _photos.length;
+    if (room <= 0) {
+      return;
+    }
+    try {
+      final picked = await ref
+          .read(listingPhotoPickerProvider)
+          .pick(limit: room);
+      if (mounted && picked.isNotEmpty) {
+        setState(() => _photos.addAll(picked.take(room)));
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = 'We could not open your photos. Please try again.',
+        );
+      }
+    }
+  }
+
   Future<void> _submit() async {
-    final rentMinor = Naira.minorFromNairaInput(_rent.text);
-    final agencyMinor = Naira.minorFromNairaInput(_agency.text);
-    final legalMinor = Naira.minorFromNairaInput(_legal.text);
-    final cautionMinor = Naira.minorFromNairaInput(_caution.text);
+    final rentMinor = _rentMinor;
+    final agencyMinor = _agencyMinor;
+    final legalMinor = _legalMinor;
+    final cautionMinor = _cautionMinor;
 
     if (_title.text.trim().isEmpty ||
         _city.text.trim().isEmpty ||
@@ -99,16 +151,22 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
               neighborhood: _neighborhood.text.trim(),
               unitLabel: _unit.text.trim(),
               bedrooms: int.tryParse(_bedrooms.text.trim()),
+              photos: [for (final photo in _photos) photo.name],
             ),
           );
-      if (!mounted) {
-        return;
+      if (mounted) {
+        setState(() => _published = listing);
       }
-      setState(() => _published = listing);
     } on ApiFailure catch (e) {
-      setState(() => _error = e.message);
+      if (mounted) {
+        setState(() => _error = e.message);
+      }
     } catch (_) {
-      setState(() => _error = 'We could not post this flat. Please try again.');
+      if (mounted) {
+        setState(
+          () => _error = 'We could not post this flat. Please try again.',
+        );
+      }
     } finally {
       if (mounted) {
         setState(() => _submitting = false);
@@ -119,141 +177,323 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
   @override
   Widget build(BuildContext context) {
     final published = _published;
+    if (published != null) {
+      return _posted(published);
+    }
+
+    final allIn = _allInMinor;
     return TubaliFormScaffold(
+      icon: Icons.add,
       kicker: 'Post a Flat',
       subtitle: '20 seconds, no KYC wall',
+      pill: exploreStates[_state],
+      alignTop: true,
       body: [
-        TubaliCard(
-          children: [
-            const Text('One quick step', style: AppTextStyles.title),
-            const SizedBox(height: TubaliTokens.s3),
-            Wrap(
-              spacing: TubaliTokens.s2,
-              children: [
-                for (final entry in const {
-                  'KD': 'Kaduna',
-                  'FC': 'Abuja',
-                  'LA': 'Lagos',
-                }.entries)
-                  TubaliSelectPill(
-                    key: Key('postFlat.state.${entry.key}'),
-                    label: entry.value,
-                    selected: _state == entry.key,
-                    onTap: () => setState(() => _state = entry.key),
-                  ),
-              ],
-            ),
-            const SizedBox(height: TubaliTokens.s4),
-            TubaliTextField(
-              key: const Key('postFlat.title'),
-              label: 'Listing title',
-              controller: _title,
-              hintText: '2-bed flat, Barnawa GRA',
-            ),
-            TubaliTextField(
-              key: const Key('postFlat.city'),
-              label: 'City',
-              controller: _city,
-              hintText: 'Kaduna',
-            ),
-            TubaliTextField(
-              key: const Key('postFlat.neighborhood'),
-              label: 'Neighbourhood (optional)',
-              controller: _neighborhood,
-              hintText: 'Barnawa GRA',
-            ),
-            TubaliTextField(
-              key: const Key('postFlat.street'),
-              label: 'Street address',
-              controller: _street,
-              hintText: '12 Kachia Road',
-            ),
-            TubaliTextField(
-              key: const Key('postFlat.unit'),
-              label: 'Unit (optional)',
-              controller: _unit,
-              hintText: 'Flat 2B',
-            ),
-            TubaliTextField(
-              key: const Key('postFlat.bedrooms'),
-              label: 'Bedrooms',
-              controller: _bedrooms,
-              hintText: '2',
-              keyboardType: TextInputType.number,
-            ),
-          ],
+        _Section(
+          title: 'Photos',
+          note: _photos.isEmpty
+              ? 'up to $_maxPhotos · first is the cover'
+              : '${_photos.length} of $_maxPhotos · first is the cover',
         ),
-        const SizedBox(height: TubaliTokens.s3),
-        TubaliCard(
-          children: [
-            const Text('Honest amounts (Naira)', style: AppTextStyles.title),
-            const SizedBox(height: TubaliTokens.s1),
-            const Text(
-              'Nothing is hidden — the all-in Year-1 total is shown on your card.',
-              style: AppTextStyles.caption,
-            ),
-            const SizedBox(height: TubaliTokens.s3),
-            TubaliTextField(
-              key: const Key('postFlat.rent'),
-              label: 'Annual rent',
-              controller: _rent,
-              hintText: '1,200,000',
-              keyboardType: TextInputType.number,
-            ),
-            TubaliTextField(
-              key: const Key('postFlat.agency'),
-              label: 'Agency fee',
-              controller: _agency,
-              hintText: '120,000',
-              keyboardType: TextInputType.number,
-            ),
-            TubaliTextField(
-              key: const Key('postFlat.legal'),
-              label: 'Legal fee',
-              controller: _legal,
-              hintText: '120,000',
-              keyboardType: TextInputType.number,
-            ),
-            TubaliTextField(
-              key: const Key('postFlat.caution'),
-              label: 'Caution deposit',
-              controller: _caution,
-              hintText: '50,000',
-              keyboardType: TextInputType.number,
-            ),
-          ],
+        const SizedBox(height: 10),
+        PostFlatPhotoRow(
+          photos: _photos,
+          max: _maxPhotos,
+          onAdd: _addPhotos,
+          onRemove: (i) => setState(() => _photos.removeAt(i)),
         ),
-        if (published != null) ...[
-          const SizedBox(height: TubaliTokens.s3),
-          TubaliRuleStrip(
-            key: const Key('postFlat.published'),
-            title: 'Posted · ${published.status.replaceAll('_', ' ')}',
-            detail:
-                'All-in Year 1 ${published.totalYearOneDisplay}. It is live on Explore now.',
+        if (_photos.isNotEmpty)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text(
+              'Photo files are not uploaded yet. Only their names are saved with your flat.',
+              key: Key('postFlat.photoNote'),
+              style: TextStyle(
+                fontSize: 12,
+                height: 1.4,
+                color: TubaliTokens.muted,
+              ),
+            ),
           ),
-        ],
-        if (_error != null) ...[
-          const SizedBox(height: TubaliTokens.s3),
-          TubaliRuleStrip(
+        const SizedBox(height: 9),
+        TubaliPillRow(
+          perRow: 3,
+          children: [
+            for (final entry in exploreStates.entries)
+              TubaliPillButton(
+                key: Key('postFlat.state.${entry.key}'),
+                label: entry.value,
+                minHeight: 38,
+                selected: _state == entry.key,
+                onTap: () => setState(() => _state = entry.key),
+              ),
+          ],
+        ),
+        const SizedBox(height: 9),
+        TubaliTextField(
+          key: const Key('postFlat.title'),
+          label: 'Listing title',
+          controller: _title,
+          hintText: '2-bed flat, Barnawa GRA',
+          onChanged: _refresh,
+        ),
+        _Pair(
+          TubaliTextField(
+            key: const Key('postFlat.city'),
+            label: 'City',
+            controller: _city,
+            hintText: 'Kaduna',
+            onChanged: _refresh,
+          ),
+          TubaliTextField(
+            key: const Key('postFlat.neighborhood'),
+            label: 'Neighbourhood (optional)',
+            controller: _neighborhood,
+            hintText: 'Barnawa GRA',
+          ),
+        ),
+        TubaliTextField(
+          key: const Key('postFlat.street'),
+          label: 'Street address',
+          controller: _street,
+          hintText: '12 Kachia Road',
+          onChanged: _refresh,
+        ),
+        _Pair(
+          TubaliTextField(
+            key: const Key('postFlat.unit'),
+            label: 'Unit (optional)',
+            controller: _unit,
+            hintText: 'Flat 2B',
+          ),
+          TubaliTextField(
+            key: const Key('postFlat.bedrooms'),
+            label: 'Bedrooms',
+            controller: _bedrooms,
+            hintText: '2',
+            keyboardType: TextInputType.number,
+          ),
+        ),
+        _Section(
+          title: 'Honest amounts',
+          note: 'Naira',
+          trailing: allIn == null
+              ? null
+              : Text(
+                  'All-in ${Naira.fromMinor(allIn)}',
+                  key: const Key('postFlat.allIn'),
+                  style: const TextStyle(
+                    fontFamily: 'IBM Plex Mono',
+                    fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
+                    fontSize: 13,
+                    height: 1.4,
+                    color: TubaliTokens.ok,
+                  ),
+                ),
+        ),
+        const SizedBox(height: 10),
+        _Pair(
+          TubaliTextField(
+            key: const Key('postFlat.rent'),
+            label: 'Annual rent',
+            controller: _rent,
+            hintText: '1,200,000',
+            keyboardType: TextInputType.number,
+            onChanged: _refresh,
+          ),
+          TubaliTextField(
+            key: const Key('postFlat.agency'),
+            label: 'Agency fee',
+            controller: _agency,
+            hintText: '120,000',
+            keyboardType: TextInputType.number,
+            onChanged: _refresh,
+          ),
+        ),
+        _Pair(
+          TubaliTextField(
+            key: const Key('postFlat.legal'),
+            label: 'Legal fee',
+            controller: _legal,
+            hintText: '60,000',
+            keyboardType: TextInputType.number,
+            onChanged: _refresh,
+          ),
+          TubaliTextField(
+            key: const Key('postFlat.caution'),
+            label: 'Caution deposit',
+            controller: _caution,
+            hintText: '50,000',
+            keyboardType: TextInputType.number,
+            onChanged: _refresh,
+          ),
+        ),
+        if (_error != null)
+          BrowseRuleBox(
             key: const Key('postFlat.error'),
             title: 'That did not work',
             detail: _error!,
             tone: TubaliRuleTone.stop,
           ),
-        ],
       ],
-      dock: published != null
-          ? TubaliThumbDock(
-              primaryKey: const Key('postFlat.toExplore'),
-              primaryLabel: 'Back to Explore',
-              onPrimaryPressed: () => context.go(AppRoutes.explore),
-            )
-          : TubaliThumbDock(
-              primaryKey: const Key('postFlat.submit'),
-              primaryLabel: _submitting ? 'Posting…' : 'Post my flat',
-              onPrimaryPressed: _submitting ? null : _submit,
-              helperText: 'Live on Explore right away as pending verification.',
+      dock: BrowseDock(
+        primaryKey: const Key('postFlat.submit'),
+        label: _submitting ? 'Posting…' : 'Post my flat',
+        muted: !_complete,
+        onPressed: _submitting ? null : _submit,
+        helper: 'Live on Explore right away as pending verification.',
+      ),
+    );
+  }
+
+  /// P3: the card with the all-in total, the photo count and what happens next.
+  Widget _posted(Listing listing) {
+    final count = listing.photos.length;
+    final pending = listing.verificationStatus == 'pending_verification';
+    return TubaliFormScaffold(
+      icon: Icons.check,
+      kicker: 'Post a Flat',
+      subtitle: listing.locationLine,
+      pill: 'Posted',
+      body: [
+        PayCard(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'All-in, Year 1',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                          color: TubaliTokens.muted,
+                        ),
+                      ),
+                      Text(
+                        listing.totalYearOneDisplay,
+                        style: const TextStyle(
+                          fontFamily: 'IBM Plex Mono',
+                          fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
+                          fontSize: 27,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.54,
+                          height: 1,
+                          color: TubaliTokens.ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                BrowseChip(
+                  listing.tierLabel,
+                  tone: pending ? BrowseChipTone.brass : BrowseChipTone.ok,
+                ),
+              ],
             ),
+            MockKv(
+              left: Text(listing.title, style: mockKvStyle),
+              right: Text(
+                count == 0
+                    ? 'No photos'
+                    : '$count photo${count == 1 ? '' : 's'}',
+                style: mockKvStyle.copyWith(
+                  fontFamily: 'IBM Plex Mono',
+                  color: TubaliTokens.muted,
+                ),
+              ),
+            ),
+            KeyedSubtree(
+              key: const Key('postFlat.published'),
+              child: PayRuleStrip(
+                title:
+                    'Posted · ${listing.verificationStatus.replaceAll('_', ' ')}',
+                detail: pending
+                    ? 'It is live on Explore now. Add a Property Proof to get the Verified Flat badge and top-of-feed priority.'
+                    : 'It is live on Explore now.',
+              ),
+            ),
+          ],
+        ),
+      ],
+      dock: BrowseDock(
+        primaryKey: const Key('postFlat.toExplore'),
+        label: 'Back to Explore',
+        onPressed: () => context.go(AppRoutes.explore),
+      ),
+    );
+  }
+}
+
+/// The mock's `.sect`: a 15 px serif heading with a small muted note, optional figure at the end.
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.note, this.trailing});
+
+  final String title;
+  final String note;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          spacing: 6,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontFamily: 'Besley',
+                fontFamilyFallback: ['Noto Sans Naira', 'Georgia'],
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                height: 1.4,
+                color: TubaliTokens.ink,
+              ),
+            ),
+            Text(
+              note,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                height: 1.4,
+                color: TubaliTokens.muted,
+              ),
+            ),
+          ],
+        ),
+        ?trailing,
+      ],
+    );
+  }
+}
+
+/// The mock's `.grid2`: two fields side by side, 10 px apart.
+class _Pair extends StatelessWidget {
+  const _Pair(this.left, this.right);
+
+  final Widget left;
+  final Widget right;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        Expanded(child: left),
+        Expanded(child: right),
+      ],
     );
   }
 }

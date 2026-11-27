@@ -10,6 +10,9 @@ abstract final class TubaliGlyphs {
     'M9.5 21v-6.5a2.5 2.5 0 0 1 5 0V21',
   ];
   static const house = ['M4 21V9l8-6 8 6v12'];
+  // circle cx11 cy11 r7, then the handle.
+  static const search = ['M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0', 'm20 20-4-4'];
+  static const plus = ['M12 5v14M5 12h14'];
   static const chat = ['M4 4h16v12H7l-3 3V4z'];
   static const bubble = [
     'M21 11.5a8.4 8.4 0 0 1-9 8.5 8.5 8.5 0 0 1-4-.9L3 21l1.9-5a8.4 8.4 0 0 1-.9-4 8.5 8.5 0 0 1 8.5-8.5h.5a8.5 8.5 0 0 1 8 8z',
@@ -63,6 +66,8 @@ abstract final class TubaliGlyphs {
     if (icon == Icons.report_problem_outlined) return warning;
     if (icon == Icons.balance_outlined) return scales;
     if (icon == Icons.check) return check;
+    if (icon == Icons.search) return search;
+    if (icon == Icons.add) return plus;
     if (icon == Icons.settings_outlined) return settings;
     return null;
   }
