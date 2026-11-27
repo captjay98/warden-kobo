@@ -36,18 +36,17 @@ class VirtualAccount {
 
   bool get isFunded => status == 'funded';
 
-  /// "9910 283 741" — a NIP account read out loud, grouped in threes.
+  /// "9910 283 741" — a 10-digit NUBAN as the mock groups it: four digits, then threes.
   String get accountNumberSpaced {
     final digits = accountNumber.replaceAll(RegExp(r'\D'), '');
-    if (digits.isEmpty) {
-      return accountNumber;
+    if (digits.length <= 4) {
+      return digits.isEmpty ? accountNumber : digits;
     }
-    final buffer = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && i % 3 == 0) {
-        buffer.write(' ');
-      }
-      buffer.write(digits[i]);
+    final buffer = StringBuffer(digits.substring(0, 4));
+    for (var i = 4; i < digits.length; i += 3) {
+      buffer
+        ..write(' ')
+        ..write(digits.substring(i, i + 3 > digits.length ? digits.length : i + 3));
     }
     return buffer.toString();
   }

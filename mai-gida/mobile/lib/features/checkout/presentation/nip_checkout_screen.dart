@@ -3,18 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
-import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
 
+import '../../lock/presentation/pay_parts.dart';
 import '../data/virtual_account.dart';
 import '../providers/checkout_providers.dart';
 
-/// Screen 14 · Dedicated Virtual Account NIP Transfer (MG-R6, MG-R11, design §10).
+/// Screen 11 · Virtual Account Transfer, NIP (MG-R6, MG-R11, design §10).
 ///
 /// The tenant transfers the exact amount from any Nigerian bank app to the letting's own dedicated
-/// account (`POST /lettings/{ref}/checkout`). The CBN honesty note is always shown: live Naira custody
-/// runs through a licensed partner account, and sandbox mode moves no real money (MG-R6.3).
+/// account (`POST /lettings/{ref}/checkout`). The trustee-partner rule and the sandbox line (MG-R6.3,
+/// product honesty rules: no real money moves here, live custody needs a CBN-licensed partner) sit in
+/// the mock's rule-strip card.
 class NipCheckoutScreen extends ConsumerStatefulWidget {
   const NipCheckoutScreen({super.key, required this.ref});
 
@@ -26,6 +27,7 @@ class NipCheckoutScreen extends ConsumerStatefulWidget {
 
 class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
   bool _sent = false;
+  bool _copied = false;
 
   Future<void> _copy(VirtualAccount account) async {
     await Clipboard.setData(ClipboardData(text: account.accountNumber));
@@ -33,9 +35,7 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
       return;
     }
     HapticFeedback.selectionClick();
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Account number copied.')));
+    setState(() => _copied = true);
   }
 
   void _iHaveSent() {
@@ -48,18 +48,20 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     final account = ref.watch(virtualAccountProvider(widget.ref));
-    final funded = _sent || (account.value?.isFunded ?? false);
+    final funded = account.value?.isFunded ?? false;
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            const TubaliScreenHead(
+            TubaliScreenHead(
               icon: Icons.account_balance_outlined,
               title: 'Transfer Rent',
               subtitle: 'Pay from any Nigerian bank app',
-              pill: 'NIP',
+              // shortcut: the mock's 29:45 countdown has no backing data (the API sends no expiry),
+              // so the pill shows the real status; add an expires_at to the checkout reply for a timer.
+              pill: funded ? 'Received' : 'Pending',
             ),
             Expanded(
               child: account.when(
@@ -77,20 +79,33 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
                   ),
                 ),
                 data: (view) => TubaliMain(
+                  gap: 12,
                   children: [
-                    _BankCard(account: view, onCopy: () => _copy(view)),
-                    const SizedBox(height: TubaliTokens.s3),
-                    _Rule(
-                      color: funded ? TubaliTokens.ok : TubaliTokens.brass,
-                      heading: funded
-                          ? 'Transfer received'
-                          : 'Held in a licensed trustee partner account',
-                      body: funded
-                          ? 'Your rent is now held safely. The landlord is only paid when you test the keys.'
-                          : 'Zero card-limit issues · confirms in about 15 seconds.',
+                    _BankCard(
+                      account: view,
+                      copied: _copied,
+                      onCopy: () => _copy(view),
                     ),
-                    const SizedBox(height: TubaliTokens.s3),
-                    const _CbnNote(),
+                    PayCard(
+                      lattice: false,
+                      children: [
+                        PayRuleStrip(
+                          first: true,
+                          title: funded
+                              ? 'Transfer received'
+                              : 'Held in licensed trustee partner account',
+                          detail: funded
+                              ? 'Your rent is now held safely. The landlord is only paid when you test the keys.'
+                              : 'Zero card limit issues · confirms in ~15 seconds.',
+                        ),
+                        const PayRuleStrip(
+                          brass: true,
+                          title: 'Sandbox: no real money moves',
+                          detail:
+                              'Live custody runs through a CBN-licensed bank or trustee partner account, never MaiGida itself.',
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -99,13 +114,15 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
         ),
       ),
       bottomNavigationBar: account.maybeWhen(
-        data: (view) => TubaliThumbDock(
-          primaryLabel: funded
-              ? 'Rent is held'
+        data: (view) => PayDock(
+          primaryKey: const Key('nip-done'),
+          done: funded,
+          label: funded
+              ? '${view.expectedDisplay} confirmed in hold ✓'
+              : _sent
+              ? 'Check my transfer'
               : 'I have sent ${view.expectedDisplay}',
-          onPrimaryPressed: funded ? null : _iHaveSent,
-          helperText:
-              'Send the exact amount so the hold confirms automatically.',
+          onPressed: funded ? null : _iHaveSent,
         ),
         orElse: () => null,
       ),
@@ -114,163 +131,68 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
 }
 
 class _BankCard extends StatelessWidget {
-  const _BankCard({required this.account, required this.onCopy});
+  const _BankCard({
+    required this.account,
+    required this.copied,
+    required this.onCopy,
+  });
 
   final VirtualAccount account;
+  final bool copied;
   final VoidCallback onCopy;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(TubaliTokens.s4),
-      decoration: BoxDecoration(
-        color: TubaliTokens.brandDeep,
-        borderRadius: BorderRadius.circular(TubaliTokens.rLg),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return PayBankCard(
+      left: '${account.bankName.toUpperCase()} · ESCROW HOLD',
+      right: 'EXACT AMOUNT',
+      number: account.accountNumberSpaced,
+      numberKey: const Key('nip-account-number'),
+      footer: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${account.bankName.toUpperCase()} · ESCROW HOLD',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: TubaliTokens.paperWarm,
-                    letterSpacing: 1.1,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-              Text(
-                'EXACT AMOUNT',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: TubaliTokens.brass,
-                  letterSpacing: 1.1,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: TubaliTokens.s3),
-          Text(
-            account.accountNumberSpaced,
-            key: const Key('nip-account-number'),
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              color: TubaliTokens.onBrand,
-              fontFamily: 'IBM Plex Mono',
-              letterSpacing: 2,
-            ),
-          ),
-          const SizedBox(height: TubaliTokens.s3),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      account.accountName,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: TubaliTokens.onBrand,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: TubaliTokens.s1),
-                    Text(
-                      account.expectedDisplay,
-                      key: const Key('nip-amount'),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: TubaliTokens.brass,
-                        fontFamily: 'IBM Plex Mono',
-                        fontSize: 20,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              OutlinedButton(
-                onPressed: onCopy,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: TubaliTokens.onBrand,
-                  side: const BorderSide(color: TubaliTokens.brass),
-                  minimumSize: const Size(72, TubaliTokens.minTap),
-                ),
-                child: const Text('Copy'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Rule extends StatelessWidget {
-  const _Rule({required this.color, required this.heading, required this.body});
-
-  final Color color;
-  final String heading;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(TubaliTokens.s3),
-      decoration: BoxDecoration(
-        color: TubaliTokens.paper,
-        borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-        border: Border.all(color: TubaliTokens.hair),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: TubaliTokens.s3),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(heading, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: TubaliTokens.s1),
-                Text(body, style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  account.accountName,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  account.expectedDisplay,
+                  key: const Key('nip-amount'),
+                  style: const TextStyle(
+                    fontFamily: 'IBM Plex Mono',
+                    fontFamilyFallback: ['Noto Sans Naira'],
+                    fontSize: 15,
+                    color: TubaliTokens.brass,
+                  ),
+                ),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The CBN / FBO honesty note every checkout screen must state (MG-R6.3).
-class _CbnNote extends StatelessWidget {
-  const _CbnNote();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(TubaliTokens.s3),
-      decoration: BoxDecoration(
-        color: TubaliTokens.paperWarm,
-        borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.gavel_outlined, size: 16, color: TubaliTokens.muted),
-          const SizedBox(width: TubaliTokens.s3),
-          Expanded(
-            child: Text(
-              'Live Naira custody runs through a CBN-licensed bank or trustee partner account. '
-              'MaiGida never holds your money itself. In the sandbox, no real money moves.',
-              style: Theme.of(context).textTheme.bodySmall,
+          GestureDetector(
+            key: const Key('nip-copy'),
+            onTap: onCopy,
+            child: Container(
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFF382419),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFF4C3629)),
+              ),
+              child: Text(
+                copied ? 'Copied' : 'Copy',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFFF4ECE0),
+                ),
+              ),
             ),
           ),
         ],

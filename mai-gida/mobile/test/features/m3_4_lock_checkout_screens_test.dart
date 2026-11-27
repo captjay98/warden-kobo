@@ -14,6 +14,8 @@ import 'package:maigida_mobile/features/lock/presentation/keys_ready_screen.dart
 import 'package:maigida_mobile/features/lock/presentation/landlord_lock_screen.dart';
 import 'package:maigida_mobile/features/lock/presentation/tenant_deed_review_screen.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
+import 'package:maigida_mobile/features/settings/data/member_profile.dart';
+import 'package:maigida_mobile/features/settings/providers/settings_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A letting exactly as the API shapes it (the ApiV1ContractTest fixtures).
@@ -103,7 +105,21 @@ void main() {
       await tester.pumpWidget(
         host(
           ProviderScope(
-            overrides: [lockRepositoryProvider.overrideWithValue(repo)],
+            overrides: [
+              lockRepositoryProvider.overrideWithValue(repo),
+              meProvider.overrideWith(
+                (ref) async => const MemberProfile(
+                  id: 1,
+                  name: 'Alhaji Musa Bello',
+                  phone: '08030000002',
+                  phoneVerified: true,
+                  kind: 'member',
+                  workspaceId: 1,
+                  payoutLabel: 'access ••••8821',
+                  meterLabel: 'KAEDCO 45011111222',
+                ),
+              ),
+            ],
             child: const LandlordLockScreen(ref: 'MG-8F3K'),
           ),
         ),
@@ -112,8 +128,14 @@ void main() {
 
       expect(find.byKey(const Key('lock-rent')), findsOneWidget);
       expect(find.text('₦1,200,000'), findsOneWidget);
-      expect(find.text('Locked to this deed at approval'), findsOneWidget);
       expect(find.text('Agent 10%'), findsOneWidget);
+      // The payout card shows the member's own masked account, not a lock explainer.
+      expect(find.text('YOUR PAYOUT ACCOUNT'), findsOneWidget);
+      expect(find.text('ACCESS BANK'), findsOneWidget);
+      expect(find.bySemanticsLabel('•••• •••• •••• 8821'), findsOneWidget);
+      expect(find.text('Alhaji Musa Bello'), findsOneWidget);
+      expect(find.text('Barnawa GRA · Meter 4501…222'), findsOneWidget);
+      expect(find.text('LOCKED'), findsNothing);
 
       await tester.tap(find.text('Lock account & approve'));
       await tester.pumpAndSettle();
@@ -123,6 +145,9 @@ void main() {
         find.text('Deed signed. Your payout account is locked.'),
         findsOneWidget,
       );
+      // After signing the stamp appears and the primary button turns into the done state.
+      expect(find.text('LOCKED'), findsOneWidget);
+      expect(find.text('Account locked · Ready for tenant'), findsOneWidget);
     });
 
     testWidgets('surfaces a load failure with a retry', (tester) async {
@@ -180,18 +205,31 @@ void main() {
 
       expect(find.byKey(const Key('deed-total')), findsOneWidget);
       expect(find.text('₦1,490,000'), findsWidgets);
+      expect(find.text('Landlord ₦1,200,000'), findsOneWidget);
+      expect(find.text('Agent ₦120,000'), findsOneWidget);
+      expect(find.text('2-bed flat, Barnawa GRA · Barnawa GRA'), findsOneWidget);
+      expect(find.text('12 months'), findsOneWidget);
+      expect(find.text('Kaduna'), findsOneWidget);
+
+      // The highlights sit behind the "In plain words" row, English first.
+      await tester.tap(find.byKey(const Key('deed-plain-words')));
+      await tester.pumpAndSettle();
       expect(find.textContaining('MaiGida holds ₦1,490,000'), findsOneWidget);
+      expect(find.text('Legal fee'), findsOneWidget);
 
       // The Hausa toggle swaps the three highlights for the Hausa wording.
       await tester.tap(find.text('Hausa'));
       await tester.pumpAndSettle();
       expect(find.textContaining('MaiGida na rike ₦1,490,000'), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10)); // dismiss the sheet
+      await tester.pumpAndSettle();
 
-      // Rejecting shows the full refund to the tenant.
+      // Rejecting shows the full refund to the tenant and nothing for the agent.
       await tester.tap(find.text('If you reject'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('deed-legend-all')), findsOneWidget);
-      expect(find.text('You get ₦1,490,000 back'), findsOneWidget);
+      expect(find.text('Back to you ₦1,490,000'), findsOneWidget);
+      expect(find.text('Agent ₦0'), findsOneWidget);
 
       await tester.tap(find.text('Continue to bank transfer'));
       await tester.pumpAndSettle();
@@ -226,16 +264,37 @@ void main() {
 
       expect(repo.issueCalls, 1);
       expect(find.byKey(const Key('nip-account-number')), findsOneWidget);
-      expect(find.text('991 028 374 1'), findsOneWidget);
+      expect(find.text('9910 283 741'), findsOneWidget);
       expect(find.text('₦1,490,000.00'), findsOneWidget);
+      expect(
+        find.text('Held in licensed trustee partner account'),
+        findsOneWidget,
+      );
+      expect(find.text('Pending'), findsOneWidget);
       expect(
         find.textContaining('CBN-licensed bank or trustee partner account'),
         findsOneWidget,
       );
+      expect(find.textContaining('no real money moves'), findsOneWidget);
 
+      // Sending is not confirming: the button asks to re-check until the server says funded.
       await tester.tap(find.text('I have sent ₦1,490,000.00'));
       await tester.pumpAndSettle();
+      expect(find.text('Check my transfer'), findsOneWidget);
+      expect(find.text('Transfer received'), findsNothing);
+
+      repo.account = const VirtualAccount(
+        bankName: 'Wema Bank',
+        accountNumber: '9910283741',
+        accountName: 'MaiGida Escrow / MG-8F3K',
+        expectedMinor: 149000000,
+        expectedDisplay: '₦1,490,000.00',
+        status: 'funded',
+      );
+      await tester.tap(find.text('Check my transfer'));
+      await tester.pumpAndSettle();
       expect(find.text('Transfer received'), findsOneWidget);
+      expect(find.text('₦1,490,000.00 confirmed in hold ✓'), findsOneWidget);
     });
   });
 

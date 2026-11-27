@@ -23,6 +23,8 @@ class LettingView {
     this.tenantUserId,
     this.landlordUserId,
     this.agentUserId,
+    this.tenantName,
+    this.landlordName,
     this.listingTitle,
     this.listingNeighborhood,
     this.listingCity,
@@ -50,6 +52,10 @@ class LettingView {
   final int? tenantUserId;
   final int? landlordUserId;
   final int? agentUserId;
+
+  /// Display names of the two principals (`tenant_name`, `landlord_name`); null on an older server.
+  final String? tenantName;
+  final String? landlordName;
 
   /// Best-effort property identity from `GET /api/v1/listings/{id}` (public browse).
   final String? listingTitle;
@@ -89,6 +95,8 @@ class LettingView {
       tenantUserId: asIntOrNull(json['tenant_user_id']),
       landlordUserId: asIntOrNull(json['landlord_user_id']),
       agentUserId: asIntOrNull(json['agent_user_id']),
+      tenantName: json['tenant_name'] as String?,
+      landlordName: json['landlord_name'] as String?,
       listingTitle: listing?['title'] as String?,
       listingNeighborhood: listing?['neighborhood'] as String?,
       listingCity: listing?['city'] as String?,
@@ -111,6 +119,10 @@ class LettingView {
         ? 'Letting ${ref.isEmpty ? '' : ref}'.trim()
         : parts.join(' · ');
   }
+
+  /// The flat as the listing titles it ("2-Bed, Barnawa GRA"), else the place, else the ref.
+  String get flatTitle =>
+      listingTitle != null && listingTitle!.isNotEmpty ? listingTitle! : propertyLabel;
 
   String get placeLabel {
     if (listingNeighborhood != null && listingNeighborhood!.isNotEmpty) {

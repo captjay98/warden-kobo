@@ -6,18 +6,20 @@ import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
+import 'package:maigida_mobile/core/widgets/tubali_rows.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
 
-import '../data/deed_highlights.dart';
 import '../data/letting_view.dart';
 import '../providers/lock_providers.dart';
+import 'deed_plain_words_sheet.dart';
+import 'pay_parts.dart';
 
-/// Screen 13 · Tenant Deed Review (MG-R9.3c, MG-R11, design §10).
+/// Screen 10 · Tenant Pay & Hold (MG-R9.3c, MG-R11, design §10).
 ///
-/// The tenant reads the plain-language deed highlights in English, Hausa or Pidgin (the invisible
-/// `DeedExplainerInterface` copy, never a model call) above the animated split bar that shows who the
-/// hold pays: the landlord the rent, the agent the capped fee, or — if the flat is rejected —
-/// everything back to the tenant and nothing to the agent. Amounts are the server's own figures.
+/// The picture, the held amount, the keys-work / reject toggle with its split bar and the landlord
+/// strip follow the mock. The three plain-language deed highlights (English, Hausa, Pidgin) and the
+/// fee lines sit behind one row under the strip, so the screen keeps the mock's layout.
+/// Amounts are the server's own figures.
 class TenantDeedReviewScreen extends ConsumerStatefulWidget {
   const TenantDeedReviewScreen({super.key, required this.ref});
 
@@ -35,7 +37,6 @@ class _TenantDeedReviewScreenState
   @override
   Widget build(BuildContext context) {
     final letting = ref.watch(lettingProvider(widget.ref));
-    final locale = ref.watch(deedLocaleProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -43,10 +44,10 @@ class _TenantDeedReviewScreenState
         child: Column(
           children: [
             TubaliScreenHead(
-              icon: Icons.description_outlined,
-              title: 'Read the deed',
-              subtitle: letting.value?.propertyLabel ?? 'Loading the deed…',
-              pill: 'Tenant',
+              icon: Icons.home_outlined,
+              title: 'MaiGida',
+              subtitle: 'Your rent reaches the real landlord',
+              pill: _city(letting.value) ?? 'Tenant',
             ),
             Expanded(
               child: letting.when(
@@ -63,15 +64,10 @@ class _TenantDeedReviewScreenState
                 ),
                 data: (view) => _Body(
                   view: view,
-                  locale: locale,
                   rejected: _rejected,
                   onToggleRejected: (value) {
                     HapticFeedback.selectionClick();
                     setState(() => _rejected = value);
-                  },
-                  onLocale: (value) {
-                    HapticFeedback.selectionClick();
-                    ref.read(deedLocaleProvider.notifier).set(value);
                   },
                 ),
               ),
@@ -80,144 +76,102 @@ class _TenantDeedReviewScreenState
         ),
       ),
       bottomNavigationBar: letting.maybeWhen(
-        data: (view) => TubaliThumbDock(
-          primaryLabel: view.isFunded || view.isDispatched || view.isArrived
-              ? 'Rent already paid'
-              : 'Continue to bank transfer',
-          onPrimaryPressed: view.isFunded || view.isDispatched || view.isArrived
-              ? null
-              : () => context.push('/lettings/${widget.ref}/checkout'),
-          helperText:
-              'Nothing is charged until you send the transfer yourself.',
-        ),
+        data: (view) {
+          final paid = view.isFunded || view.isDispatched || view.isArrived;
+          return TubaliThumbDock(
+            primaryLabel: paid ? 'Rent already paid' : 'Continue to bank transfer',
+            onPrimaryPressed: paid
+                ? null
+                : () => context.push('/lettings/${widget.ref}/checkout'),
+          );
+        },
         orElse: () => null,
       ),
     );
+  }
+
+  String? _city(LettingView? v) {
+    final city = v?.listingCity;
+    return city == null || city.isEmpty ? null : city;
   }
 }
 
 class _Body extends StatelessWidget {
   const _Body({
     required this.view,
-    required this.locale,
     required this.rejected,
     required this.onToggleRejected,
-    required this.onLocale,
   });
 
   final LettingView view;
-  final DeedLocale locale;
   final bool rejected;
   final ValueChanged<bool> onToggleRejected;
-  final ValueChanged<DeedLocale> onLocale;
+
+  /// "12 months" from the tenancy dates, or null when the letting has none.
+  String? get _term {
+    final a = DateTime.tryParse(view.tenancyStartDate ?? '');
+    final b = DateTime.tryParse(view.tenancyEndDate ?? '');
+    if (a == null || b == null || !b.isAfter(a)) {
+      return null;
+    }
+    final months = (b.difference(a).inDays / 30.44).round();
+    return months == 1 ? '1 month' : '$months months';
+  }
+
+  static String _initials(String? name) {
+    final parts = (name ?? '').trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    if (parts.isEmpty) {
+      return 'LL';
+    }
+    final list = parts.toList();
+    return (list.first[0] + (list.length > 1 ? list.last[0] : '')).toUpperCase();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final highlights = DeedHighlights.forLocale(view, locale);
-
+    final term = _term;
     return TubaliMain(
+      gap: 12,
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(TubaliTokens.s4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Held safely until keys fit',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: TubaliTokens.s1),
-                Text(
-                  view.totalHoldDisplay,
-                  key: const Key('deed-total'),
-                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                    fontFamily: 'IBM Plex Mono',
-                    fontSize: 30,
-                  ),
-                ),
-                const SizedBox(height: TubaliTokens.s4),
-                _SplitToggle(rejected: rejected, onChanged: onToggleRejected),
-                const SizedBox(height: TubaliTokens.s3),
-                _SplitBar(
-                  landlordShare: view.landlordShare,
-                  rejected: rejected,
-                ),
-                const SizedBox(height: TubaliTokens.s3),
-                _SplitLegend(view: view, rejected: rejected),
-              ],
+        PayCard(
+          top: PayPropArt(tag: view.propertyLabel),
+          children: [
+            PayMoneyHero(
+              label: 'Held safely until keys fit',
+              amount: view.totalHoldDisplay,
+              amountKey: const Key('deed-total'),
+              chip: term == null ? null : PayChip(term),
             ),
-          ),
+            _SplitToggle(rejected: rejected, onChanged: onToggleRejected),
+            _SplitBar(
+              landlordShare: view.landlordShare,
+              rejected: rejected,
+            ),
+            _SplitLegend(view: view, rejected: rejected),
+          ],
         ),
-        const SizedBox(height: TubaliTokens.s3),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(TubaliTokens.s4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'What you are paying',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: TubaliTokens.s3),
-                _KvRow(label: 'Rent', value: view.rentDisplay),
-                _KvRow(label: 'Agent fee', value: view.agencyFeeDisplay),
-                _KvRow(label: 'Legal fee', value: view.legalFeeDisplay),
-                _KvRow(label: 'Caution', value: view.cautionDisplay),
-                const Divider(height: TubaliTokens.s5),
-                _KvRow(
-                  label: 'Total in hold',
-                  value: view.totalHoldDisplay,
-                  strong: true,
-                ),
-              ],
+        // shortcut: the letting API sends the landlord's name but not a masked payout account or a
+        // verified flag, so the strip names the person and states the rule; add them to
+        // LettingResource (only once the landlord has locked) to show the mock's bank line and chip.
+        PayPersonStrip(
+          avatar: Text(
+            _initials(view.landlordName),
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: TubaliTokens.ok,
             ),
           ),
+          title: view.landlordName ?? 'Landlord’s locked account',
+          meta: 'Rent goes only to their locked account',
         ),
-        const SizedBox(height: TubaliTokens.s3),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(TubaliTokens.s4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'In plain words',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: TubaliTokens.s3),
-                _LanguageToggle(current: locale, onChanged: onLocale),
-                const SizedBox(height: TubaliTokens.s3),
-                for (final line in highlights)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: TubaliTokens.s2),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          margin: const EdgeInsets.only(top: 6),
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: TubaliTokens.brand,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: TubaliTokens.s3),
-                        Expanded(
-                          child: Text(
-                            line,
-                            key: Key('deed-highlight-${locale.code}'),
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
+        TubaliRowItem(
+          key: const Key('deed-plain-words'),
+          title: 'In plain words',
+          subtitle: 'English, Hausa or Pidgin · what you pay',
+          leading: const TubaliHouseIcon(),
+          trailing: const Icon(Icons.chevron_right, color: TubaliTokens.muted),
+          onTap: () => showDeedPlainWords(context, view),
         ),
       ],
     );
@@ -233,23 +187,33 @@ class _SplitToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget option(String label, bool value) {
-      final selected = rejected == value;
+      final on = rejected == value;
       return Expanded(
         child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: () => onChanged(value),
           child: Container(
-            height: TubaliTokens.minTap - 4,
+            height: 38,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: selected ? TubaliTokens.brand : TubaliTokens.paperWarm,
-              borderRadius: BorderRadius.circular(TubaliTokens.rPill),
+              color: on ? Colors.white : Colors.transparent,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: on
+                  ? const [
+                      BoxShadow(
+                        color: Color(0x1424160E),
+                        blurRadius: 6,
+                        offset: Offset(0, 2),
+                      ),
+                    ]
+                  : null,
             ),
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: selected ? TubaliTokens.onBrand : TubaliTokens.muted,
+                color: on ? TubaliTokens.ink : TubaliTokens.muted,
               ),
             ),
           ),
@@ -258,21 +222,21 @@ class _SplitToggle extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.all(TubaliTokens.s1),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: TubaliTokens.paperWarm,
-        borderRadius: BorderRadius.circular(TubaliTokens.rPill),
+        color: TubaliTokens.ground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: TubaliTokens.hair),
       ),
       child: Row(
-        children: [
-          option('If keys work', false),
-          option('If you reject', true),
-        ],
+        spacing: 4,
+        children: [option('If keys work', false), option('If you reject', true)],
       ),
     );
   }
 }
 
+/// `.split-bar`: 11 px, a green part and a red part 3 px apart; on reject the green fills it.
 class _SplitBar extends StatelessWidget {
   const _SplitBar({required this.landlordShare, required this.rejected});
 
@@ -286,39 +250,43 @@ class _SplitBar extends StatelessWidget {
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: target),
-      duration: reduced ? Duration.zero : const Duration(milliseconds: 220),
+      duration: reduced ? Duration.zero : const Duration(milliseconds: 380),
       curve: Curves.easeOutCubic,
       builder: (context, value, _) {
-        if (rejected) {
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(TubaliTokens.rPill),
-            child: SizedBox(
-              height: 14,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: value,
-                  child: Container(color: TubaliTokens.ok),
-                ),
-              ),
-            ),
-          );
-        }
+        final a = (value * 1000).round().clamp(1, 1000);
+        final b = 1000 - a;
         return ClipRRect(
           borderRadius: BorderRadius.circular(TubaliTokens.rPill),
-          child: SizedBox(
-            height: 14,
+          child: Container(
+            height: 11,
+            color: TubaliTokens.plasterDeep,
             child: Row(
               children: [
                 Expanded(
-                  flex: (value * 1000).round().clamp(1, 999),
-                  child: Container(color: TubaliTokens.ok),
+                  flex: a,
+                  child: const DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: TubaliTokens.ok,
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(TubaliTokens.rPill),
+                      ),
+                    ),
+                  ),
                 ),
-                const SizedBox(width: 2),
-                Expanded(
-                  flex: ((1 - value) * 1000).round().clamp(1, 999),
-                  child: Container(color: TubaliTokens.brand),
-                ),
+                if (b > 0) ...[
+                  const SizedBox(width: 3),
+                  Expanded(
+                    flex: b,
+                    child: const DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: TubaliTokens.brand,
+                        borderRadius: BorderRadius.all(
+                          Radius.circular(TubaliTokens.rPill),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -336,133 +304,33 @@ class _SplitLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall;
-    if (rejected) {
-      return Row(
-        children: [
-          const Icon(
-            Icons.verified_user_outlined,
-            size: 16,
-            color: TubaliTokens.ok,
-          ),
-          const SizedBox(width: TubaliTokens.s2),
-          Expanded(
-            child: Text(
-              'You get ${view.totalHoldDisplay} back',
-              key: const Key('deed-legend-all'),
-              style: style?.copyWith(
-                color: TubaliTokens.ok,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      );
-    }
+    const base = TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      fontFamilyFallback: ['Noto Sans Naira'],
+      height: 1.4,
+    );
     return Row(
-      children: [
-        const Icon(Icons.home_outlined, size: 16, color: TubaliTokens.ok),
-        const SizedBox(width: TubaliTokens.s2),
-        Expanded(
-          child: Text(
-            'Landlord ${view.rentDisplay}',
-            style: style?.copyWith(
-              color: TubaliTokens.ok,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        const Icon(
-          Icons.handshake_outlined,
-          size: 16,
-          color: TubaliTokens.brand,
-        ),
-        const SizedBox(width: TubaliTokens.s2),
-        Expanded(
-          child: Text(
-            'Agent ${view.agencyFeeDisplay}',
-            style: style?.copyWith(
-              color: TubaliTokens.brand,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _LanguageToggle extends StatelessWidget {
-  const _LanguageToggle({required this.current, required this.onChanged});
-
-  final DeedLocale current;
-  final ValueChanged<DeedLocale> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: TubaliTokens.s2,
-      children: [
-        for (final locale in DeedLocale.values)
-          GestureDetector(
-            onTap: () => onChanged(locale),
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: TubaliTokens.s4,
-                vertical: TubaliTokens.s2,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: rejected
+          ? [
+              Text(
+                'Back to you ${view.totalHoldDisplay}',
+                key: const Key('deed-legend-all'),
+                style: base.copyWith(color: TubaliTokens.ok),
               ),
-              decoration: BoxDecoration(
-                color: current == locale
-                    ? TubaliTokens.brandSoft
-                    : TubaliTokens.paper,
-                borderRadius: BorderRadius.circular(TubaliTokens.rPill),
-                border: Border.all(
-                  color: current == locale
-                      ? TubaliTokens.brand
-                      : TubaliTokens.edge,
-                ),
+              Text('Agent ₦0', style: base.copyWith(color: TubaliTokens.stop)),
+            ]
+          : [
+              Text(
+                'Landlord ${view.rentDisplay}',
+                style: base.copyWith(color: TubaliTokens.ok),
               ),
-              child: Text(
-                locale.label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: current == locale
-                      ? TubaliTokens.brandDeep
-                      : TubaliTokens.ink,
-                ),
+              Text(
+                'Agent ${view.agencyFeeDisplay}',
+                style: base.copyWith(color: TubaliTokens.brand),
               ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _KvRow extends StatelessWidget {
-  const _KvRow({required this.label, required this.value, this.strong = false});
-
-  final String label;
-  final String value;
-  final bool strong;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyMedium;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: TubaliTokens.s1),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: style)),
-          Text(
-            value,
-            style: style?.copyWith(
-              fontFamily: 'IBM Plex Mono',
-              fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
+            ],
     );
   }
 }

@@ -2,12 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
-import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
+import 'package:maigida_mobile/features/settings/providers/settings_providers.dart';
 
 import '../data/letting_view.dart';
 import '../providers/lock_providers.dart';
+import 'pay_parts.dart';
 
 /// Screen 12 · Landlord Ownership & Dagi Lock (MG-R5, MG-R11, design §10).
 ///
@@ -25,6 +26,7 @@ class LandlordLockScreen extends ConsumerStatefulWidget {
 
 class _LandlordLockScreenState extends ConsumerState<LandlordLockScreen> {
   bool _busy = false;
+  bool _locked = false;
   String? _error;
 
   Future<void> _lock() async {
@@ -37,6 +39,7 @@ class _LandlordLockScreenState extends ConsumerState<LandlordLockScreen> {
       if (!mounted) {
         return;
       }
+      setState(() => _locked = true);
       ref.invalidate(lettingProvider(widget.ref));
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -93,6 +96,7 @@ class _LandlordLockScreenState extends ConsumerState<LandlordLockScreen> {
   @override
   Widget build(BuildContext context) {
     final letting = ref.watch(lettingProvider(widget.ref));
+    final me = ref.watch(meProvider).value;
 
     return Scaffold(
       body: SafeArea(
@@ -102,7 +106,7 @@ class _LandlordLockScreenState extends ConsumerState<LandlordLockScreen> {
             TubaliScreenHead(
               icon: Icons.lock_outline,
               title: 'Verify House',
-              subtitle: letting.value?.placeLabel ?? 'Loading the deed…',
+              subtitle: _subtitle(letting.value, me?.meterLabel),
               pill: 'Landlord',
             ),
             Expanded(
@@ -114,223 +118,116 @@ class _LandlordLockScreenState extends ConsumerState<LandlordLockScreen> {
                       : 'Could not load this letting.',
                   onRetry: () => ref.invalidate(lettingProvider(widget.ref)),
                 ),
-                data: (view) => _Body(view: view, error: _error),
+                data: (view) => _Body(
+                  view: view,
+                  error: _error,
+                  locked: _isLocked(view),
+                  bankLine: me?.payoutDisplay,
+                  holder: me?.name,
+                ),
               ),
             ),
           ],
         ),
       ),
       bottomNavigationBar: letting.maybeWhen(
-        data: (view) => TubaliThumbDock(
-          primaryLabel: view.isFunded || view.isDispatched || view.isArrived
-              ? 'Deed signed'
+        data: (view) => PayDock(
+          primaryKey: const Key('lock-cta'),
+          label: _isLocked(view)
+              ? 'Account locked · Ready for tenant'
               : 'Lock account & approve',
-          onPrimaryPressed:
-              (view.isFunded || view.isDispatched || view.isArrived || _busy)
-              ? null
-              : _lock,
-          helperText: 'Approving locks your payout account to this deed.',
-          secondaryLabel: 'Decline this draft',
-          onSecondaryPressed: () => _decline(view),
+          done: _isLocked(view),
+          onPressed: _isLocked(view) || _busy ? null : _lock,
+          secondaryLabel: _isLocked(view) ? null : 'Decline this draft',
+          onSecondary: () => _decline(view),
         ),
         orElse: () => null,
       ),
     );
   }
+
+  bool _isLocked(LettingView v) =>
+      _locked || v.isFunded || v.isDispatched || v.isArrived;
+
+  /// The mock's "Barnawa GRA · Meter 4501…310": the place, then the landlord's own verified meter
+  /// (first four and last three digits) when one is on file.
+  String _subtitle(LettingView? v, String? meterLabel) {
+    if (v == null) {
+      return 'Loading the deed…';
+    }
+    final digits = (meterLabel ?? '').replaceAll(RegExp(r'\D'), '');
+    if (digits.length < 8) {
+      return v.placeLabel;
+    }
+    return '${v.placeLabel} · Meter ${digits.substring(0, 4)}…'
+        '${digits.substring(digits.length - 3)}';
+  }
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.view, required this.error});
+  const _Body({
+    required this.view,
+    required this.error,
+    required this.locked,
+    required this.bankLine,
+    required this.holder,
+  });
 
   final LettingView view;
   final String? error;
+  final bool locked;
+
+  /// "Access Bank ••••8821" from `GET /me`, or null when no payout account is saved.
+  final String? bankLine;
+  final String? holder;
 
   @override
   Widget build(BuildContext context) {
+    final i = bankLine?.indexOf(' ••••') ?? -1;
+    final bank = bankLine == null
+        ? 'NO ACCOUNT SAVED'
+        : (i < 0 ? bankLine! : bankLine!.substring(0, i)).toUpperCase();
+    final last4 = i < 0 || bankLine == null
+        ? null
+        : bankLine!.substring(i + 5).trim();
+
     return TubaliMain(
+      gap: 12,
       children: [
-        if (error != null) ...[
-          _InlineRule(
-            color: TubaliTokens.stop,
-            heading: 'Could not lock the deed',
-            body: error!,
+        if (error != null)
+          TubaliRuleStrip(
+            tone: TubaliRuleTone.stop,
+            title: 'Could not lock the deed',
+            detail: error!,
           ),
-          const SizedBox(height: TubaliTokens.s3),
-        ],
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(TubaliTokens.s4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Your annual rent',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: TubaliTokens.s1),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        view.rentDisplay,
-                        key: const Key('lock-rent'),
-                        style: Theme.of(context).textTheme.displaySmall
-                            ?.copyWith(
-                              fontFamily: 'IBM Plex Mono',
-                              fontSize: 30,
-                            ),
-                      ),
-                    ),
-                    _Chip(
-                      label: view.agencyFeePercentLabel.isEmpty
-                          ? 'Agent fee'
-                          : view.agencyFeePercentLabel,
-                      color: TubaliTokens.brass,
-                    ),
-                  ],
-                ),
-              ],
+        PayCard(
+          children: [
+            PayMoneyHero(
+              label: 'Your annual rent',
+              amount: view.rentDisplay,
+              amountKey: const Key('lock-rent'),
+              chip: PayChip(
+                view.agencyFeePercentLabel.isEmpty
+                    ? 'Agent fee'
+                    : view.agencyFeePercentLabel,
+                tone: PayChipTone.brass,
+              ),
             ),
-          ),
+          ],
         ),
-        const SizedBox(height: TubaliTokens.s3),
-        Card(
-          color: TubaliTokens.brandDeep,
-          child: Padding(
-            padding: const EdgeInsets.all(TubaliTokens.s4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.gpp_good_outlined,
-                      color: TubaliTokens.brass,
-                      size: 16,
-                    ),
-                    const SizedBox(width: TubaliTokens.s2),
-                    Text(
-                      'LOCKED',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: TubaliTokens.brass,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: TubaliTokens.s3),
-                Text(
-                  'YOUR PAYOUT ACCOUNT',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: TubaliTokens.paperWarm,
-                    letterSpacing: 1.2,
-                    fontSize: 11,
-                  ),
-                ),
-                const SizedBox(height: TubaliTokens.s2),
-                Text(
-                  'Locked to this deed at approval',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: TubaliTokens.onBrand,
-                  ),
-                ),
-                const SizedBox(height: TubaliTokens.s2),
-                Text(
-                  'The rent can only be paid to the account you verified. It cannot change '
-                  'at handover — that is the Dagi lock.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: TubaliTokens.paperWarm,
-                  ),
-                ),
-              ],
-            ),
+        PayBankCard(
+          stamp: locked,
+          left: 'YOUR PAYOUT ACCOUNT',
+          right: bank,
+          number: last4 == null ? '•••• •••• •••• ••••' : '•••• •••• •••• $last4',
+          footer: Text(
+            holder == null || holder!.isEmpty
+                ? 'Add a payout account first'
+                : holder!,
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-        ),
-        const SizedBox(height: TubaliTokens.s3),
-        _InlineRule(
-          color: TubaliTokens.brand,
-          heading: 'You are approving exactly these terms',
-          body:
-              '${view.totalHoldDisplay} in total — rent plus the fees shown. Nothing else is added at handover.',
         ),
       ],
-    );
-  }
-}
-
-class _InlineRule extends StatelessWidget {
-  const _InlineRule({
-    required this.color,
-    required this.heading,
-    required this.body,
-  });
-
-  final Color color;
-  final String heading;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(TubaliTokens.s3),
-      decoration: BoxDecoration(
-        color: TubaliTokens.paper,
-        borderRadius: BorderRadius.circular(TubaliTokens.rMd),
-        border: Border.all(color: TubaliTokens.hair),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: TubaliTokens.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(heading, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: TubaliTokens.s1),
-                Text(body, style: Theme.of(context).textTheme.bodySmall),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: TubaliTokens.s3,
-        vertical: TubaliTokens.s1 + 2,
-      ),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(TubaliTokens.rPill),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: TubaliTokens.ink,
-        ),
-      ),
     );
   }
 }
