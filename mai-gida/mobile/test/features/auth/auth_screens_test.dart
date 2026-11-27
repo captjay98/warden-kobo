@@ -1,5 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dio/dio.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/features/inbox/data/inbox_message.dart';
+import 'package:maigida_mobile/features/inbox/data/inbox_repository.dart';
+import 'package:maigida_mobile/features/inbox/providers/inbox_providers.dart';
 import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
 import 'package:maigida_mobile/features/auth/presentation/sign_in_screen.dart';
 import 'package:maigida_mobile/features/auth/presentation/sign_up_screen.dart';
@@ -170,7 +174,9 @@ void main() {
       );
 
       expect(find.text('Enter 6-digit SMS code'), findsOneWidget);
-      expect(find.text('Simulated SMS · no carrier charge.'), findsOneWidget);
+      expect(find.text('Simulated SMS'), findsOneWidget);
+      expect(find.byKey(const Key('otp.autofill')), findsNothing);
+      expect(find.text('0803 442 1908'), findsOneWidget);
 
       await tester.enterText(find.byKey(const Key('otp.code')), '583912');
       await tester.tap(find.byKey(const Key('otp.submit')));
@@ -198,5 +204,47 @@ void main() {
 
       expect(find.text('That code is not correct.'), findsOneWidget);
     });
+
+    testWidgets('shows the simulated SMS code and fills the wells from it', (
+      tester,
+    ) async {
+      final repo = FakeAuthRepository();
+      await pumpScreen(
+        tester,
+        const VerifyOtpScreen(phone: '08034421908'),
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repo),
+          inboxRepositoryProvider.overrideWithValue(_OtpInbox()),
+        ],
+      );
+
+      expect(find.text('In-app SMS: 583912'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('otp.autofill')));
+      await tester.pumpAndSettle();
+      for (final d in ['5', '8', '3', '9', '1', '2']) {
+        expect(find.text(d), findsWidgets);
+      }
+      await tester.tap(find.byKey(const Key('otp.submit')));
+      await tester.pumpAndSettle();
+      expect(repo.otpCalls.single, '583912');
+    });
   });
+}
+
+class _OtpInbox extends InboxRepository {
+  _OtpInbox() : super(Dio());
+
+  @override
+  Future<InboxPage> fetch({int page = 1}) async => const InboxPage(
+    messages: [
+      InboxMessage(
+        id: 1,
+        kind: 'otp',
+        body: 'Your verification code is 583912. It works once.',
+        deliveredAt: '',
+        unread: true,
+      ),
+    ],
+    hasMore: false,
+  );
 }

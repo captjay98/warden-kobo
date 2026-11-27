@@ -87,6 +87,10 @@ class FakeVerificationRepository implements VerificationRepository {
 
   ApiFailure? bankError;
   ApiFailure? meterError;
+  bool bankIsMatched = false;
+
+  @override
+  Future<bool> bankMatched() async => bankIsMatched;
 
   @override
   Future<BankIdentity> verifyBank({

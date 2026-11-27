@@ -4,9 +4,10 @@ import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
-import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
+import 'package:flutter/services.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/verification/data/verification_models.dart';
+import 'package:maigida_mobile/features/verification/presentation/widgets/proof_parts.dart';
 import 'package:maigida_mobile/features/verification/providers/verification_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -122,80 +123,107 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
     PropertyProofPath.liveVideo => 'Verify live walkthrough',
   };
 
+  String get _resultTitle => switch (_path) {
+    PropertyProofPath.meter => 'Meter matched',
+    PropertyProofPath.bill => 'Bill matched',
+    PropertyProofPath.liveVideo => 'Walkthrough matched',
+  };
+
   @override
   Widget build(BuildContext context) {
     final proof = _proof;
+    final bankMatched = ref.watch(bankMatchedProvider).asData?.value ?? false;
     return TubaliFormScaffold(
+      icon: Icons.bolt_outlined,
       kicker: 'Verify Flat',
       subtitle: 'Stops fake landlords & double letting',
       pill: _discoSuffix,
+      gap: 12,
       body: [
         TubaliCard(
           children: [
-            Wrap(
-              spacing: TubaliTokens.s2,
-              runSpacing: TubaliTokens.s2,
-              children: [
-                for (final path in PropertyProofPath.values)
-                  TubaliSelectPill(
-                    key: Key('proof.tab.${path.name}'),
-                    label: path.label,
-                    selected: _path == path,
-                    onTap: () => setState(() {
-                      _path = path;
-                      _proof = null;
-                      _error = null;
-                    }),
-                  ),
-              ],
-            ),
-            const SizedBox(height: TubaliTokens.s4),
+            if (_path == PropertyProofPath.meter) ...[
+              TubaliPillRow(
+                children: [
+                  for (final entry in _discos.entries)
+                    TubaliPillButton(
+                      key: Key('proof.disco.${entry.key}'),
+                      label: entry.value,
+                      selected: _disco == entry.key,
+                      onTap: () => setState(() => _disco = entry.key),
+                    ),
+                ],
+              ),
+              const SizedBox(height: TubaliTokens.s3),
+            ],
             ..._pathFields(),
             if (proof != null)
               Padding(
                 key: const Key('proof.result'),
-                padding: const EdgeInsets.only(top: TubaliTokens.s2),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TubaliRuleStrip(
-                      title: proof.verifiedOwnerName,
-                      detail: proof.verifiedAddress,
-                    ),
-                    const SizedBox(height: TubaliTokens.s2),
-                    Text(
-                      'Fingerprint ${proof.propertyFingerprint}',
-                      style: AppTextStyles.caption.copyWith(
-                        fontFamily: 'IBM Plex Mono',
-                      ),
-                    ),
-                  ],
+                padding: const EdgeInsets.only(bottom: TubaliTokens.s3),
+                // The API gives the matched address and owner. It has no count of other lettings on the
+                // meter, so the mock's "0 active lettings on this meter" is left out, not invented.
+                child: TubaliRuleStrip(
+                  title: '$_resultTitle · ${proof.verifiedAddress}',
+                  detail: 'Registered to ${proof.verifiedOwnerName}.',
                 ),
               ),
-            if (_error != null) ...[
-              const SizedBox(height: TubaliTokens.s2),
-              Text(
-                _error!,
-                style: AppTextStyles.body.copyWith(color: TubaliTokens.stop),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: TubaliTokens.s2),
+                child: Text(
+                  _error!,
+                  style: AppTextStyles.body.copyWith(color: TubaliTokens.stop),
+                ),
               ),
-            ],
+            TubaliKvRow(
+              label: 'NIN + Bank Name Match',
+              trailing: TubaliStatusChip(
+                label: bankMatched ? 'Verified' : 'Not done',
+                ok: bankMatched,
+              ),
+            ),
+          ],
+        ),
+        // MG-R4.2 asks for three paths. The mock draws only the meter, so the other two sit outside
+        // the card as quiet alternatives and the meter card stays as drawn.
+        Wrap(
+          spacing: TubaliTokens.s2,
+          runSpacing: TubaliTokens.s2,
+          children: [
+            for (final path in PropertyProofPath.values)
+              if (path != _path)
+                TubaliSelectPill(
+                  key: Key('proof.tab.${path.name}'),
+                  label: switch (path) {
+                    PropertyProofPath.meter => 'Use a prepaid meter instead',
+                    PropertyProofPath.bill => 'Use a utility bill instead',
+                    PropertyProofPath.liveVideo => 'Use a live video instead',
+                  },
+                  selected: false,
+                  onTap: () => setState(() {
+                    _path = path;
+                    _proof = null;
+                    _error = null;
+                  }),
+                ),
           ],
         ),
       ],
-      dock: proof != null
-          ? TubaliThumbDock(
-              primaryKey: const Key('proof.continue'),
-              primaryLabel: 'Continue to Explore',
-              onPrimaryPressed: () => context.go(AppRoutes.explore),
-            )
-          : TubaliThumbDock(
-              primaryKey: const Key('proof.submit'),
-              primaryLabel: _submitting ? 'Verifying…' : _submitLabel,
-              onPrimaryPressed: _submitting ? null : _submit,
-              helperText: _path == PropertyProofPath.meter
-                  ? 'Blocks any second tenant from paying on the same meter'
-                  : null,
-            ),
+      dock: _ProofDock(
+        primaryKey: proof != null
+            ? const Key('proof.continue')
+            : const Key('proof.submit'),
+        label: proof != null
+            ? 'Continue to Explore'
+            : (_submitting ? 'Verifying…' : _submitLabel),
+        onPressed: proof != null
+            ? () => context.go(AppRoutes.explore)
+            : (_submitting ? null : _submit),
+        helper: proof == null && _path == PropertyProofPath.meter
+            ? 'Blocks any second tenant from paying on the same meter'
+            : null,
+      ),
     );
   }
 
@@ -206,20 +234,6 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
     switch (_path) {
       case PropertyProofPath.meter:
         return [
-          Wrap(
-            spacing: TubaliTokens.s2,
-            runSpacing: TubaliTokens.s2,
-            children: [
-              for (final entry in _discos.entries)
-                TubaliSelectPill(
-                  key: Key('proof.disco.${entry.key}'),
-                  label: entry.value,
-                  selected: _disco == entry.key,
-                  onTap: () => setState(() => _disco = entry.key),
-                ),
-            ],
-          ),
-          const SizedBox(height: TubaliTokens.s4),
           TubaliTextField(
             key: const Key('proof.meterNumber'),
             label: 'Prepaid electricity meter number',
@@ -315,5 +329,59 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
           ),
         ];
     }
+  }
+}
+
+/// The mock's `.p-dock` for screen 05: the button, then a muted helper line under it (the shared
+/// [TubaliThumbDock] puts its helper above the button).
+class _ProofDock extends StatelessWidget {
+  const _ProofDock({
+    required this.label,
+    required this.onPressed,
+    required this.primaryKey,
+    this.helper,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final Key primaryKey;
+  final String? helper;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+        decoration: const BoxDecoration(
+          color: TubaliTokens.paper,
+          border: Border(top: BorderSide(color: TubaliTokens.hair)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FilledButton(
+              key: primaryKey,
+              onPressed: onPressed == null
+                  ? null
+                  : () {
+                      HapticFeedback.mediumImpact();
+                      onPressed!();
+                    },
+              child: Text(label),
+            ),
+            if (helper != null) ...[
+              const SizedBox(height: TubaliTokens.s2),
+              Text(
+                helper!,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.caption.copyWith(fontSize: 12),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }

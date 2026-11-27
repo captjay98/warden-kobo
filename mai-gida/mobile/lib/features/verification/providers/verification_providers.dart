@@ -6,3 +6,8 @@ import 'package:maigida_mobile/features/verification/data/verification_repositor
 final verificationRepositoryProvider = Provider<VerificationRepository>(
   (ref) => DioVerificationRepository(ref.watch(dioProvider)),
 );
+
+/// Whether the signed-in member's payout bank is name-matched (screen 05's "NIN + Bank Name Match" row).
+final bankMatchedProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.watch(verificationRepositoryProvider).bankMatched(),
+);

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
@@ -7,6 +8,7 @@ import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
+import 'package:maigida_mobile/features/auth/providers/otp_sms_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Screen 03 — Verify Phone (SMS OTP), wired to `POST /api/v1/auth/otp/verify`.
@@ -61,53 +63,95 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
     }
   }
 
+  /// "08034421908" or "+2348034421908" as the mock writes it: "0803 442 1908". Anything else stays as typed.
+  static String _spaced(String phone) {
+    var d = phone.replaceAll(RegExp(r'\D'), '');
+    if (d.length == 13 && d.startsWith('234')) {
+      d = '0${d.substring(3)}';
+    }
+    return d.length == 11
+        ? '${d.substring(0, 4)} ${d.substring(4, 7)} ${d.substring(7)}'
+        : phone;
+  }
+
   @override
   Widget build(BuildContext context) {
     final entered = _code.text;
+    final sms = ref.watch(otpSimulatedSmsProvider).asData?.value;
     return TubaliFormScaffold(
+      icon: Icons.chat_bubble_outline,
       kicker: 'Verify Number',
-      subtitle: widget.phone.isEmpty ? 'Enter the code we sent' : widget.phone,
+      subtitle: widget.phone.isEmpty
+          ? 'Enter the code we sent'
+          : _spaced(widget.phone),
       pill: 'Step 2',
       body: [
         TubaliCard(
           children: [
             const Text('Enter 6-digit SMS code', style: AppTextStyles.heading),
-            const SizedBox(height: TubaliTokens.s4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (var i = 0; i < 6; i++)
-                  Container(
-                    width: 44,
-                    height: 52,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: TubaliTokens.paperWarm,
-                      borderRadius: BorderRadius.circular(TubaliTokens.rSm),
-                      border: Border.all(color: TubaliTokens.hair),
+            const SizedBox(height: TubaliTokens.s3),
+            // The mock's `.wells--6`: six wells are the input. A transparent field over them takes the
+            // typing, so there is one control, as in the mock, not wells plus a second text box.
+            Semantics(
+              label: 'SMS code, 6 digits',
+              textField: true,
+              child: SizedBox(
+                height: 50,
+                child: Stack(
+                  children: [
+                    Row(
+                      spacing: 6,
+                      children: [
+                        for (var i = 0; i < 6; i++)
+                          Expanded(
+                            child: _Well(
+                              i < entered.length ? entered[i] : null,
+                            ),
+                          ),
+                      ],
                     ),
-                    child: Text(
-                      i < entered.length ? entered[i] : '·',
-                      style: AppTextStyles.monoAmount,
+                    Positioned.fill(
+                      child: TextField(
+                        key: const Key('otp.code'),
+                        controller: _code,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        maxLength: 6,
+                        showCursor: false,
+                        enableInteractiveSelection: false,
+                        style: const TextStyle(color: Colors.transparent),
+                        decoration: const InputDecoration(
+                          counterText: '',
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                        ),
+                        onChanged: (_) => setState(() {}),
+                      ),
                     ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: TubaliTokens.s4),
-            TubaliTextField(
-              key: const Key('otp.code'),
-              label: 'SMS code',
-              controller: _code,
-              hintText: '6 digits',
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              onChanged: (_) => setState(() {}),
-            ),
-            const TubaliRuleStrip(
-              title: 'Simulated SMS · no carrier charge.',
-              detail: 'The code is read in your in-app inbox.',
+            const SizedBox(height: TubaliTokens.s3),
+            TubaliRuleStrip(
+              title: sms == null ? 'Simulated SMS' : 'In-app SMS: $sms',
+              detail: sms == null
+                  ? 'No carrier charge. The code is in your in-app inbox.'
+                  : 'Simulated SMS · no carrier charge.',
               tone: TubaliRuleTone.brass,
             ),
+            if (sms != null) ...[
+              const SizedBox(height: TubaliTokens.s3),
+              OutlinedButton(
+                key: const Key('otp.autofill'),
+                onPressed: () => setState(() => _code.text = sms),
+                child: Text('Auto-fill $sms'),
+              ),
+            ],
             if (_error != null) ...[
               const SizedBox(height: TubaliTokens.s3),
               Text(
@@ -122,6 +166,37 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
         primaryKey: const Key('otp.submit'),
         primaryLabel: _submitting ? 'Verifying…' : 'Confirm number',
         onPrimaryPressed: _submitting ? null : _submit,
+      ),
+    );
+  }
+}
+
+/// One `.well`: 50 px, radius 12, 2 px line (Tubali red once filled), mono 22 bold, "·" when empty.
+class _Well extends StatelessWidget {
+  const _Well(this.digit);
+
+  final String? digit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: TubaliTokens.paper,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: digit == null ? TubaliTokens.hair : TubaliTokens.brand,
+          width: 2,
+        ),
+      ),
+      child: Text(
+        digit ?? '·',
+        style: const TextStyle(
+          fontFamily: 'IBM Plex Mono',
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          color: TubaliTokens.ink,
+        ),
       ),
     );
   }

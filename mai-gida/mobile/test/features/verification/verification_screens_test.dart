@@ -3,6 +3,7 @@ import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/features/verification/providers/verification_providers.dart';
 import 'package:maigida_mobile/features/verification/presentation/bank_kyc_screen.dart';
 import 'package:maigida_mobile/features/verification/presentation/property_proof_screen.dart';
+import 'package:maigida_mobile/features/verification/presentation/widgets/proof_parts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fakes.dart';
@@ -47,7 +48,15 @@ void main() {
 
         // The matched strip appears (masked account, never the full NUBAN) and Continue advances.
         expect(find.byKey(const Key('bank.matched')), findsOneWidget);
-        expect(find.text('Aisha Bello'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('bank.matched')),
+            matching: find.text('Aisha Bello'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('AB'), findsOneWidget);
+        expect(find.text('Matched'), findsOneWidget);
         await tester.tap(find.byKey(const Key('bank.continue')));
         await tester.pumpAndSettle();
         expect(find.text('PROOF_NEXT'), findsOneWidget);
@@ -101,9 +110,11 @@ void main() {
           overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
         );
 
-        expect(find.text('Prepaid meter'), findsOneWidget);
-        expect(find.text('Utility bill'), findsOneWidget);
-        expect(find.text('Live video'), findsOneWidget);
+        // The meter card is the mock's; the other two MG-R4.2 paths sit beside it.
+        expect(find.text('KAEDCO'), findsWidgets);
+        expect(find.text('Use a utility bill instead'), findsOneWidget);
+        expect(find.text('Use a live video instead'), findsOneWidget);
+        expect(find.text('Not done'), findsOneWidget);
 
         await tester.enterText(
           find.byKey(const Key('proof.meterNumber')),
@@ -120,6 +131,25 @@ void main() {
         expect(find.textContaining('Aisha Bello'), findsOneWidget);
       },
     );
+
+    testWidgets('the NIN + bank name row says Verified once the bank matched', (
+      tester,
+    ) async {
+      final repo = FakeVerificationRepository()..bankIsMatched = true;
+      await pumpScreen(
+        tester,
+        const PropertyProofScreen(),
+        overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
+      );
+      expect(find.text('NIN + Bank Name Match'), findsOneWidget);
+      expect(find.text('Verified'), findsOneWidget);
+    });
+
+    testWidgets('initials skip a leading title', (tester) async {
+      expect(TubaliPersonStrip.initials('Alhaji Musa Bello'), 'MB');
+      expect(TubaliPersonStrip.initials('Chinedu Eze'), 'CE');
+      expect(TubaliPersonStrip.initials('Ngozi'), 'N');
+    });
 
     testWidgets(
       'Option B — the utility/estate bill path posts the address tuple',

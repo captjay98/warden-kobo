@@ -72,6 +72,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     return TubaliFormScaffold(
+      icon: Icons.home_outlined,
       kicker: 'Welcome Back',
       subtitle: 'Sign in with your phone',
       body: [
@@ -90,9 +91,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               controller: _password,
               obscureText: true,
             ),
+            // shortcut: the mock says "Face ID / Biometric unlock ready", but this build has no
+            // biometric plugin (no local_auth), so the strip says so; wire local_auth to make it true.
             const TubaliRuleStrip(
-              title: 'Biometric unlock ready',
-              detail: 'Required before approving rent or bank changes.',
+              title: 'Face ID / Biometric unlock',
+              detail:
+                  'Not available in this build yet. Sign in with your password.',
+              tone: TubaliRuleTone.brass,
             ),
             if (_error != null) ...[
               const SizedBox(height: TubaliTokens.s3),

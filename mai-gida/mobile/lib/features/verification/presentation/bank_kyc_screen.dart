@@ -7,6 +7,7 @@ import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/verification/data/verification_models.dart';
+import 'package:maigida_mobile/features/verification/presentation/widgets/proof_parts.dart';
 import 'package:maigida_mobile/features/verification/providers/verification_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,14 +23,17 @@ class BankKycScreen extends ConsumerStatefulWidget {
 }
 
 class _BankKycScreenState extends ConsumerState<BankKycScreen> {
+  /// The mock's pill labels ("Access"); the matched strip spells the bank out from [_bankNames].
   static const _banks = <String, String>{
-    'access': 'Access Bank',
+    'access': 'Access',
     'gtbank': 'GTBank',
     'zenith': 'Zenith',
     'kuda': 'Kuda',
     'uba': 'UBA',
     'firstbank': 'FirstBank',
   };
+
+  static const _bankNames = <String, String>{'access': 'Access Bank'};
 
   final _accountNumber = TextEditingController();
   final _nin = TextEditingController();
@@ -88,6 +92,7 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
   Widget build(BuildContext context) {
     final identity = _identity;
     return TubaliFormScaffold(
+      icon: Icons.account_balance_outlined,
       kicker: 'Payout Bank',
       subtitle: 'Rent & refund destination',
       body: [
@@ -105,7 +110,7 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
                   ),
               ],
             ),
-            const SizedBox(height: TubaliTokens.s4),
+            const SizedBox(height: TubaliTokens.s3),
             TubaliTextField(
               key: const Key('bank.accountNumber'),
               label: '10-digit NUBAN',
@@ -114,6 +119,9 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
               keyboardType: TextInputType.number,
               maxLength: 10,
             ),
+            // shortcut: the mock shows only the NUBAN, then the owner's name resolved. The API has no
+            // resolve endpoint: POST /verifications/bank needs the NIN and the account name typed in, so
+            // these two fields stay until the backend can resolve a NUBAN to a name.
             TubaliTextField(
               key: const Key('bank.nin'),
               label: '11-digit NIN',
@@ -132,10 +140,11 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
               Padding(
                 key: const Key('bank.matched'),
                 padding: const EdgeInsets.only(bottom: TubaliTokens.s3),
-                child: TubaliRuleStrip(
-                  title:
-                      '${identity.accountName} · ${identity.accountNumberMasked}',
-                  detail: 'NIN + bank name match confirmed.',
+                child: TubaliPersonStrip(
+                  name: identity.accountName,
+                  detail:
+                      '${_bankNames[identity.bank.toLowerCase()] ?? _banks[identity.bank.toLowerCase()] ?? identity.bank} · ${identity.accountNumberMasked}',
+                  chip: 'Matched',
                 ),
               ),
             if (_error != null)
