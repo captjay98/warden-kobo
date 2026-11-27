@@ -414,6 +414,18 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - Merge branch 'mg/m3a' into build
 - MaiGida M3.1 review: draft deed preview on /l/{token}, CSS colours moved to theme tokens
 
+**[auto] 27 Nov 03:22 UTC.** 10 commits, tasks ticked 179 of 181.
+- MaiGida M3.2: Flutter screens 01-05 (Sign Up, Sign In, SMS OTP, Payout Bank NUBAN+NIN, 3-path Property Proof) wired to /api/v1 with widget tests
+- MaiGida M3.4: Flutter screens 12-15 (landlord Dagi lock, tenant deed review, NIP virtual-account checkout, landlord marks keys ready) wired to /api/v1 with widget tests
+- MaiGida M3.3: Flutter screens 06-11 (Explore, Flat Detail One-Tap Lock/Invite, 20-sec Post Flat, Quote Checker & Link Importer, Agent Draft with live rule strip, Shareable Invite) wired to /api/v1 with widget tests
+- MaiGida M3.5: Flutter screens 16-23 (key handover codes, agent keypad, open dispute, human resolver, stamped receipt, my holds, clean inbox, settings) wired to /api/v1 with widget tests
+- Merge mg/m3b into mg/m3c (router imports unioned, scaffold placeholder screen removed)
+- Merge branch 'mg/m3c' into build
+- MaiGida: tick M3.1-M3.5 (Batch 3 merged: 70 Pest, flutter analyze clean, 42 widget tests)
+- MaiGida M4.1: security audit tests, WhatsApp signature + throttles, security headers, trusted proxies, receipt 404; web build script; tick M4.1
+- MaiGida M4.2: Playwright matrix at 4 widths, self-hosted Flutter fonts and engine, header/target fixes; tick M4.2
+- MaiGida: state at end of M4.2
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:
@@ -517,3 +529,5 @@ Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10
 [live] 27 Nov. MaiGida M4.1 security audit done by Kiro, plus a rebuild of the Flutter web app from the merged tree. Nine audit tests in `SecurityAuditTest`; `mai-gida` is 80 Pest green. The audit found four things worth fixing: the receipt download answered 403 to a stranger (confirming the letting exists, while everything else says 404); the WhatsApp webhook took unsigned calls and wrote an append-only row each time with no limit; no response carried nosniff, framing or referrer headers and the shared preview carried no policy at all; and behind CloudFront every user would have shared one rate-limit bucket because nothing trusted `X-Forwarded-For`. It also cleared two worries I had: the package already limits sign-in, sign-up and the phone code. What went wrong around it: the disk filled twice (another project's mutation-test databases, 6.5 GB, plus a Gradle build) and killed three Hermes runs of M3.6 with "cannot save conversation"; the Android build then failed on a Kotlin build-tools artefact that is probably a partial download from that disk-full period.
 
 [live] 27 Nov. MaiGida M4.2 green: the Playwright matrix (`e2e/specs/matrix-mai-gida.spec.ts`, its own servers on 8201+ and `wk_mg_e2e_*`) checks `/`, `/about`, `/l/{token}`, `/console` and the Flutter app under `/app/` at 1440, 1024, 390 and 360 with axe AA, overflow, 44px targets, one-row headers, keyboard and third-party loads; 5 of 5 pass. Package 1,050, `mai-gida` 80, 42 widget tests, hooks all green. The matrix found what unit tests could not: the Flutter Web app loaded its engine and fonts from Google (gstatic), breaking the self-hosted-fonts rule, because `pubspec.yaml` never declared the Tubali faces and the build used the CDN; now the faces are bundled (converted from our own woff2) and the build uses `--no-web-resources-cdn`. It also caught footer links and the console's ledger toggle at 28px, and the landing header wrapping to three rows on phones. One package property test (DP2) failed once inside the full suite and never again in 22 isolated runs and a second full run; its message was not captured, so it is recorded as unexplained. M3.6 stays open for one part: the debug APK. The shared Gradle cache was corrupted by the disk-full crash (Kotlin build-tools jars missing) and a clean cache needs more space than the disk has, so the Android build is not verified.
+
+[live] 27 Nov. MaiGida M3.6 done: with the disk freed, `flutter build apk --debug` built a valid debug APK in about 8 minutes using an isolated Gradle cache (`GRADLE_USER_HOME=/tmp/mg-gradle-home`), because the shared `~/.gradle` cache is still missing the Kotlin build-tools jars from the disk-full crash. Checking the APK with aapt2 showed the launcher label was the scaffold's `maigida_mobile`; Android and iOS now both say MaiGida. MaiGida is 22 of 23 tasks; only M4.3 (live deploy) is left, and it waits for the owner.
