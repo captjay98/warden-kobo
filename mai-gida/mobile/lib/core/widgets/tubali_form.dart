@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
+import 'package:maigida_mobile/core/widgets/tubali_glass.dart';
 import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
 
@@ -15,6 +16,7 @@ class TubaliFormScaffold extends StatelessWidget {
     required this.subtitle,
     required this.body,
     this.dock,
+    this.floatDock = false,
     this.pill,
     this.icon = Icons.home_work_outlined,
     this.alignTop = false,
@@ -36,6 +38,12 @@ class TubaliFormScaffold extends StatelessWidget {
   final List<Widget> body;
   final Widget? dock;
 
+  /// Float [dock] over the bottom of the body (a glass dock) so content scrolls under it.
+  final bool floatDock;
+
+  Widget get _main =>
+      TubaliMain(alignTop: alignTop, gap: gap, footer: footer, children: body);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -52,14 +60,19 @@ class TubaliFormScaffold extends StatelessWidget {
             // The mock's `.p-main`: content sits at the bottom (justify-content:flex-end) and
             // scrolls when taller than the space; `alignTop` is its `.p-main--top`.
             Expanded(
-              child: TubaliMain(
-                alignTop: alignTop,
-                gap: gap,
-                footer: footer,
-                children: body,
-              ),
+              child: floatDock
+                  ? TubaliDockOverlay(body: _main, dock: dock)
+                  : dock == null
+                  ? _main
+                  // A fixed dock under the tab bar's float: the dock clears the bar, the body
+                  // does not pad twice.
+                  : TubaliBottomInset(inset: 0, child: _main),
             ),
-            ?dock,
+            if (!floatDock && dock != null)
+              Padding(
+                padding: EdgeInsets.only(bottom: TubaliBottomInset.of(context)),
+                child: dock,
+              ),
           ],
         ),
       ),
@@ -86,11 +99,14 @@ class TubaliMain extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A floating bar (the tab bar, a glass dock) covers the bottom: pad the end of the scroll
+    // clear of it, as the mock's `.phone--nav .p-main{padding-bottom:112px}` does.
+    final inset = TubaliBottomInset.of(context);
     return LayoutBuilder(
       builder: (context, box) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+        padding: EdgeInsets.fromLTRB(16, 14, 16, 12 + inset),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: box.maxHeight - 26),
+          constraints: BoxConstraints(minHeight: box.maxHeight - 26 - inset),
           child: footer == null
               ? Column(
                   spacing: gap,

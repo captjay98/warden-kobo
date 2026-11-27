@@ -48,6 +48,20 @@ abstract final class TubaliGlyphs {
     'M12 1v4M12 19v4M1 12h4M19 12h4',
   ];
 
+  // The nav glyphs of docs/ui/mocks/mai-gida-glass.html (symbols g-lettings, g-inbox, g-bank,
+  // g-settings), drawn 1.6 round. The sun-ray wheel's circle (cx12 cy12 r4) is written as an arc.
+  static const navLettings = [
+    'M4 20V10l1.5-3L7 10h10l1.5-3L20 10v10M10 20v-3.5a2 2 0 0 1 4 0V20M3 20h18',
+  ];
+  static const navInbox = ['M4 7h16v11H4zM4.6 7.6 12 13.4l7.4-5.8'];
+  static const navBank = [
+    'M3.5 9.5 12 4l8.5 5.5M6 11v6M12 11v6M18 11v6M4 20h16M4.5 17.5h15',
+  ];
+  static const navSettings = [
+    'M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
+    'M12 3.5v2.4M12 18.1v2.4M3.5 12h2.4M18.1 12h2.4M6 6l1.7 1.7M16.3 16.3 18 18M18 6l-1.7 1.7M7.7 16.3 6 18',
+  ];
+
   /// The glyph the mock draws for a header, from the Material icon a screen passes and its title.
   /// shortcut: the screens (outside this folder) still name Material icons, so the head maps them
   /// here; when a screen is edited it can pass the glyph's paths straight to [TubaliScreenHead].
@@ -80,26 +94,34 @@ class TubaliGlyph extends StatelessWidget {
     required this.paths,
     required this.color,
     this.size = 18,
+    this.strokeWidth = 2.2,
+    this.round = false,
   });
 
   final List<String> paths;
   final Color color;
   final double size;
 
+  /// The mock's header glyphs are 2.2 butt/miter; the nav glyphs are 1.6 with round caps and joins.
+  final double strokeWidth;
+  final bool round;
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: CustomPaint(
       size: Size.square(size),
-      painter: _GlyphPainter(paths, color),
+      painter: _GlyphPainter(paths, color, strokeWidth, round),
     ),
   );
 }
 
 class _GlyphPainter extends CustomPainter {
-  _GlyphPainter(this.paths, this.color);
+  _GlyphPainter(this.paths, this.color, this.strokeWidth, this.round);
 
   final List<String> paths;
   final Color color;
+  final double strokeWidth;
+  final bool round;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -107,9 +129,9 @@ class _GlyphPainter extends CustomPainter {
     canvas.scale(k);
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
-      ..strokeCap = StrokeCap.butt
-      ..strokeJoin = StrokeJoin.miter
+      ..strokeWidth = strokeWidth
+      ..strokeCap = round ? StrokeCap.round : StrokeCap.butt
+      ..strokeJoin = round ? StrokeJoin.round : StrokeJoin.miter
       ..isAntiAlias = true
       ..color = color;
     for (final d in paths) {
@@ -119,7 +141,10 @@ class _GlyphPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GlyphPainter old) =>
-      old.paths != paths || old.color != color;
+      old.paths != paths ||
+      old.color != color ||
+      old.strokeWidth != strokeWidth ||
+      old.round != round;
 }
 
 final _num = RegExp(r'-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?');

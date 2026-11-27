@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
+import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_glyphs.dart';
 import 'package:maigida_mobile/core/widgets/tubali_rows.dart';
 import 'package:maigida_mobile/features/lock/presentation/pay_parts.dart';
@@ -599,8 +600,11 @@ class BrowseDock extends StatelessWidget {
     this.onSecondary,
     this.secondaryKey,
     this.helper,
+    this.glass = false,
   });
 
+  /// The glass mock's `.gdock`: a frosted bar for a screen whose body scrolls under it.
+  final bool glass;
   final String label;
   final VoidCallback? onPressed;
   final Key? primaryKey;
@@ -631,41 +635,34 @@ class BrowseDock extends StatelessWidget {
     if (muted) {
       primary = Opacity(opacity: 0.55, child: primary);
     }
-    return SafeArea(
-      top: false,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
-        decoration: const BoxDecoration(
-          color: TubaliTokens.paper,
-          border: Border(top: BorderSide(color: TubaliTokens.hair)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
-          children: [
-            primary,
-            if (secondaryLabel != null && onSecondary != null)
-              OutlinedButton(
-                key: secondaryKey,
-                onPressed: () {
-                  HapticFeedback.selectionClick();
-                  onSecondary!();
-                },
-                child: Text(secondaryLabel!),
+    return tubaliDockSurface(
+      glass: glass,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          primary,
+          if (secondaryLabel != null && onSecondary != null)
+            OutlinedButton(
+              key: secondaryKey,
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                onSecondary!();
+              },
+              child: Text(secondaryLabel!),
+            ),
+          if (helper != null)
+            Text(
+              helper!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 12,
+                height: 1.4,
+                color: TubaliTokens.muted,
               ),
-            if (helper != null)
-              Text(
-                helper!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 12,
-                  height: 1.4,
-                  color: TubaliTokens.muted,
-                ),
-              ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
+import 'package:maigida_mobile/core/widgets/tubali_glass.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_rows.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
@@ -50,44 +51,53 @@ class _TenantDeedReviewScreenState
               pill: _city(letting.value) ?? 'Tenant',
             ),
             Expanded(
-              child: letting.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(TubaliTokens.s6),
-                    child: Text(
-                      e is ApiFailure ? e.message : 'Could not load this deed.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium,
+              child: TubaliDockOverlay(
+                dock: letting.maybeWhen(
+                  data: (view) {
+                    final paid =
+                        view.isFunded || view.isDispatched || view.isArrived;
+                    return TubaliThumbDock(
+                      glass: true,
+                      primaryLabel: paid
+                          ? 'Rent already paid'
+                          : 'Continue to bank transfer',
+                      onPrimaryPressed: paid
+                          ? null
+                          : () => context.push(
+                              '/lettings/${widget.ref}/checkout',
+                            ),
+                    );
+                  },
+                  orElse: () => null,
+                ),
+                body: letting.when(
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (e, _) => Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(TubaliTokens.s6),
+                      child: Text(
+                        e is ApiFailure
+                            ? e.message
+                            : 'Could not load this deed.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
                     ),
                   ),
-                ),
-                data: (view) => _Body(
-                  view: view,
-                  rejected: _rejected,
-                  onToggleRejected: (value) {
-                    HapticFeedback.selectionClick();
-                    setState(() => _rejected = value);
-                  },
+                  data: (view) => _Body(
+                    view: view,
+                    rejected: _rejected,
+                    onToggleRejected: (value) {
+                      HapticFeedback.selectionClick();
+                      setState(() => _rejected = value);
+                    },
+                  ),
                 ),
               ),
             ),
           ],
         ),
-      ),
-      bottomNavigationBar: letting.maybeWhen(
-        data: (view) {
-          final paid = view.isFunded || view.isDispatched || view.isArrived;
-          return TubaliThumbDock(
-            primaryLabel: paid
-                ? 'Rent already paid'
-                : 'Continue to bank transfer',
-            onPrimaryPressed: paid
-                ? null
-                : () => context.push('/lettings/${widget.ref}/checkout'),
-          );
-        },
-        orElse: () => null,
       ),
     );
   }
@@ -140,7 +150,7 @@ class _Body extends StatelessWidget {
       gap: 12,
       children: [
         PayCard(
-          top: PayPropArt(tag: view.propertyLabel),
+          top: PayPropArt(tag: view.propertyLabel, tall: true),
           children: [
             PayMoneyHero(
               label: 'Held safely until keys fit',

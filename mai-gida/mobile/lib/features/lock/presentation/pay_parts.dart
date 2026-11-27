@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
+import 'package:maigida_mobile/core/widgets/tubali_glass.dart';
 import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
 
 const _mono = 'IBM Plex Mono';
@@ -351,16 +352,29 @@ class _DiamondPainter extends CustomPainter {
 }
 
 /// The mock's `.prop-art`: 118 px tall, a sand gradient, the red house drawn from the mock's SVG
-/// (360 x 118, `xMidYMid slice`) and the dark `.prop-tag` pill at the top left.
+/// (360 x 118, `xMidYMid slice`) and the dark-glass `.prop-tag` pill at the top left. Optional
+/// [count] (top right) and [facts] (bottom strip, no money in it) are the glass mock's `.pcount`
+/// and `.pfacts`; both sit on the picture, so they are dark glass over a photo of unknown brightness.
 class PayPropArt extends StatelessWidget {
-  const PayPropArt({super.key, required this.tag});
+  const PayPropArt({
+    super.key,
+    required this.tag,
+    this.count,
+    this.facts,
+    this.tall = false,
+  });
+
+  /// The glass mock's `.prop-art--tall` (190 px) against the plain 118.
+  final bool tall;
 
   final String tag;
+  final String? count;
+  final List<String>? facts;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 118,
+      height: tall ? 190 : 118,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -379,26 +393,46 @@ class PayPropArt extends StatelessWidget {
             ),
             child: CustomPaint(painter: _HousePainter()),
           ),
-          Positioned(
-            top: 10,
-            left: 12,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xDB24160E),
-                borderRadius: BorderRadius.circular(TubaliTokens.rPill),
-              ),
-              child: Text(
-                tag,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: TubaliTokens.paper,
-                  height: 1.4,
+          Positioned(top: 10, left: 12, child: TubaliPhotoTag(tag)),
+          if (count != null)
+            Positioned(
+              top: 10,
+              right: 12,
+              child: TubaliPhotoTag(count!, mono: true),
+            ),
+          if (facts != null && facts!.length > 1)
+            Positioned(
+              key: const Key('propArt.facts'),
+              left: 10,
+              right: 10,
+              bottom: 10,
+              child: TubaliGlass(
+                fill: const Color(0x9E24160E),
+                solid: const Color(0xFF382419),
+                radius: BorderRadius.circular(14),
+                borderColor: const Color(0x42FFFFFF),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      for (final f in facts!)
+                        Text(
+                          f,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );

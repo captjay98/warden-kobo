@@ -259,7 +259,19 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
               ? null
               : Stack(
                   children: [
-                    PayPropArt(tag: listing.pictureTag),
+                    PayPropArt(
+                      tag: listing.pictureTag,
+                      tall: true,
+                      count: listing.photos.isEmpty
+                          ? null
+                          : '1 / ${listing.photos.length}',
+                      facts: [
+                        if (listing.bedrooms != null)
+                          '${listing.bedrooms} bed${listing.bedrooms == 1 ? '' : 's'}',
+                        listing.stateName,
+                        listing.isVerified ? 'Verified' : 'Unverified',
+                      ],
+                    ),
                     if (locked != null)
                       const Positioned(
                         top: 10,
@@ -391,7 +403,9 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
             tone: TubaliRuleTone.stop,
           ),
       ],
+      floatDock: true,
       dock: BrowseDock(
+        glass: true,
         primaryKey: Key(external ? 'flatDetail.invite' : 'flatDetail.lock'),
         label: locked != null
             ? 'Locked · landlord signs next ✓'
