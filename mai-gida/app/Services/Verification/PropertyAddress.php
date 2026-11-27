@@ -39,7 +39,7 @@ final readonly class PropertyAddress
             $this->unitLabel,
             $this->lga,
             $this->state,
-        ], static fn (string $p): bool => trim($p) !== ''));
+        ], static fn (?string $p): bool => trim((string) $p) !== ''));
     }
 
     public function locality(): string

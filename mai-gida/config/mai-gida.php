@@ -42,6 +42,11 @@ return [
     | secret is the HMAC-SHA512 key that `charge.success` deliveries must carry (MG-R6.1).
     |
     */
+    'media' => [
+        // The disk uploads live on: `local` (private) on a laptop and in tests, an s3 disk on a deploy.
+        'disk' => env('MAIGIDA_MEDIA_DISK', 'local'),
+    ],
+
     'payments' => [
         'live' => (bool) env('MAIGIDA_PAYMENTS_LIVE', false),
         'webhook_secret' => env('PAYSTACK_WEBHOOK_SECRET', env('PAYSTACK_SECRET_KEY', '')),

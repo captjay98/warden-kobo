@@ -37,6 +37,7 @@ final class InboxTitles
             'refunded' => $place !== null ? "{$place} letting refunded" : 'Letting refunded',
             'deadline' => 'A deadline passed',
             'blocked' => 'Payment held back',
+            'renewal' => $place !== null ? "Renew {$place} directly" : 'Renew your tenancy',
             'dispute' => 'Dispute update',
             'otp' => 'Verification code',
             'invite' => 'Invite',

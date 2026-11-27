@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Settings;
 
+use App\Models\MemberSetting;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\Clocks;
 
@@ -15,7 +16,7 @@ use WardenKobo\Clock\Clocks;
 final class SettingsService
 {
     /**
-     * @param  array{name?: string, email?: string}  $input
+     * @param  array{name?: string, email?: string|null, renewal_reminder?: bool, haptics?: bool}  $input
      * @return array<string, mixed> the updated fields
      */
     public function update(WkUser $user, array $input): array
@@ -37,6 +38,18 @@ final class SettingsService
         if ($updated !== []) {
             $user->updated_at = Clocks::forWorkspace((int) $user->workspace_id)->now();
             $user->save();
+        }
+
+        $toggles = array_intersect_key($input, ['renewal_reminder' => true, 'haptics' => true]);
+        if ($toggles !== []) {
+            $now = Clocks::forWorkspace((int) $user->workspace_id)->now();
+            $row = MemberSetting::query()->firstOrNew(['user_id' => (int) $user->id]);
+            foreach ($toggles as $name => $value) {
+                $row->{$name} = (bool) $value;
+                $updated[] = $name;
+            }
+            $row->updated_at = $now;
+            $row->save();
         }
 
         return ['updated' => $updated, 'user' => $user];

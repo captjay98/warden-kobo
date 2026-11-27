@@ -289,7 +289,7 @@ test('no float money accepted', function (): void {
     avArrived($ref, $landlord, $this->agent);
     Sanctum::actingAs($tenant);
     $this->postJson("/api/v1/lettings/{$ref}/disputes", [
-        'evidence' => [['type' => 'photo', 'key' => 'evidence/float-1.jpg']],
+        'evidence' => [['type' => 'photo', 'key' => mediaKeyFor($tenant)]],
     ])->assertOk()->assertJsonPath('data.event', 'dispute');
 
     app(Grants::class)->grant($landlord, 'resolver');

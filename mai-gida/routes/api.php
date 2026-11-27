@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\HandoverController;
 use App\Http\Controllers\Api\InboxController;
 use App\Http\Controllers\Api\LettingController;
 use App\Http\Controllers\Api\ListingController;
+use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\PaystackWebhookController;
 use App\Http\Controllers\Api\QuoteController;
 use App\Http\Controllers\Api\ReceiptController;
@@ -77,6 +78,9 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/inbox', [InboxController::class, 'index']);
         Route::get('/inbox/unread', [InboxController::class, 'unread']);
         Route::patch('/settings', [SettingsController::class, 'update']);
+
+        // Media (fix 4): evidence photo, utility bill, live video. Throttled; the file is owned by whoever sent it.
+        Route::post('/media', [MediaController::class, 'store'])->middleware('throttle:30,1');
     });
 
     // Sign-up, sign-in and the phone OTP — the only unauthenticated member endpoints.

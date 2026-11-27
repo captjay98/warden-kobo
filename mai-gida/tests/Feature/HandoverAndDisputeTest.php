@@ -403,7 +403,7 @@ function hdDisputeOverApi(array $reasons = ['keys_do_not_open']): void
     hdArrived();
     Sanctum::actingAs($t->tenant);
     $t->postJson("/api/v1/lettings/{$t->letting->ref}/disputes", [
-        'reasons' => $reasons, 'evidence' => [['type' => 'photo', 'key' => 'disputes/x/evidence_1.jpg']],
+        'reasons' => $reasons, 'evidence' => [['type' => 'photo', 'key' => mediaKeyFor($t->tenant)]],
     ])->assertOk();
 }
 
@@ -458,4 +458,85 @@ test('a dispute reason must be one of the three the screen offers', function ():
     Sanctum::actingAs($this->tenant);
     $this->postJson("/api/v1/lettings/{$this->letting->ref}/disputes", ['reasons' => ['i_just_dislike_it']])->assertStatus(422);
     expect(hdDealState())->toBe('arrived');
+});
+
+/** The tenant's reminder for a released letting, with the workspace clock frozen at `$at`. */
+function hdReleasedWithClock(string $at): RenewalReminder
+{
+    $t = test();
+    hdArrived();
+    $codes = hdHandover()->revealCodes($t->tenant, $t->letting);
+    hdHandover()->submitRelease($t->agent, $t->letting, $codes['release'], 'hd-renew-1');
+    app()->instance(\WardenKobo\Workspace\Engine::BASE_CLOCK, new \WardenKobo\Clock\FakeClock(\Carbon\CarbonImmutable::parse($at)));
+
+    return RenewalReminder::query()->where('letting_id', $t->letting->id)->firstOrFail();
+}
+
+/** @return list<object> the tenant's renewal notices, whatever their delivery state */
+function hdRenewalNotices(): array
+{
+    return DB::table('sms_messages')->where('to_user_id', test()->tenant->id)->where('kind', 'renewal')->get()->all();
+}
+
+test('Year-2 renewal reminder: nothing before the remind date, one notice on it, never twice', function (): void {
+    $reminder = hdReleasedWithClock('2027-11-30T10:00:00+01:00'); // remind_on_date is 2027-12-01
+    $sender = app(\App\Services\Renewal\RenewalReminderSender::class);
+
+    expect($sender->sendDue())->toBe(0)->and(hdRenewalNotices())->toBeEmpty();
+
+    app()->instance(\WardenKobo\Workspace\Engine::BASE_CLOCK, new \WardenKobo\Clock\FakeClock(\Carbon\CarbonImmutable::parse('2027-12-01T09:00:00+01:00')));
+    expect($sender->sendDue())->toBe(1)
+        ->and($sender->sendDue())->toBe(0);
+
+    $notices = hdRenewalNotices();
+    expect($notices)->toHaveCount(1)
+        ->and($reminder->refresh()->status)->toBe('sent')
+        ->and($notices[0]->body)->toContain('₦1,200,000')->toContain('2027-12-31')->toContain('Barnawa GRA')
+        ->and($notices[0]->body)->not->toMatch('/code|token|https?:/i');
+
+    // Reaches the tenant's own inbox over the API, and reading it again adds nothing.
+    Sanctum::actingAs($this->tenant);
+    $kinds = collect($this->getJson('/api/v1/inbox')->assertOk()->json('data.messages'))->pluck('kind');
+    expect($kinds)->toContain('renewal');
+    $this->getJson('/api/v1/inbox');
+    expect(hdRenewalNotices())->toHaveCount(1);
+});
+
+test('Year-2 renewal reminder respects the member toggle, and the command and inbox read both send it', function (): void {
+    $reminder = hdReleasedWithClock('2027-12-02T09:00:00+01:00');
+
+    Sanctum::actingAs($this->tenant);
+    $this->patchJson('/api/v1/settings', ['renewal_reminder' => false])->assertOk();
+    $this->artisan('maigida:renewal-reminders')->assertSuccessful();
+    expect(hdRenewalNotices())->toBeEmpty()->and($reminder->refresh()->status)->toBe('scheduled');
+
+    $this->patchJson('/api/v1/settings', ['renewal_reminder' => true])->assertOk();
+    // The tenant's own inbox read sends what is due to them (sweep-on-read).
+    $kinds = collect($this->getJson('/api/v1/inbox')->json('data.messages'))->pluck('kind');
+    expect($kinds)->toContain('renewal')->and(hdRenewalNotices())->toHaveCount(1);
+
+    $this->artisan('maigida:renewal-reminders')->assertSuccessful();
+    expect(hdRenewalNotices())->toHaveCount(1);
+});
+
+test('receipt PDF is a well-formed stamped PDF with an attachment disposition', function (): void {
+    hdArrived();
+    $codes = hdHandover()->revealCodes($this->tenant, $this->letting);
+    hdHandover()->submitRelease($this->agent, $this->letting, $codes['release'], 'hd-pdf-1');
+    Sanctum::actingAs($this->tenant);
+
+    $response = $this->get('/api/v1/lettings/'.$this->letting->ref.'/receipt.pdf')->assertOk();
+    $pdf = (string) $response->getContent();
+
+    expect($response->headers->get('content-disposition'))->toBe('attachment; filename="'.$this->letting->ref.'-receipt.pdf"')
+        ->and($pdf)->toStartWith('%PDF-1.4')->toEndWith('%%EOF')
+        ->and($pdf)->toContain('PAID IN FULL')->toContain('MAIGIDA');
+
+    // The xref table points at real objects: every offset lands on "N 0 obj".
+    preg_match('/startxref\n(\d+)\n%%EOF$/', $pdf, $m);
+    expect(substr($pdf, (int) $m[1], 4))->toBe('xref');
+    preg_match_all('/^(\d{10}) 00000 n $/m', $pdf, $offsets);
+    foreach ($offsets[1] as $i => $offset) {
+        expect(substr($pdf, (int) $offset, strlen(($i + 1).' 0 obj')))->toBe(($i + 1).' 0 obj');
+    }
 });

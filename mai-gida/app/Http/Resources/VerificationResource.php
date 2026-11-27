@@ -44,6 +44,8 @@ final class VerificationResource extends JsonResource
             'verified_owner_name' => (string) $this->verified_owner_name,
             'verified_address' => (string) $this->verified_address,
             'verified_at' => $this->verified_at?->toISOString(),
-        ];
+        ] + ($this->proof_type === PropertyProofType::LiveVideo || $this->proof_type === 'live_video'
+            // The capture source and GPS are the phone's own claim; the server cannot see the camera.
+            ? ['capture_basis' => 'client_claim'] : []);
     }
 }

@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
-use Illuminate\Http\Request;
+use App\Models\MemberSetting;
 use App\Models\PropertyVerification;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use WardenKobo\Accounts\PayoutAccountStore;
 use WardenKobo\Auth\WkUser;
@@ -30,6 +31,8 @@ final class UserResource extends JsonResource
             // Settings (mock 20): the member's own masked payout account and verified meter, or null.
             'payout_label' => app(PayoutAccountStore::class)->maskedLabel((int) $this->id),
             'meter_label' => $this->meterLabel(),
+            // Settings (mock 20): the Year-2 renewal alert and the handover haptics toggles (default on).
+            'settings' => MemberSetting::forUser((int) $this->id),
         ];
     }
 
