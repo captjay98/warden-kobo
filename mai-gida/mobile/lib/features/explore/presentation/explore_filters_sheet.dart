@@ -16,6 +16,7 @@ Future<ExploreFilters?> showExploreFilters(
 }) {
   return showModalBottomSheet<ExploreFilters>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     barrierColor: const Color(0x8524160E),
