@@ -40,7 +40,8 @@ class HKv extends StatelessWidget {
           textAlign: TextAlign.right,
           style: TextStyle(
             fontSize: 13.5,
-            fontWeight: FontWeight.w700,
+            // IBM Plex Mono ships 400 and 600 only; the mock's bold mono is the 600 face.
+            fontWeight: mono ? FontWeight.w600 : FontWeight.w700,
             height: 1.4,
             color: TubaliTokens.ink,
             fontFamily: mono ? _mono : null,
@@ -230,7 +231,9 @@ class HCheckTile extends StatelessWidget {
           ),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+            // 13 px, not the mock's 12: the mock's 1.5 px border lays out as 1 px (50 px tile); Flutter's does not
+            // take layout space (48 px tile).
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
             child: Row(
               children: [
                 Container(

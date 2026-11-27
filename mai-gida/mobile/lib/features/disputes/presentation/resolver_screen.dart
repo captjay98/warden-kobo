@@ -253,13 +253,17 @@ class _AmountRow extends StatelessWidget {
               fontFamily: 'IBM Plex Mono',
               fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
               fontSize: 13.5,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: TubaliTokens.ink,
             ),
             decoration: const InputDecoration(
               hintText: '₦0',
+              // The hint is the "₦0" the mock shows: same mono face as typed text.
               hintStyle: TextStyle(
-                fontWeight: FontWeight.w700,
+                fontFamily: 'IBM Plex Mono',
+                fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
                 color: TubaliTokens.ink,
               ),
               isCollapsed: true,

@@ -213,6 +213,7 @@ class _EvidenceRow extends StatelessWidget {
                     height: 1.4,
                   ),
                 ),
+                const SizedBox(height: 1), // the mock's .person-meta gap
                 Text(
                   file ?? 'Add a photo so the resolver can see the flat',
                   style: AppTextStyles.caption.copyWith(

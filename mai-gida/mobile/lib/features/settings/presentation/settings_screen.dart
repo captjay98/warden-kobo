@@ -114,7 +114,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       TubaliRowItem(
         title: 'Verified meter',
-        subtitle: meter ?? 'No meter proof yet',
+        subtitle: meter == null ? 'No meter proof yet' : groupMeter(meter),
         monoSubtitle: meter != null,
         trailing: meter == null
             ? const MockChip('Not set', tone: MockChipTone.brass)
@@ -286,4 +286,19 @@ class _DetailsSheetState extends ConsumerState<_DetailsSheet> {
       ],
     );
   }
+}
+
+/// The mock writes the meter as `KAEDCO 4501-8829-310`: the server's "AEDC 33012255770" with the digits
+/// in groups of four. Anything that is not `name digits` is shown as sent.
+String groupMeter(String label) {
+  final m = RegExp(r'^(.*?)\s*(\d{8,})$').firstMatch(label);
+  if (m == null) {
+    return label;
+  }
+  final digits = m[2]!;
+  final groups = [
+    for (var i = 0; i < digits.length; i += 4)
+      digits.substring(i, i + 4 > digits.length ? digits.length : i + 4),
+  ];
+  return '${m[1]!.isEmpty ? '' : '${m[1]} '}${groups.join('-')}';
 }
