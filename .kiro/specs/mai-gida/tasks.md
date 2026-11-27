@@ -39,7 +39,7 @@ Implements `.kiro/specs/mai-gida/requirements.md` (`MG-R1`–`MG-R13`) per `.kir
 ## M4. Phase 3/4 — Audit, Browser QA Matrix & Live Deploy
 
 - [x] M4.1 Security & privacy audit (`mai-gida/tests/Feature/SecurityAuditTest.php` + `docs/notes/mai-gida-security.md`): cross-workspace isolation, canary code/token secrecy, MCP boundary, no third-party runtime hosts, no WaybillSafe/InputRun cross-links, CBN & legal honesty checks. (`MG-R13`, §11)
-- [ ] M4.2 Full verification: `composer test` in `packages/warden-kobo` and `mai-gida`, `flutter test`, Playwright E2E + visual matrix at 1440, 1024, 390, 360px across `/`, `/about`, `/l/{token}`, `/console`, and `/app/`, and `php .kiro/hooks/tests/run.php`. (`MG-R11`–`MG-R13`)
+- [x] M4.2 Full verification: `composer test` in `packages/warden-kobo` and `mai-gida`, `flutter test`, Playwright E2E + visual matrix at 1440, 1024, 390, 360px across `/`, `/about`, `/l/{token}`, `/console`, and `/app/`, and `php .kiro/hooks/tests/run.php`. (`MG-R11`–`MG-R13`)
 - [ ] M4.3 AWS Cost Explorer check + deploy `mai-gida` (`bin/deploy --app mai-gida --with osls` on existing Aurora cluster) + live Playwright verification (0 console errors, 9/9 Heist moves live, `/app/` Flutter Web live with zero CORS). (`MG-R12`)
 
 ## Task Dependency Graph

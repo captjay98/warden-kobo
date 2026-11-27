@@ -38,6 +38,7 @@ const port = Number(process.env.WK_E2E_PORT ?? 8101);
 export const apps = {
     'waybill-safe': { dir: '../waybill-safe', port, db: `${prefix}_waybill_safe`, ability: 'mcp:waybill-safe' },
     'input-run': { dir: '../input-run', port: port + 1, db: `${prefix}_input_run`, ability: 'mcp:input-run' },
+    'mai-gida': { dir: '../mai-gida', port: port + 2, db: `${prefix}_mai_gida`, ability: 'mcp:mai-gida' },
 } as const;
 
 export default defineConfig({

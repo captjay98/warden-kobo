@@ -20,7 +20,7 @@
             <span class="mg-brand__name">MaiGida</span>
         </a>
         <nav class="mg-head__nav" aria-label="Main">
-            <a class="mg-btn" data-warm href="{{ route('warden-kobo.member.signup') }}">Create your account</a>
+            <a class="mg-btn" data-warm href="{{ route('warden-kobo.member.signup') }}"><span class="mg-head__full">Create your account</span><span class="mg-head__short">Sign up</span></a>
         </nav>
     </div>
 </header>

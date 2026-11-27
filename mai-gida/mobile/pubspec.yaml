@@ -23,3 +23,23 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Self-hosted Latin subsets of the Tubali faces (OFL, licences beside them). Converted from the web build's
+  # public/fonts/*.woff2 so the app and the web pages use the same files; nothing is fetched from a font host.
+  fonts:
+    - family: Besley
+      fonts:
+        - asset: assets/fonts/besley-latin-var.ttf
+    - family: Hanken Grotesk
+      fonts:
+        - asset: assets/fonts/hanken-grotesk-latin-400.ttf
+          weight: 400
+        - asset: assets/fonts/hanken-grotesk-latin-600.ttf
+          weight: 600
+        - asset: assets/fonts/hanken-grotesk-latin-700.ttf
+          weight: 700
+    - family: IBM Plex Mono
+      fonts:
+        - asset: assets/fonts/ibm-plex-mono-latin-400.ttf
+          weight: 400
+        - asset: assets/fonts/ibm-plex-mono-latin-600.ttf
+          weight: 600

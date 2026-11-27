@@ -12,7 +12,7 @@ cd "$MOBILE"
 flutter pub get
 flutter analyze
 flutter test
-flutter build web --base-href /app/
+flutter build web --base-href /app/ --no-web-resources-cdn
 
 mkdir -p "$OUT"
 # Replace the previous build file by file (no recursive delete): copy over, then drop files the new build no longer has.

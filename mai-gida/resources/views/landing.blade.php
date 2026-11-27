@@ -23,8 +23,8 @@
         </a>
         <nav class="mg-head__nav" aria-label="Main">
             <a href="{{ url('/about') }}">About</a>
-            <a class="mg-btn mg-btn--ghost" data-warm href="{{ route('warden-kobo.judge.signup') }}">Judges: try the sandbox</a>
-            <a class="mg-btn" data-warm href="{{ route('warden-kobo.member.signup') }}">Create your account</a>
+            <a class="mg-btn mg-btn--ghost mg-head__optional" data-warm href="{{ route('warden-kobo.judge.signup') }}">Judges: try the sandbox</a>
+            <a class="mg-btn" data-warm href="{{ route('warden-kobo.member.signup') }}"><span class="mg-head__full">Create your account</span><span class="mg-head__short">Sign up</span></a>
         </nav>
     </div>
 </header>
