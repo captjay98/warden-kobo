@@ -5,9 +5,17 @@ import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
 import 'package:maigida_mobile/core/widgets/tubali_shell.dart';
 import 'package:maigida_mobile/features/checkout/presentation/nip_checkout_screen.dart';
+import 'package:maigida_mobile/features/disputes/presentation/open_dispute_screen.dart';
+import 'package:maigida_mobile/features/disputes/presentation/resolver_screen.dart';
+import 'package:maigida_mobile/features/handover/presentation/agent_keypad_screen.dart';
+import 'package:maigida_mobile/features/handover/presentation/key_handover_screen.dart';
+import 'package:maigida_mobile/features/handover/presentation/receipt_screen.dart';
+import 'package:maigida_mobile/features/holds/presentation/my_holds_screen.dart';
+import 'package:maigida_mobile/features/inbox/presentation/inbox_screen.dart';
 import 'package:maigida_mobile/features/lock/presentation/keys_ready_screen.dart';
 import 'package:maigida_mobile/features/lock/presentation/landlord_lock_screen.dart';
 import 'package:maigida_mobile/features/lock/presentation/tenant_deed_review_screen.dart';
+import 'package:maigida_mobile/features/settings/presentation/settings_screen.dart';
 
 /// Named route paths for all 23 MaiGida screens (MG-R11).
 abstract final class AppRoutes {
@@ -65,11 +73,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.holds,
-                builder: (context, state) => const _ScaffoldTabScreen(
-                  kicker: 'My Holds',
-                  title: 'Your protected rent holds',
-                  subtitle: 'Active deeds, key handover codes, and stamped receipts render here in Wave M3.',
-                ),
+                builder: (context, state) => const MyHoldsScreen(),
               ),
             ],
           ),
@@ -89,11 +93,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.inbox,
-                builder: (context, state) => const _ScaffoldTabScreen(
-                  kicker: 'Inbox',
-                  title: 'Updates & handover notices',
-                  subtitle: 'Clean unread-dot messages from your lettings render here in Wave M3.',
-                ),
+                builder: (context, state) => const InboxScreen(),
               ),
             ],
           ),
@@ -101,11 +101,34 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.settings,
-        builder: (context, state) => const _ScaffoldTabScreen(
-          kicker: 'Account',
-          title: 'Settings & security',
-          subtitle: 'Bank verification, Year-2 renewal alerts, and security controls render here in Wave M3.',
-        ),
+        builder: (context, state) => const SettingsScreen(),
+      ),
+
+      // Screens 16–20 (M3.5): key handover codes, agent keypad, dispute, resolver, receipt.
+      GoRoute(
+        path: AppRoutes.handoverCodes,
+        builder: (context, state) =>
+            KeyHandoverScreen(ref: state.pathParameters['ref']!),
+      ),
+      GoRoute(
+        path: AppRoutes.agentKeypad,
+        builder: (context, state) =>
+            AgentKeypadScreen(ref: state.pathParameters['ref']!),
+      ),
+      GoRoute(
+        path: AppRoutes.openDispute,
+        builder: (context, state) =>
+            OpenDisputeScreen(ref: state.pathParameters['ref']!),
+      ),
+      GoRoute(
+        path: AppRoutes.resolver,
+        builder: (context, state) =>
+            ResolverScreen(ref: state.pathParameters['ref']!),
+      ),
+      GoRoute(
+        path: AppRoutes.receipt,
+        builder: (context, state) =>
+            ReceiptScreen(ref: state.pathParameters['ref']!),
       ),
 
       // Screens 12–15 (M3.4): landlord Dagi lock, tenant deed review, NIP checkout, keys ready.

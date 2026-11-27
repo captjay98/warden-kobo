@@ -20,10 +20,13 @@ class LettingView {
     required this.totalHoldDisplay,
     this.tenancyStartDate,
     this.tenancyEndDate,
+    this.tenantUserId,
+    this.landlordUserId,
     this.agentUserId,
     this.listingTitle,
     this.listingNeighborhood,
     this.listingCity,
+    this.receiptReady = false,
   });
 
   final String ref;
@@ -44,6 +47,8 @@ class LettingView {
 
   final String? tenancyStartDate;
   final String? tenancyEndDate;
+  final int? tenantUserId;
+  final int? landlordUserId;
   final int? agentUserId;
 
   /// Best-effort property identity from `GET /api/v1/listings/{id}` (public browse).
@@ -51,11 +56,15 @@ class LettingView {
   final String? listingNeighborhood;
   final String? listingCity;
 
+  /// `receipt_ready` — true once the stamped PDF receipt exists for a terminal letting.
+  final bool receiptReady;
+
   factory LettingView.fromJson(
     Map<String, dynamic> json, {
     Map<String, dynamic>? listing,
   }) {
     int asInt(Object? value) => value is int ? value : int.tryParse('$value') ?? 0;
+    int? asIntOrNull(Object? value) => value is int ? value : int.tryParse('$value');
     String asString(Object? value, String fallback) =>
         value is String && value.isNotEmpty ? value : fallback;
 
@@ -75,12 +84,13 @@ class LettingView {
       totalHoldDisplay: asString(json['total_hold_display'], '₦0'),
       tenancyStartDate: json['tenancy_start_date'] as String?,
       tenancyEndDate: json['tenancy_end_date'] as String?,
-      agentUserId: listing == null && json['agent_user_id'] == null
-          ? null
-          : (json['agent_user_id'] is int ? json['agent_user_id'] as int : null),
+      tenantUserId: asIntOrNull(json['tenant_user_id']),
+      landlordUserId: asIntOrNull(json['landlord_user_id']),
+      agentUserId: asIntOrNull(json['agent_user_id']),
       listingTitle: listing?['title'] as String?,
       listingNeighborhood: listing?['neighborhood'] as String?,
       listingCity: listing?['city'] as String?,
+      receiptReady: json['receipt_ready'] == true,
     );
   }
 
@@ -152,5 +162,19 @@ class LettingView {
     }
     final pct = (agencyFeeMinor * 100 / rentMinor).round();
     return 'Agent $pct%';
+  }
+
+  /// The member's role on this letting ("Tenant", "Landlord", "Agent"), or '' when unknown.
+  String roleFor(int userId) {
+    if (tenantUserId == userId) {
+      return 'Tenant';
+    }
+    if (landlordUserId == userId) {
+      return 'Landlord';
+    }
+    if (agentUserId == userId) {
+      return 'Agent';
+    }
+    return '';
   }
 }
