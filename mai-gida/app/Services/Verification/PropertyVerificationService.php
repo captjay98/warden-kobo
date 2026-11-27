@@ -8,7 +8,9 @@ use App\Contracts\MeterVerifierInterface;
 use App\Enums\PropertyProofType;
 use App\Models\PropertyVerification;
 use App\Services\Ai\BillExtractorInterface;
+use App\Services\Lettings\PropertyDoubleLettingGuard;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use WardenKobo\Clock\Clocks;
 
 /**
@@ -50,6 +52,32 @@ final class PropertyVerificationService
             'status' => 'verified',
             'verified_at' => $this->now($workspaceId),
         ]);
+    }
+
+    /**
+     * The meter as the DisCo reports it, before anything is bound (screen 05): holder, address, the meter masked to its last four
+     * and how many active lettings already sit on it. Writes nothing.
+     *
+     * @return array{disco: string, meter_masked: string, holder_name: string, address: string, active_lettings: int}
+     */
+    public function lookupMeter(int $workspaceId, string $disco, string $meterNumber): array
+    {
+        $reading = $this->meters->verify($disco, $meterNumber);
+        $fingerprint = SandboxMeterVerifier::normalizeMeter($reading->meterNumber);
+
+        return [
+            'disco' => $reading->disco,
+            // shortcut: the meter is always masked to its last four digits (as VerifiedLandlordSummary does); unmask only if policy allows.
+            'meter_masked' => str_repeat('•', max(0, strlen($fingerprint) - 4)).substr($fingerprint, -4),
+            'holder_name' => $reading->customerName,
+            'address' => $reading->address,
+            'active_lettings' => DB::table('lettings')
+                ->join('escrow_deals', 'escrow_deals.id', '=', 'lettings.deal_id')
+                ->where('lettings.workspace_id', $workspaceId)
+                ->where('lettings.property_fingerprint', $fingerprint)
+                ->whereIn('escrow_deals.state', PropertyDoubleLettingGuard::ACTIVE_STATES)
+                ->count(),
+        ];
     }
 
     /** Option B — an estate service-charge / postpaid utility bill dated within 90 days (MG-R4.2b). */

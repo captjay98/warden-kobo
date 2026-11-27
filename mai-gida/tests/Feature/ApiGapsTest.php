@@ -269,3 +269,39 @@ test('a rejected handover tells the tenant the whole hold came back, with the pl
     $arrival = collect($this->getJson('/api/v1/inbox')->json('data.messages'))->firstWhere('kind', 'arrival');
     expect($arrival['title'])->toBe('Keys ready at Barnawa GRA');
 });
+
+// 9 · the meter is looked up before it is bound (screen 05) -----------------------------------------------------------------
+
+test('a meter lookup names the holder and address and counts the active lettings, masks the meter and binds nothing', function (): void {
+    [$member] = gapMember('Looker');
+    Sanctum::actingAs($member);
+
+    $r = $this->postJson('/api/v1/verifications/property/meter/lookup', ['disco' => 'kaduna-electric', 'meter_number' => '0411-2233-4455'])->assertOk()->json('data');
+
+    expect($r['holder_name'])->toBe('Aisha Bello')->and($r['address'])->toBe('12 Barnawa GRA, Kaduna')
+        ->and($r['active_lettings'])->toBe(0)->and($r['meter_masked'])->toMatch('/^•+4455$/u')->and($r['disco'])->toBe('KAEDCO');
+    expect(json_encode($r))->not->toContain('041122334455');
+    expect(DB::table('property_verifications')->count())->toBe(0);
+});
+
+test('a meter lookup counts the active lettings on that meter and refuses an unknown DisCo', function (): void {
+    config(['mai-gida.payments.webhook_secret' => 'whsec_test_maigida']);
+    [$landlord, $agent, $tenant, $tenantPhone, $landlordPhone] = gapCast();
+    Sanctum::actingAs($agent);
+    $listingId = $this->postJson('/api/v1/listings', agentListingBody($landlordPhone))->assertCreated()->json('data.id');
+    $ref = $this->postJson('/api/v1/lettings', ['listing_id' => $listingId, 'tenant_phone' => $tenantPhone, 'tenancy_start_date' => '2027-01-01', 'tenancy_end_date' => '2027-12-31'])->assertCreated()->json('data.ref');
+    Sanctum::actingAs($landlord);
+    $this->postJson("/api/v1/lettings/{$ref}/landlord-lock", [])->assertOk();
+    Sanctum::actingAs($tenant);
+    $this->postJson("/api/v1/lettings/{$ref}/checkout", [])->assertOk();
+    $va = VirtualAccount::query()->where('letting_id', DB::table('lettings')->where('ref', $ref)->value('id'))->firstOrFail();
+    $payload = app(SandboxVirtualAccount::class)->simulateChargeSuccess($va);
+    $this->postJson('/api/v1/webhooks/nip', $payload, ['x-paystack-signature' => hash_hmac('sha512', (string) json_encode($payload, JSON_THROW_ON_ERROR), 'whsec_test_maigida')])->assertOk();
+
+    Sanctum::actingAs($landlord);
+    $this->postJson('/api/v1/verifications/property/meter/lookup', ['disco' => 'kaduna-electric', 'meter_number' => '041122334455'])
+        ->assertOk()->assertJsonPath('data.active_lettings', 1);
+    $this->postJson('/api/v1/verifications/property/meter/lookup', ['disco' => 'kaduna-electric', 'meter_number' => '999988887777'])
+        ->assertOk()->assertJsonPath('data.active_lettings', 0);
+    $this->postJson('/api/v1/verifications/property/meter/lookup', ['disco' => 'nowhere-electric', 'meter_number' => '041122334455'])->assertStatus(422);
+});

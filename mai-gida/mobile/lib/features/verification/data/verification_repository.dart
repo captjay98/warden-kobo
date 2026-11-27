@@ -17,6 +17,12 @@ abstract interface class VerificationRepository {
     required String accountName,
   });
 
+  /// The holder, address and active-letting count behind a meter, before it is bound; nothing is saved.
+  Future<MeterLookup> lookupMeter({
+    required String disco,
+    required String meterNumber,
+  });
+
   Future<PropertyProof> verifyMeter({
     required String disco,
     required String meterNumber,
@@ -85,6 +91,20 @@ class DioVerificationRepository implements VerificationRepository {
       ),
     );
     return BankIdentity.fromJson(_data(res));
+  }
+
+  @override
+  Future<MeterLookup> lookupMeter({
+    required String disco,
+    required String meterNumber,
+  }) async {
+    final res = await _guard(
+      () => _dio.post<Map<String, dynamic>>(
+        '/verifications/property/meter/lookup',
+        data: {'disco': disco, 'meter_number': meterNumber},
+      ),
+    );
+    return MeterLookup.fromJson(_data(res));
   }
 
   @override

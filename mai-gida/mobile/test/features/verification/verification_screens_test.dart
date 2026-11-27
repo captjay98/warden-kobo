@@ -144,6 +144,45 @@ void main() {
       },
     );
 
+    testWidgets(
+      'typing a meter shows who it is registered to and its active lettings before anything is bound',
+      (tester) async {
+        final repo = FakeVerificationRepository()..lookupActiveLettings = 1;
+        await pumpScreen(
+          tester,
+          const PropertyProofScreen(),
+          overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
+        );
+
+        await tester.enterText(
+          find.byKey(const Key('proof.meterNumber')),
+          '4501',
+        );
+        await tester.pumpAndSettle();
+        expect(repo.lookupCalls, isEmpty);
+        expect(find.byKey(const Key('proof.result')), findsNothing);
+
+        await tester.enterText(
+          find.byKey(const Key('proof.meterNumber')),
+          '4501-8829-310',
+        );
+        await tester.pumpAndSettle();
+
+        expect(repo.lookupCalls.last['meter_number'], '4501-8829-310');
+        expect(repo.meterCalls, isEmpty);
+        expect(
+          find.text('Meter matched · 12 Barnawa GRA, Kaduna'),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            'Registered to Aisha Bello · 1 active letting on this meter.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
     testWidgets('the NIN + bank name row says Verified once the bank matched', (
       tester,
     ) async {

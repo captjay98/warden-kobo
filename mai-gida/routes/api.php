@@ -44,6 +44,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/verifications/bank/resolve', [VerificationController::class, 'resolveBank']);
         Route::post('/verifications/bank', [VerificationController::class, 'bank']);
         Route::post('/verifications/property/meter', [VerificationController::class, 'meter']);
+        Route::post('/verifications/property/meter/lookup', [VerificationController::class, 'meterLookup']);
         Route::post('/verifications/property/bill', [VerificationController::class, 'bill']);
         Route::post('/verifications/property/live-video', [VerificationController::class, 'liveVideo']);
 

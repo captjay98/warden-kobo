@@ -94,6 +94,31 @@ class PropertyProof {
   bool get isVerified => status == 'verified';
 }
 
+/// What a DisCo says about a meter before it is bound (`POST /verifications/property/meter/lookup`).
+class MeterLookup {
+  const MeterLookup({
+    required this.disco,
+    required this.meterMasked,
+    required this.holderName,
+    required this.address,
+    required this.activeLettings,
+  });
+
+  factory MeterLookup.fromJson(Map<String, dynamic> json) => MeterLookup(
+    disco: (json['disco'] ?? '').toString(),
+    meterMasked: (json['meter_masked'] ?? '').toString(),
+    holderName: (json['holder_name'] ?? '').toString(),
+    address: (json['address'] ?? '').toString(),
+    activeLettings: (json['active_lettings'] as num?)?.toInt() ?? 0,
+  );
+
+  final String disco;
+  final String meterMasked;
+  final String holderName;
+  final String address;
+  final int activeLettings;
+}
+
 /// The three property-proof paths the UI offers (Option A / B / C).
 enum PropertyProofPath {
   meter('prepaid_meter', 'Prepaid meter'),

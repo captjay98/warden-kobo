@@ -88,7 +88,11 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
       body: [
         TubaliCard(
           children: [
-            const Text('Enter 6-digit SMS code', style: AppTextStyles.heading),
+            Text(
+              'Enter 6-digit SMS code',
+              // Mock: `.serif` at 18 px.
+              style: AppTextStyles.heading.copyWith(fontSize: 18),
+            ),
             const SizedBox(height: TubaliTokens.s3),
             // The mock's `.wells--6`: six wells are the input. A transparent field over them takes the
             // typing, so there is one control, as in the mock, not wells plus a second text box.

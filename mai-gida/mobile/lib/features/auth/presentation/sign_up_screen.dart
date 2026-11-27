@@ -86,7 +86,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       body: [
         TubaliCard(
           children: [
-            const Text('Create your account', style: AppTextStyles.heading),
+            Text(
+              'Create your account',
+              // Mock: `.serif` at 19 px.
+              style: AppTextStyles.heading.copyWith(fontSize: 19),
+            ),
             const SizedBox(height: TubaliTokens.s3),
             TubaliPillRow(
               perRow: _roles.length,

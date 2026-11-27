@@ -211,14 +211,14 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
                   const SizedBox(height: 8),
                   MockKv(
                     key: const Key('quote.legalTotal'),
-                    left: const Text(
+                    left: Text(
                       'Legal MaiGida total',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                      style: mockKvStyle.copyWith(fontWeight: FontWeight.w700),
                     ),
                     right: Text(
                       audit.legalTotalDisplay!,
                       style: AppTextStyles.monoAmount.copyWith(
-                        fontSize: 13.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: TubaliTokens.ok,
                       ),

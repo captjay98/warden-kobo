@@ -65,6 +65,15 @@ final class VerificationController extends ApiController
         return $this->envelope(new VerificationResource($proof));
     }
 
+    public function meterLookup(MeterVerificationRequest $request): JsonResponse
+    {
+        return $this->envelope($this->properties->lookupMeter(
+            (int) $request->user()->workspace_id,
+            (string) $request->validated('disco'),
+            (string) $request->validated('meter_number'),
+        ));
+    }
+
     public function bill(BillVerificationRequest $request): JsonResponse
     {
         $proof = $this->properties->verifyUtilityBill(

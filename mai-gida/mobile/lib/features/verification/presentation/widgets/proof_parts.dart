@@ -78,10 +78,20 @@ class TubaliPersonStrip extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: AppTextStyles.title.copyWith(fontSize: 14)),
+                Text(
+                  name,
+                  // Mock `.person-meta strong`: 14 px bold.
+                  style: AppTextStyles.title.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 Text(
                   detail,
+                  // Mock `.person-meta span`: 12 px, so the bank line stays on one row.
                   style: AppTextStyles.caption.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
                     fontFamily: 'IBM Plex Mono',
                     fontFamilyFallback: const ['Noto Sans Naira', 'monospace'],
                   ),

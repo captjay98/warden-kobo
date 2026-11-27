@@ -144,6 +144,24 @@ class FakeVerificationRepository implements VerificationRepository {
     );
   }
 
+  final List<Map<String, String>> lookupCalls = [];
+  int lookupActiveLettings = 0;
+
+  @override
+  Future<MeterLookup> lookupMeter({
+    required String disco,
+    required String meterNumber,
+  }) async {
+    lookupCalls.add({'disco': disco, 'meter_number': meterNumber});
+    return MeterLookup(
+      disco: 'KAEDCO',
+      meterMasked: '••••••••4455',
+      holderName: 'Aisha Bello',
+      address: '12 Barnawa GRA, Kaduna',
+      activeLettings: lookupActiveLettings,
+    );
+  }
+
   @override
   Future<PropertyProof> verifyMeter({
     required String disco,
@@ -407,11 +425,13 @@ class FakeQuotesRepository implements QuotesRepository {
     String rawText, {
     String? state,
     String? sourceUrl,
+    int? listingId,
   }) async {
     importCalls.add({
       'raw_text': rawText,
       'state': state,
       'source_url': sourceUrl,
+      'listing_id': listingId?.toString(),
     });
     if (importError != null) {
       throw importError!;

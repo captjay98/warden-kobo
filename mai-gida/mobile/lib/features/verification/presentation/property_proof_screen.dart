@@ -52,6 +52,8 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
   final _liveStreet = TextEditingController();
 
   PropertyProof? _proof;
+  MeterLookup? _lookup;
+  int _lookupRuns = 0;
   bool _submitting = false;
   String? _error;
 
@@ -70,6 +72,30 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
     _liveLga.dispose();
     _liveStreet.dispose();
     super.dispose();
+  }
+
+  /// The mock's "Meter matched" strip: asked of the server as soon as the number is long enough,
+  /// before anything is bound. A failed lookup shows nothing; binding reports the real refusal.
+  Future<void> _lookupMeter() async {
+    final run = ++_lookupRuns;
+    final number = _meterNumber.text.trim();
+    setState(() {
+      _lookup = null;
+      _proof = null;
+    });
+    if (number.replaceAll(RegExp(r'[^0-9A-Za-z]'), '').length < 6) {
+      return;
+    }
+    try {
+      final found = await ref
+          .read(verificationRepositoryProvider)
+          .lookupMeter(disco: _disco, meterNumber: number);
+      if (mounted && run == _lookupRuns) {
+        setState(() => _lookup = found);
+      }
+    } catch (_) {
+      // Left blank on purpose; see above.
+    }
   }
 
   Future<void> _submit() async {
@@ -150,23 +176,21 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
                       key: Key('proof.disco.${entry.key}'),
                       label: entry.value,
                       selected: _disco == entry.key,
-                      onTap: () => setState(() => _disco = entry.key),
+                      onTap: () {
+                        setState(() => _disco = entry.key);
+                        _lookupMeter();
+                      },
                     ),
                 ],
               ),
               const SizedBox(height: TubaliTokens.s3),
             ],
             ..._pathFields(),
-            if (proof != null)
+            if (proof != null || _lookup != null)
               Padding(
                 key: const Key('proof.result'),
                 padding: const EdgeInsets.only(bottom: TubaliTokens.s3),
-                // The API gives the matched address and owner. It has no count of other lettings on the
-                // meter, so the mock's "0 active lettings on this meter" is left out, not invented.
-                child: TubaliRuleStrip(
-                  title: '$_resultTitle · ${proof.verifiedAddress}',
-                  detail: 'Registered to ${proof.verifiedOwnerName}.',
-                ),
+                child: _resultStrip(proof),
               ),
             if (_error != null)
               Padding(
@@ -204,6 +228,7 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
                   onTap: () => setState(() {
                     _path = path;
                     _proof = null;
+                    _lookup = null;
                     _error = null;
                   }),
                 ),
@@ -227,6 +252,26 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
     );
   }
 
+  /// Before binding it reads the lookup; once bound it reads the saved proof (and keeps the lookup's count).
+  Widget _resultStrip(PropertyProof? proof) {
+    final lookup = _lookup;
+    if (proof == null && lookup != null) {
+      final n = lookup.activeLettings;
+      return TubaliRuleStrip(
+        title: 'Meter matched · ${lookup.address}',
+        detail:
+            'Registered to ${lookup.holderName} · $n active ${n == 1 ? 'letting' : 'lettings'} on this meter.',
+      );
+    }
+    final n = lookup?.activeLettings;
+    return TubaliRuleStrip(
+      title: '$_resultTitle · ${proof!.verifiedAddress}',
+      detail: n == null
+          ? 'Registered to ${proof.verifiedOwnerName}.'
+          : 'Registered to ${proof.verifiedOwnerName} · $n active ${n == 1 ? 'letting' : 'lettings'} on this meter.',
+    );
+  }
+
   String get _discoSuffix =>
       _path == PropertyProofPath.meter ? (_discos[_disco] ?? '') : _path.label;
 
@@ -239,6 +284,9 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
             label: 'Prepaid electricity meter number',
             controller: _meterNumber,
             hintText: '4501-8829-310',
+            // Set in mono like the mock's `.mono` input; `datetime` is the digits-and-dash keypad.
+            keyboardType: TextInputType.datetime,
+            onChanged: (_) => _lookupMeter(),
           ),
         ];
       case PropertyProofPath.bill:
