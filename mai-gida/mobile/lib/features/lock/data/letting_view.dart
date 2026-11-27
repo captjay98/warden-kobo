@@ -1,0 +1,180 @@
+/// The terms of one letting the Lock / Deed / Keys-ready screens render (MG-R6, MG-R7, MG-R11).
+///
+/// Every figure is the server's own: `/api/v1` sends integer kobo **and** a ready Naira display
+/// string for each amount, so the client lays the figures out and never does kobo arithmetic
+/// (design §10, MG-R11.4). Plain user copy only — no ledger words leave the server.
+class LettingView {
+  const LettingView({
+    required this.ref,
+    required this.state,
+    required this.dealState,
+    required this.rentMinor,
+    required this.agencyFeeMinor,
+    required this.legalFeeMinor,
+    required this.cautionMinor,
+    required this.totalHoldMinor,
+    required this.rentDisplay,
+    required this.agencyFeeDisplay,
+    required this.legalFeeDisplay,
+    required this.cautionDisplay,
+    required this.totalHoldDisplay,
+    this.tenancyStartDate,
+    this.tenancyEndDate,
+    this.tenantUserId,
+    this.landlordUserId,
+    this.agentUserId,
+    this.listingTitle,
+    this.listingNeighborhood,
+    this.listingCity,
+    this.receiptReady = false,
+  });
+
+  final String ref;
+  final String state;
+  final String dealState;
+
+  final int rentMinor;
+  final int agencyFeeMinor;
+  final int legalFeeMinor;
+  final int cautionMinor;
+  final int totalHoldMinor;
+
+  final String rentDisplay;
+  final String agencyFeeDisplay;
+  final String legalFeeDisplay;
+  final String cautionDisplay;
+  final String totalHoldDisplay;
+
+  final String? tenancyStartDate;
+  final String? tenancyEndDate;
+  final int? tenantUserId;
+  final int? landlordUserId;
+  final int? agentUserId;
+
+  /// Best-effort property identity from `GET /api/v1/listings/{id}` (public browse).
+  final String? listingTitle;
+  final String? listingNeighborhood;
+  final String? listingCity;
+
+  /// `receipt_ready` — true once the stamped PDF receipt exists for a terminal letting.
+  final bool receiptReady;
+
+  factory LettingView.fromJson(
+    Map<String, dynamic> json, {
+    Map<String, dynamic>? listing,
+  }) {
+    int asInt(Object? value) => value is int ? value : int.tryParse('$value') ?? 0;
+    int? asIntOrNull(Object? value) => value is int ? value : int.tryParse('$value');
+    String asString(Object? value, String fallback) =>
+        value is String && value.isNotEmpty ? value : fallback;
+
+    return LettingView(
+      ref: asString(json['ref'], ''),
+      state: asString(json['state'], 'draft'),
+      dealState: asString(json['deal_state'], 'draft'),
+      rentMinor: asInt(json['rent_minor']),
+      agencyFeeMinor: asInt(json['agency_fee_minor']),
+      legalFeeMinor: asInt(json['legal_fee_minor']),
+      cautionMinor: asInt(json['caution_minor']),
+      totalHoldMinor: asInt(json['total_hold_minor']),
+      rentDisplay: asString(json['rent_display'], '₦0'),
+      agencyFeeDisplay: asString(json['agency_fee_display'], '₦0'),
+      legalFeeDisplay: asString(json['legal_fee_display'], '₦0'),
+      cautionDisplay: asString(json['caution_display'], '₦0'),
+      totalHoldDisplay: asString(json['total_hold_display'], '₦0'),
+      tenancyStartDate: json['tenancy_start_date'] as String?,
+      tenancyEndDate: json['tenancy_end_date'] as String?,
+      tenantUserId: asIntOrNull(json['tenant_user_id']),
+      landlordUserId: asIntOrNull(json['landlord_user_id']),
+      agentUserId: asIntOrNull(json['agent_user_id']),
+      listingTitle: listing?['title'] as String?,
+      listingNeighborhood: listing?['neighborhood'] as String?,
+      listingCity: listing?['city'] as String?,
+      receiptReady: json['receipt_ready'] == true,
+    );
+  }
+
+  /// "2-bed flat · Barnawa GRA" when the listing resolved, otherwise the letting's own ref.
+  String get propertyLabel {
+    final parts = <String>[
+      if (listingTitle != null && listingTitle!.isNotEmpty) listingTitle!,
+      if (listingNeighborhood != null && listingNeighborhood!.isNotEmpty)
+        listingNeighborhood!,
+      if (listingNeighborhood == null &&
+          listingCity != null &&
+          listingCity!.isNotEmpty)
+        listingCity!,
+    ];
+    return parts.isEmpty ? 'Letting ${ref.isEmpty ? '' : ref}'.trim() : parts.join(' · ');
+  }
+
+  String get placeLabel {
+    if (listingNeighborhood != null && listingNeighborhood!.isNotEmpty) {
+      return listingNeighborhood!;
+    }
+    if (listingCity != null && listingCity!.isNotEmpty) {
+      return listingCity!;
+    }
+    return ref;
+  }
+
+  /// Plain words for the state word the API returns (MG-R11.4 — never ledger jargon).
+  String get dealStateLabel => switch (dealState) {
+        'draft' => 'Waiting for the landlord',
+        'funded' => 'Rent held safely',
+        'dispatched' => 'Flat & keys marked ready',
+        'arrived' => 'Keys ready to test',
+        'completed_released' => 'Completed',
+        'completed_rejected_refunded' => 'Refunded',
+        'disputed_pending_resolution' => 'In review',
+        _ => 'In progress',
+      };
+
+  bool get isFunded => dealState == 'funded';
+  bool get isDispatched => dealState == 'dispatched';
+  bool get isArrived => dealState == 'arrived';
+  bool get isTerminal => dealState.startsWith('completed') || dealState == 'resolved';
+
+  /// "2027-01-01 – 2027-12-31" for the letting's term, or a plain fallback.
+  String get tenancyLabel {
+    final parts = [tenancyStartDate, tenancyEndDate]
+        .whereType<String>()
+        .where((d) => d.isNotEmpty)
+        .toList();
+    return parts.isEmpty ? 'On this letting' : parts.join(' – ');
+  }
+
+  /// The landlord's slice of the hold vs the agent's, for the split bar (bar only, not money math).
+  double get landlordShare {
+    final denom = rentMinor + agencyFeeMinor;
+    if (denom <= 0) {
+      return 1;
+    }
+    return rentMinor / denom;
+  }
+
+  double get agentShare => 1 - landlordShare;
+
+  /// "10%" — the agency fee as a whole-percent of the rent, for the chip on the lock screen.
+  String get agencyFeePercentLabel {
+    if (rentMinor <= 0) {
+      return '';
+    }
+    final pct = (agencyFeeMinor * 100 / rentMinor).round();
+    return 'Agent $pct%';
+  }
+
+  /// The member's role on this letting ("Tenant", "Landlord", "Agent"), or '' when unknown.
+  String roleFor(int userId) {
+    if (tenantUserId == userId) {
+      return 'Tenant';
+    }
+    if (landlordUserId == userId) {
+      return 'Landlord';
+    }
+    if (agentUserId == userId) {
+      return 'Agent';
+    }
+    return '';
+  }
+}

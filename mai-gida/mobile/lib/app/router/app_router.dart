@@ -1,9 +1,30 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:maigida_mobile/app/theme/design_tokens.dart';
-import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
 import 'package:maigida_mobile/core/widgets/tubali_shell.dart';
+import 'package:maigida_mobile/features/checkout/presentation/nip_checkout_screen.dart';
+import 'package:maigida_mobile/features/disputes/presentation/open_dispute_screen.dart';
+import 'package:maigida_mobile/features/disputes/presentation/resolver_screen.dart';
+import 'package:maigida_mobile/features/handover/presentation/agent_keypad_screen.dart';
+import 'package:maigida_mobile/features/handover/presentation/key_handover_screen.dart';
+import 'package:maigida_mobile/features/handover/presentation/receipt_screen.dart';
+import 'package:maigida_mobile/features/holds/presentation/my_holds_screen.dart';
+import 'package:maigida_mobile/features/inbox/presentation/inbox_screen.dart';
+import 'package:maigida_mobile/features/lock/presentation/keys_ready_screen.dart';
+import 'package:maigida_mobile/features/lock/presentation/landlord_lock_screen.dart';
+import 'package:maigida_mobile/features/lock/presentation/tenant_deed_review_screen.dart';
+import 'package:maigida_mobile/features/settings/presentation/settings_screen.dart';
+import 'package:maigida_mobile/features/auth/presentation/sign_in_screen.dart';
+import 'package:maigida_mobile/features/auth/presentation/sign_up_screen.dart';
+import 'package:maigida_mobile/features/auth/presentation/verify_otp_screen.dart';
+import 'package:maigida_mobile/features/explore/presentation/explore_screen.dart';
+import 'package:maigida_mobile/features/explore/presentation/flat_detail_screen.dart';
+import 'package:maigida_mobile/features/explore/presentation/post_flat_screen.dart';
+import 'package:maigida_mobile/features/lettings/data/letting_models.dart';
+import 'package:maigida_mobile/features/lettings/presentation/agent_draft_screen.dart';
+import 'package:maigida_mobile/features/lettings/presentation/shareable_invite_screen.dart';
+import 'package:maigida_mobile/features/quotes/presentation/quote_checker_screen.dart';
+import 'package:maigida_mobile/features/verification/presentation/bank_kyc_screen.dart';
+import 'package:maigida_mobile/features/verification/presentation/property_proof_screen.dart';
 
 /// Named route paths for all 23 MaiGida screens (MG-R11).
 abstract final class AppRoutes {
@@ -24,6 +45,7 @@ abstract final class AppRoutes {
   static const String postFlat = '/explore/post';
   static const String newLetting = '/lettings/new';
   static const String invite = '/lettings/:ref/invite';
+  static const String guestInvite = '/invite/:token';
 
   // Lock, Checkout, Handover, Dispute, Receipt & Settings (12–23)
   static const String landlordLock = '/lettings/:ref/lock';
@@ -43,17 +65,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: AppRoutes.explore,
     routes: [
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => TubaliAppShell(navigationShell: shell),
+        builder: (context, state, shell) =>
+            TubaliAppShell(navigationShell: shell),
         branches: [
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: AppRoutes.explore,
-                builder: (context, state) => const _ScaffoldTabScreen(
-                  kicker: 'Explore Flats',
-                  title: 'Verified flats & safe holds',
-                  subtitle: 'Verified flats and external listings bridge render here in Wave M3.',
-                ),
+                builder: (context, state) => const ExploreScreen(),
               ),
             ],
           ),
@@ -61,11 +80,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.holds,
-                builder: (context, state) => const _ScaffoldTabScreen(
-                  kicker: 'My Holds',
-                  title: 'Your protected rent holds',
-                  subtitle: 'Active deeds, key handover codes, and stamped receipts render here in Wave M3.',
-                ),
+                builder: (context, state) => const MyHoldsScreen(),
               ),
             ],
           ),
@@ -73,11 +88,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.checkQuote,
-                builder: (context, state) => const _ScaffoldTabScreen(
-                  kicker: 'Quote Check',
-                  title: 'Check any agent rent quote',
-                  subtitle: 'Paste a WhatsApp quote or external listing to flag over-cap fees in Wave M3.',
-                ),
+                builder: (context, state) => const QuoteCheckerScreen(),
               ),
             ],
           ),
@@ -85,11 +96,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.inbox,
-                builder: (context, state) => const _ScaffoldTabScreen(
-                  kicker: 'Inbox',
-                  title: 'Updates & handover notices',
-                  subtitle: 'Clean unread-dot messages from your lettings render here in Wave M3.',
-                ),
+                builder: (context, state) => const InboxScreen(),
               ),
             ],
           ),
@@ -97,63 +104,102 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.settings,
-        builder: (context, state) => const _ScaffoldTabScreen(
-          kicker: 'Account',
-          title: 'Settings & security',
-          subtitle: 'Bank verification, Year-2 renewal alerts, and security controls render here in Wave M3.',
+        builder: (context, state) => const SettingsScreen(),
+      ),
+
+      // Screens 16–20 (M3.5): key handover codes, agent keypad, dispute, resolver, receipt.
+      GoRoute(
+        path: AppRoutes.handoverCodes,
+        builder: (context, state) =>
+            KeyHandoverScreen(ref: state.pathParameters['ref']!),
+      ),
+      GoRoute(
+        path: AppRoutes.agentKeypad,
+        builder: (context, state) =>
+            AgentKeypadScreen(ref: state.pathParameters['ref']!),
+      ),
+      GoRoute(
+        path: AppRoutes.openDispute,
+        builder: (context, state) =>
+            OpenDisputeScreen(ref: state.pathParameters['ref']!),
+      ),
+      GoRoute(
+        path: AppRoutes.resolver,
+        builder: (context, state) =>
+            ResolverScreen(ref: state.pathParameters['ref']!),
+      ),
+      GoRoute(
+        path: AppRoutes.receipt,
+        builder: (context, state) =>
+            ReceiptScreen(ref: state.pathParameters['ref']!),
+      ),
+
+      // Screens 12–15 (M3.4): landlord Dagi lock, tenant deed review, NIP checkout, keys ready.
+      GoRoute(
+        path: AppRoutes.landlordLock,
+        builder: (context, state) =>
+            LandlordLockScreen(ref: state.pathParameters['ref']!),
+      ),
+      GoRoute(
+        path: AppRoutes.deedReview,
+        builder: (context, state) =>
+            TenantDeedReviewScreen(ref: state.pathParameters['ref']!),
+      ),
+      GoRoute(
+        path: AppRoutes.nipCheckout,
+        builder: (context, state) =>
+            NipCheckoutScreen(ref: state.pathParameters['ref']!),
+      ),
+      GoRoute(
+        path: AppRoutes.keysReady,
+        builder: (context, state) =>
+            KeysReadyScreen(ref: state.pathParameters['ref']!),
+      ),
+      // Onboarding & 3-path verification (screens 01–05, M3.2).
+      GoRoute(
+        path: AppRoutes.signUp,
+        builder: (context, state) => const SignUpScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.signIn,
+        builder: (context, state) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.otp,
+        builder: (context, state) =>
+            VerifyOtpScreen(phone: (state.extra as String?) ?? ''),
+      ),
+      GoRoute(
+        path: AppRoutes.bankKyc,
+        builder: (context, state) => const BankKycScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.propertyProof,
+        builder: (context, state) => const PropertyProofScreen(),
+      ),
+      // Explore, Flat Detail, Quote/Draft & Invite (screens 06–11, M3.3).
+      // `/explore/post` is declared before `/explore/:id` so the literal wins the match.
+      GoRoute(
+        path: AppRoutes.postFlat,
+        builder: (context, state) => const PostFlatScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.flatDetail,
+        builder: (context, state) => FlatDetailScreen(
+          listingId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.newLetting,
+        builder: (context, state) => const AgentDraftScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.guestInvite,
+        builder: (context, state) => ShareableInviteScreen(
+          token: state.pathParameters['token'] ?? '',
+          share: state.extra is InviteShare ? state.extra as InviteShare : null,
         ),
       ),
     ],
   );
 });
-
-class _ScaffoldTabScreen extends StatelessWidget {
-  const _ScaffoldTabScreen({
-    required this.kicker,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final String kicker;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            const SizedBox(
-              width: 24,
-              height: 18,
-              child: CustomPaint(painter: ZankwayeCrownPainter()),
-            ),
-            const SizedBox(width: TubaliTokens.s2),
-            Text(kicker, style: Theme.of(context).textTheme.titleMedium),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Settings',
-            onPressed: () => context.push(AppRoutes.settings),
-            icon: const Icon(Icons.person_outline),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(TubaliTokens.s4),
-        children: [
-          Text(title, style: Theme.of(context).textTheme.displaySmall),
-          const SizedBox(height: TubaliTokens.s2),
-          Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: TubaliTokens.s4),
-          const SizedBox(
-            height: 14,
-            child: CustomPaint(painter: HausaLatticePainter()),
-          ),
-        ],
-      ),
-    );
-  }
-}
