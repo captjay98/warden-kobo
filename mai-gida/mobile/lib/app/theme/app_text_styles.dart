@@ -4,7 +4,7 @@ import 'package:maigida_mobile/app/theme/design_tokens.dart';
 abstract final class AppTextStyles {
   static const TextStyle display = TextStyle(
     fontFamily: 'Besley',
-    fontFamilyFallback: ['Georgia', 'serif'],
+    fontFamilyFallback: ['Noto Sans Naira', 'Georgia', 'serif'],
     fontSize: 28,
     fontWeight: FontWeight.w700,
     height: 1.18,
@@ -14,7 +14,7 @@ abstract final class AppTextStyles {
 
   static const TextStyle heading = TextStyle(
     fontFamily: 'Besley',
-    fontFamilyFallback: ['Georgia', 'serif'],
+    fontFamilyFallback: ['Noto Sans Naira', 'Georgia', 'serif'],
     fontSize: 20,
     fontWeight: FontWeight.w700,
     height: 1.25,
@@ -23,6 +23,7 @@ abstract final class AppTextStyles {
 
   static const TextStyle title = TextStyle(
     fontFamily: 'Hanken Grotesk',
+    fontFamilyFallback: ['Noto Sans Naira'],
     fontSize: 16,
     fontWeight: FontWeight.w600,
     height: 1.35,
@@ -31,6 +32,7 @@ abstract final class AppTextStyles {
 
   static const TextStyle body = TextStyle(
     fontFamily: 'Hanken Grotesk',
+    fontFamilyFallback: ['Noto Sans Naira'],
     fontSize: 15,
     fontWeight: FontWeight.w400,
     height: 1.45,
@@ -39,6 +41,7 @@ abstract final class AppTextStyles {
 
   static const TextStyle caption = TextStyle(
     fontFamily: 'Hanken Grotesk',
+    fontFamilyFallback: ['Noto Sans Naira'],
     fontSize: 13,
     fontWeight: FontWeight.w500,
     height: 1.35,
@@ -47,7 +50,7 @@ abstract final class AppTextStyles {
 
   static const TextStyle monoAmount = TextStyle(
     fontFamily: 'IBM Plex Mono',
-    fontFamilyFallback: ['monospace'],
+    fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
     fontSize: 22,
     fontWeight: FontWeight.w600,
     fontFeatures: [FontFeature.tabularFigures()],
@@ -56,7 +59,7 @@ abstract final class AppTextStyles {
 
   static const TextStyle monoCode = TextStyle(
     fontFamily: 'IBM Plex Mono',
-    fontFamilyFallback: ['monospace'],
+    fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
     fontSize: 40,
     fontWeight: FontWeight.w600,
     letterSpacing: 6,

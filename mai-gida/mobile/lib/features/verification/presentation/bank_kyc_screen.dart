@@ -93,12 +93,11 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
       body: [
         TubaliCard(
           children: [
-            Wrap(
-              spacing: TubaliTokens.s2,
-              runSpacing: TubaliTokens.s2,
+            TubaliPillRow(
               children: [
                 for (final entry in _banks.entries)
-                  TubaliSelectPill(
+                  TubaliPillButton(
+                    tubali: true,
                     key: Key('bank.pill.${entry.key}'),
                     label: entry.value,
                     selected: _bank == entry.key,

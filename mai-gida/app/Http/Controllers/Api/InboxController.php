@@ -22,4 +22,10 @@ final class InboxController extends ApiController
 
         return $this->envelope($this->inbox->for($request->user(), $page));
     }
+
+    /** The tab-bar dot: a count only, so asking never marks anything read (unlike `index`). */
+    public function unread(Request $request): JsonResponse
+    {
+        return $this->envelope(['unread' => $this->inbox->unreadCount($request->user())]);
+    }
 }

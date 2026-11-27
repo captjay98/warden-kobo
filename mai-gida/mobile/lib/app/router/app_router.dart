@@ -67,8 +67,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // tab in the mock, so they sit in the Lettings branch (reached from its "New letting or
       // check quote" button) and keep the Lettings tab lit.
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) =>
-            TubaliAppShell(navigationShell: shell),
+        builder: (context, state, shell) => TubaliAppShell(
+          navigationShell: shell,
+          showTabs: !TubaliAppShell.tabless(state.uri.path),
+        ),
         branches: [
           StatefulShellBranch(
             routes: [

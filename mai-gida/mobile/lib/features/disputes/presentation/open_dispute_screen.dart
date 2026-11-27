@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
-import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
+import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
 
@@ -74,13 +74,6 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
         bottom: false,
         child: Column(
           children: [
-            const SizedBox(
-              height: 12,
-              child: CustomPaint(
-                size: Size(double.infinity, 12),
-                painter: ZankwayeCrownPainter(),
-              ),
-            ),
             TubaliScreenHead(
               icon: Icons.report_problem_outlined,
               title: 'Report Problem',
@@ -102,13 +95,7 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
                     ),
                   ),
                 ),
-                data: (data) => ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                    TubaliTokens.s4,
-                    0,
-                    TubaliTokens.s4,
-                    TubaliTokens.s4,
-                  ),
+                data: (data) => TubaliMain(
                   children: [
                     if (_error != null) ...[
                       _Rule(
@@ -124,14 +111,6 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const SizedBox(
-                              height: 14,
-                              child: CustomPaint(
-                                size: Size(double.infinity, 14),
-                                painter: HausaLatticePainter(),
-                              ),
-                            ),
-                            const SizedBox(height: TubaliTokens.s3),
                             Text(
                               'What is wrong?',
                               style: Theme.of(context).textTheme.titleMedium,
@@ -217,6 +196,7 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
       bottomNavigationBar: view == null
           ? null
           : TubaliThumbDock(
+              primaryDanger: true,
               primaryLabel: _opened
                   ? 'Dispute already open'
                   : 'Freeze $hold & open dispute',

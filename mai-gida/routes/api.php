@@ -73,6 +73,7 @@ Route::prefix('v1')->group(function (): void {
 
         // Inbox + settings (MG-R10.1): the package Inbox and the member's own profile.
         Route::get('/inbox', [InboxController::class, 'index']);
+        Route::get('/inbox/unread', [InboxController::class, 'unread']);
         Route::patch('/settings', [SettingsController::class, 'update']);
     });
 

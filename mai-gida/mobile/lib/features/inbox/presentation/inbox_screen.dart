@@ -3,8 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
-import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
-import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
+import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 
 import '../data/inbox_message.dart';
 import '../providers/inbox_providers.dart';
@@ -20,89 +19,49 @@ class InboxScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final inbox = ref.watch(inboxProvider);
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            const SizedBox(
-              height: 12,
-              child: CustomPaint(
-                size: Size(double.infinity, 12),
-                painter: ZankwayeCrownPainter(),
-              ),
-            ),
-            inbox.maybeWhen(
-              data: (page) => TubaliScreenHead(
-                icon: Icons.chat_bubble_outline,
-                title: 'Inbox',
-                subtitle: 'Alerts & SMS notices',
-                pill: page.unreadCount == 0
-                    ? null
-                    : '${page.unreadCount} Unread',
-              ),
-              orElse: () => const TubaliScreenHead(
-                icon: Icons.chat_bubble_outline,
-                title: 'Inbox',
-                subtitle: 'Alerts & SMS notices',
-              ),
-            ),
-            Expanded(
-              child: inbox.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(TubaliTokens.s6),
-                    child: Text(
-                      e is ApiFailure
-                          ? e.message
-                          : 'Could not load your inbox.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
-                ),
-                data: (page) => page.messages.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(TubaliTokens.s6),
-                          child: Text(
-                            'No messages yet. Alerts and SMS notices arrive here.',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                        ),
-                      )
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(
-                          TubaliTokens.s4,
-                          0,
-                          TubaliTokens.s4,
-                          TubaliTokens.s4,
-                        ),
-                        children: [
-                          for (final message in page.messages)
-                            _MessageRow(message: message),
-                          const SizedBox(height: TubaliTokens.s2),
-                          OutlinedButton(
-                            onPressed: () {
-                              HapticFeedback.selectionClick();
-                              ref.invalidate(inboxProvider);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('All alerts marked read'),
-                                ),
-                              );
-                            },
-                            child: const Text('Mark all alerts read'),
-                          ),
-                        ],
-                      ),
-              ),
-            ),
-          ],
+    final List<Widget> body = inbox.when(
+      loading: () => const [Center(child: CircularProgressIndicator())],
+      error: (e, _) => [
+        Text(
+          e is ApiFailure ? e.message : 'Could not load your inbox.',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
-      ),
+      ],
+      data: (page) => page.messages.isEmpty
+          ? [
+              Text(
+                'No messages yet. Alerts and SMS notices arrive here.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ]
+          : [
+              for (final message in page.messages)
+                _MessageRow(message: message),
+              OutlinedButton(
+                onPressed: () {
+                  HapticFeedback.selectionClick();
+                  ref.invalidate(inboxProvider);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('All alerts marked read')),
+                  );
+                },
+                child: const Text('Mark all alerts read'),
+              ),
+            ],
+    );
+    final unread = inbox.value?.unreadCount ?? 0;
+
+    return TubaliFormScaffold(
+      icon: Icons.chat_bubble_outline,
+      kicker: 'Inbox',
+      subtitle: 'Alerts & SMS notices',
+      pill: unread == 0 ? null : '$unread Unread',
+      // The mock's `.p-main--top` (screen 19).
+      alignTop: true,
+      gap: 12,
+      body: body,
     );
   }
 }

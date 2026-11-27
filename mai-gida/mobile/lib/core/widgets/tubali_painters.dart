@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 
-/// Northern Nigerian Zankwaye roof pinnacle silhouette accent.
+/// The mock's `.zankwaye`: a 12 px plaster strip with five small red roof peaks, drawn from the
+/// mock's SVG path (viewBox 390x12, stretched to the width: `preserveAspectRatio="none"`).
 class ZankwayeCrownPainter extends CustomPainter {
   const ZankwayeCrownPainter({this.color = TubaliTokens.brand});
 
@@ -9,21 +10,22 @@ class ZankwayeCrownPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-    final path = Path()
-      ..moveTo(0, size.height)
-      ..lineTo(0, size.height * 0.55)
-      ..lineTo(size.width * 0.14, size.height * 0.18)
-      ..lineTo(size.width * 0.28, size.height * 0.55)
-      ..lineTo(size.width * 0.50, size.height * 0.05)
-      ..lineTo(size.width * 0.72, size.height * 0.55)
-      ..lineTo(size.width * 0.86, size.height * 0.18)
-      ..lineTo(size.width, size.height * 0.55)
-      ..lineTo(size.width, size.height)
-      ..close();
-    canvas.drawPath(path, paint);
+    canvas.drawRect(Offset.zero & size, Paint()..color = TubaliTokens.ground);
+    final sx = size.width / 390;
+    final sy = size.height / 12;
+    final path = Path()..moveTo(0, 12 * sy);
+    var x = 22.0;
+    path.lineTo(x * sx, 12 * sy);
+    for (var i = 0; i < 5; i++) {
+      path
+        ..lineTo((x + 8) * sx, 3 * sy)
+        ..lineTo((x + 16) * sx, 12 * sy);
+      x += 16;
+      x += i < 4 ? 58 : 26;
+      path.lineTo(x * sx, 12 * sy);
+    }
+    path.close();
+    canvas.drawPath(path, Paint()..color = color);
   }
 
   @override

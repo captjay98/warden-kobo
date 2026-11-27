@@ -3,8 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
-import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
-import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
+import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/lock/data/letting_view.dart';
 import 'package:maigida_mobile/features/settings/providers/settings_providers.dart';
 
@@ -23,90 +22,50 @@ class MyHoldsScreen extends ConsumerWidget {
     final holds = ref.watch(myHoldsProvider);
     final me = ref.watch(meProvider).value;
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            const SizedBox(
-              height: 12,
-              child: CustomPaint(
-                size: Size(double.infinity, 12),
-                painter: ZankwayeCrownPainter(),
-              ),
-            ),
-            holds.maybeWhen(
-              data: (lettings) {
-                final active = lettings.where((l) => !l.isTerminal).length;
-                return TubaliScreenHead(
-                  icon: Icons.verified_user_outlined,
-                  title: 'My Lettings',
-                  subtitle: me?.name ?? 'Your protected rent holds',
-                  pill: '$active Active',
-                );
-              },
-              orElse: () => const TubaliScreenHead(
-                icon: Icons.verified_user_outlined,
-                title: 'My Lettings',
-                subtitle: 'Loading your holds…',
-              ),
-            ),
-            Expanded(
-              child: holds.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(TubaliTokens.s6),
-                    child: Text(
-                      e is ApiFailure
-                          ? e.message
-                          : 'Could not load your holds.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
-                ),
-                data: (lettings) => lettings.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(TubaliTokens.s6),
-                          child: Text(
-                            'No holds yet. Lock a flat and your protected rent shows here.',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                        ),
-                      )
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(
-                          TubaliTokens.s4,
-                          0,
-                          TubaliTokens.s4,
-                          TubaliTokens.s4,
-                        ),
-                        children: [
-                          _ProtectedTotal(lettings: lettings),
-                          const SizedBox(height: TubaliTokens.s3),
-                          for (final letting in lettings)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: TubaliTokens.s2,
-                              ),
-                              child: _HoldRow(letting: letting, meId: me?.id),
-                            ),
-                          const SizedBox(height: TubaliTokens.s2),
-                          OutlinedButton.icon(
-                            onPressed: () => context.go('/explore'),
-                            icon: const Icon(Icons.add_home_outlined, size: 18),
-                            label: const Text('New letting or check quote'),
-                          ),
-                        ],
-                      ),
-              ),
-            ),
-          ],
+    final active = holds.maybeWhen(
+      data: (l) => l.where((x) => !x.isTerminal).length,
+      orElse: () => null,
+    );
+    final List<Widget> body = holds.when(
+      loading: () => const [Center(child: CircularProgressIndicator())],
+      error: (e, _) => [
+        Text(
+          e is ApiFailure ? e.message : 'Could not load your holds.',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
-      ),
+      ],
+      data: (lettings) => lettings.isEmpty
+          ? [
+              Text(
+                'No holds yet. Lock a flat and your protected rent shows here.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ]
+          : [
+              _ProtectedTotal(lettings: lettings),
+              for (final letting in lettings)
+                _HoldRow(letting: letting, meId: me?.id),
+              OutlinedButton.icon(
+                onPressed: () => context.go('/explore'),
+                icon: const Icon(Icons.add_home_outlined, size: 18),
+                label: const Text('New letting or check quote'),
+              ),
+            ],
+    );
+
+    return TubaliFormScaffold(
+      icon: Icons.verified_user_outlined,
+      kicker: 'My Lettings',
+      subtitle: active == null
+          ? 'Loading your holds…'
+          : (me?.name ?? 'Your protected rent holds'),
+      pill: active == null ? null : '$active Active',
+      // The mock's `.p-main--top` (screen 18).
+      alignTop: true,
+      gap: 12,
+      body: body,
     );
   }
 }

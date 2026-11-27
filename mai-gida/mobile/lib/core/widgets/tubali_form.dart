@@ -14,17 +14,23 @@ class TubaliFormScaffold extends StatelessWidget {
     required this.kicker,
     required this.subtitle,
     required this.body,
-    required this.dock,
+    this.dock,
     this.pill,
+    this.icon = Icons.home_work_outlined,
     this.alignTop = false,
+    this.gap = 0,
   });
 
   final bool alignTop;
+
+  /// The mock's `.p-main` `gap:12px` between the body's children.
+  final double gap;
+  final IconData icon;
   final String kicker;
   final String subtitle;
   final String? pill;
   final List<Widget> body;
-  final Widget dock;
+  final Widget? dock;
 
   @override
   Widget build(BuildContext context) {
@@ -33,15 +39,8 @@ class TubaliFormScaffold extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            const SizedBox(
-              height: 12,
-              child: CustomPaint(
-                size: Size.infinite,
-                painter: ZankwayeCrownPainter(),
-              ),
-            ),
             TubaliScreenHead(
-              icon: Icons.home_work_outlined,
+              icon: icon,
               title: kicker,
               subtitle: subtitle,
               pill: pill,
@@ -49,24 +48,45 @@ class TubaliFormScaffold extends StatelessWidget {
             // The mock's `.p-main`: content sits at the bottom (justify-content:flex-end) and
             // scrolls when taller than the space; `alignTop` is its `.p-main--top`.
             Expanded(
-              child: LayoutBuilder(
-                builder: (context, box) => SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: box.maxHeight - 26),
-                    child: Column(
-                      mainAxisAlignment: alignTop
-                          ? MainAxisAlignment.start
-                          : MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: body,
-                    ),
-                  ),
-                ),
-              ),
+              child: TubaliMain(alignTop: alignTop, gap: gap, children: body),
             ),
-            dock,
+            ?dock,
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The mock's `.p-main`: padding 14/16/12, a column bottom-aligned (or top-aligned with [alignTop],
+/// `.p-main--top`) that scrolls when taller than the space. Put it where a screen would put a ListView.
+class TubaliMain extends StatelessWidget {
+  const TubaliMain({
+    super.key,
+    required this.children,
+    this.alignTop = false,
+    this.gap = 0,
+  });
+
+  final List<Widget> children;
+  final bool alignTop;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: box.maxHeight - 26),
+          child: Column(
+            spacing: gap,
+            mainAxisAlignment: alignTop
+                ? MainAxisAlignment.start
+                : MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
         ),
       ),
     );
@@ -217,7 +237,10 @@ class TubaliTextField extends StatelessWidget {
               style: _numeric
                   ? AppTextStyles.body.copyWith(
                       fontFamily: 'IBM Plex Mono',
-                      fontFamilyFallback: const ['monospace'],
+                      fontFamilyFallback: const [
+                        'Noto Sans Naira',
+                        'monospace',
+                      ],
                       fontSize: 14,
                     )
                   : AppTextStyles.body.copyWith(fontSize: 14),
@@ -270,6 +293,102 @@ class TubaliSelectPill extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The mock's `.pill-btn`: an equal-width choice button (`flex:1`, min 42, radius 11, 1.5 px line).
+/// Chosen is dark ink (role pickers) or Tubali red when [tubali] is set (bank, percent pickers,
+/// the mock's `.pill-btn--tubali`). Put them in a [TubaliPillRow]; use [TubaliSelectPill] for filters.
+class TubaliPillButton extends StatelessWidget {
+  const TubaliPillButton({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.tubali = false,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final bool tubali;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = tubali ? TubaliTokens.brand : TubaliTokens.ink;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? on : TubaliTokens.paper,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(11),
+          side: BorderSide(
+            color: selected ? on : TubaliTokens.hair,
+            width: 1.5,
+          ),
+        ),
+        child: InkWell(
+          customBorder: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(11),
+          ),
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 42),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.title.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: selected ? Colors.white : TubaliTokens.ink,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The mock's `.pill-row`: pill buttons side by side, 6 px apart, sharing the width equally.
+/// shortcut: the mock only shows 3 or 4 choices per row, so more than [perRow] (4) start a new
+/// row of equal cells; upgrade to measured wrapping if a label ever needs more than a quarter row.
+class TubaliPillRow extends StatelessWidget {
+  const TubaliPillRow({super.key, required this.children, this.perRow = 4});
+
+  final List<Widget> children;
+  final int perRow;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var start = 0; start < children.length; start += perRow) {
+      final chunk = children.sublist(
+        start,
+        start + perRow > children.length ? children.length : start + perRow,
+      );
+      rows.add(
+        Row(
+          children: [
+            for (var i = 0; i < perRow; i++) ...[
+              if (i > 0) const SizedBox(width: 6),
+              Expanded(child: i < chunk.length ? chunk[i] : const SizedBox()),
+            ],
+          ],
+        ),
+      );
+    }
+    return Column(
+      children: [
+        for (var i = 0; i < rows.length; i++) ...[
+          if (i > 0) const SizedBox(height: 6),
+          rows[i],
+        ],
+      ],
     );
   }
 }

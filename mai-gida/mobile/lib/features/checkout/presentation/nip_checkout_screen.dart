@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
-import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
+import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
 
 import '../data/virtual_account.dart';
@@ -55,13 +55,6 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
         bottom: false,
         child: Column(
           children: [
-            const SizedBox(
-              height: 12,
-              child: CustomPaint(
-                size: Size(double.infinity, 12),
-                painter: ZankwayeCrownPainter(),
-              ),
-            ),
             const TubaliScreenHead(
               icon: Icons.account_balance_outlined,
               title: 'Transfer Rent',
@@ -83,13 +76,7 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
                     ),
                   ),
                 ),
-                data: (view) => ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                    TubaliTokens.s4,
-                    0,
-                    TubaliTokens.s4,
-                    TubaliTokens.s4,
-                  ),
+                data: (view) => TubaliMain(
                   children: [
                     _BankCard(account: view, onCopy: () => _copy(view)),
                     const SizedBox(height: TubaliTokens.s3),

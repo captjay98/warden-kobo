@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
+import 'package:maigida_mobile/core/widgets/tubali_buttons.dart';
 
 /// Ergonomic thumb-zone primary action dock pinned to the bottom of mobile screens.
 class TubaliThumbDock extends StatelessWidget {
@@ -13,7 +14,11 @@ class TubaliThumbDock extends StatelessWidget {
     this.onSecondaryPressed,
     this.secondaryKey,
     this.helperText,
+    this.primaryDanger = false,
   });
+
+  /// The mock's red `.cta` on the dispute screen (`background:var(--stop)`).
+  final bool primaryDanger;
 
   final String primaryLabel;
   final VoidCallback? onPrimaryPressed;
@@ -47,6 +52,7 @@ class TubaliThumbDock extends StatelessWidget {
             ],
             FilledButton(
               key: primaryKey,
+              style: primaryDanger ? TubaliButtonStyles.danger : null,
               onPressed: onPrimaryPressed == null
                   ? null
                   : () {

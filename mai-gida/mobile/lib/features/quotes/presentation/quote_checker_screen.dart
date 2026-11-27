@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
@@ -5,19 +7,19 @@ import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/format/naira.dart';
-import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/lettings/data/letting_models.dart';
+import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
 import 'package:maigida_mobile/features/quotes/data/quote_models.dart';
 import 'package:maigida_mobile/features/quotes/providers/quotes_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Screen 09 — WhatsApp Quote Checker & Link Importer (MG-R2/R3.5/R8), wired to
+/// Screen 06 — WhatsApp Quote Checker (MG-R2/R3.5/R8), mock `s06`, wired to
 /// `POST /api/v1/quotes/check` and `POST /api/v1/listings/import`.
 ///
-/// Paste a forwarded agent quote to see the exact blocked fees against the State Rule Pack, or paste
-/// any Jiji / PropertyPro / WhatsApp listing to get a structured card plus a `/l/{token}` invite. The
-/// app shows the server's deterministic verdict — no AI badge, no sparkle icon, no money math (MG-R9).
+/// Paste a forwarded agent quote and the server's deterministic audit appears under the box a moment
+/// after the typing stops (the mock shows it live). The one button turns the paste into the
+/// shareable `/l/{token}` invite. The app shows the server's verdict and never computes a fee (MG-R9).
 class QuoteCheckerScreen extends ConsumerStatefulWidget {
   const QuoteCheckerScreen({super.key});
 
@@ -27,193 +29,227 @@ class QuoteCheckerScreen extends ConsumerStatefulWidget {
 
 class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
   final _text = TextEditingController();
-  String? _state = 'LA';
+  Timer? _debounce;
+  int _runs = 0;
 
-  bool _busy = false;
+  bool _checking = false;
+  bool _importing = false;
   String? _error;
   QuoteAudit? _audit;
-  ImportResult? _import;
+
+  /// Which State Rule Pack the text names. shortcut: a keyword match on the pasted text, Lagos when
+  /// it names none (the mock's pill); upgrade to a picker or a server-side state guess if a fourth
+  /// pack ships.
+  static ({String code, String name}) _stateOf(String text) {
+    final t = text.toLowerCase();
+    if (t.contains('kaduna')) {
+      return (code: 'KD', name: 'Kaduna');
+    }
+    if (t.contains('abuja') || t.contains('fct')) {
+      return (code: 'FC', name: 'Abuja');
+    }
+
+    return (code: 'LA', name: 'Lagos');
+  }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _text.dispose();
     super.dispose();
   }
 
-  Future<void> _run(Future<void> Function() action) async {
-    if (_text.text.trim().isEmpty) {
-      setState(() => _error = 'Paste the agent quote or listing first.');
-      return;
-    }
+  void _onChanged(String value) {
+    _debounce?.cancel();
+    _runs++;
     setState(() {
-      _busy = true;
       _error = null;
+      if (value.trim().isEmpty) {
+        _audit = null;
+        _checking = false;
+      }
     });
+    if (value.trim().isNotEmpty) {
+      _debounce = Timer(const Duration(milliseconds: 700), _check);
+    }
+  }
+
+  Future<void> _check() async {
+    final run = ++_runs;
+    setState(() => _checking = true);
     try {
-      await action();
+      final audit = await ref
+          .read(quotesRepositoryProvider)
+          .check(_text.text.trim(), state: _stateOf(_text.text).code);
+      if (mounted && run == _runs) {
+        setState(() => _audit = audit);
+      }
     } on ApiFailure catch (e) {
-      setState(() => _error = e.message);
+      if (mounted && run == _runs) {
+        setState(() {
+          _audit = null;
+          _error = e.message;
+        });
+      }
     } catch (_) {
-      setState(
-        () => _error = 'We could not complete that check. Please try again.',
-      );
+      if (mounted && run == _runs) {
+        setState(() {
+          _audit = null;
+          _error = 'We could not complete that check. Please try again.';
+        });
+      }
     } finally {
-      if (mounted) {
-        setState(() => _busy = false);
+      if (mounted && run == _runs) {
+        setState(() => _checking = false);
       }
     }
   }
 
-  void _checkFees() => _run(() async {
-    final audit = await ref
-        .read(quotesRepositoryProvider)
-        .check(_text.text.trim(), state: _state);
+  Future<void> _turnIntoHold() async {
+    _debounce?.cancel();
     setState(() {
-      _audit = audit;
-      _import = null;
+      _importing = true;
+      _error = null;
     });
-  });
+    try {
+      final result = await ref
+          .read(quotesRepositoryProvider)
+          .importListing(_text.text.trim(), state: _stateOf(_text.text).code);
+      if (!mounted) {
+        return;
+      }
+      await context.push(
+        AppRoutes.guestInvite.replaceFirst(':token', result.invite.token),
+        extra: InviteShare(
+          url: result.invite.url,
+          token: result.invite.token,
+          message: result.invite.message,
+          title: result.card.title,
+          location: result.card.locationLine,
+          amountDisplay: result.card.rentDisplay,
+          amountLabel: 'Annual rent',
+        ),
+      );
+    } on ApiFailure catch (e) {
+      if (mounted) {
+        setState(() => _error = e.message);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = 'We could not make an invite. Please try again.',
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _importing = false);
+      }
+    }
+  }
 
-  void _importListing() => _run(() async {
-    final result = await ref
-        .read(quotesRepositoryProvider)
-        .importListing(_text.text.trim(), state: _state);
-    setState(() {
-      _import = result;
-      _audit = result.audit;
-    });
-  });
+  static (String, MockChipTone) _chipFor(String code) => switch (code) {
+    'inspection_fee_refused' => ('Refused here', MockChipTone.stop),
+    _ => ('Over the cap', MockChipTone.stop),
+  };
 
-  void _openInvite(ImportResult result) {
-    context.push(
-      AppRoutes.guestInvite.replaceFirst(':token', result.invite.token),
-      extra: InviteShare(
-        url: result.invite.url,
-        token: result.invite.token,
-        message: result.invite.message,
-        title: result.card.title,
-        factLine: result.card.locationLine,
-      ),
+  Widget? _results(QuoteAudit? audit) {
+    if (_checking && audit == null) {
+      return Text(
+        'Checking against ${_stateOf(_text.text).name} rules…',
+        key: const Key('quote.checking'),
+        style: AppTextStyles.caption,
+      );
+    }
+    if (_error != null) {
+      return TubaliRuleStrip(
+        key: const Key('quote.error'),
+        title: 'That did not work',
+        detail: _error!,
+        tone: TubaliRuleTone.stop,
+      );
+    }
+    if (audit == null) {
+      return null;
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (audit.violations.isNotEmpty)
+          Container(
+            padding: const EdgeInsets.only(top: 10, bottom: 12),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: TubaliTokens.hair)),
+            ),
+            child: Column(
+              children: [
+                for (var i = 0; i < audit.violations.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 8),
+                  MockKv(
+                    key: Key('quote.violation.${audit.violations[i].code}'),
+                    left: Text(audit.violations[i].message, style: mockKvStyle),
+                    right: MockChip(
+                      _chipFor(audit.violations[i].code).$1,
+                      tone: _chipFor(audit.violations[i].code).$2,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        if (audit.blockedFeesMinor > 0)
+          TubaliRuleStrip(
+            key: const Key('quote.blocked'),
+            title:
+                'Saves you ${Naira.fromMinor(audit.blockedFeesMinor)} in blocked fees',
+            detail: 'Same check runs via MaiGida WhatsApp Bot & MCP.',
+          )
+        else if (audit.isClean)
+          const TubaliRuleStrip(
+            key: Key('quote.clean'),
+            title: 'No illegal fees found',
+            detail: 'Same check runs via MaiGida WhatsApp Bot & MCP.',
+          )
+        else
+          const TubaliRuleStrip(
+            key: Key('quote.flagged'),
+            title: 'Refuse the charges above',
+            detail: 'Same check runs via MaiGida WhatsApp Bot & MCP.',
+            tone: TubaliRuleTone.stop,
+          ),
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final audit = _audit;
-    final imported = _import;
+    final results = _results(_audit);
     return TubaliFormScaffold(
       kicker: 'Check Quote',
-      subtitle: 'Paste any agent quote or listing',
+      subtitle: 'Paste any agent WhatsApp message',
+      pill: _stateOf(_text.text).name,
+      icon: Icons.chat_bubble_outline,
       body: [
         TubaliCard(
-          children: [
-            Wrap(
-              spacing: TubaliTokens.s2,
-              runSpacing: TubaliTokens.s2,
-              children: [
-                for (final entry in const {
-                  'KD': 'Kaduna',
-                  'FC': 'Abuja',
-                  'LA': 'Lagos',
-                }.entries)
-                  TubaliSelectPill(
-                    key: Key('quote.state.${entry.key}'),
-                    label: entry.value,
-                    selected: _state == entry.key,
-                    onTap: () => setState(() => _state = entry.key),
-                  ),
-              ],
-            ),
-            const SizedBox(height: TubaliTokens.s4),
-            TubaliTextField(
+          children: gap10([
+            MockTextArea(
               key: const Key('quote.text'),
-              label: 'Forwarded agent quote or listing link',
+              label: 'Forwarded agent quote',
               controller: _text,
+              onChanged: _onChanged,
               hintText: '2-Bed Yaba, Lagos: Rent ₦2.5M, agency 15% …',
             ),
-          ],
+            ?results,
+          ]),
         ),
-        if (audit != null) ...[
-          const SizedBox(height: TubaliTokens.s3),
-          TubaliCard(
-            children: [
-              Text(
-                audit.isClean
-                    ? 'This quote checks out'
-                    : '${audit.violations.length} problem(s) found',
-                style: AppTextStyles.title,
-              ),
-              const SizedBox(height: TubaliTokens.s2),
-              for (final violation in audit.violations) ...[
-                TubaliRuleStrip(
-                  key: Key('quote.violation.${violation.code}'),
-                  title: violation.message,
-                  detail: 'Refuse this charge.',
-                  tone: TubaliRuleTone.stop,
-                ),
-                const SizedBox(height: TubaliTokens.s2),
-              ],
-              if (audit.blockedFeesMinor > 0)
-                TubaliRuleStrip(
-                  key: const Key('quote.blocked'),
-                  title:
-                      'Saves you ${Naira.fromMinor(audit.blockedFeesMinor)} in blocked fees',
-                  detail:
-                      'The same audit runs through the MaiGida WhatsApp bot.',
-                )
-              else
-                const TubaliRuleStrip(
-                  key: Key('quote.clean'),
-                  title: 'No illegal fees found',
-                  detail: 'You can lock this safely on MaiGida.',
-                ),
-            ],
-          ),
-        ],
-        if (imported != null) ...[
-          const SizedBox(height: TubaliTokens.s3),
-          TubaliCard(
-            children: [
-              const Text('Imported listing', style: AppTextStyles.title),
-              const SizedBox(height: TubaliTokens.s2),
-              Text(imported.card.title, style: AppTextStyles.body),
-              Text(
-                '${imported.card.sourceName}${imported.card.locationLine.isEmpty ? '' : ' · ${imported.card.locationLine}'}',
-                style: AppTextStyles.caption,
-              ),
-              if (imported.card.rentDisplay != null) ...[
-                const SizedBox(height: TubaliTokens.s2),
-                Text(
-                  'Rent ${imported.card.rentDisplay}',
-                  style: AppTextStyles.monoAmount,
-                ),
-              ],
-              const SizedBox(height: TubaliTokens.s3),
-              OutlinedButton(
-                key: const Key('quote.openInvite'),
-                onPressed: () => _openInvite(imported),
-                child: const Text('Open the shareable invite'),
-              ),
-            ],
-          ),
-        ],
-        if (_error != null) ...[
-          const SizedBox(height: TubaliTokens.s3),
-          TubaliRuleStrip(
-            key: const Key('quote.error'),
-            title: 'That did not work',
-            detail: _error!,
-            tone: TubaliRuleTone.stop,
-          ),
-        ],
       ],
-      dock: TubaliThumbDock(
-        primaryKey: const Key('quote.check'),
-        primaryLabel: _busy ? 'Checking…' : 'Check this quote',
-        onPrimaryPressed: _busy ? null : _checkFees,
-        secondaryKey: const Key('quote.import'),
-        secondaryLabel: 'Import a pasted listing',
-        onSecondaryPressed: _busy ? null : _importListing,
+      dock: MockDock(
+        buttonKey: const Key('quote.makeHold'),
+        label: _importing ? 'Working…' : 'Turn into safe MaiGida hold',
+        onPressed: _importing || _text.text.trim().isEmpty
+            ? null
+            : _turnIntoHold,
+        caption: 'Powered by check_rent_quote · draft-only, never moves rent',
       ),
     );
   }

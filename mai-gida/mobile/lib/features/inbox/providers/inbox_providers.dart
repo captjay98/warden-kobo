@@ -13,3 +13,8 @@ final inboxRepositoryProvider = Provider<InboxRepository>(
 final inboxProvider = FutureProvider<InboxPage>(
   (ref) => ref.watch(inboxRepositoryProvider).fetch(),
 );
+
+/// How many notices are unread, for the Inbox tab's dot. Never opens the inbox (that marks read).
+final inboxUnreadProvider = FutureProvider<int>(
+  (ref) => ref.watch(inboxRepositoryProvider).unreadCount(),
+);

@@ -28,11 +28,16 @@ void main() {
       ),
     );
     final router = container.read(appRouterProvider);
-    for (final path in [AppRoutes.explore, AppRoutes.checkQuote]) {
+    // Explore has no mock screen and keeps the tabs; the mock's screens 04 and 06 have none.
+    for (final (path, tabs) in [
+      (AppRoutes.explore, true),
+      (AppRoutes.checkQuote, false),
+      (AppRoutes.bankKyc, false),
+    ]) {
       router.go(path);
       await tester.pump(const Duration(milliseconds: 300));
       expect(router.state.uri.path, path);
-      expect(find.text('Lettings'), findsOneWidget);
+      expect(find.text('Lettings'), tabs ? findsOneWidget : findsNothing);
     }
   });
 }

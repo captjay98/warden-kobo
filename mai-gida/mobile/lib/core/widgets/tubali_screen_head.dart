@@ -3,8 +3,8 @@ import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
 
-/// The mock's `.app-head` + `.lattice`: a solid Tubali red band with a white icon tile, a serif
-/// title, a pale sub-line and one dark status pill, closed by the white-diamond lattice strip.
+/// The mock's `.zankwaye` + `.app-head`: red roof peaks on plaster, then a solid Tubali red band with a
+/// white icon tile, a serif title, a pale sub-line and one dark status pill. No strip under the band.
 class TubaliScreenHead extends StatelessWidget {
   const TubaliScreenHead({
     super.key,
@@ -24,6 +24,11 @@ class TubaliScreenHead extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        const SizedBox(
+          height: 12,
+          width: double.infinity,
+          child: CustomPaint(painter: ZankwayeCrownPainter()),
+        ),
         Container(
           color: TubaliTokens.brand,
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 13),
@@ -86,11 +91,6 @@ class TubaliScreenHead extends StatelessWidget {
                 ),
             ],
           ),
-        ),
-        const SizedBox(
-          height: 10,
-          width: double.infinity,
-          child: CustomPaint(painter: TubaliBandLatticePainter()),
         ),
       ],
     );

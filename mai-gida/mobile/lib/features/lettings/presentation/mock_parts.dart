@@ -1,0 +1,170 @@
+import 'package:maigida_mobile/app/theme/app_text_styles.dart';
+import 'package:maigida_mobile/app/theme/design_tokens.dart';
+import 'package:material_ui/material_ui.dart';
+
+// Local pieces for screens 06-08, built from docs/ui/mocks/mai-gida.html.
+// shortcut: they live here because lib/core/widgets belongs to another worker right now;
+// promote `MockKv`, `MockChip`, `MockDock` and `MockTextArea` to lib/core/widgets once it is free.
+
+/// The mock's `.card-pad` grid: children 10 px apart.
+List<Widget> gap10(List<Widget> children) => [
+  for (var i = 0; i < children.length; i++) ...[
+    if (i > 0) const SizedBox(height: 10),
+    children[i],
+  ],
+];
+
+/// The mock's `.chip` tones.
+enum MockChipTone { ok, brass, stop }
+
+/// The mock's `.chip`: a small pill with a soft tone fill and bold 12 px text.
+class MockChip extends StatelessWidget {
+  const MockChip(this.label, {super.key, this.tone = MockChipTone.stop});
+
+  final String label;
+  final MockChipTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final (fill, ink) = switch (tone) {
+      MockChipTone.ok => (TubaliTokens.okSoft, TubaliTokens.ok),
+      MockChipTone.brass => (TubaliTokens.brassSoft, const Color(0xFF4A3206)),
+      MockChipTone.stop => (TubaliTokens.stopSoft, TubaliTokens.stop),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(TubaliTokens.rPill),
+      ),
+      child: Text(
+        label,
+        style: AppTextStyles.title.copyWith(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          height: 1.3,
+          color: ink,
+        ),
+      ),
+    );
+  }
+}
+
+/// The mock's `.kv`: a label on the left and a value (text or chip) on the right, 13.5 px.
+class MockKv extends StatelessWidget {
+  const MockKv({super.key, required this.left, required this.right});
+
+  final Widget left;
+  final Widget right;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(child: left),
+        const SizedBox(width: 8),
+        right,
+      ],
+    );
+  }
+}
+
+/// 13.5 px body text used by [MockKv].
+TextStyle get mockKvStyle => AppTextStyles.body.copyWith(fontSize: 13.5);
+
+/// The mock's `.p-dock`: the red CTA with a centred 12 px muted caption under it.
+class MockDock extends StatelessWidget {
+  const MockDock({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    required this.caption,
+    this.buttonKey,
+    this.extra,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final String caption;
+  final Key? buttonKey;
+
+  /// Optional row under the caption (screen 08's copy buttons).
+  final Widget? extra;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+        decoration: const BoxDecoration(
+          color: TubaliTokens.paper,
+          border: Border(top: BorderSide(color: TubaliTokens.hair)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FilledButton(
+              key: buttonKey,
+              onPressed: onPressed,
+              child: Text(label),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              caption,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.caption.copyWith(fontSize: 12),
+            ),
+            ?extra,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The mock's `.field` with a `textarea`: 12 px bold label, min 84 px, 14 px, line-height 1.4.
+class MockTextArea extends StatelessWidget {
+  const MockTextArea({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.hintText,
+    this.onChanged,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String? hintText;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppTextStyles.caption.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          TextField(
+            controller: controller,
+            onChanged: onChanged,
+            minLines: 3,
+            maxLines: 6,
+            keyboardType: TextInputType.multiline,
+            style: AppTextStyles.body.copyWith(fontSize: 14, height: 1.4),
+            decoration: InputDecoration(hintText: hintText),
+          ),
+        ],
+      ),
+    );
+  }
+}

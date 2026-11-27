@@ -56,7 +56,9 @@ class InviteShare {
     required this.message,
     this.title,
     this.amountDisplay,
+    this.amountLabel = 'All-in, year one',
     this.factLine,
+    this.location,
   });
 
   final String url;
@@ -64,7 +66,13 @@ class InviteShare {
   final String message;
   final String? title;
   final String? amountDisplay;
+
+  /// What [amountDisplay] is: the all-in year-one total from a listing, or just the rent of a paste.
+  final String amountLabel;
   final String? factLine;
+
+  /// Where the flat is ("Yaba, Lagos"), shown on the picture tag.
+  final String? location;
 
   /// The last path segment of the `/l/{token}` URL, for a link with no explicit token.
   String get displayToken => token.isNotEmpty ? token : url.split('/').last;

@@ -87,11 +87,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           children: [
             const Text('Create your account', style: AppTextStyles.heading),
             const SizedBox(height: TubaliTokens.s3),
-            Wrap(
-              spacing: TubaliTokens.s2,
+            TubaliPillRow(
+              perRow: _roles.length,
               children: [
                 for (var i = 0; i < _roles.length; i++)
-                  TubaliSelectPill(
+                  TubaliPillButton(
                     label: _roles[i],
                     selected: _role == i,
                     onTap: () => setState(() => _role = i),

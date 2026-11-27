@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
-import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
+import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
 import 'package:maigida_mobile/features/lock/data/letting_view.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
@@ -66,13 +66,6 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
         bottom: false,
         child: Column(
           children: [
-            const SizedBox(
-              height: 12,
-              child: CustomPaint(
-                size: Size(double.infinity, 12),
-                painter: ZankwayeCrownPainter(),
-              ),
-            ),
             TubaliScreenHead(
               icon: Icons.receipt_long_outlined,
               title: 'Rent Receipt',
@@ -134,13 +127,7 @@ class _Body extends StatelessWidget {
     final heroAmount = rejected ? view.totalHoldDisplay : view.rentDisplay;
     final agentFee = rejected ? '₦0' : view.agencyFeeDisplay;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        TubaliTokens.s4,
-        0,
-        TubaliTokens.s4,
-        TubaliTokens.s4,
-      ),
+    return TubaliMain(
       children: [
         if (error != null) ...[
           _Rule(
@@ -156,14 +143,6 @@ class _Body extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(
-                  height: 14,
-                  child: CustomPaint(
-                    size: Size(double.infinity, 14),
-                    painter: HausaLatticePainter(),
-                  ),
-                ),
-                const SizedBox(height: TubaliTokens.s3),
                 Row(
                   children: [
                     Expanded(

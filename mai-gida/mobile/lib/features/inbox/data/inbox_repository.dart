@@ -23,6 +23,15 @@ class InboxRepository {
     return const InboxPage(messages: [], hasMore: false);
   });
 
+  /// `GET /api/v1/inbox/unread` — a count for the tab-bar dot; unlike [fetch] it marks nothing read.
+  Future<int> unreadCount() => _guard(() async {
+    final res = await _dio.get<Map<String, dynamic>>('/inbox/unread');
+    final data = res.data?['data'];
+    return data is Map<String, dynamic>
+        ? (data['unread'] as num?)?.toInt() ?? 0
+        : 0;
+  });
+
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {
       return await body();

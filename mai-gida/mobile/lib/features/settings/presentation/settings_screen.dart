@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/storage/token_storage.dart';
-import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
-import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
+import 'package:maigida_mobile/core/widgets/tubali_buttons.dart';
+import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 
 import 'package:maigida_mobile/features/agents/presentation/agent_links_card.dart';
 
@@ -78,150 +78,118 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final me = ref.watch(meProvider);
     final profile = me.value;
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            const SizedBox(
-              height: 12,
-              child: CustomPaint(
-                size: Size(double.infinity, 12),
-                painter: ZankwayeCrownPainter(),
-              ),
-            ),
-            TubaliScreenHead(
-              icon: Icons.settings_outlined,
-              title: 'Settings',
-              subtitle: profile == null
-                  ? 'Loading…'
-                  : '${profile.name} · ${profile.verifiedLabel}',
-            ),
-            Expanded(
-              child: me.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(TubaliTokens.s6),
-                    child: Text(
-                      e is ApiFailure
-                          ? e.message
-                          : 'Could not load your settings.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
-                ),
-                data: (data) => _body(context, data),
-              ),
-            ),
-          ],
-        ),
+    return TubaliFormScaffold(
+      icon: Icons.settings_outlined,
+      kicker: 'Settings',
+      subtitle: profile == null
+          ? 'Loading…'
+          : '${profile.name} · ${profile.verifiedLabel}',
+      // The mock's `.p-main--top` (screen 20).
+      alignTop: true,
+      gap: 12,
+      body: me.when(
+        loading: () => const [Center(child: CircularProgressIndicator())],
+        error: (e, _) => [
+          Text(
+            e is ApiFailure ? e.message : 'Could not load your settings.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ],
+        data: (data) => _body(context, data),
       ),
     );
   }
 
-  Widget _body(BuildContext context, MemberProfile profile) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        TubaliTokens.s4,
-        0,
-        TubaliTokens.s4,
-        TubaliTokens.s4,
-      ),
-      children: [
-        if (_error != null) ...[
-          _Rule(
-            color: TubaliTokens.stop,
-            heading: 'Could not save',
-            body: _error!,
-          ),
-          const SizedBox(height: TubaliTokens.s3),
-        ],
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(TubaliTokens.s4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Your details',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: TubaliTokens.s3),
-                TextFormField(
-                  key: const Key('settings-name'),
-                  initialValue: profile.name,
-                  onChanged: (value) => _nameValue = value,
-                  decoration: const InputDecoration(
-                    labelText: 'Display name',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: TubaliTokens.s3),
-                TextFormField(
-                  key: const Key('settings-email'),
-                  initialValue: '',
-                  onChanged: (value) => _emailValue = value,
-                  decoration: const InputDecoration(
-                    labelText: 'Email (optional)',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: TubaliTokens.s4),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: _busy ? null : () => _save(profile),
-                    child: const Text('Save changes'),
-                  ),
-                ),
-              ],
-            ),
-          ),
+  List<Widget> _body(BuildContext context, MemberProfile profile) {
+    return [
+      if (_error != null) ...[
+        _Rule(
+          color: TubaliTokens.stop,
+          heading: 'Could not save',
+          body: _error!,
         ),
-        const SizedBox(height: TubaliTokens.s3),
-        Card(
+      ],
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(TubaliTokens.s4),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Row(
-                title: 'Phone number',
-                subtitle: profile.phone,
-                chip: profile.verifiedLabel,
+              Text(
+                'Your details',
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-              const Divider(height: 1),
-              _Row(
-                title: 'Year-2 renewal alert',
-                subtitle: 'Direct renewal · ₦0 agent fee',
-                toggle: _renewal,
-                onToggle: (value) {
-                  HapticFeedback.selectionClick();
-                  setState(() => _renewal = value);
-                },
+              const SizedBox(height: TubaliTokens.s3),
+              TextFormField(
+                key: const Key('settings-name'),
+                initialValue: profile.name,
+                onChanged: (value) => _nameValue = value,
+                decoration: const InputDecoration(
+                  labelText: 'Display name',
+                  border: OutlineInputBorder(),
+                ),
               ),
-              const Divider(height: 1),
-              _Row(
-                title: 'Handover haptics',
-                subtitle: 'Tactile feedback on lock & keys',
-                toggle: _haptics,
-                onToggle: (value) {
-                  HapticFeedback.selectionClick();
-                  setState(() => _haptics = value);
-                },
+              const SizedBox(height: TubaliTokens.s3),
+              TextFormField(
+                key: const Key('settings-email'),
+                initialValue: '',
+                onChanged: (value) => _emailValue = value,
+                decoration: const InputDecoration(
+                  labelText: 'Email (optional)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: TubaliTokens.s4),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _busy ? null : () => _save(profile),
+                  child: const Text('Save changes'),
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: TubaliTokens.s3),
-        const AgentLinksCard(),
-        const SizedBox(height: TubaliTokens.s3),
-        OutlinedButton(
-          onPressed: _signOut,
-          style: OutlinedButton.styleFrom(foregroundColor: TubaliTokens.stop),
-          child: const Text('Sign out of MaiGida'),
+      ),
+      Card(
+        child: Column(
+          children: [
+            _Row(
+              title: 'Phone number',
+              subtitle: profile.phone,
+              chip: profile.verifiedLabel,
+            ),
+            const Divider(height: 1),
+            _Row(
+              title: 'Year-2 renewal alert',
+              subtitle: 'Direct renewal · ₦0 agent fee',
+              toggle: _renewal,
+              onToggle: (value) {
+                HapticFeedback.selectionClick();
+                setState(() => _renewal = value);
+              },
+            ),
+            const Divider(height: 1),
+            _Row(
+              title: 'Handover haptics',
+              subtitle: 'Tactile feedback on lock & keys',
+              toggle: _haptics,
+              onToggle: (value) {
+                HapticFeedback.selectionClick();
+                setState(() => _haptics = value);
+              },
+            ),
+          ],
         ),
-      ],
-    );
+      ),
+      const AgentLinksCard(),
+      OutlinedButton(
+        onPressed: _signOut,
+        style: TubaliButtonStyles.dangerSoft,
+        child: const Text('Sign out of MaiGida'),
+      ),
+    ];
   }
 }
 

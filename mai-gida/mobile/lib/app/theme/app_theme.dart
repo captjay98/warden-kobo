@@ -35,7 +35,7 @@ abstract final class AppTheme {
         titleMedium: AppTextStyles.title,
         bodyMedium: AppTextStyles.body,
         bodySmall: AppTextStyles.caption,
-      ),
+      ).apply(fontFamilyFallback: const ['Noto Sans Naira']),
       appBarTheme: const AppBarTheme(
         backgroundColor: TubaliTokens.ground,
         foregroundColor: TubaliTokens.ink,
@@ -66,6 +66,7 @@ abstract final class AppTheme {
           ),
           textStyle: const TextStyle(
             fontFamily: 'Hanken Grotesk',
+            fontFamilyFallback: ['Noto Sans Naira'],
             fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
@@ -83,6 +84,7 @@ abstract final class AppTheme {
           ),
           textStyle: const TextStyle(
             fontFamily: 'Hanken Grotesk',
+            fontFamilyFallback: ['Noto Sans Naira'],
             fontSize: 14,
             fontWeight: FontWeight.w700,
           ),

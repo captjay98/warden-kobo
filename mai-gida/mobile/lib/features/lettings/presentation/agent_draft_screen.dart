@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
@@ -5,18 +7,22 @@ import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/format/naira.dart';
-import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
+import 'package:maigida_mobile/features/explore/data/explore_repository.dart';
+import 'package:maigida_mobile/features/explore/providers/explore_providers.dart';
 import 'package:maigida_mobile/features/lettings/data/letting_models.dart';
+import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
 import 'package:maigida_mobile/features/lettings/providers/lettings_providers.dart';
+import 'package:maigida_mobile/features/quotes/providers/quotes_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Screen 10 — Agent New Letting with the inline State Rule Strip (MG-R2/R5), wired to
-/// `POST /api/v1/lettings`.
+/// Screen 07 — Agent New Letting with the inline rule strip (MG-R2/R5), mock `s07`.
 ///
-/// The rule strip is server-driven: the draft is validated against the listing's State Rule Pack, so a
-/// refusal comes back as a `STATE_RULE_VIOLATION` whose message names the cap, and it is rendered
-/// inline here. The app never applies a fee cap itself (MG-R9.1) and never shows an "AI" shield box.
+/// The mock's three controls (state, annual rent, fee chips) are the listing's real fields. Send does
+/// three things, in this order, each through the existing API: (1) `POST /quotes/check` with the
+/// numbers as a one-line quote, so an over-cap fee is refused before anything is published; (2)
+/// `POST /listings`; (3) `POST /lettings` for the tenant. The same check runs live under the chips.
+/// The app applies no cap itself (MG-R9.1): every refusal is the server's own sentence.
 class AgentDraftScreen extends ConsumerStatefulWidget {
   const AgentDraftScreen({super.key});
 
@@ -25,81 +31,209 @@ class AgentDraftScreen extends ConsumerStatefulWidget {
 }
 
 class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
-  final _listingId = TextEditingController();
+  static const _states = {'KD': 'Kaduna', 'FC': 'Abuja', 'LA': 'Lagos'};
+
+  final _rent = TextEditingController();
+  final _caution = TextEditingController();
+  final _title = TextEditingController();
+  final _city = TextEditingController();
+  final _street = TextEditingController();
   final _tenantPhone = TextEditingController();
-  final _start = TextEditingController();
-  final _end = TextEditingController();
-  final _inspection = TextEditingController();
-  final _advance = TextEditingController();
+
+  String _state = 'KD';
+  int _pct = 10;
+  bool _withCaution = false;
+  DateTime? _start;
+
+  Timer? _debounce;
+  int _runs = 0;
+  bool _checking = false;
+  List<String> _violations = const [];
 
   bool _submitting = false;
+  int? _listingId;
   Letting? _draft;
   ApiFailure? _refusal;
   String? _error;
 
   @override
   void dispose() {
-    for (final controller in [
-      _listingId,
-      _tenantPhone,
-      _start,
-      _end,
-      _inspection,
-      _advance,
-    ]) {
-      controller.dispose();
+    _debounce?.cancel();
+    for (final c in [_rent, _caution, _title, _city, _street, _tenantPhone]) {
+      c.dispose();
     }
     super.dispose();
   }
 
+  int? get _rentMinor => Naira.minorFromNairaInput(_rent.text);
+
+  int? get _cautionMinor =>
+      _withCaution ? Naira.minorFromNairaInput(_caution.text) : 0;
+
+  /// The fee the chip stands for. shortcut: display-and-request arithmetic only (whole Naira times
+  /// the chosen percent, integer); the server is the only place a cap is applied (MG-R9.1).
+  int? get _feeMinor {
+    final rent = _rentMinor;
+
+    return rent == null ? null : rent * _pct ~/ 100;
+  }
+
+  String get _stateName => _states[_state]!;
+
+  /// The numbers as the one-line quote `/quotes/check` already understands.
+  String get _quoteLine {
+    final rent = _rentMinor! ~/ 100;
+    final caution = (_cautionMinor ?? 0) ~/ 100;
+
+    return 'Rent ₦$rent per year, agency fee $_pct%'
+        '${_withCaution && caution > 0 ? ', caution ₦$caution' : ''}';
+  }
+
+  /// Any change to the deed's money invalidates a published listing and re-runs the live check.
+  void _changed() {
+    _debounce?.cancel();
+    _runs++;
+    setState(() {
+      _listingId = null;
+      _draft = null;
+      _refusal = null;
+      _error = null;
+      _violations = const [];
+      _checking = false;
+    });
+    final rent = _rentMinor;
+    if (rent != null && rent > 0) {
+      _debounce = Timer(const Duration(milliseconds: 600), _liveCheck);
+    }
+  }
+
+  Future<void> _liveCheck() async {
+    final run = ++_runs;
+    setState(() => _checking = true);
+    try {
+      final audit = await ref
+          .read(quotesRepositoryProvider)
+          .check(_quoteLine, state: _state);
+      if (mounted && run == _runs) {
+        setState(
+          () => _violations = [for (final v in audit.violations) v.message],
+        );
+      }
+    } catch (_) {
+      // The live strip is advisory; Send runs the same check again and shows its error.
+    } finally {
+      if (mounted && run == _runs) {
+        setState(() => _checking = false);
+      }
+    }
+  }
+
+  Future<void> _pickStart() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _start ?? now.add(const Duration(days: 14)),
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365 * 2)),
+    );
+    if (picked != null && mounted) {
+      setState(() => _start = picked);
+    }
+  }
+
+  static String _iso(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  static const _months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  static String _pretty(DateTime d) =>
+      '${d.day} ${_months[d.month - 1]} ${d.year}';
+
+  /// An annual rent runs one year: the day before the same date next year.
+  DateTime get _end =>
+      DateTime(_start!.year + 1, _start!.month, _start!.day - 1);
+
   Future<void> _submit() async {
-    final listingId = int.tryParse(_listingId.text.trim());
-    final tenantPhone = _tenantPhone.text.trim();
-    if (listingId == null ||
-        tenantPhone.isEmpty ||
-        _start.text.trim().isEmpty ||
-        _end.text.trim().isEmpty) {
+    final rent = _rentMinor;
+    final fee = _feeMinor;
+    final caution = _cautionMinor;
+    if (rent == null ||
+        rent <= 0 ||
+        fee == null ||
+        caution == null ||
+        _title.text.trim().isEmpty ||
+        _city.text.trim().isEmpty ||
+        _street.text.trim().isEmpty ||
+        _tenantPhone.text.trim().isEmpty ||
+        _start == null) {
       setState(() {
         _refusal = null;
-        _error = 'Enter the listing id, the tenant id and both tenancy dates.';
+        _error =
+            'Enter the annual rent, the flat, the tenant\'s phone and the start date.';
       });
       return;
     }
-    final inspection = _inspection.text.trim().isEmpty
-        ? null
-        : Naira.minorFromNairaInput(_inspection.text);
-    final advance = _advance.text.trim().isEmpty
-        ? null
-        : int.tryParse(_advance.text.trim());
 
     setState(() {
       _submitting = true;
       _error = null;
       _refusal = null;
-      _draft = null;
     });
     try {
+      // 1. The server's own rule check, before anything is published.
+      final audit = await ref
+          .read(quotesRepositoryProvider)
+          .check(_quoteLine, state: _state);
+      if (audit.violations.isNotEmpty) {
+        if (mounted) {
+          setState(
+            () => _violations = [for (final v in audit.violations) v.message],
+          );
+        }
+        return;
+      }
+      // 2. The listing (once per set of numbers), 3. the letting.
+      _listingId ??=
+          (await ref
+                  .read(exploreRepositoryProvider)
+                  .publish(
+                    PublishListingInput(
+                      title: _title.text.trim(),
+                      state: _state,
+                      city: _city.text.trim(),
+                      streetAddress: _street.text.trim(),
+                      rentMinor: rent,
+                      agencyFeeMinor: fee,
+                      legalFeeMinor: 0,
+                      cautionMinor: caution,
+                    ),
+                  ))
+              .id;
       final letting = await ref
           .read(lettingsRepositoryProvider)
           .draft(
-            listingId: listingId,
-            tenantPhone: tenantPhone,
-            tenancyStartDate: _start.text.trim(),
-            tenancyEndDate: _end.text.trim(),
-            inspectionMinor: inspection,
-            advanceRentMonths: advance,
+            listingId: _listingId!,
+            tenantPhone: _tenantPhone.text.trim(),
+            tenancyStartDate: _iso(_start!),
+            tenancyEndDate: _iso(_end),
           );
       if (!mounted) {
         return;
       }
       setState(() => _draft = letting);
     } on ApiFailure catch (e) {
-      // A State Rule Pack refusal is the inline strip, not a generic error.
-      setState(() => _refusal = e);
+      if (mounted) {
+        setState(() => _refusal = e);
+      }
     } catch (_) {
-      setState(
-        () => _error = 'We could not draft this letting. Please try again.',
-      );
+      if (mounted) {
+        setState(
+          () => _error = 'We could not draft this letting. Please try again.',
+        );
+      }
     } finally {
       if (mounted) {
         setState(() => _submitting = false);
@@ -107,25 +241,191 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _strip() {
     final draft = _draft;
     final refusal = _refusal;
+    if (draft != null) {
+      return TubaliRuleStrip(
+        key: const Key('agentDraft.rule'),
+        title: 'Draft ready — fees pass the state rule pack',
+        detail:
+            'Deed ${draft.ref} · total hold ${draft.totalHoldDisplay}. Send it to the landlord to lock.',
+      );
+    }
+    if (refusal != null) {
+      return TubaliRuleStrip(
+        key: const Key('agentDraft.rule'),
+        title: refusal.code == 'STATE_RULE_VIOLATION'
+            ? 'Refused by the state rule pack'
+            : 'Refused',
+        detail: refusal.message,
+        tone: TubaliRuleTone.stop,
+      );
+    }
+    if (_violations.isNotEmpty) {
+      return TubaliRuleStrip(
+        key: const Key('agentDraft.rule'),
+        title: 'Blocked · $_stateName rule pack',
+        detail: _violations.join(' '),
+        tone: TubaliRuleTone.stop,
+      );
+    }
+
+    return TubaliRuleStrip(
+      key: const Key('agentDraft.rule'),
+      title: _state == 'LA'
+          ? 'Lagos · 10% cap (law)'
+          : '$_stateName · 10% cap (platform rule, not law)',
+      detail: _checking
+          ? 'Checking the numbers…'
+          : 'Paid atomically when tenant releases keys.',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fee = _feeMinor;
+    final draft = _draft;
     return TubaliFormScaffold(
       kicker: 'New Letting',
       subtitle: 'Live state rule check',
       pill: 'Agent',
+      gap: 12,
       body: [
+        TubaliPillRow(
+          perRow: 3,
+          children: [
+            for (final entry in _states.entries)
+              TubaliPillButton(
+                key: Key('agentDraft.state.${entry.key}'),
+                label: entry.value,
+                selected: _state == entry.key,
+                onTap: () {
+                  _state = entry.key;
+                  _changed();
+                },
+              ),
+          ],
+        ),
+        TubaliCard(
+          children: gap10([
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Annual rent',
+                        style: AppTextStyles.caption.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      TextField(
+                        key: const Key('agentDraft.rent'),
+                        controller: _rent,
+                        keyboardType: TextInputType.number,
+                        onChanged: (_) => _changed(),
+                        style: AppTextStyles.monoAmount.copyWith(fontSize: 27),
+                        decoration: InputDecoration(
+                          hintText: '1,200,000',
+                          prefixText: '₦',
+                          prefixStyle: AppTextStyles.monoAmount.copyWith(
+                            fontSize: 27,
+                          ),
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.zero,
+                          isDense: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      'Your fee',
+                      style: AppTextStyles.caption.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      fee == null ? '₦0' : Naira.fromMinor(fee),
+                      key: const Key('agentDraft.fee'),
+                      style: AppTextStyles.monoAmount.copyWith(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w700,
+                        color: TubaliTokens.brand,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            TubaliPillRow(
+              perRow: 3,
+              children: [
+                for (final pct in const [10, 15])
+                  TubaliPillButton(
+                    key: Key('agentDraft.pct.$pct'),
+                    label: '$pct%',
+                    tubali: true,
+                    selected: _pct == pct,
+                    onTap: () {
+                      _pct = pct;
+                      _changed();
+                    },
+                  ),
+                TubaliPillButton(
+                  key: const Key('agentDraft.caution'),
+                  label: '+ Caution',
+                  tubali: true,
+                  selected: _withCaution,
+                  onTap: () {
+                    _withCaution = !_withCaution;
+                    _changed();
+                  },
+                ),
+              ],
+            ),
+            if (_withCaution)
+              TubaliTextField(
+                key: const Key('agentDraft.cautionAmount'),
+                label: 'Caution deposit (Naira)',
+                controller: _caution,
+                keyboardType: TextInputType.number,
+                hintText: '50,000',
+                onChanged: (_) => _changed(),
+              ),
+            _strip(),
+          ]),
+        ),
         TubaliCard(
           children: [
-            const Text('Build the deed', style: AppTextStyles.title),
-            const SizedBox(height: TubaliTokens.s3),
             TubaliTextField(
-              key: const Key('agentDraft.listingId'),
-              label: 'Listing id',
-              controller: _listingId,
-              hintText: '12',
-              keyboardType: TextInputType.number,
+              key: const Key('agentDraft.title'),
+              label: 'The flat',
+              controller: _title,
+              hintText: '2-Bed Flat',
+            ),
+            TubaliTextField(
+              key: const Key('agentDraft.city'),
+              label: 'City',
+              controller: _city,
+              hintText: 'Kaduna',
+            ),
+            TubaliTextField(
+              key: const Key('agentDraft.street'),
+              label: 'Street address',
+              controller: _street,
+              hintText: '12 Barnawa GRA',
             ),
             TubaliTextField(
               key: const Key('agentDraft.tenantPhone'),
@@ -134,90 +434,61 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
               keyboardType: TextInputType.phone,
               hintText: '0803 123 4567',
             ),
-            TubaliTextField(
+            Text(
+              'Tenancy starts',
+              style: AppTextStyles.caption.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: TubaliTokens.s1),
+            InkWell(
               key: const Key('agentDraft.start'),
-              label: 'Tenancy start (YYYY-MM-DD)',
-              controller: _start,
-              hintText: '2027-01-01',
+              onTap: _pickStart,
+              child: InputDecorator(
+                decoration: const InputDecoration(),
+                child: Text(
+                  _start == null ? 'Pick the date' : _pretty(_start!),
+                  style: AppTextStyles.body.copyWith(
+                    fontSize: 14,
+                    color: _start == null
+                        ? TubaliTokens.muted
+                        : TubaliTokens.ink,
+                  ),
+                ),
+              ),
             ),
-            TubaliTextField(
-              key: const Key('agentDraft.end'),
-              label: 'Tenancy end (YYYY-MM-DD)',
-              controller: _end,
-              hintText: '2027-12-31',
-            ),
+            if (_start != null)
+              Padding(
+                padding: const EdgeInsets.only(top: TubaliTokens.s1),
+                child: Text(
+                  'Runs one year, to ${_pretty(_end)}.',
+                  style: AppTextStyles.caption.copyWith(fontSize: 12),
+                ),
+              ),
           ],
         ),
-        const SizedBox(height: TubaliTokens.s3),
-        TubaliCard(
-          children: [
-            const Text('Optional charges', style: AppTextStyles.title),
-            const SizedBox(height: TubaliTokens.s3),
-            TubaliTextField(
-              key: const Key('agentDraft.inspection'),
-              label: 'Inspection fee (Naira, if any)',
-              controller: _inspection,
-              hintText: '0',
-              keyboardType: TextInputType.number,
-            ),
-            TubaliTextField(
-              key: const Key('agentDraft.advance'),
-              label: 'Advance rent months (if any)',
-              controller: _advance,
-              hintText: '12',
-              keyboardType: TextInputType.number,
-            ),
-          ],
-        ),
-        const SizedBox(height: TubaliTokens.s3),
-        if (draft != null)
-          TubaliRuleStrip(
-            key: const Key('agentDraft.rule'),
-            title: 'Draft ready — fees pass the state rule pack',
-            detail:
-                'Deed ${draft.ref} · total hold ${draft.totalHoldDisplay}. Send it to the landlord to lock.',
-          )
-        else if (refusal != null)
-          TubaliRuleStrip(
-            key: const Key('agentDraft.rule'),
-            title: refusal.code == 'STATE_RULE_VIOLATION'
-                ? 'Refused by the state rule pack'
-                : 'Refused',
-            detail: refusal.message,
-            tone: TubaliRuleTone.stop,
-          )
-        else
-          const TubaliRuleStrip(
-            key: Key('agentDraft.rule'),
-            title: 'Rules are checked live on send',
-            detail:
-                'Kaduna and Abuja carry a MaiGida 10% platform cap; Lagos carries statutory caps.',
-            tone: TubaliRuleTone.brass,
-          ),
-        if (_error != null) ...[
-          const SizedBox(height: TubaliTokens.s3),
+        if (_error != null)
           TubaliRuleStrip(
             key: const Key('agentDraft.error'),
             title: 'That did not work',
             detail: _error!,
             tone: TubaliRuleTone.stop,
           ),
-        ],
       ],
       dock: draft != null
-          ? TubaliThumbDock(
-              primaryKey: const Key('agentDraft.viewHolds'),
-              primaryLabel: 'Go to My Holds',
-              onPrimaryPressed: () => context.go(AppRoutes.holds),
+          ? MockDock(
+              buttonKey: const Key('agentDraft.viewHolds'),
+              label: 'Go to My Lettings',
+              onPressed: () => context.go(AppRoutes.holds),
+              caption: 'The landlord locks the deed next.',
             )
-          : TubaliThumbDock(
-              primaryKey: const Key('agentDraft.submit'),
-              primaryLabel: _submitting
-                  ? 'Sending…'
-                  : 'Send to landlord to lock',
-              onPrimaryPressed: _submitting ? null : _submit,
-              helperText:
-                  'Guarantees your fee the second the tenant accepts the keys.',
+          : MockDock(
+              buttonKey: const Key('agentDraft.submit'),
+              label: _submitting ? 'Sending…' : 'Send to landlord to lock',
+              onPressed: _submitting ? null : _submit,
+              caption:
+                  'Guarantees your $_pct% payout the second keys are accepted',
             ),
     );
   }

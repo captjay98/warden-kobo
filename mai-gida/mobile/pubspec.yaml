@@ -37,6 +37,16 @@ flutter:
           weight: 600
         - asset: assets/fonts/hanken-grotesk-latin-700.ttf
           weight: 700
+    # U+20A6 (naira) only: Besley, Hanken Grotesk and IBM Plex Mono subsets have no glyph for it,
+    # so web drew an empty box. Subset of Noto Sans (OFL), used as a fallback family.
+    - family: Noto Sans Naira
+      fonts:
+        - asset: assets/fonts/noto-sans-naira-400.ttf
+          weight: 400
+        - asset: assets/fonts/noto-sans-naira-600.ttf
+          weight: 600
+        - asset: assets/fonts/noto-sans-naira-700.ttf
+          weight: 700
     - family: IBM Plex Mono
       fonts:
         - asset: assets/fonts/ibm-plex-mono-latin-400.ttf
