@@ -27,8 +27,33 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  bool _renewal = true;
-  bool _haptics = true;
+  // What the member has flipped in this visit; null = show what the server sent. Flipped at once,
+  // put back if the save fails.
+  bool? _renewal;
+  bool? _haptics;
+
+  Future<void> _flip({required bool renewal, required bool value}) async {
+    final before = renewal ? _renewal : _haptics;
+    setState(() => renewal ? _renewal = value : _haptics = value);
+    try {
+      await ref
+          .read(settingsRepositoryProvider)
+          .updateToggles(
+            renewalReminder: renewal ? value : null,
+            haptics: renewal ? null : value,
+          );
+      // The cached /me must carry the saved switch, or coming back to this screen shows the old one.
+      ref.invalidate(meProvider);
+    } on ApiFailure catch (e) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => renewal ? _renewal = before : _haptics = before);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save that setting. ${e.message}')),
+      );
+    }
+  }
 
   Future<void> _signOut() async {
     try {
@@ -120,8 +145,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         subtitle: 'Direct renewal · ₦0 agent fee',
         trailing: _MockSwitch(
           key: const Key('settings-renewal'),
-          on: _renewal,
-          onChanged: (v) => setState(() => _renewal = v),
+          on: _renewal ?? profile.renewalReminder,
+          onChanged: (v) => _flip(renewal: true, value: v),
         ),
       ),
       TubaliRowItem(
@@ -129,8 +154,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         subtitle: 'Tactile feedback on lock & keys',
         trailing: _MockSwitch(
           key: const Key('settings-haptics'),
-          on: _haptics,
-          onChanged: (v) => setState(() => _haptics = v),
+          on: _haptics ?? profile.haptics,
+          onChanged: (v) => _flip(renewal: false, value: v),
         ),
       ),
       // Not in the mock: R23.9 agent links, opened as a sheet so the screen itself stays as drawn. Profile

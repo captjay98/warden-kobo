@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/core/media/media_providers.dart';
 import 'package:maigida_mobile/core/widgets/tubali_buttons.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
@@ -20,9 +21,11 @@ import '../providers/dispute_providers.dart';
 /// resolution`, clocks stopped) and a person reviews all the evidence: no AI decides. The endpoint
 /// takes the ticked reasons and evidence media keys.
 ///
-/// shortcut: "Add evidence photo" records a placeholder media key instead of uploading a picture (the
-/// spec has the app reference media by key; the upload belongs to media storage), upgrade when the app
-/// has a media upload.
+/// "Add evidence photo" picks a photo and uploads it (`POST /api/v1/media`, purpose
+/// `dispute_evidence`); the dispute then carries the key the server returned.
+///
+/// shortcut: photos only, picked from the gallery. Upgrade to a live camera shot or video with
+/// `image_picker`'s camera source when the Android build ships.
 class OpenDisputeScreen extends ConsumerStatefulWidget {
   const OpenDisputeScreen({super.key, required this.ref});
 
@@ -38,13 +41,17 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
   // The mock opens with the first reason ticked.
   final Set<int> _reason = {0};
   final List<DisputeEvidence> _evidence = [];
+  final List<String> _names = [];
   bool _busy = false;
+  bool _uploading = false;
   bool _opened = false;
   String? _error;
+  String _errorTitle = 'Could not open the dispute';
 
   Future<void> _open() async {
     setState(() {
       _busy = true;
+      _errorTitle = 'Could not open the dispute';
       _error = null;
     });
     try {
@@ -71,16 +78,45 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
     }
   }
 
-  void _addEvidence() {
+  Future<void> _addEvidence() async {
+    if (_uploading || _evidence.length >= 10) {
+      return;
+    }
     HapticFeedback.selectionClick();
     setState(() {
-      _evidence.add(
-        DisputeEvidence(
-          type: 'photo',
-          key: 'disputes/${widget.ref}/evidence_${_evidence.length + 1}.jpg',
-        ),
-      );
+      _uploading = true;
+      _errorTitle = 'Could not add the photo';
+      _error = null;
     });
+    try {
+      final picked = await ref.read(mediaPickerProvider).pickPhoto();
+      if (picked == null) {
+        return;
+      }
+      final uploaded = await ref
+          .read(mediaRepositoryProvider)
+          .upload(
+            purpose: 'dispute_evidence',
+            filename: picked.name,
+            bytes: picked.bytes,
+          );
+      if (mounted) {
+        setState(() {
+          _evidence.add(
+            DisputeEvidence(type: uploaded.kind, key: uploaded.key),
+          );
+          _names.add(picked.name);
+        });
+      }
+    } on ApiFailure catch (e) {
+      if (mounted) {
+        setState(() => _error = e.message);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _uploading = false);
+      }
+    }
   }
 
   @override
@@ -109,10 +145,7 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
                   gap: 12,
                   children: [
                     if (_error != null)
-                      HErrorCard(
-                        title: 'Could not open the dispute',
-                        detail: _error!,
-                      ),
+                      HErrorCard(title: _errorTitle, detail: _error!),
                     TubaliCard(
                       children: gap10([
                         for (final (i, key) in _reasonKeys.indexed)
@@ -130,6 +163,8 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
                           ),
                         _EvidenceRow(
                           evidence: _evidence,
+                          names: _names,
+                          uploading: _uploading,
                           locked: _opened,
                           onAdd: _addEvidence,
                         ),
@@ -179,18 +214,22 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
 class _EvidenceRow extends StatelessWidget {
   const _EvidenceRow({
     required this.evidence,
+    required this.names,
+    required this.uploading,
     required this.locked,
     required this.onAdd,
   });
 
   final List<DisputeEvidence> evidence;
+  final List<String> names;
+  final bool uploading;
   final bool locked;
   final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
     final attached = evidence.isNotEmpty;
-    final file = attached ? evidence.last.key.split('/').last : null;
+    final file = attached ? names.join(', ') : null;
     final row = Container(
       key: const Key('attach-evidence'),
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
@@ -206,7 +245,11 @@ class _EvidenceRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  attached ? 'Evidence photo attached' : 'No evidence attached',
+                  attached
+                      ? (evidence.length == 1
+                            ? 'Evidence photo attached'
+                            : '${evidence.length} evidence photos attached')
+                      : 'No evidence attached',
                   style: AppTextStyles.title.copyWith(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -228,7 +271,10 @@ class _EvidenceRow extends StatelessWidget {
           const SizedBox(width: 11),
           attached
               ? const HChip('Ready')
-              : const HChip('Add photo', tone: HChipTone.brass),
+              : HChip(
+                  uploading ? 'Uploading…' : 'Add photo',
+                  tone: HChipTone.brass,
+                ),
         ],
       ),
     );

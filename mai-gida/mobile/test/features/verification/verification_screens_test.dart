@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/core/media/media_providers.dart';
 import 'package:maigida_mobile/features/verification/providers/verification_providers.dart';
 import 'package:maigida_mobile/features/verification/presentation/bank_kyc_screen.dart';
 import 'package:maigida_mobile/features/verification/presentation/property_proof_screen.dart';
@@ -7,6 +8,7 @@ import 'package:maigida_mobile/features/verification/presentation/widgets/proof_
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fakes.dart';
+import '../../support/media_fakes.dart';
 import '../../support/screen_harness.dart';
 
 void main() {
@@ -203,22 +205,32 @@ void main() {
     });
 
     testWidgets(
-      'Option B — the utility/estate bill path posts the address tuple',
+      'Option B — a picked bill photo is uploaded, then its key verifies the address',
       (tester) async {
         final repo = FakeVerificationRepository();
+        final media = FakeMediaRepository();
         await pumpScreen(
           tester,
           const PropertyProofScreen(),
-          overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
+          overrides: [
+            verificationRepositoryProvider.overrideWithValue(repo),
+            mediaRepositoryProvider.overrideWithValue(media),
+            mediaPickerProvider.overrideWithValue(
+              FakeMediaPicker(samplePhoto('bill.jpg')),
+            ),
+          ],
         );
 
         await tester.tap(find.byKey(const Key('proof.tab.bill')));
         await tester.pumpAndSettle();
 
-        await tester.enterText(
-          find.byKey(const Key('proof.bill.mediaKey')),
-          'bills/estate-jan.pdf',
-        );
+        // No typed key field any more: a key the member types cannot be a real upload.
+        expect(find.byKey(const Key('proof.bill.mediaKey')), findsNothing);
+        await tester.tap(find.byKey(const Key('proof.bill.pick')));
+        await tester.pumpAndSettle();
+        expect(media.calls.single.purpose, 'utility_bill');
+        expect(find.text('bill.jpg'), findsOneWidget);
+
         await tester.enterText(find.byKey(const Key('proof.bill.state')), 'KD');
         await tester.enterText(
           find.byKey(const Key('proof.bill.lga')),
@@ -235,6 +247,10 @@ void main() {
         await tester.tap(find.byKey(const Key('proof.submit')));
         await tester.pumpAndSettle();
 
+        expect(
+          repo.billCalls.single['media_key'],
+          'media/utility_bill/1/abc.jpg',
+        );
         expect(repo.billCalls.single['state'], 'KD');
         expect(repo.billCalls.single['street_address'], '12 Kachia Road');
         expect(repo.billCalls.single['unit_label'], 'Flat 2B');
@@ -242,8 +258,26 @@ void main() {
       },
     );
 
+    testWidgets('Option B — submitting with no photo picked asks for one', (
+      tester,
+    ) async {
+      final repo = FakeVerificationRepository();
+      await pumpScreen(
+        tester,
+        const PropertyProofScreen(),
+        overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
+      );
+      await tester.tap(find.byKey(const Key('proof.tab.bill')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('proof.submit')));
+      await tester.pumpAndSettle();
+
+      expect(repo.billCalls, isEmpty);
+      expect(find.textContaining('Choose a photo of the bill'), findsOneWidget);
+    });
+
     testWidgets(
-      'Option C — the live video path posts GPS and the capture source',
+      'Option C — says plainly it needs the camera and GPS, and sends nothing',
       (tester) async {
         final repo = FakeVerificationRepository();
         await pumpScreen(
@@ -255,34 +289,14 @@ void main() {
         await tester.tap(find.byKey(const Key('proof.tab.liveVideo')));
         await tester.pumpAndSettle();
 
-        await tester.enterText(
-          find.byKey(const Key('proof.live.mediaKey')),
-          'video/walkthrough.mp4',
+        expect(find.byKey(const Key('proof.live.unavailable')), findsOneWidget);
+        expect(find.byKey(const Key('proof.live.lat')), findsNothing);
+        expect(find.byKey(const Key('proof.live.mediaKey')), findsNothing);
+        final submit = tester.widget<FilledButton>(
+          find.byKey(const Key('proof.submit')),
         );
-        await tester.enterText(
-          find.byKey(const Key('proof.live.lat')),
-          '10.5222',
-        );
-        await tester.enterText(
-          find.byKey(const Key('proof.live.lng')),
-          '7.4383',
-        );
-        await tester.enterText(find.byKey(const Key('proof.live.state')), 'KD');
-        await tester.enterText(
-          find.byKey(const Key('proof.live.lga')),
-          'Kaduna North',
-        );
-        await tester.enterText(
-          find.byKey(const Key('proof.live.street')),
-          '12 Kachia Road',
-        );
-        await tester.tap(find.byKey(const Key('proof.submit')));
-        await tester.pumpAndSettle();
-
-        expect(repo.liveCalls.single['capture_source'], 'camera');
-        expect(repo.liveCalls.single['lat'], 10.5222);
-        expect(repo.liveCalls.single['lng'], 7.4383);
-        expect(find.byKey(const Key('proof.result')), findsOneWidget);
+        expect(submit.onPressed, isNull);
+        expect(repo.liveCalls, isEmpty);
       },
     );
   });

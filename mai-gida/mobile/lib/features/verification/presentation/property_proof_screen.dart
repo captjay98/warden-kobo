@@ -4,6 +4,7 @@ import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/core/media/media_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/verification/data/verification_models.dart';
@@ -38,18 +39,14 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
 
   final _meterNumber = TextEditingController();
 
-  final _billMediaKey = TextEditingController();
+  // The bill photo, already uploaded: its server key and the file name shown to the member.
+  String? _billKey;
+  String? _billName;
+  bool _uploading = false;
   final _billState = TextEditingController(text: 'KD');
   final _billLga = TextEditingController();
   final _billStreet = TextEditingController();
   final _billUnit = TextEditingController();
-
-  final _liveMediaKey = TextEditingController();
-  final _liveLat = TextEditingController();
-  final _liveLng = TextEditingController();
-  final _liveState = TextEditingController(text: 'KD');
-  final _liveLga = TextEditingController();
-  final _liveStreet = TextEditingController();
 
   PropertyProof? _proof;
   MeterLookup? _lookup;
@@ -60,17 +57,10 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
   @override
   void dispose() {
     _meterNumber.dispose();
-    _billMediaKey.dispose();
     _billState.dispose();
     _billLga.dispose();
     _billStreet.dispose();
     _billUnit.dispose();
-    _liveMediaKey.dispose();
-    _liveLat.dispose();
-    _liveLng.dispose();
-    _liveState.dispose();
-    _liveLga.dispose();
-    _liveStreet.dispose();
     super.dispose();
   }
 
@@ -98,7 +88,46 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
     }
   }
 
+  /// Picks the bill photo and uploads it now; the verify call then carries the key the server issued.
+  Future<void> _pickBill() async {
+    setState(() {
+      _uploading = true;
+      _error = null;
+    });
+    try {
+      final picked = await ref.read(mediaPickerProvider).pickPhoto();
+      if (picked == null) {
+        return;
+      }
+      final uploaded = await ref
+          .read(mediaRepositoryProvider)
+          .upload(
+            purpose: 'utility_bill',
+            filename: picked.name,
+            bytes: picked.bytes,
+          );
+      if (mounted) {
+        setState(() {
+          _billKey = uploaded.key;
+          _billName = picked.name;
+        });
+      }
+    } on ApiFailure catch (e) {
+      if (mounted) {
+        setState(() => _error = e.message);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _uploading = false);
+      }
+    }
+  }
+
   Future<void> _submit() async {
+    if (_path == PropertyProofPath.bill && _billKey == null) {
+      setState(() => _error = 'Choose a photo of the bill first.');
+      return;
+    }
     setState(() {
       _submitting = true;
       _error = null;
@@ -111,7 +140,7 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
           meterNumber: _meterNumber.text.trim(),
         ),
         PropertyProofPath.bill => await repo.verifyBill(
-          mediaKey: _billMediaKey.text.trim(),
+          mediaKey: _billKey!,
           state: _billState.text.trim(),
           lga: _billLga.text.trim(),
           streetAddress: _billStreet.text.trim(),
@@ -119,15 +148,8 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
               ? null
               : _billUnit.text.trim(),
         ),
-        PropertyProofPath.liveVideo => await repo.verifyLiveVideo(
-          mediaKey: _liveMediaKey.text.trim(),
-          captureSource: 'camera',
-          lat: double.tryParse(_liveLat.text.trim()) ?? 0,
-          lng: double.tryParse(_liveLng.text.trim()) ?? 0,
-          state: _liveState.text.trim(),
-          lga: _liveLga.text.trim(),
-          streetAddress: _liveStreet.text.trim(),
-        ),
+        // Never reached: the live path has no submit (see _pathFields).
+        PropertyProofPath.liveVideo => throw StateError('live video is off'),
       };
       setState(() => _proof = proof);
     } on ApiFailure catch (e) {
@@ -244,7 +266,9 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
             : (_submitting ? 'Verifying…' : _submitLabel),
         onPressed: proof != null
             ? () => context.go(AppRoutes.explore)
-            : (_submitting ? null : _submit),
+            : (_submitting || _path == PropertyProofPath.liveVideo
+                  ? null
+                  : _submit),
         helper: proof == null && _path == PropertyProofPath.meter
             ? 'Blocks any second tenant from paying on the same meter'
             : null,
@@ -291,11 +315,18 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
         ];
       case PropertyProofPath.bill:
         return [
-          TubaliTextField(
-            key: const Key('proof.bill.mediaKey'),
-            label: 'Estate / utility bill (photo or PDF key)',
-            controller: _billMediaKey,
-            hintText: 'bills/estate-jan.pdf',
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: OutlinedButton(
+              key: const Key('proof.bill.pick'),
+              onPressed: _uploading ? null : _pickBill,
+              child: Text(
+                _uploading
+                    ? 'Uploading…'
+                    : (_billName ??
+                          'Choose a photo of the estate / utility bill'),
+              ),
+            ),
           ),
           TubaliTextField(
             key: const Key('proof.bill.state'),
@@ -323,57 +354,18 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
           ),
         ];
       case PropertyProofPath.liveVideo:
+        // shortcut: no camera-recording or GPS plugin is in the app yet, so a live walkthrough cannot be
+        // captured honestly (the server takes `live_camera` and the GPS as the phone's claim). Typing a
+        // key and coordinates would be a made-up claim, so this path says so and sends nothing.
+        // Upgrade with `geolocator` plus the camera source of `image_picker`.
         return [
-          TubaliTextField(
-            key: const Key('proof.live.mediaKey'),
-            label: 'Live walkthrough video key',
-            controller: _liveMediaKey,
-            hintText: 'video/walkthrough.mp4',
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: TubaliTextField(
-                  key: const Key('proof.live.lat'),
-                  label: 'GPS latitude',
-                  controller: _liveLat,
-                  hintText: '10.5222',
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                ),
-              ),
-              const SizedBox(width: TubaliTokens.s2),
-              Expanded(
-                child: TubaliTextField(
-                  key: const Key('proof.live.lng'),
-                  label: 'GPS longitude',
-                  controller: _liveLng,
-                  hintText: '7.4383',
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          TubaliTextField(
-            key: const Key('proof.live.state'),
-            label: 'State',
-            controller: _liveState,
-            hintText: 'KD',
-          ),
-          TubaliTextField(
-            key: const Key('proof.live.lga'),
-            label: 'LGA',
-            controller: _liveLga,
-            hintText: 'Kaduna North',
-          ),
-          TubaliTextField(
-            key: const Key('proof.live.street'),
-            label: 'Street address',
-            controller: _liveStreet,
-            hintText: '12 Kachia Road',
+          Padding(
+            key: const Key('proof.live.unavailable'),
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              'A live walkthrough needs the phone camera and its GPS, which this version of MaiGida cannot use yet. Use a prepaid meter or a utility bill instead.',
+              style: AppTextStyles.body,
+            ),
           ),
         ];
     }

@@ -33,6 +33,18 @@ class SettingsRepository {
         );
       });
 
+  /// `PATCH /api/v1/settings` with only the switch that changed (a name-only save leaves them alone).
+  Future<MemberProfile> updateToggles({bool? renewalReminder, bool? haptics}) =>
+      _guard(() async {
+        final res = await _dio.patch<Map<String, dynamic>>(
+          '/settings',
+          data: {'renewal_reminder': ?renewalReminder, 'haptics': ?haptics},
+        );
+        return MemberProfile.fromJson(
+          _unwrap(res)['user'] as Map<String, dynamic>? ?? const {},
+        );
+      });
+
   /// `POST /api/v1/auth/logout` — revoke the member's Sanctum token.
   Future<void> logout() => _guard(() async {
     await _dio.post<Map<String, dynamic>>('/auth/logout');

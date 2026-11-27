@@ -4,6 +4,7 @@ import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/format/naira.dart';
+import 'package:maigida_mobile/core/format/thousands_controller.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/explore/data/explore_repository.dart';
 import 'package:maigida_mobile/features/explore/data/listing_models.dart';
@@ -37,10 +38,10 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
   final _street = TextEditingController();
   final _unit = TextEditingController();
   final _bedrooms = TextEditingController();
-  final _rent = TextEditingController();
-  final _agency = TextEditingController();
-  final _legal = TextEditingController();
-  final _caution = TextEditingController();
+  final _rent = ThousandsController();
+  final _agency = ThousandsController();
+  final _legal = ThousandsController();
+  final _caution = ThousandsController();
 
   String _state = 'KD';
   final List<PickedPhoto> _photos = [];

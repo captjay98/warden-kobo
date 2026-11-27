@@ -9,6 +9,8 @@ class MemberProfile {
     required this.workspaceId,
     this.payoutLabel,
     this.meterLabel,
+    this.renewalReminder = true,
+    this.haptics = true,
   });
 
   final int id;
@@ -22,6 +24,10 @@ class MemberProfile {
   final String? payoutLabel;
   final String? meterLabel;
 
+  /// `settings` on `GET /me`: the member's saved switches (both default on for a member who never saved).
+  final bool renewalReminder;
+  final bool haptics;
+
   factory MemberProfile.fromJson(Map<String, dynamic> json) => MemberProfile(
     id: json['id'] is int
         ? json['id'] as int
@@ -33,7 +39,12 @@ class MemberProfile {
     workspaceId: json['workspace_id'] is int ? json['workspace_id'] as int : 0,
     payoutLabel: json['payout_label'] as String?,
     meterLabel: json['meter_label'] as String?,
+    renewalReminder: _flag(json['settings'], 'renewal_reminder'),
+    haptics: _flag(json['settings'], 'haptics'),
   );
+
+  static bool _flag(Object? settings, String key) =>
+      settings is Map && settings[key] is bool ? settings[key] as bool : true;
 
   /// "gtbank ••••6789" from the server becomes "GTBank ••••6789" (names for the sandbox bank keys).
   String? get payoutDisplay {

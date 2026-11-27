@@ -2,6 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maigida_mobile/app/theme/app_theme.dart';
+import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/core/files/file_saver_provider.dart';
+import 'package:maigida_mobile/core/media/media_providers.dart';
 import 'package:maigida_mobile/features/disputes/data/dispute_detail.dart';
 import 'package:maigida_mobile/features/disputes/data/dispute_repository.dart';
 import 'package:maigida_mobile/features/disputes/data/resolve_allocation.dart';
@@ -29,6 +32,8 @@ import 'package:maigida_mobile/features/settings/data/settings_repository.dart';
 import 'package:maigida_mobile/features/settings/presentation/settings_screen.dart';
 import 'package:maigida_mobile/features/settings/providers/settings_providers.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../support/media_fakes.dart';
 
 /// A letting exactly as the API shapes it (the ApiV1ContractTest fixtures).
 LettingView sampleLetting({
@@ -103,7 +108,9 @@ class FakeHandoverRepository extends HandoverRepository {
   }
 
   @override
-  Future<List<int>> receiptPdf(String ref) async => const [37, 80, 68, 70];
+  Future<List<int>> receiptPdf(String ref) async => pdfBytes;
+
+  List<int> pdfBytes = const [37, 80, 68, 70];
 
   int keysReadyCalls = 0;
 
@@ -174,6 +181,24 @@ class FakeSettingsRepository extends SettingsRepository {
   MemberProfile profile;
   int patchCalls = 0;
   int logoutCalls = 0;
+  final List<Map<String, bool>> toggleCalls = [];
+  ApiFailure? toggleFailure;
+
+  @override
+  Future<MemberProfile> updateToggles({
+    bool? renewalReminder,
+    bool? haptics,
+  }) async {
+    toggleCalls.add({
+      'renewal_reminder': ?renewalReminder,
+      'haptics': ?haptics,
+    });
+    if (toggleFailure != null) {
+      throw toggleFailure!;
+    }
+
+    return profile;
+  }
 
   @override
   Future<MemberProfile> me() async => profile;
@@ -353,6 +378,7 @@ void main() {
     testWidgets('freezes the hold with the attached evidence', (tester) async {
       _big(tester);
       final disputes = FakeDisputeRepository();
+      final media = FakeMediaRepository();
       await tester.pumpWidget(
         host(
           ProviderScope(
@@ -361,6 +387,10 @@ void main() {
                 FakeLockRepository(sampleLetting()),
               ),
               disputeRepositoryProvider.overrideWithValue(disputes),
+              mediaRepositoryProvider.overrideWithValue(media),
+              mediaPickerProvider.overrideWithValue(
+                FakeMediaPicker(samplePhoto()),
+              ),
             ],
             child: const OpenDisputeScreen(ref: 'MG-8F3K'),
           ),
@@ -372,6 +402,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('attach-evidence')));
       await tester.pumpAndSettle();
+      expect(media.calls.single.purpose, 'dispute_evidence');
+      expect(media.calls.single.filename, 'crack.jpg');
+      expect(find.text('crack.jpg'), findsOneWidget);
 
       await tester.tap(find.text('Freeze ₦1,490,000 & open dispute'));
       await tester.pumpAndSettle();
@@ -379,11 +412,70 @@ void main() {
       expect(disputes.openCalls, 1);
       expect(disputes.lastEvidence.length, 1);
       expect(disputes.lastEvidence.first.type, 'photo');
+      expect(
+        disputes.lastEvidence.first.key,
+        'media/dispute_evidence/1/abc.jpg',
+      );
       expect(disputes.lastReasons, [
         'another_tenant_inside',
         'keys_do_not_open',
       ]);
       expect(find.textContaining('frozen'), findsWidgets);
+    });
+  });
+
+  group('Screen 15 · evidence upload honesty', () {
+    Future<(FakeMediaRepository, FakeDisputeRepository)> pump(
+      WidgetTester tester,
+      FakeMediaPicker picker,
+    ) async {
+      _big(tester);
+      final disputes = FakeDisputeRepository();
+      final media = FakeMediaRepository();
+      await tester.pumpWidget(
+        host(
+          ProviderScope(
+            overrides: [
+              lockRepositoryProvider.overrideWithValue(
+                FakeLockRepository(sampleLetting()),
+              ),
+              disputeRepositoryProvider.overrideWithValue(disputes),
+              mediaRepositoryProvider.overrideWithValue(media),
+              mediaPickerProvider.overrideWithValue(picker),
+            ],
+            child: const OpenDisputeScreen(ref: 'MG-8F3K'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      return (media, disputes);
+    }
+
+    testWidgets('a cancelled picker uploads and attaches nothing', (
+      tester,
+    ) async {
+      final (media, _) = await pump(tester, FakeMediaPicker());
+      await tester.tap(find.byKey(const Key('attach-evidence')));
+      await tester.pumpAndSettle();
+
+      expect(media.calls, isEmpty);
+      expect(find.text('No evidence attached'), findsOneWidget);
+    });
+
+    testWidgets('a refused upload shows the server message, no evidence', (
+      tester,
+    ) async {
+      final (media, _) = await pump(tester, FakeMediaPicker(samplePhoto()));
+      media.failure = const ApiFailure(
+        code: 'VALIDATION',
+        message: 'That photo is too large.',
+      );
+      await tester.tap(find.byKey(const Key('attach-evidence')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('That photo is too large.'), findsOneWidget);
+      expect(find.text('No evidence attached'), findsOneWidget);
     });
   });
 
@@ -451,11 +543,13 @@ void main() {
   });
 
   group('Screen 20 · Stamped receipt & Year-2 renewal', () {
-    testWidgets('derives the released outcome and downloads the PDF', (
-      tester,
-    ) async {
+    Future<FakeFileSaver> pumpReceipt(
+      WidgetTester tester, {
+      FakeFileSaver? saver,
+      FakeHandoverRepository? handover,
+    }) async {
       _big(tester);
-      final handover = FakeHandoverRepository();
+      final fileSaver = saver ?? FakeFileSaver();
       await tester.pumpWidget(
         host(
           ProviderScope(
@@ -468,13 +562,24 @@ void main() {
                   ),
                 ),
               ),
-              handoverRepositoryProvider.overrideWithValue(handover),
+              handoverRepositoryProvider.overrideWithValue(
+                handover ?? FakeHandoverRepository(),
+              ),
+              fileSaverProvider.overrideWithValue(fileSaver),
             ],
             child: const ReceiptScreen(ref: 'MG-8F3K'),
           ),
         ),
       );
       await tester.pumpAndSettle();
+
+      return fileSaver;
+    }
+
+    testWidgets('derives the released outcome and saves the PDF bytes', (
+      tester,
+    ) async {
+      final saver = await pumpReceipt(tester);
 
       expect(find.text('Rent Receipt'), findsOneWidget);
       expect(find.textContaining('Paid to the landlord'), findsOneWidget);
@@ -485,7 +590,37 @@ void main() {
 
       await tester.tap(find.text('Download stamped PDF receipt'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('PDF receipt downloaded'), findsOneWidget);
+
+      expect(saver.saved, ['MG-8F3K-receipt.pdf']);
+      expect(saver.lastMime, 'application/pdf');
+      expect(saver.lastBytes, [37, 80, 68, 70]);
+      expect(find.textContaining('PDF receipt saved'), findsOneWidget);
+    });
+
+    testWidgets('never says saved when the platform cannot save a file', (
+      tester,
+    ) async {
+      final saver = await pumpReceipt(
+        tester,
+        saver: FakeFileSaver(supported: false),
+      );
+      await tester.tap(find.text('Download stamped PDF receipt'));
+      await tester.pumpAndSettle();
+
+      expect(saver.saved, isEmpty);
+      expect(find.textContaining('saved'), findsNothing);
+      expect(find.textContaining('downloaded'), findsNothing);
+      expect(find.textContaining('only in the web app'), findsOneWidget);
+    });
+
+    testWidgets('refuses bytes that are not a PDF', (tester) async {
+      final handover = FakeHandoverRepository()..pdfBytes = [1, 2, 3, 4];
+      final saver = await pumpReceipt(tester, handover: handover);
+      await tester.tap(find.text('Download stamped PDF receipt'));
+      await tester.pumpAndSettle();
+
+      expect(saver.saved, isEmpty);
+      expect(find.textContaining('did not look like a PDF'), findsOneWidget);
     });
   });
 
@@ -602,6 +737,87 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(settings.patchCalls, 1);
+    });
+  });
+
+  group('Screen 23 · Settings toggles', () {
+    Future<FakeSettingsRepository> pumpSettings(
+      WidgetTester tester,
+      MemberProfile profile,
+    ) async {
+      _big(tester);
+      final settings = FakeSettingsRepository(profile);
+      await tester.pumpWidget(
+        host(
+          ProviderScope(
+            overrides: [settingsRepositoryProvider.overrideWithValue(settings)],
+            child: const SettingsScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      return settings;
+    }
+
+    bool isOn(WidgetTester tester, String key) =>
+        tester
+            .widget<AnimatedContainer>(
+              find.descendant(
+                of: find.byKey(Key(key)),
+                matching: find.byType(AnimatedContainer),
+              ),
+            )
+            .alignment ==
+        Alignment.centerRight;
+
+    testWidgets('reads both switches from the server', (tester) async {
+      await pumpSettings(
+        tester,
+        const MemberProfile(
+          id: 2,
+          name: 'Hajiya Amina Sani',
+          phone: '+2348031234567',
+          phoneVerified: true,
+          kind: 'member',
+          workspaceId: 1,
+          renewalReminder: false,
+          haptics: true,
+        ),
+      );
+
+      expect(isOn(tester, 'settings-renewal'), isFalse);
+      expect(isOn(tester, 'settings-haptics'), isTrue);
+    });
+
+    testWidgets('saves a flip to the server', (tester) async {
+      final settings = await pumpSettings(tester, _sampleProfile);
+      await tester.tap(find.byKey(const Key('settings-renewal')));
+      await tester.pumpAndSettle();
+
+      expect(settings.toggleCalls, [
+        {'renewal_reminder': false},
+      ]);
+      expect(isOn(tester, 'settings-renewal'), isFalse);
+
+      await tester.tap(find.byKey(const Key('settings-haptics')));
+      await tester.pumpAndSettle();
+      expect(settings.toggleCalls.last, {'haptics': false});
+    });
+
+    testWidgets('rolls the switch back and says so when the save fails', (
+      tester,
+    ) async {
+      final settings = await pumpSettings(tester, _sampleProfile);
+      settings.toggleFailure = const ApiFailure(
+        code: 'NETWORK_ERROR',
+        message: 'Could not reach MaiGida.',
+      );
+      await tester.tap(find.byKey(const Key('settings-renewal')));
+      await tester.pumpAndSettle();
+
+      expect(isOn(tester, 'settings-renewal'), isTrue);
+      expect(find.textContaining('Could not reach MaiGida.'), findsOneWidget);
     });
   });
 }

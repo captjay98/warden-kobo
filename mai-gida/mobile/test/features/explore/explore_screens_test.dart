@@ -504,6 +504,31 @@ void main() {
       await tester.pump();
     }
 
+    testWidgets('Post a flat: typed amounts group thousands as the mock does', (
+      tester,
+    ) async {
+      final repo = FakeExploreRepository();
+      await pumpPost(tester, repo);
+      await tester.enterText(find.byKey(const Key('postFlat.rent')), '1200000');
+      await tester.enterText(
+        find.byKey(const Key('postFlat.agency')),
+        '120000',
+      );
+      await tester.pump();
+
+      String typed(String key) => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(Key(key)),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text;
+      expect(typed('postFlat.rent'), '1,200,000');
+      expect(typed('postFlat.agency'), '120,000');
+    });
+
     testWidgets(
       'the empty form has the photos row, the head pill and the helper',
       (tester) async {

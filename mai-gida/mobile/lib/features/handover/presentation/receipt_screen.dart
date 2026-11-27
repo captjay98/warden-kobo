@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/core/files/file_saver_provider.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
 import 'package:maigida_mobile/features/lock/data/letting_view.dart';
@@ -40,14 +41,38 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       _error = null;
     });
     try {
-      await ref.read(handoverRepositoryProvider).receiptPdf(widget.ref);
+      final bytes = await ref
+          .read(handoverRepositoryProvider)
+          .receiptPdf(widget.ref);
+      // A PDF starts "%PDF". Anything else (an error page, an empty body) is not a receipt.
+      if (bytes.length < 4 ||
+          String.fromCharCodes(bytes.sublist(0, 4)) != '%PDF') {
+        throw const ApiFailure(
+          code: 'NOT_A_PDF',
+          message: 'The file we got back did not look like a PDF. Try again.',
+        );
+      }
+      final saved = await ref
+          .read(fileSaverProvider)
+          .save(
+            filename: '${widget.ref}-receipt.pdf',
+            bytes: Uint8List.fromList(bytes),
+            mime: 'application/pdf',
+          );
       if (!mounted) {
+        return;
+      }
+      if (!saved) {
+        setState(
+          () => _error =
+              'Saving the PDF works only in the web app for now. Open MaiGida in your browser to download it.',
+        );
         return;
       }
       HapticFeedback.mediumImpact();
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('PDF receipt downloaded')));
+      ).showSnackBar(const SnackBar(content: Text('PDF receipt saved')));
     } on ApiFailure catch (e) {
       if (mounted) {
         setState(() => _error = e.message);
@@ -119,7 +144,7 @@ class _Body extends StatelessWidget {
       gap: 12,
       children: [
         if (error != null)
-          HErrorCard(title: 'Could not download the receipt', detail: error!),
+          HErrorCard(title: 'Could not save the receipt', detail: error!),
         TubaliPillRow(
           perRow: 2,
           children: [

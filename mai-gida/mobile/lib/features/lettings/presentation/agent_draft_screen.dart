@@ -7,6 +7,7 @@ import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/format/naira.dart';
+import 'package:maigida_mobile/core/format/thousands_controller.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/explore/data/explore_repository.dart';
 import 'package:maigida_mobile/features/explore/providers/explore_providers.dart';
@@ -35,7 +36,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
   static const _states = {'KD': 'Kaduna', 'FC': 'Abuja', 'LA': 'Lagos'};
 
   final _rent = TextEditingController();
-  final _caution = TextEditingController();
+  final _caution = ThousandsController();
   final _landlordPhone = TextEditingController();
   final _city = TextEditingController();
   final _street = TextEditingController();
