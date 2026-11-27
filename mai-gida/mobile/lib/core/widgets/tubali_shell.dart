@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +12,7 @@ import 'package:maigida_mobile/features/inbox/providers/inbox_providers.dart';
 ///
 /// The mock shows the tab bar only on the hub screens (18-20). Screens 01-11 (including the Bank
 /// tab's bank form and the quote checker) have none, so [TubaliAppShell.tabless] hides it there.
-class TubaliAppShell extends ConsumerWidget {
+class TubaliAppShell extends ConsumerStatefulWidget {
   const TubaliAppShell({
     super.key,
     required this.navigationShell,
@@ -27,17 +29,48 @@ class TubaliAppShell extends ConsumerWidget {
   /// Text only, as in the mock's `.ptab`.
   static const _tabs = ['Lettings', 'Inbox', 'Bank', 'Settings'];
 
-  void _onTabTap(WidgetRef ref, int index) {
-    ref.invalidate(inboxUnreadProvider);
-    HapticFeedback.selectionClick();
-    navigationShell.goBranch(
-      index,
-      initialLocation: index == navigationShell.currentIndex,
+  @override
+  ConsumerState<TubaliAppShell> createState() => _TubaliAppShellState();
+}
+
+class _TubaliAppShellState extends ConsumerState<TubaliAppShell> {
+  Timer? _poll;
+
+  @override
+  void initState() {
+    super.initState();
+    // The unread count is fetched once and then cached, so a count read before sign-in, or a notice
+    // that arrives while the member sits on another tab, never lit the dot. Re-read it when the
+    // shell opens (after sign-in) and every minute.
+    // shortcut: a one-minute poll, not a push; upgrade when the API has a stream.
+    Future.microtask(() => ref.invalidate(inboxUnreadProvider));
+    _poll = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => ref.invalidate(inboxUnreadProvider),
     );
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  TubaliAppShell get _shell => widget;
+
+  void _onTabTap(int index) {
+    ref.invalidate(inboxUnreadProvider);
+    HapticFeedback.selectionClick();
+    _shell.navigationShell.goBranch(
+      index,
+      initialLocation: index == _shell.navigationShell.currentIndex,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final navigationShell = _shell.navigationShell;
+    final showTabs = _shell.showTabs;
     // The mock's `.badge-dot`: shown on the Inbox tab while something is unread, not on the Inbox itself.
     final unread =
         (ref.watch(inboxUnreadProvider).value ?? 0) > 0 &&
@@ -56,13 +89,13 @@ class TubaliAppShell extends ConsumerWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (var i = 0; i < _tabs.length; i++)
+                    for (var i = 0; i < TubaliAppShell._tabs.length; i++)
                       Expanded(
                         child: _Tab(
-                          label: _tabs[i],
+                          label: TubaliAppShell._tabs[i],
                           selected: i == navigationShell.currentIndex,
                           dot: i == 1 && unread,
-                          onTap: () => _onTabTap(ref, i),
+                          onTap: () => _onTabTap(i),
                         ),
                       ),
                   ],

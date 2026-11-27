@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
+import 'package:maigida_mobile/core/widgets/tubali_glyphs.dart';
 import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
 
 /// The mock's `.zankwaye` + `.app-head`: red roof peaks on plaster, then a solid Tubali red band with a
@@ -21,6 +22,7 @@ class TubaliScreenHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final glyph = TubaliGlyphs.forHead(icon, title);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -41,22 +43,31 @@ class TubaliScreenHead extends StatelessWidget {
                   color: TubaliTokens.paper,
                   borderRadius: BorderRadius.circular(9),
                 ),
-                child: Icon(icon, size: 18, color: TubaliTokens.brand),
+                child: Center(
+                  child: glyph == null
+                      ? Icon(icon, size: 18, color: TubaliTokens.brand)
+                      : TubaliGlyph(paths: glyph, color: TubaliTokens.brand),
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: AppTextStyles.heading.copyWith(
-                        fontSize: 18,
-                        height: 1.1,
-                        color: TubaliTokens.paper,
+                    // Same line box, ink 2 px lower: the mock's title ink starts at y 26, ours at 24.
+                    Transform.translate(
+                      offset: const Offset(0, 2),
+                      child: Text(
+                        title,
+                        style: AppTextStyles.heading.copyWith(
+                          fontSize: 18,
+                          height: 1.1,
+                          letterSpacing: -0.15,
+                          color: TubaliTokens.paper,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                     Text(
                       subtitle,

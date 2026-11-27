@@ -26,6 +26,9 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      // Web and desktop default to compact density, which shaves 8 px off every button (the built CTA
+      // was 42 px, the mock's 50). The mock has one density, so pin it.
+      visualDensity: VisualDensity.standard,
       colorScheme: scheme,
       // Transparent: the app builder paints the plaster ground with its dotted texture.
       scaffoldBackgroundColor: Colors.transparent,
@@ -59,9 +62,10 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: TubaliTokens.brand,
           foregroundColor: TubaliTokens.onBrand,
-          elevation: 6,
-          shadowColor: const Color(0x3D8D3314),
+          elevation: 8,
+          shadowColor: const Color(0x4D8D3314),
           minimumSize: const Size.fromHeight(50),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -80,6 +84,7 @@ abstract final class AppTheme {
           backgroundColor: TubaliTokens.ground,
           side: const BorderSide(color: TubaliTokens.hair),
           minimumSize: const Size.fromHeight(44),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
