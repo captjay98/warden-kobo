@@ -17,7 +17,12 @@ class CheckoutRepository {
     );
     final data = res.data?['data'];
     if (data is Map<String, dynamic>) {
-      return VirtualAccount.fromJson(data);
+      return VirtualAccount.fromJson(data).withRemaining(
+        remainingFrom(
+          expiresAt: data['expires_at']?.toString(),
+          serverDate: res.headers.value('date'),
+        ),
+      );
     }
     throw DioException(
       requestOptions: res.requestOptions,
@@ -44,4 +49,61 @@ class CheckoutRepository {
             );
     }
   }
+}
+
+/// How long an account has left, from the reply's `expires_at` and the server's own `Date` header, so a wrong
+/// phone clock does not move the countdown. Clamped to the 30-minute window: a server clock that is not real time
+/// (the Time Machine) can never show more than 30:00 or less than 0. Falls back to the phone clock when the
+/// header is missing or unreadable. Null when there is no expiry. shortcut: the window length is hardcoded to the
+/// server's 30 minutes, upgrade when the server sends `ttl_seconds`.
+Duration? remainingFrom({
+  required String? expiresAt,
+  required String? serverDate,
+}) {
+  final expires = expiresAt == null ? null : DateTime.tryParse(expiresAt);
+  if (expires == null) {
+    return null;
+  }
+  final left = expires.difference(_httpDate(serverDate) ?? DateTime.now());
+  const window = Duration(minutes: 30);
+  if (left.isNegative) {
+    return Duration.zero;
+  }
+
+  return left > window ? window : left;
+}
+
+const _months = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/// "Fri, 27 Nov 2026 19:30:15 GMT" as a UTC time (dart:io's HttpDate is not available on web); null if unreadable.
+DateTime? _httpDate(String? header) {
+  final m = RegExp(
+    r'(\d{1,2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2})',
+  ).firstMatch(header ?? '');
+  final month = m == null ? -1 : _months.indexOf(m[2]!);
+  if (m == null || month < 0) {
+    return null;
+  }
+
+  return DateTime.utc(
+    int.parse(m[3]!),
+    month + 1,
+    int.parse(m[1]!),
+    int.parse(m[4]!),
+    int.parse(m[5]!),
+    int.parse(m[6]!),
+  );
 }

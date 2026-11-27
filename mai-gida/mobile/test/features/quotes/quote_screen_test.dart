@@ -51,13 +51,68 @@ void main() {
       expect(find.text('Over 10% Lagos law'), findsOneWidget);
       expect(find.text('Agency 15% (₦375,000)'), findsOneWidget);
       expect(find.text('Legal MaiGida total'), findsOneWidget);
-      expect(find.text('₦2,750,000'), findsOneWidget);
-      // ₦340,000 formatted from the server's integer kobo (never "kobo" on screen).
+      expect(find.text('₦3,000,000'), findsOneWidget);
+      // The server's own savings figure, not the blocked-fee total (₦590,000).
       expect(find.text('Saves you ₦340,000 in blocked fees'), findsOneWidget);
+      expect(find.textContaining('590,000'), findsNothing);
       expect(
         find.text('Same check runs via MaiGida WhatsApp Bot & MCP.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('groups the refused caution and inspection into one row', (
+      tester,
+    ) async {
+      await _open(tester);
+
+      await _paste(tester, '2-Bed Yaba, Lagos: Rent 2.5M, caution 200k');
+
+      expect(find.text('Caution + inspection (₦215,000)'), findsOneWidget);
+      expect(find.text('Banned in Lagos'), findsOneWidget);
+      expect(find.text('Inspection (₦15,000)'), findsNothing);
+      expect(
+        find.byKey(const Key('quote.violation.caution_deposit_refused')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('quote.violation.inspection_fee_refused')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a lone refused inspection keeps its own row', (tester) async {
+      final repo = FakeQuotesRepository()
+        ..audit = const QuoteAudit(
+          id: 3,
+          verdict: 'flagged',
+          violations: [
+            QuoteViolation(
+              code: 'inspection_fee_refused',
+              message: 'Inspection fees are refused.',
+              label: 'Refused by platform rule',
+              legalStatus: 'platform_rule',
+            ),
+          ],
+          blockedFeesMinor: 1500000,
+          lines: [
+            QuoteLine(
+              key: 'inspection',
+              label: 'Inspection',
+              display: '₦15,000',
+              status: 'refused',
+              amountMinor: 1500000,
+            ),
+          ],
+          legalTotalDisplay: '₦1,000,000',
+          savingsDisplay: '₦15,000',
+        );
+      await _open(tester, repo: repo);
+
+      await _paste(tester, 'Kaduna rent 1M, inspection 15k');
+
+      expect(find.text('Inspection (₦15,000)'), findsOneWidget);
+      expect(find.text('Saves you ₦15,000 in blocked fees'), findsOneWidget);
     });
 
     testWidgets('does not call the server until the typing pauses', (

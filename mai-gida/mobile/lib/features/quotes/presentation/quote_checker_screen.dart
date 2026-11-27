@@ -153,16 +153,66 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
   static const _lineOf = {
     'agency_over_cap': 'agency',
     'legal_over_cap': 'legal',
+    'caution_deposit_refused': 'caution',
     'inspection_fee_refused': 'inspection',
   };
 
-  /// The mock's row: "Agency 15% (₦375,000)" and a chip. Red for a law, brass for a MaiGida platform rule.
-  Widget _violationRow(QuoteAudit audit, QuoteViolation v) {
-    final line = audit.lines.where((l) => l.key == _lineOf[v.code]).firstOrNull;
-    final text = line == null ? v.message : '${line.label} (${line.display})';
+  /// The mock draws caution and inspection as one row when the server refuses both.
+  static const _grouped = {'caution', 'inspection'};
 
+  /// Violations as rows: the refused caution and inspection lines fold into one "Caution + inspection" row at
+  /// the place of the first of them, with the sum of their amounts and the server's chip text.
+  List<Widget> _rows(QuoteAudit audit) {
+    QuoteLine? lineFor(QuoteViolation v) =>
+        audit.lines.where((l) => l.key == _lineOf[v.code]).firstOrNull;
+    bool isGrouped(QuoteViolation v) {
+      final line = lineFor(v);
+
+      return line != null && line.isRefused && _grouped.contains(line.key);
+    }
+
+    final folded = audit.violations.where(isGrouped).toList(growable: false);
+    final rows = <Widget>[];
+    var foldedDone = false;
+    for (final v in audit.violations) {
+      if (folded.length > 1 && isGrouped(v)) {
+        if (!foldedDone) {
+          foldedDone = true;
+          final total = folded.fold<int>(
+            0,
+            (sum, f) => sum + lineFor(f)!.amountMinor,
+          );
+          rows.add(
+            _row(
+              key: 'quote.violation.${v.code}',
+              text: 'Caution + inspection (${Naira.fromMinor(total)})',
+              v: v,
+            ),
+          );
+        }
+        continue;
+      }
+      final line = lineFor(v);
+      rows.add(
+        _row(
+          key: 'quote.violation.${v.code}',
+          text: line == null ? v.message : '${line.label} (${line.display})',
+          v: v,
+        ),
+      );
+    }
+
+    return rows;
+  }
+
+  /// The mock's row: "Agency 15% (₦375,000)" and a chip. Red for a law, brass for a MaiGida platform rule.
+  Widget _row({
+    required String key,
+    required String text,
+    required QuoteViolation v,
+  }) {
     return MockKv(
-      key: Key('quote.violation.${v.code}'),
+      key: Key(key),
       left: Text(text, style: mockKvStyle),
       right: MockChip(
         v.label ?? 'Refused here',
@@ -204,9 +254,9 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
             ),
             child: Column(
               children: [
-                for (var i = 0; i < audit.violations.length; i++) ...[
+                for (final (i, row) in _rows(audit).indexed) ...[
                   if (i > 0) const SizedBox(height: 8),
-                  _violationRow(audit, audit.violations[i]),
+                  row,
                 ],
                 if (audit.legalTotalDisplay != null) ...[
                   const SizedBox(height: 8),
@@ -229,11 +279,12 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
               ],
             ),
           ),
-        if (audit.blockedFeesMinor > 0)
+        if (audit.hasSavings)
           TubaliRuleStrip(
             key: const Key('quote.blocked'),
+            // The server's savings figure; the blocked-fee total only for an older server that sends none.
             title:
-                'Saves you ${Naira.fromMinor(audit.blockedFeesMinor)} in blocked fees',
+                'Saves you ${audit.savingsDisplay ?? Naira.fromMinor(audit.blockedFeesMinor)} in blocked fees',
             detail: 'Same check runs via MaiGida WhatsApp Bot & MCP.',
           )
         else if (audit.isClean)

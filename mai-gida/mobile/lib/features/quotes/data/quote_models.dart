@@ -37,6 +37,8 @@ class QuoteLine {
     required this.label,
     required this.display,
     required this.status,
+    this.amountMinor = 0,
+    this.legalMinor = 0,
   });
 
   factory QuoteLine.fromJson(Map<String, dynamic> json) => QuoteLine(
@@ -44,7 +46,15 @@ class QuoteLine {
     label: (json['label'] ?? '').toString(),
     display: (json['display'] ?? '').toString(),
     status: (json['status'] ?? 'ok').toString(),
+    amountMinor: (json['amount_minor'] as num?)?.toInt() ?? 0,
+    legalMinor: (json['legal_minor'] as num?)?.toInt() ?? 0,
   );
+
+  /// What the quote asks for, and what may stay of it (0 when refused), in integer kobo.
+  final int amountMinor;
+  final int legalMinor;
+
+  bool get isRefused => status == 'refused';
 
   final String key;
   final String label;
@@ -61,6 +71,8 @@ class QuoteAudit {
     required this.blockedFeesMinor,
     this.lines = const [],
     this.legalTotalDisplay,
+    this.savingsDisplay,
+    this.savingsMinor,
     this.ruleLegalStatus,
   });
 
@@ -77,6 +89,8 @@ class QuoteAudit {
         .map((row) => QuoteLine.fromJson(row.cast<String, dynamic>()))
         .toList(growable: false),
     legalTotalDisplay: json['legal_total_display']?.toString(),
+    savingsDisplay: json['savings_display']?.toString(),
+    savingsMinor: (json['savings_minor'] as num?)?.toInt(),
     ruleLegalStatus: (json['rule'] as Map?)?['legal_status']?.toString(),
   );
 
@@ -85,6 +99,14 @@ class QuoteAudit {
 
   /// What the quote comes to once every refused fee is cut ("₦3,000,000"); null from an older server.
   final String? legalTotalDisplay;
+
+  /// The "Saves you" figure (₦340,000): the server's sum of what each line asks minus what may stay.
+  /// Null from an older server, which only sent the blocked-fee total.
+  final String? savingsDisplay;
+  final int? savingsMinor;
+
+  /// True when there is something to save: the server's savings if it sends one, else the blocked-fee total.
+  bool get hasSavings => (savingsMinor ?? blockedFeesMinor) > 0;
 
   /// The state pack's own status: "law" (Lagos) or "platform_rule" (Kaduna, Abuja).
   final String? ruleLegalStatus;

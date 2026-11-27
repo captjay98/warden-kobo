@@ -10,6 +10,7 @@ class VirtualAccount {
     required this.expectedMinor,
     required this.expectedDisplay,
     required this.status,
+    this.remaining,
   });
 
   final String bankName;
@@ -20,6 +21,10 @@ class VirtualAccount {
 
   /// `pending` until the transfer settles, then `funded`.
   final String status;
+
+  /// Time left before the account expires (30 minutes after issue), worked out when the reply arrived;
+  /// null from a server that sends no `expires_at`.
+  final Duration? remaining;
 
   factory VirtualAccount.fromJson(Map<String, dynamic> json) {
     return VirtualAccount(
@@ -33,6 +38,16 @@ class VirtualAccount {
       status: (json['status'] ?? 'pending').toString(),
     );
   }
+
+  VirtualAccount withRemaining(Duration? left) => VirtualAccount(
+    bankName: bankName,
+    accountNumber: accountNumber,
+    accountName: accountName,
+    expectedMinor: expectedMinor,
+    expectedDisplay: expectedDisplay,
+    status: status,
+    remaining: left,
+  );
 
   bool get isFunded => status == 'funded';
 

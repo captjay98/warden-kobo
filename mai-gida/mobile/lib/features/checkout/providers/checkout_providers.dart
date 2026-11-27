@@ -13,3 +13,6 @@ final checkoutRepositoryProvider = Provider<CheckoutRepository>(
 final virtualAccountProvider = FutureProvider.family<VirtualAccount, String>(
   (ref, lettingRef) => ref.watch(checkoutRepositoryProvider).issue(lettingRef),
 );
+
+/// The phone clock, only ever used to count seconds since the account arrived. A provider so tests can move it.
+final nowProvider = Provider<DateTime Function()>((ref) => DateTime.now);

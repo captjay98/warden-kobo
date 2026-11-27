@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,6 +31,69 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
   bool _sent = false;
   bool _copied = false;
 
+  Timer? _tick;
+  String? _number; // the account the countdown is for
+  String?
+  _refreshedAt; // the account number we already re-issued for, so a stuck clock cannot loop
+  bool _notice = false;
+  DateTime? _deadline;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) => _onTick());
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  Duration? get _left {
+    final deadline = _deadline;
+    if (deadline == null) {
+      return null;
+    }
+    final left = deadline.difference(ref.read(nowProvider)());
+
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  /// Starts the countdown for an account that has just arrived. The phone clock only measures the seconds
+  /// since arrival; how long is left comes from the server (`VirtualAccount.remaining`).
+  void _track(VirtualAccount view) {
+    if (view.accountNumber != _number) {
+      _notice = _refreshedAt != null && _refreshedAt == _number;
+      _refreshedAt = null;
+    }
+    _number = view.accountNumber;
+    final remaining = view.remaining;
+    _deadline = remaining == null
+        ? null
+        : ref.read(nowProvider)().add(remaining);
+  }
+
+  void _onTick() {
+    final view = ref.read(virtualAccountProvider(widget.ref)).value;
+    if (!mounted || view == null || view.isFunded || _deadline == null) {
+      return;
+    }
+    if (_left == Duration.zero && _refreshedAt != view.accountNumber) {
+      // Calling checkout after the expiry is the server's "get a new account" action.
+      _refreshedAt = view.accountNumber;
+      ref.invalidate(virtualAccountProvider(widget.ref));
+    }
+    setState(() {});
+  }
+
+  static String _clock(Duration d) {
+    final m = d.inMinutes.toString().padLeft(2, '0');
+    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
+
+    return '$m:$s';
+  }
+
   Future<void> _copy(VirtualAccount account) async {
     await Clipboard.setData(ClipboardData(text: account.accountNumber));
     if (!mounted) {
@@ -48,7 +113,12 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     final account = ref.watch(virtualAccountProvider(widget.ref));
-    final funded = account.value?.isFunded ?? false;
+    final current = account.value;
+    final funded = current?.isFunded ?? false;
+    if (current != null && current.accountNumber != _number) {
+      _track(current);
+    }
+    final left = funded ? null : _left;
 
     return Scaffold(
       body: SafeArea(
@@ -59,9 +129,11 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
               icon: Icons.account_balance_outlined,
               title: 'Transfer Rent',
               subtitle: 'Pay from any Nigerian bank app',
-              // shortcut: the mock's 29:45 countdown has no backing data (the API sends no expiry),
-              // so the pill shows the real status; add an expires_at to the checkout reply for a timer.
-              pill: funded ? 'Received' : 'Pending',
+              pill: funded
+                  ? 'Received'
+                  : left == null
+                  ? 'Pending'
+                  : _clock(left),
             ),
             Expanded(
               child: account.when(
@@ -89,8 +161,16 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
                     PayCard(
                       lattice: false,
                       children: [
+                        if (_notice && !funded)
+                          const PayRuleStrip(
+                            key: Key('nip-expired-notice'),
+                            first: true,
+                            title: 'The last account expired',
+                            detail:
+                                'Accounts last 30 minutes and no money was taken in. Send to this new account instead.',
+                          ),
                         PayRuleStrip(
-                          first: true,
+                          first: !(_notice && !funded),
                           title: funded
                               ? 'Transfer received'
                               : 'Held in licensed trustee partner account',

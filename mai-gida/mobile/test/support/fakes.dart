@@ -356,6 +356,7 @@ class FakeQuotesRepository implements QuotesRepository {
   final List<Map<String, String?>> checkCalls = [];
   final List<Map<String, String?>> importCalls = [];
 
+  /// The server's real answer for the mock text on Lagos (`fix-3-server-rules.md` section 1).
   QuoteAudit audit = const QuoteAudit(
     id: 1,
     verdict: 'flagged',
@@ -366,17 +367,63 @@ class FakeQuotesRepository implements QuotesRepository {
         label: 'Over 10% Lagos law',
         legalStatus: 'law',
       ),
+      QuoteViolation(
+        code: 'caution_deposit_refused',
+        message: 'Caution deposits are banned in Lagos.',
+        label: 'Banned in Lagos',
+        legalStatus: 'law',
+      ),
+      QuoteViolation(
+        code: 'inspection_fee_refused',
+        message: 'Inspection fees are banned in Lagos.',
+        label: 'Banned in Lagos',
+        legalStatus: 'law',
+      ),
     ],
-    blockedFeesMinor: 34000000,
+    blockedFeesMinor: 59000000,
     lines: [
+      QuoteLine(
+        key: 'rent',
+        label: 'Rent',
+        display: '₦2,500,000',
+        status: 'ok',
+        amountMinor: 250000000,
+        legalMinor: 250000000,
+      ),
       QuoteLine(
         key: 'agency',
         label: 'Agency 15%',
         display: '₦375,000',
         status: 'over_cap',
+        amountMinor: 37500000,
+        legalMinor: 25000000,
+      ),
+      QuoteLine(
+        key: 'legal',
+        label: 'Legal 10%',
+        display: '₦250,000',
+        status: 'ok',
+        amountMinor: 25000000,
+        legalMinor: 25000000,
+      ),
+      QuoteLine(
+        key: 'caution',
+        label: 'Caution',
+        display: '₦200,000',
+        status: 'refused',
+        amountMinor: 20000000,
+      ),
+      QuoteLine(
+        key: 'inspection',
+        label: 'Inspection',
+        display: '₦15,000',
+        status: 'refused',
+        amountMinor: 1500000,
       ),
     ],
-    legalTotalDisplay: '₦2,750,000',
+    legalTotalDisplay: '₦3,000,000',
+    savingsDisplay: '₦340,000',
+    savingsMinor: 34000000,
     ruleLegalStatus: 'law',
   );
 
