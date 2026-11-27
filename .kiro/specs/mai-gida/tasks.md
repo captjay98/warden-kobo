@@ -34,7 +34,7 @@ Implements `.kiro/specs/mai-gida/requirements.md` (`MG-R1`–`MG-R13`) per `.kir
 - [x] M3.3 Flutter screens `06`–`11` (Explore Flats Verified+External, Flat Detail + One-Tap Lock/Invite, 20-sec Post Flat, WhatsApp Quote Checker & Link Importer, Agent Draft + Inline Rule Strip, Shareable Invite) wired live to `/api/v1/*` with widget tests. (`MG-R3`, `MG-R8`, `MG-R11`, §10)
 - [x] M3.4 Flutter screens `12`–`15` (Landlord Ownership & Dagi Lock, Tenant Deed Review with En/Ha/Pcm highlights & animated split bar, NIP Virtual Account Checkout, Landlord Marks Keys Ready) wired live to `/api/v1/*` with widget tests. (`MG-R6`, `MG-R9`, `MG-R11`, §10)
 - [x] M3.5 Flutter screens `16`–`23` (Tenant Key Handover & Codes, Agent Sun-Readable Keypad, Open Dispute & Evidence, Human Dispute Resolver with neutral summary, Stamped PDF Receipt & Year-2 Renewal, My Holds, Clean Inbox with unread dots & zero left stripes, Settings & Security) wired live to `/api/v1/*` with widget tests. (`MG-R7`, `MG-R11`, §10)
-- [ ] M3.6 Build Flutter Web (`flutter build web --base-href /app/`) into `mai-gida/public/app/`, verify Android build (`flutter build apk --debug`), and run `flutter test && flutter analyze`. (`MG-R11`, `MG-R12`, §10, §11)
+- [x] M3.6 Build Flutter Web (`flutter build web --base-href /app/`) into `mai-gida/public/app/`, verify Android build (`flutter build apk --debug`), and run `flutter test && flutter analyze`. (`MG-R11`, `MG-R12`, §10, §11)
 
 ## M4. Phase 3/4 — Audit, Browser QA Matrix & Live Deploy
 
