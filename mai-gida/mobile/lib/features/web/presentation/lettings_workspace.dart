@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/core/widgets/skeleton.dart';
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -338,7 +339,7 @@ class _LettingsListState extends ConsumerState<LettingsList> {
                   ),
                 )
               : data == null
-              ? const Center(child: CircularProgressIndicator())
+              ? const ListSkeleton()
               : rows.isEmpty
               ? Center(
                   child: Text(

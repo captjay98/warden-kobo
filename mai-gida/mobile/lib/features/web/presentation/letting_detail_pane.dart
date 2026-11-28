@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/core/widgets/skeleton.dart';
 import 'package:maigida_mobile/core/layout/pane_scope.dart';
 import 'dart:async';
 
@@ -97,7 +98,7 @@ class _LettingDetailPaneState extends ConsumerState<LettingDetailPane>
     final d = ref.watch(lettingDetailProvider(lettingRef));
     return d.when(
       skipLoadingOnReload: true,
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const LettingSkeleton(),
       error: (e, _) => Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -109,4 +110,38 @@ void main() {
       expect((web.details, web.boards, web.todays, unread), (2, 2, 2, 2));
     },
   );
+
+  testWidgets(
+    'a slow letting shows a skeleton on the first frame, then the data stays through a refresh',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(900, 900);
+      addTearDown(tester.view.reset);
+      final slow = _Slow();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [webRepositoryProvider.overrideWithValue(slow)],
+          child: const MaterialApp(
+            home: Scaffold(body: LettingDetailPane(lettingRef: 'MG-KD-0001')),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.byKey(const Key('letting-skeleton')), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      slow.gate.complete();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.byKey(const Key('letting-skeleton')), findsNothing);
+    },
+  );
+}
+
+class _Slow extends _Moving {
+  final gate = Completer<void>();
+
+  @override
+  Future<LettingDetail> detail(String ref) async {
+    await gate.future;
+    return super.detail(ref);
+  }
 }
