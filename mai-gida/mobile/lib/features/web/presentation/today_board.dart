@@ -90,9 +90,10 @@ class _Board extends StatelessWidget {
     }
     return LayoutBuilder(
       builder: (context, box) {
+        // The mock: 3 columns at 1440, 2 at 1024, 1 at 768.
         final cols = box.maxWidth >= 1100
             ? 3
-            : box.maxWidth >= 640
+            : box.maxWidth >= 900
             ? 2
             : 1;
         return ListView(

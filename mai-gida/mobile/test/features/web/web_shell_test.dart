@@ -355,6 +355,34 @@ void main() {
       expect(find.text('Due Sat 5 Dec'), findsOneWidget);
     });
 
+    testWidgets('columns follow the mock: 3 at 1440, 2 at 1024, 1 at 768', (
+      tester,
+    ) async {
+      final items = [
+        for (var i = 0; i < 4; i++)
+          card('lock_bank', 'Lock bank', ref: 'MG-KD-00$i'),
+      ];
+      Future<int> cols(double w) async {
+        await pumpApp(
+          tester,
+          width: w,
+          height: 1400,
+          web: FakeWeb(today: items),
+        );
+        final xs = {
+          for (final i in [0, 1, 2, 3])
+            tester
+                .getTopLeft(find.byKey(Key('today-card-lock_bank-MG-KD-00$i')))
+                .dx,
+        };
+        return xs.length;
+      }
+
+      expect(await cols(1440), 3);
+      expect(await cols(1024), 2);
+      expect(await cols(768), 1);
+    });
+
     testWidgets('the insight names the closest deadline', (tester) async {
       await pumpApp(
         tester,

@@ -184,7 +184,10 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
     final size = MediaQuery.sizeOf(context);
     final (crumb, title) = titleFor(widget.location);
     final full = usesFullWidth(widget.location);
-    final dockWidth = (size.width - 32).clamp(320.0, 560.0);
+    // The mock: 560 wide, but the full width less 16 on each side on a tablet.
+    final dockWidth = size.width < LayoutClass.workspaceFrom
+        ? size.width - 32
+        : 560.0;
     final unreadDot = widget.unread && dockIndexFor(widget.location) != 1;
     final fullWidthPage = full;
 
