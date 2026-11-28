@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/core/layout/pane_scope.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
@@ -102,6 +103,7 @@ class TubaliMain extends StatelessWidget {
     // A floating bar (the tab bar, a glass dock) covers the bottom: pad the end of the scroll
     // clear of it, as the mock's `.phone--nav .p-main{padding-bottom:112px}` does.
     final inset = TubaliBottomInset.of(context);
+    final top = alignTop || PaneScope.of(context);
     return LayoutBuilder(
       builder: (context, box) => SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(16, 14, 16, 12 + inset),
@@ -110,7 +112,7 @@ class TubaliMain extends StatelessWidget {
           child: footer == null
               ? Column(
                   spacing: gap,
-                  mainAxisAlignment: alignTop
+                  mainAxisAlignment: top
                       ? MainAxisAlignment.start
                       : MainAxisAlignment.end,
                   crossAxisAlignment: CrossAxisAlignment.stretch,

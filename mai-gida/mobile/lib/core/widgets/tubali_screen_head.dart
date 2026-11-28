@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:maigida_mobile/core/layout/pane_scope.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/widgets/tubali_glyphs.dart';
@@ -22,6 +23,49 @@ class TubaliScreenHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (PaneScope.of(context)) {
+      // The pane has its own heading: keep the place line and the role, small and quiet.
+      final role = pill ?? '';
+      return subtitle.isEmpty && role.isEmpty
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Row(
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: Text(
+                      subtitle,
+                      key: const Key('pane-place'),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: context.tubali.muted,
+                      ),
+                    ),
+                  ),
+                  if (role.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: context.tubali.brandSoft,
+                        borderRadius: BorderRadius.circular(TubaliTokens.rPill),
+                      ),
+                      child: Text(
+                        role,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: context.tubali.brandInk,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+    }
     final glyph = TubaliGlyphs.forHead(icon, title);
     return Column(
       mainAxisSize: MainAxisSize.min,

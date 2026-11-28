@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/core/layout/pane_scope.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -654,7 +655,9 @@ class _WithPane extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: screen ?? const Center(child: Text('Nothing to do here')),
+          child: PaneScope(
+            child: screen ?? const Center(child: Text('Nothing to do here')),
+          ),
         ),
       ],
     );

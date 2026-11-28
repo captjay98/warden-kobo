@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/core/layout/pane_scope.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maigida_mobile/core/layout/layout.dart';
@@ -29,7 +30,9 @@ class _NewLettingWideState extends ConsumerState<NewLettingWide> {
     final form = Padding(
       // Clears the floating nav dock, which would otherwise sit over the form's own send button.
       padding: const EdgeInsets.only(bottom: 96),
-      child: AgentDraftScreen(onDraft: (b) => _draft.value = b),
+      child: PaneScope(
+        child: AgentDraftScreen(onDraft: (b) => _draft.value = b),
+      ),
     );
     final strip = LiveRuleStrip(draft: _draft);
     if (workspace) {

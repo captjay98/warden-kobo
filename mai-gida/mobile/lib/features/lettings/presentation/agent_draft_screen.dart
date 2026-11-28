@@ -274,6 +274,13 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
         return;
       }
       setState(() => _draft = letting);
+      // Bring the "Draft ready" strip into view: after Send it must not sit under the page heading.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _draftStripKey.currentContext;
+        if (ctx != null) {
+          Scrollable.ensureVisible(ctx, alignment: 0.1);
+        }
+      });
     } on ApiFailure catch (e) {
       if (mounted) {
         setState(() => _refusal = e);
@@ -291,15 +298,20 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
     }
   }
 
+  final _draftStripKey = GlobalKey();
+
   Widget _strip() {
     final draft = _draft;
     final refusal = _refusal;
     if (draft != null) {
-      return TubaliRuleStrip(
-        key: const Key('agentDraft.rule'),
-        title: 'Draft ready — fees pass the state rule pack',
-        detail:
-            'Deed ${draft.ref} · total hold ${draft.totalHoldDisplay}. Send it to the landlord to lock.',
+      return KeyedSubtree(
+        key: _draftStripKey,
+        child: TubaliRuleStrip(
+          key: const Key('agentDraft.rule'),
+          title: 'Draft ready — fees pass the state rule pack',
+          detail:
+              'Deed ${draft.ref} · total hold ${draft.totalHoldDisplay}. Send it to the landlord to lock.',
+        ),
       );
     }
     if (refusal != null) {
