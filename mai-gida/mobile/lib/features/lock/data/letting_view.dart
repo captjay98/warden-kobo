@@ -70,6 +70,8 @@ class LettingView {
     this.unitLabel,
     this.nextAction,
     this.isOpen = true,
+    this.holdsMoney,
+    this.myRole,
   });
 
   final String ref;
@@ -124,6 +126,12 @@ class LettingView {
   /// Counts on My lettings use this; `isTerminal` is unchanged (the receipt screen uses it).
   final bool isOpen;
 
+  /// `holds_money`: true while paid-in money sits in the hold. Null from a server that does not send it (the total then falls back to [isOpen]).
+  final bool? holdsMoney;
+
+  /// `my_role`: tenant, landlord, agent, caretaker or resolver; null from an older server.
+  final String? myRole;
+
   factory LettingView.fromJson(
     Map<String, dynamic> json, {
     Map<String, dynamic>? listing,
@@ -165,6 +173,8 @@ class LettingView {
       unitLabel: json['unit_label'] as String?,
       nextAction: json['next_action'] as String?,
       isOpen: json['is_open'] as bool? ?? true,
+      holdsMoney: json['holds_money'] as bool?,
+      myRole: json['my_role'] as String?,
       window: json['window'] is Map<String, dynamic>
           ? LettingWindow.fromJson(json['window'] as Map<String, dynamic>)
           : null,

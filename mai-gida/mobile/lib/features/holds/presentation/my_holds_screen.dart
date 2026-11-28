@@ -88,7 +88,7 @@ class _ProtectedTotal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final minor = lettings
-        .where((l) => l.isOpen)
+        .where((l) => l.holdsMoney ?? l.isOpen)
         .fold<int>(0, (sum, l) => sum + l.totalHoldMinor);
 
     // The mock's `.bank-card`: a dark brown gradient, 18 px radius, 15 px padding, 12 px grid gap.

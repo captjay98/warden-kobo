@@ -348,6 +348,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.flatDetail,
         builder: (context, state) => FlatDetailScreen(
+          key: ValueKey('flat-${state.pathParameters['id']}'),
           listingId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
         ),
       ),
