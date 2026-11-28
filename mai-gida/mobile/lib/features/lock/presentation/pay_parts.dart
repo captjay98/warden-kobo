@@ -357,12 +357,7 @@ class _DiamondPainter extends CustomPainter {
 /// [count] (top right) and [facts] (bottom strip, no money in it) are the glass mock's `.pcount`
 /// and `.pfacts`; both sit on the picture, so they are dark glass over a photo of unknown brightness.
 class PayPropArt extends StatelessWidget {
-  const PayPropArt({
-    super.key,
-    required this.tag,
-    this.count,
-    this.facts,
-  });
+  const PayPropArt({super.key, required this.tag, this.count, this.facts});
 
   final String tag;
   final String? count;

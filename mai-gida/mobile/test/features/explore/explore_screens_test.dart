@@ -133,6 +133,18 @@ void main() {
         expect(find.text('City or neighbourhood (optional)'), findsOneWidget);
         expect(find.text('Max all-in, Year 1'), findsOneWidget);
         expect(find.text('Verified only'), findsOneWidget);
+        // The browse mock's `.field input` is min-height 40 (the other screens keep 46).
+        expect(
+          tester
+              .getSize(
+                find.descendant(
+                  of: find.byKey(const Key('filters.city')),
+                  matching: find.byType(TextField),
+                ),
+              )
+              .height,
+          40,
+        );
 
         await tester.enterText(
           find.byKey(const Key('filters.city')),
@@ -559,6 +571,17 @@ void main() {
           )
           .controller
           .text;
+      expect(
+        tester
+            .getSize(
+              find.descendant(
+                of: find.byKey(const Key('postFlat.rent')),
+                matching: find.byType(TextField),
+              ),
+            )
+            .height,
+        40,
+      );
       expect(typed('postFlat.rent'), '1,200,000');
       expect(typed('postFlat.agency'), '120,000');
     });

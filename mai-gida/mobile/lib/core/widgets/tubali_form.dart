@@ -248,6 +248,7 @@ class TubaliTextField extends StatelessWidget {
     this.maxLength,
     this.obscureText = false,
     this.onChanged,
+    this.compact = false,
   });
 
   final String label;
@@ -257,6 +258,9 @@ class TubaliTextField extends StatelessWidget {
   final int? maxLength;
   final bool obscureText;
   final ValueChanged<String>? onChanged;
+
+  /// The browse mock's `.field input`: min-height 40, 7 px padding (the other mocks use 46).
+  final bool compact;
 
   bool get _numeric =>
       keyboardType == TextInputType.phone ||
@@ -300,7 +304,17 @@ class TubaliTextField extends StatelessWidget {
                       letterSpacing: 0,
                     )
                   : AppTextStyles.body.copyWith(fontSize: 14, letterSpacing: 0),
-              decoration: InputDecoration(hintText: hintText, counterText: ''),
+              decoration: InputDecoration(
+                hintText: hintText,
+                counterText: '',
+                isDense: compact,
+                constraints: compact
+                    ? const BoxConstraints(minHeight: 40)
+                    : null,
+                contentPadding: compact
+                    ? const EdgeInsets.symmetric(horizontal: 13, vertical: 7)
+                    : null,
+              ),
             ),
           ],
         ),

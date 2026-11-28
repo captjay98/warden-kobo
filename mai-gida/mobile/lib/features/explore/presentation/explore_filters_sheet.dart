@@ -171,6 +171,7 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                   ),
                 ),
                 TubaliTextField(
+                  compact: true,
                   key: const Key('filters.city'),
                   label: 'City or neighbourhood (optional)',
                   controller: _city,

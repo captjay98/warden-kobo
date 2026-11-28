@@ -225,6 +225,7 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
         ),
         const SizedBox(height: 9),
         TubaliTextField(
+          compact: true,
           key: const Key('postFlat.title'),
           label: 'Listing title',
           controller: _title,
@@ -233,6 +234,7 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
         ),
         _Pair(
           TubaliTextField(
+            compact: true,
             key: const Key('postFlat.city'),
             label: 'City',
             controller: _city,
@@ -240,6 +242,7 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
             onChanged: _refresh,
           ),
           TubaliTextField(
+            compact: true,
             key: const Key('postFlat.neighborhood'),
             label: 'Neighbourhood (optional)',
             controller: _neighborhood,
@@ -247,6 +250,7 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
           ),
         ),
         TubaliTextField(
+          compact: true,
           key: const Key('postFlat.street'),
           label: 'Street address',
           controller: _street,
@@ -255,12 +259,14 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
         ),
         _Pair(
           TubaliTextField(
+            compact: true,
             key: const Key('postFlat.unit'),
             label: 'Unit (optional)',
             controller: _unit,
             hintText: 'Flat 2B',
           ),
           TubaliTextField(
+            compact: true,
             key: const Key('postFlat.bedrooms'),
             label: 'Bedrooms',
             controller: _bedrooms,
@@ -288,6 +294,7 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
         const SizedBox(height: 10),
         _Pair(
           TubaliTextField(
+            compact: true,
             key: const Key('postFlat.rent'),
             label: 'Annual rent',
             controller: _rent,
@@ -296,6 +303,7 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
             onChanged: _refresh,
           ),
           TubaliTextField(
+            compact: true,
             key: const Key('postFlat.agency'),
             label: 'Agency fee',
             controller: _agency,
@@ -306,6 +314,7 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
         ),
         _Pair(
           TubaliTextField(
+            compact: true,
             key: const Key('postFlat.legal'),
             label: 'Legal fee',
             controller: _legal,
@@ -314,6 +323,7 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
             onChanged: _refresh,
           ),
           TubaliTextField(
+            compact: true,
             key: const Key('postFlat.caution'),
             label: 'Caution deposit',
             controller: _caution,
