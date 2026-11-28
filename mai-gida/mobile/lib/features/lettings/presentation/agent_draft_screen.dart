@@ -32,7 +32,10 @@ import 'package:material_ui/material_ui.dart';
 /// `POST /listings`; (3) `POST /lettings` for the tenant. The same check runs live under the chips.
 /// The app applies no cap itself (MG-R9.1): every refusal is the server's own sentence.
 class AgentDraftScreen extends ConsumerStatefulWidget {
-  const AgentDraftScreen({super.key});
+  const AgentDraftScreen({super.key, this.onDraft});
+
+  /// The wide page's live rule check listens here: the body for `POST /listings/check`, or null while incomplete.
+  final ValueChanged<Map<String, Object>?>? onDraft;
 
   @override
   ConsumerState<AgentDraftScreen> createState() => _AgentDraftScreenState();
@@ -285,7 +288,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
       );
     }
     if (refusal != null) {
-      return TubaliRuleStrip(
+      final strip = TubaliRuleStrip(
         key: const Key('agentDraft.rule'),
         title: refusal.violationMessage('caretaker_fee') != null
             ? 'A caretaker is not paid a fee'
@@ -294,6 +297,22 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
             : 'Refused',
         detail: refusal.violationMessage('caretaker_fee') ?? refusal.message,
         tone: TubaliRuleTone.stop,
+      );
+      // The next step for the one refusal the member can fix here: no payout bank saved yet.
+      if (refusal.code.toLowerCase() != 'no_payout_account') {
+        return strip;
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          strip,
+          OutlinedButton(
+            key: const Key('agentDraft.addBank'),
+            onPressed: () => context.go(AppRoutes.bankKyc),
+            child: const Text('Add your payout bank'),
+          ),
+        ],
       );
     }
     if (_violations.isNotEmpty) {
@@ -322,9 +341,41 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
     );
   }
 
+  Object? _lastDraft;
+
+  /// Whole naira in kobo for the check endpoint. A caretaker sends 0 basis points, never a fee.
+  Map<String, Object>? get _draftBody {
+    final rent = _rentMinor;
+    if (rent == null || rent <= 0) {
+      return null;
+    }
+    return {
+      'state': _state,
+      'rent_minor': rent,
+      'agency_fee_bps': _caretaker ? 0 : _pct * 100,
+      'caution_minor': _cautionMinor ?? 0,
+    };
+  }
+
+  void _emitDraft() {
+    final body = _draftBody;
+    if ('$body' == '$_lastDraft') {
+      return;
+    }
+    _lastDraft = body;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.onDraft?.call(body);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.watch(meProvider); // the links arrive after the first frame
+    if (widget.onDraft != null) {
+      _emitDraft();
+    }
     final caretaker = _caretaker;
     final fee = caretaker ? 0 : _feeMinor;
     final draft = _draft;

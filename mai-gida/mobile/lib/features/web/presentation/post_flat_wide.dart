@@ -25,7 +25,11 @@ class _PostFlatWideState extends ConsumerState<PostFlatWide> {
   @override
   Widget build(BuildContext context) {
     final workspace = LayoutClass.ofContext(context) == LayoutClass.workspace;
-    final form = PostFlatScreen(onDraft: (b) => _draft.value = b);
+    final form = Padding(
+      // Clears the floating nav dock, which would otherwise sit over the form's own send button.
+      padding: const EdgeInsets.only(bottom: 96),
+      child: PostFlatScreen(onDraft: (b) => _draft.value = b),
+    );
     final strip = LiveRuleStrip(draft: _draft);
     if (workspace) {
       return Padding(

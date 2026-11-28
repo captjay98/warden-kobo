@@ -28,6 +28,7 @@ import 'package:maigida_mobile/features/lettings/presentation/shareable_invite_s
 import 'package:maigida_mobile/features/quotes/presentation/quote_checker_screen.dart';
 import 'package:maigida_mobile/features/web/presentation/inbox_workspace.dart';
 import 'package:maigida_mobile/features/web/presentation/lettings_workspace.dart';
+import 'package:maigida_mobile/features/web/presentation/new_letting_wide.dart';
 import 'package:maigida_mobile/features/web/presentation/post_flat_wide.dart';
 import 'package:maigida_mobile/features/web/presentation/resolver_console.dart';
 import 'package:maigida_mobile/features/web/presentation/today_board.dart';
@@ -86,6 +87,7 @@ bool isShellPath(String p) {
       p == '/resolver' ||
       p == '/post-flat' ||
       p.startsWith('/flat/') ||
+      p == '/new-letting' ||
       p == '/lettings') {
     return true;
   }
@@ -130,6 +132,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       }
       if (!wide.value && path.startsWith('/flat/')) {
         return '/explore/${path.substring(6)}';
+      }
+      if (wide.value && path == AppRoutes.newLetting) {
+        return '/new-letting';
+      }
+      if (!wide.value && path == '/new-letting') {
+        return AppRoutes.newLetting;
       }
       if (wide.value && path == AppRoutes.postFlat) {
         return '/post-flat';
@@ -199,6 +207,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   listingId:
                       int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
                 ),
+              ),
+              GoRoute(
+                path: '/new-letting',
+                builder: (context, state) => const NewLettingWide(),
               ),
               GoRoute(
                 path: '/post-flat',

@@ -26,7 +26,10 @@ const dockPaths = [
 ];
 
 int dockIndexFor(String path) {
-  if (path == '/today' || path.startsWith('/lettings') || path == '/resolver') {
+  if (path == '/today' ||
+      path.startsWith('/lettings') ||
+      path == '/new-letting' ||
+      path == '/resolver') {
     return 0;
   }
   if (path.startsWith('/inbox')) {
@@ -53,6 +56,9 @@ int dockIndexFor(String path) {
   }
   if (path == '/post-flat') {
     return ('Explore', 'Post a flat');
+  }
+  if (path == '/new-letting') {
+    return ('Lettings', 'New letting');
   }
   if (path.startsWith('/flat/')) {
     return ('Explore', 'Flat detail');
@@ -83,6 +89,7 @@ bool usesFullWidth(String path) =>
     path == '/explore' ||
     path == '/inbox' ||
     path == '/resolver' ||
+    path == '/new-letting' ||
     path == '/post-flat' ||
     path.startsWith('/flat/') ||
     path == '/lettings' ||
