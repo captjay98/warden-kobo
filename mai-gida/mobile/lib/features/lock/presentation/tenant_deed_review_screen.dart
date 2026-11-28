@@ -212,7 +212,7 @@ class _SplitToggle extends StatelessWidget {
             height: 38,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: on ? Colors.white : Colors.transparent,
+              color: on ? context.tubali.raised : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
               boxShadow: on
                   ? const [

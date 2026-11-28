@@ -133,9 +133,10 @@ Widget tubaliArtDim(BuildContext context, Widget child) {
   return ColorFiltered(colorFilter: _artDim, child: child);
 }
 
+// brightness(.62) after saturate(.85): luminance weights 0.2126 / 0.7152 / 0.0722.
 const _artDim = ColorFilter.matrix(<double>[
-  0.3626, 0.4067, 0.0407, 0, 0, //
-  0.0643, 0.6957, 0.0407, 0, 0, //
-  0.0643, 0.4067, 0.6407, 0, 0, //
+  0.5468, 0.0665, 0.0067, 0, 0, //
+  0.0198, 0.5935, 0.0067, 0, 0, //
+  0.0198, 0.0665, 0.5337, 0, 0, //
   0, 0, 0, 1, 0,
 ]);

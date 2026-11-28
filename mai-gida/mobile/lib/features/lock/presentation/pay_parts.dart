@@ -227,7 +227,7 @@ class PayBankCard extends StatelessWidget {
                 DefaultTextStyle.merge(
                   style: TextStyle(
                     fontSize: 13,
-                    color: context.tubali.paper,
+                    color: const Color(0xFFFBF8F2),
                     height: 1.4,
                   ),
                   child: footer,
@@ -298,7 +298,7 @@ class _CardNumber extends StatelessWidget {
       fontSize: 21,
       fontWeight: FontWeight.w600,
       letterSpacing: 1.68,
-      color: context.tubali.paper,
+      color: const Color(0xFFFBF8F2),
       height: 1.4,
     );
     if (!number.contains('•')) {
@@ -317,7 +317,7 @@ class _CardNumber extends StatelessWidget {
                     child: Center(
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: context.tubali.paper,
+                          color: const Color(0xFFFBF8F2),
                           shape: BoxShape.circle,
                         ),
                         child: SizedBox(width: 5, height: 5),
