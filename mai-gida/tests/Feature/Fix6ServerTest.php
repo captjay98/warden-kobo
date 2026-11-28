@@ -222,22 +222,22 @@ test('list rows carry unit_label, tenancy_start_date and a next_action for the v
     };
 
     // Draft, not locked.
-    expect($row($tenant)['next_action'])->toBe('Waiting for landlord to lock')
+    expect($row($tenant)['next_action'])->toBe('Landlord to lock')
         ->and($row($landlord)['next_action'])->toBe('Lock bank')
-        ->and($row($caretaker)['next_action'])->toBe('Waiting for landlord to lock')
+        ->and($row($caretaker)['next_action'])->toBe('Landlord to lock')
         ->and($row($tenant)['unit_label'])->toBe('Flat B')
         ->and($row($tenant)['tenancy_start_date'])->toBe('2027-01-01');
 
     f6Lock($landlord, $ref)->assertOk();
     expect($row($tenant)['next_action'])->toBe('Pay by transfer')
-        ->and($row($landlord)['next_action'])->toBe('Waiting for tenant to pay');
+        ->and($row($landlord)['next_action'])->toBe('Tenant to pay');
 
     f6Checkout($tenant, $ref)->assertOk();
     f6Transfer($ref, 48_000_000, 651)->assertOk();
-    expect($row($tenant)['next_action'])->toBe('Send the rest by transfer');
+    expect($row($tenant)['next_action'])->toBe('Send rest by transfer');
     f6Transfer($ref, 72_000_000, 652)->assertOk();
 
-    expect($row($tenant)['next_action'])->toBe('Waiting for landlord to mark the flat ready')
+    expect($row($tenant)['next_action'])->toBe('Landlord marks it ready')
         ->and($row($landlord)['next_action'])->toBe('Mark keys ready')
         ->and($row($caretaker)['next_action'])->toBe('Waiting for the landlord');
 

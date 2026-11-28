@@ -91,7 +91,7 @@ final class ListingImportService
                 // For a listing: the landlord who owns it and verified it. For a paste: the member sharing it, when they
                 // have a verified meter of their own. Null when nobody has, so an invite never claims a check that did not happen.
                 'verified' => $listing !== null && $listing->owner_user_id !== null
-                    ? $this->verified->for((int) $listing->workspace_id, (int) $listing->owner_user_id, $listing->property_verification_id === null ? null : (int) $listing->property_verification_id)
+                    ? $this->verified->for((int) $listing->workspace_id, (int) $listing->owner_user_id, $listing->property_verification_id === null ? null : (int) $listing->property_verification_id, $this->verified->listerRole($listing))
                     : $this->verified->for((int) $user->workspace_id, (int) $user->id),
             ],
         ];

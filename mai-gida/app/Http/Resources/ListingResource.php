@@ -48,7 +48,7 @@ final class ListingResource extends JsonResource
             'source_url' => $this->source_url,
             // Who verified the flat (screen 08). Single-listing reads only: the feed does not run this per card.
             'verified' => $this->owner_user_id !== null && ($request->isMethod('POST') || $request->route('id') !== null)
-                ? app(VerifiedLandlordSummary::class)->for((int) $this->workspace_id, (int) $this->owner_user_id, $this->property_verification_id === null ? null : (int) $this->property_verification_id)
+                ? app(VerifiedLandlordSummary::class)->for((int) $this->workspace_id, (int) $this->owner_user_id, $this->property_verification_id === null ? null : (int) $this->property_verification_id, app(VerifiedLandlordSummary::class)->listerRole($this->resource))
                 : null,
         ];
     }

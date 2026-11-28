@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Verification;
 
+use App\Models\Listing;
 use App\Models\PropertyVerification;
 use App\Services\Lettings\PropertyDoubleLettingGuard;
 use Illuminate\Support\Facades\DB;
@@ -16,8 +17,8 @@ use WardenKobo\Auth\WkUser;
  */
 final class VerifiedLandlordSummary
 {
-    /** @return array{landlord_name: string, meter_masked: string, other_tenants: int}|null */
-    public function for(int $workspaceId, int $landlordId, ?int $proofId = null): ?array
+    /** @return array{landlord_name: string, meter_masked: string, other_tenants: int, role: string|null}|null */
+    public function for(int $workspaceId, int $landlordId, ?int $proofId = null, ?string $role = null): ?array
     {
         $proof = PropertyVerification::query()
             ->where('workspace_id', $workspaceId)->where('user_id', $landlordId)->where('status', 'verified')
@@ -42,6 +43,22 @@ final class VerifiedLandlordSummary
             // shortcut: the meter is always masked to its last four digits; unmask only if policy ever allows the full number.
             'meter_masked' => str_repeat('•', max(0, strlen($meter) - 4)).substr($meter, -4),
             'other_tenants' => $tenants,
+            // Who listed the flat (landlord | agent | caretaker); null when nobody listed one (a pasted invite).
+            'role' => $role,
         ];
+    }
+
+    /**
+     * Who listed the flat, from its own rows: the owner when no carrier is named, else the carrier. A carrier on a fee is an
+     * agent; one on no fee is the caretaker (the ₦0-fee carrier the landlord links, see VirtualAccountService R-09).
+     * shortcut: the data has no stored carrier kind, so the fee decides; add a column if a fee-charging caretaker ever exists.
+     */
+    public function listerRole(Listing $listing): string
+    {
+        return match (true) {
+            $listing->agent_user_id === null => 'landlord',
+            (int) $listing->agency_fee_minor > 0 => 'agent',
+            default => 'caretaker',
+        };
     }
 }
