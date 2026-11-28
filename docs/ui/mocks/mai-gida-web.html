@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MaiGida Web: desktop blueprint (mock)</title>
+<style>
+  /* Self-hosted fonts, the same files the mobile mocks and the app use. No remote assets. */
+  @font-face{font-family:"Besley";font-style:normal;font-weight:400 900;font-display:swap;src:url(../../../mai-gida/public/fonts/besley-latin-var.woff2) format("woff2")}
+  @font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:400;font-display:swap;src:url(../../../mai-gida/public/fonts/hanken-grotesk-latin-400.woff2) format("woff2")}
+  @font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:600;font-display:swap;src:url(../../../mai-gida/public/fonts/hanken-grotesk-latin-600.woff2) format("woff2")}
+  @font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:700;font-display:swap;src:url(../../../mai-gida/public/fonts/hanken-grotesk-latin-700.woff2) format("woff2")}
+  @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(../../../mai-gida/public/fonts/ibm-plex-mono-latin-400.woff2) format("woff2")}
+  @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(../../../mai-gida/public/fonts/ibm-plex-mono-latin-600.woff2) format("woff2")}
+
+  :root{
+    --plaster:#f4ece0;--plaster-deep:#e8dcc8;--paper:#fbf8f2;--white:#ffffff;
+    --kohl:#24160e;--kohl-soft:#382419;--muted:#655346;--line:#dfd3c2;
+    --tubali:#8d3314;--tubali-deep:#6e260d;--tubali-soft:#f8e8e0;--tubali-line:#e0b29e;
+    --indigo:#1e3a52;--indigo-soft:#e8eff5;
+    --brass:#e5c158;--brass-soft:#fbf3d9;--brass-ink:#4a3206;
+    --ok:#15623a;--ok-soft:#e4f3ea;--ok-line:#8cc7a6;
+    --stop:#b42318;--stop-soft:#fdecec;--stop-line:#f2a8a3;
+    --f-serif:"Besley",Georgia,serif;--f-sans:"Hanken Grotesk",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#cdbfa9;color:var(--kohl);font-family:var(--f-sans);font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible,.focus{outline:3px solid var(--indigo);outline-offset:2px}
+  .mono{font-family:var(--f-mono)}.serif{font-family:var(--f-serif)}
+  h1,h2,h3,h4,p{margin:0}
+
+  /* gallery chrome (not part of the product) */
+  .wb{background:var(--kohl);color:var(--plaster);padding:10px 20px;display:flex;gap:16px;align-items:center;justify-content:space-between;border-bottom:2px solid var(--tubali)}
+  .wb strong{font-family:var(--f-serif);font-size:17px}.wb span{font-size:12px;color:#d9c9b6}
+  .gal{display:grid;gap:44px;justify-content:center;padding:28px 20px 90px}
+  .sw{display:grid;gap:8px;justify-items:center}
+  .tag{font-family:var(--f-mono);font-size:12px;color:#3d2b1e;letter-spacing:.03em;text-transform:uppercase}
+  .note{max-width:1440px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:13px}
+
+  /* ===== window (the desktop viewport) ===== */
+  .win{position:relative;display:flex;flex-direction:column;overflow:hidden;background-color:var(--plaster);
+    background-image:radial-gradient(rgba(141,51,20,.085) 1px,transparent 1px);background-size:14px 14px;
+    border:1px solid #4c3629;box-shadow:0 18px 40px rgba(36,22,14,.28);border-radius:10px}
+  .lattice{height:8px;flex:none;background-color:var(--tubali);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='8' viewBox='0 0 20 8'%3E%3Cpolygon points='10,1 17,4 10,7 3,4' fill='%23fbf8f2'/%3E%3Cpolygon points='10,2.8 13.2,4 10,5.2 6.8,4' fill='%238d3314'/%3E%3C/svg%3E");background-repeat:repeat-x}
+  .frame{flex:1;display:flex;min-height:0}
+
+  /* left rail */
+  .rail{width:236px;flex:none;background:var(--tubali);color:#fbf8f2;display:flex;flex-direction:column;position:relative;z-index:3}
+  .rail-brand{display:flex;align-items:center;gap:10px;padding:16px 16px 12px}
+  .badge{width:34px;height:34px;border-radius:10px;background:var(--paper);color:var(--tubali);display:grid;place-items:center;flex:none}
+  .rail-brand b{font-family:var(--f-serif);font-size:19px;line-height:1.1;display:block}
+  .rail-brand small{font-size:12px;color:#f8e2d6}
+  .role{margin:0 12px 10px;min-height:44px;border-radius:12px;border:1px solid rgba(251,248,242,.38);background:rgba(36,22,14,.25);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-weight:600;font-size:13px;width:calc(100% - 24px)}
+  .role small{display:block;font-weight:400;font-size:11px;color:#f8e2d6}
+  .nav{display:grid;gap:2px;padding:6px 0;flex:1;align-content:start}
+  .nav-sep{height:1px;background:rgba(251,248,242,.25);margin:8px 16px}
+  .nav-h{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#f8e2d6;padding:4px 18px}
+  .ni{position:relative;margin:0 12px 0 0;padding:0 14px 0 20px;min-height:44px;display:flex;align-items:center;gap:12px;color:#fbf8f2;font-weight:600;font-size:14px;background:transparent;border:0;text-align:left;border-radius:0 24px 24px 0}
+  .ni:hover{background:rgba(36,22,14,.22)}
+  .ni.on{background:var(--plaster);color:var(--tubali-deep)}
+  /* zanko peak: the active item pushes a filled peak into the content on the rail's right edge */
+  .ni.on::after{content:"";position:absolute;right:-10px;top:50%;margin-top:-13px;border-left:10px solid var(--plaster);border-top:13px solid transparent;border-bottom:13px solid transparent}
+  .ni .cnt{margin-left:auto;font-family:var(--f-mono);font-size:12px;background:rgba(36,22,14,.35);border-radius:99px;padding:1px 8px}
+  .ni.on .cnt{background:var(--tubali);color:#fff}
+  .udot{width:9px;height:9px;border-radius:99px;background:var(--brass);margin-left:auto;box-shadow:0 0 0 2px var(--tubali)}
+  .ni.on .udot{background:var(--tubali);box-shadow:0 0 0 2px var(--plaster)}
+  .rail-edge{position:absolute;top:0;bottom:0;right:-8px;width:8px;z-index:2;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='28' viewBox='0 0 8 28'%3E%3Cpath d='M0 0v28h0l8-14z M0 0' fill='%238d3314'/%3E%3C/svg%3E");background-size:8px 28px}
+  .rail-foot{padding:12px 14px 14px;display:grid;gap:8px;border-top:1px solid rgba(251,248,242,.25);font-size:12px;color:#f8e2d6}
+  .me{display:flex;align-items:center;gap:10px;color:#fff}
+  .me .av{width:36px;height:36px;border-radius:99px;background:var(--paper);color:var(--tubali);display:grid;place-items:center;font-weight:700}
+  .me b{display:block;font-size:13px}
+
+  .w1024 .rail{width:92px}.w1024 .rail-brand div,.w1024 .role small,.w1024 .nav-h,.w1024 .ni .lbl-long{display:none}
+  .w1024 .rail-brand{justify-content:center;padding:14px 0 10px}
+  .w1024 .ni{flex-direction:column;gap:3px;padding:6px 0;justify-content:center;font-size:11px;margin:0 10px 0 0;min-height:56px;text-align:center}
+  .w1024 .ni .cnt{position:absolute;top:4px;right:12px;margin:0;font-size:10px;padding:0 6px}
+  .w1024 .udot{position:absolute;top:8px;right:28px;margin:0}
+  .w1024 .role{padding:0;justify-content:center;font-size:12px;margin:0 10px 10px}.w1024 .role .caret{display:none}
+  .w1024 .rail-foot>div:not(.me){display:none}.w1024 .me div:last-child{display:none}
+  .w768 .rail{width:68px}.w768 .rail-brand div,.w768 .role small,.w768 .nav-h,.w768 .ni span:not(.cnt):not(.udot),.w768 .rail-foot>*:not(.me){display:none}
+  .w768 .rail-brand{justify-content:center;padding:12px 0}
+  .w768 .ni{justify-content:center;padding:0;margin:0 8px 0 0;min-height:48px}
+  .w768 .ni .cnt{position:absolute;top:3px;right:8px;margin:0;font-size:10px;padding:0 5px}
+  .w768 .udot{position:absolute;top:9px;right:16px;margin:0}
+  .w768 .role{padding:0;justify-content:center;margin:0 8px 10px;width:calc(100% - 16px);font-size:12px}.w768 .role>span:last-child,.w768 .role small{display:none}
+  .w768 .me div:last-child{display:none}.w768 .rail-foot{padding:10px 0;justify-content:center}.w768 .me{justify-content:center}
+
+  /* main column */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+  .top{flex:none;display:flex;align-items:center;gap:14px;padding:12px 24px 12px 28px;border-bottom:1px solid var(--line);position:relative;z-index:2}
+  .glass{background:rgba(251,248,242,.84);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
+  @media (prefers-reduced-transparency:reduce){.glass{background:#fbf8f2;-webkit-backdrop-filter:none;backdrop-filter:none}}
+  .rt .glass{background:#fbf8f2;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .top h1{font-family:var(--f-serif);font-size:23px;line-height:1.15;color:var(--kohl)}
+  .crumb{font-size:12px;color:var(--muted);display:block;margin-bottom:1px}
+  .grow{flex:1;min-width:0}
+  .search{display:flex;align-items:center;gap:8px;min-height:44px;width:320px;max-width:34%;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--white);color:var(--muted);font-size:13px}
+  .search kbd{margin-left:auto;font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:var(--paper);color:var(--muted)}
+  .w1024 .search{width:44px;max-width:44px;padding:0;justify-content:center}.w1024 .search span,.w1024 .search kbd,.w768 .search span,.w768 .search kbd{display:none}
+  .w768 .search{width:44px;padding:0;justify-content:center}
+  .iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;position:relative;color:var(--kohl)}
+  .iconbtn .udot{position:absolute;top:9px;right:10px;margin:0;background:var(--tubali);box-shadow:0 0 0 2px var(--paper)}
+  .ni,.ni:hover{text-decoration:none}
+  .w768 .row{flex-wrap:wrap}
+  .w768 .btn.sm,.w1024 .btn.sm{min-height:44px}
+  .w768 .dpane>*,.w768 .dpane .card{min-width:0}
+  .sr{position:absolute;left:-9999px}
+  .sbx{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border-radius:99px;background:var(--brass-soft);color:var(--brass-ink);font-size:12px;font-weight:700;border:1px solid #e1cf8f;white-space:nowrap}
+  .w768 .sbx b{display:none}
+  .page{flex:1;min-height:0;overflow:hidden;padding:20px 28px 24px;display:flex;flex-direction:column;gap:16px}
+  .page.pad0{padding:0}
+  .w768 .page{padding:16px}
+  .offline{background:var(--kohl);color:#fff;padding:9px 28px;font-size:13px;display:flex;align-items:center;gap:10px;flex:none}
+  .offline .btn{background:transparent;border-color:#8c7a69;color:#fff;min-height:32px;padding:0 12px}
+
+  /* controls */
+  .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--kohl);font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+  .btn:hover{background:var(--plaster)}
+  .btn.pri{background:var(--tubali);border-color:var(--tubali);color:#fff;box-shadow:0 6px 16px rgba(141,51,20,.22)}
+  .btn.pri:hover{background:var(--tubali-deep)}
+  .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  .btn.stop{background:var(--stop-soft);border-color:var(--stop-line);color:var(--stop)}
+  .btn.sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+  .btn.block{width:100%}
+  .btn[disabled]{background:#ece3d5;color:#6f5e50;border-color:var(--line);box-shadow:none;cursor:not-allowed}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px rgba(36,22,14,.05);min-width:0}
+  .cp{padding:16px 18px;display:grid;gap:12px}
+  .cp>h3,.sec-h{font-family:var(--f-serif);font-size:16px;color:var(--kohl);display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .cap{font-size:12px;color:var(--muted)}
+  .lbl{font-size:12px;font-weight:700;color:var(--muted)}
+  .chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap;flex:none}
+  .c-ok{background:var(--ok-soft);color:var(--ok)}.c-brass{background:var(--brass-soft);color:var(--brass-ink)}.c-stop{background:var(--stop-soft);color:var(--stop)}.c-ind{background:var(--indigo-soft);color:var(--indigo)}.c-tub{background:var(--tubali-soft);color:var(--tubali-deep)}.c-mut{background:var(--plaster-deep);color:var(--kohl-soft)}
+  .field{display:grid;gap:4px}.field label{font-size:12px;font-weight:700;color:var(--muted)}
+  .inp{min-height:44px;padding:9px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--white);font-size:14px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .inp.foc{border-color:var(--tubali);outline:3px solid var(--indigo);outline-offset:2px}
+  .inp.err{border-color:var(--stop)}
+  .inp.ta{min-height:96px;align-items:flex-start;line-height:1.5}
+  .hint{font-size:12px;color:var(--muted)}.hint.err{color:var(--stop)}
+  .mono-n{font-family:var(--f-mono);font-weight:600;letter-spacing:-.01em}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}
+  .stack{display:grid;gap:12px}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;align-items:baseline}.kv b{font-weight:600}
+  .kv.tot{border-top:1px solid var(--line);padding-top:8px;font-weight:700}
+  .trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .sbar{height:12px;border-radius:99px;background:var(--plaster-deep);display:flex;gap:3px;overflow:hidden}.sbar i{display:block;border-radius:99px}
+  .leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .rule{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.rule:first-child{border-top:0}
+  .rd{width:10px;height:10px;border-radius:99px;margin-top:5px;flex:none}.rd.ok{background:var(--ok)}.rd.br{background:#b47b09}.rd.st{background:var(--stop)}
+  .rule strong{display:block;font-size:13.5px;line-height:1.25}.rule span{font-size:12.5px;color:var(--muted)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .seg{min-height:36px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:var(--paper);font-size:13px;font-weight:600;color:var(--kohl);display:inline-flex;align-items:center;gap:6px}
+  .seg.on{background:var(--kohl);color:var(--plaster);border-color:var(--kohl)}
+  .seg .n{font-family:var(--f-mono);font-size:11px;opacity:.9}
+  .w768 .seg{min-height:44px}.w1024 .seg{min-height:40px}
+  .tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}.tbl tr:last-child td{border-bottom:0}
+  .art{position:relative;overflow:hidden;background:linear-gradient(160deg,#e9d6be 0%,#f6ede1 65%,#dfbfa1 100%)}.art svg{width:100%;height:100%;display:block}
+  .ptag{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:99px;background:rgba(36,22,14,.88);color:#fbf8f2;font-size:12px;font-weight:600}
+  .bankcard{position:relative;border-radius:18px;padding:18px 20px;background:linear-gradient(135deg,#24160e 0%,#3c2518 65%,#5a2b17 100%);color:#fbf8f2;display:grid;gap:12px;overflow:hidden;box-shadow:0 12px 24px rgba(36,22,14,.2)}
+  .bankcard .t{display:flex;justify-content:space-between;font-size:12px;color:#e5d2c0;letter-spacing:.04em}
+  .bankcard .num{font-family:var(--f-mono);font-size:28px;font-weight:600;letter-spacing:.08em}
+  .tl{display:grid;gap:0;position:relative}.tl .ev{display:grid;grid-template-columns:22px 1fr;gap:10px;padding-bottom:14px;position:relative}
+  .tl .ev::before{content:"";position:absolute;left:6px;top:16px;bottom:0;width:2px;background:var(--line)}.tl .ev:last-child::before{display:none}
+  .tl .d{width:14px;height:14px;border-radius:99px;border:2px solid var(--line);background:var(--white);margin-top:3px}.tl .done .d{background:var(--ok);border-color:var(--ok)}.tl .now .d{background:var(--tubali);border-color:var(--tubali);box-shadow:0 0 0 4px var(--tubali-soft)}
+  .tl .ev b{font-size:13.5px;display:block}.tl .ev span{font-size:12px;color:var(--muted)}
+  .ck{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:14px;background:var(--paper);border:1.5px solid var(--line);min-height:48px}
+  .ck.t{border-color:var(--ok);background:var(--ok-soft)}.ring{width:24px;height:24px;border-radius:99px;border:2px solid var(--line);display:grid;place-items:center;background:var(--white);color:transparent;flex:none}.ck.t .ring{background:var(--ok);border-color:var(--ok);color:#fff}
+  .wells{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.well{height:56px;border-radius:12px;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center;font-family:var(--f-mono);font-size:24px;font-weight:700}.well.f{border-color:var(--tubali)}
+  .kpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kk{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-family:var(--f-mono);font-size:19px;font-weight:700;box-shadow:0 2px 0 var(--line)}
+  .code{border-radius:15px;padding:14px;border:2px solid var(--line);text-align:center;display:grid;gap:4px}.code.o{border-color:var(--ok);background:var(--ok-soft)}.code.s{border-color:var(--stop);background:var(--stop-soft)}.code .n{font-family:var(--f-mono);font-size:26px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+  .tg{width:46px;height:26px;border-radius:99px;background:var(--line);padding:3px;display:flex;border:0;flex:none}.tg.on{background:var(--ok);justify-content:flex-end}.tg i{width:20px;height:20px;border-radius:99px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .av{width:36px;height:36px;border-radius:99px;background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok-line);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+  .udot2{width:8px;height:8px;border-radius:99px;background:var(--tubali);flex:none}
+
+  /* two-pane workspace */
+  .split{flex:1;min-height:0;display:grid;grid-template-columns:var(--lw,420px) 1fr}
+  .lpane{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:rgba(251,248,242,.6)}
+  .lhead{padding:14px 16px 10px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+  .lscroll{overflow:hidden;flex:1}
+  .lrow{display:grid;gap:5px;padding:12px 16px;border-bottom:1px solid var(--line);min-height:76px;position:relative}
+  .lrow.sel{background:var(--tubali-soft);box-shadow:inset 0 0 0 2px var(--tubali)}
+  .lrow .t{font-weight:700;font-size:14px;line-height:1.25}
+  .lrow .m{font-size:12px;color:var(--muted)}
+  .dpane{min-width:0;overflow:hidden;padding:20px 26px;display:grid;gap:14px;align-content:start}
+  .w768 .dpane{padding:14px 16px}
+  .kb{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--line);background:var(--paper)}
+  .kb kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 5px;background:var(--white)}
+  .skel{background:var(--plaster-deep);border-radius:8px;height:14px}
+  .modal-scrim{position:absolute;inset:0;background:rgba(36,22,14,.46);display:grid;place-items:center;z-index:20}
+  .modal{width:620px;max-height:80%;border-radius:20px;border:1px solid var(--line);overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
+  .modal.glass{background:rgba(251,248,242,.9)}
+  .bk{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);display:flex;align-items:center;gap:8px;padding:0 10px;font-weight:600;font-size:13px}
+  .bk.on{border-color:var(--tubali);background:var(--tubali-soft)}
+  .bk i{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:#fff;flex:none}
+  .w768 .g3{grid-template-columns:1fr 1fr}.w768 .g4{grid-template-columns:1fr 1fr}
+  .w768 .stackm{grid-template-columns:1fr!important}
+  .w1024 .stackt{grid-template-columns:1fr!important}
+  .mini{border:1px solid var(--line);border-radius:14px;background:var(--plaster);overflow:hidden;display:flex;flex-direction:column;min-height:0}
+  .mini .mh{padding:8px 12px;font-family:var(--f-mono);font-size:11px;background:var(--kohl);color:var(--plaster);text-transform:uppercase;letter-spacing:.04em}
+  .mini .mb{padding:14px;display:grid;gap:10px;align-content:start;flex:1}
+  .emptyart{width:96px;height:96px;border-radius:24px;background:var(--tubali-soft);color:var(--tubali);display:grid;place-items:center;margin:6px auto}
+  @media (prefers-reduced-motion:no-preference){.btn:active,.kk:active{transform:scale(.97)}}
+</style>
+</head>
+<body>
+<header class="wb"><div><strong>MaiGida Web · desktop blueprint</strong><br><span>For approval before any Flutter code. Mock only. Sandbox processor, simulated money, simulated SMS. Sample rule pack, not legal advice.</span></div><span>1440 · 1024 · 768 &nbsp;|&nbsp; Tab order, focus rings and contrast table are in web-mock-notes.md</span></header>
+<main class="gal" id="gal"></main>
+<script>
+const I={
+ home:'M4 21V9l8-6 8 6v12M9.5 21v-6.5a2.5 2.5 0 0 1 5 0V21',
+ inbox:'M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5',
+ bank:'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',
+ gear:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+ explore:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z',
+ quote:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',
+ bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+ search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',
+ plus:'M12 5v14M5 12h14',chev:'M9 6l6 6-6 6',down:'M6 9l6 6 6-6',
+ check:'M5 12l5 5 9-10',clock:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2',
+ shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',up:'M12 16V5M7 10l5-5 5 5M5 20h14',
+ copy:'M9 9h10v11H9zM5 15V4h10',dl:'M12 4v11M7 11l5 5 5-5M5 20h14',x:'M6 6l12 12M18 6L6 18',
+ key:'M8 14a4 4 0 1 1 3.5-6H21v3h-2v2h-3v-2h-4.5A4 4 0 0 1 8 14z',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6',
+ pin:'M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+ alert:'M12 4l9 16H3zM12 10v5M12 17.5v.5',refresh:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',wifi:'M3 9a14 14 0 0 1 18 0M6 13a9 9 0 0 1 12 0M9.5 16.5a4 4 0 0 1 5 0M12 20h.01',
+ file:'M6 3h9l4 4v14H6zM14 3v5h5',cam:'M3 8h4l2-3h6l2 3h4v12H3zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+ lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+ send:'M3 11l18-8-8 18-2-8z',sound:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6',
+};
+const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+const chip=(k,t)=>`<span class="chip c-${k}">${t}</span>`;
+const N=n=>'₦'+n.toLocaleString('en-NG');
+const btn=(t,c='',i='')=>`<button class="btn ${c}" type="button">${i?ic(i,18):''}${t}</button>`;
+const kv=(a,b,c='')=>`<div class="kv ${c}"><span>${a}</span><b class="mono-n">${b}</b></div>`;
+const art=(h=120,c1='#8d3314',c2='#e5c158',tag='')=>`<div class="art" style="height:${h}px"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMax slice"><rect x="0" y="92" width="300" height="28" fill="#d8c3a5"/><path d="M60 92V52l50-26 50 26v40z" fill="#fbf8f2" stroke="${c1}" stroke-width="2"/><path d="M52 54l58-30 58 30" fill="none" stroke="${c1}" stroke-width="5" stroke-linecap="round"/><rect x="98" y="62" width="24" height="30" rx="3" fill="${c1}"/><rect x="132" y="64" width="20" height="16" rx="2" fill="${c2}"/><rect x="68" y="64" width="20" height="16" rx="2" fill="${c2}"/><path d="M190 92V70l36-18 36 18v22z" fill="#f4ece0" stroke="${c1}" stroke-width="1.5" opacity=".85"/></svg>${tag?`<span class="ptag">${tag}</span>`:''}</div>`;
+const sbar=(parts)=>`<div class="sbar" role="img" aria-label="${parts.map(p=>p[0]+' '+N(p[1])).join(', ')}">${parts.map(p=>`<i style="flex:${p[1]};background:${p[2]}"></i>`).join('')}</div><div class="leg">${parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} <b class="mono-n">${N(p[1])}</b></span>`).join('')}</div>`;
+const rule=(k,t,s)=>`<div class="rule"><span class="rd ${k}"></span><div><strong>${t}</strong><span>${s}</span></div></div>`;
+const field=(l,v,o={})=>`<div class="field"><label>${l}</label><div class="inp ${o.f?'foc':''} ${o.e?'err':''} ${o.ta?'ta':''}"><span class="${o.m?'mono-n':''}">${v}</span>${o.r||''}</div>${o.h?`<span class="hint ${o.e?'err':''}">${o.h}</span>`:''}</div>`;
+const tg=on=>`<button class="tg ${on?'on':''}" type="button" role="switch" aria-checked="${on}"><i></i></button>`;
+const BANKS=[['Access Bank','#d6561b'],['GTBank','#c8501a'],['First Bank','#1d4f8c'],['UBA','#b3261e'],['Zenith Bank','#a31d24'],['Opay','#0b8a5b'],['Moniepoint','#1b4fd0'],['Kuda','#5b2a86'],['PalmPay','#6b3fb0'],['Wema (ALAT)','#8a1f5c'],['Sterling','#b0412a'],['Fidelity','#2a6a3a'],['Stanbic IBTC','#1c4f9c'],['Union Bank','#1a6fa3'],['Polaris','#5c3a84'],['FCMB','#6a2a7a'],['Jaiz Bank','#2d7a3d'],['Ecobank','#1a5a8a'],['Keystone','#c0392b'],['TAJBank','#2d7a3d'],['Providus','#a8782a'],['Unity Bank','#b0412a'],['Lotus Bank','#6e5a1e'],['Premium Trust','#3b4a6b']];
+const bk=(i,on)=>{const b=BANKS[i];return `<button class="bk ${on?'on':''}" type="button"><i style="background:${b[1]}">${b[0].slice(0,2).toUpperCase()}</i><span class="trunc">${b[0]}</span></button>`};
+
+const RAIL=[['lettings','home','Lettings',3],['inbox','inbox','Inbox','dot'],['bank','bank','Bank',0],['settings','gear','Settings',0],['sep'],['explore','explore','Explore',0],['quote','quote','Check quote',0]];
+function rail(active,role,hasRoles,w){
+  let nav=RAIL.map(r=>{if(r[0]==='sep')return '<div class="nav-sep"></div>';
+    const on=r[0]===active;
+    return `<a class="ni ${on?'on':''}" ${on?'aria-current="page"':''} href="#/${r[0]}" tabindex="0">${ic(r[1],21)}<span>${r[2]}</span>${r[3]==='dot'?'<i class="udot" title="2 unread"></i>':(r[3]?`<span class="cnt" title="${r[3]} need you">${r[3]}</span>`:'')}</a>`}).join('');
+  return `<aside class="rail" aria-label="Main"><div class="rail-brand"><span class="badge">${ic('home',20)}</span><div><b>MaiGida</b><small>Rent, held until the keys work</small></div></div>
+  ${hasRoles?`<button class="role" type="button" aria-haspopup="listbox"><span>${role}<small>Acting as · 2 roles</small></span><span class="caret">${ic('down',16)}</span></button>`:''}
+  <nav class="nav">${nav}</nav><div class="rail-edge"></div>
+  <div class="rail-foot"><div class="me"><span class="av" style="background:var(--paper);color:var(--tubali);border:0">MD</span><div><b>Musa Danladi</b>+234 803 555 0147</div></div><div>Sandbox · simulated money<br>Not a deposit holder</div></div></aside>`;
+}
+function win(o){
+  const w=o.w||1440,h=o.h||(w===1440?900:(w===1024?800:1024)),cls='w'+w;
+  const id=o.id,top=`<div class="top glass"><div class="grow"><span class="crumb">${o.crumb||''}</span><h1>${o.title}</h1></div>
+   <div class="search" role="search">${ic('search',18)}<span>Find a letting, flat or person</span><kbd>/</kbd></div>${o.actions||''}<span class="sbx" title="Simulated processor">${ic('shield',15)}Sandbox<b>&nbsp;· simulated</b></span>
+   <button class="iconbtn" type="button" aria-label="Notices, 2 unread">${ic('bell',20)}<i class="udot"></i></button></div>`;
+  return `<section class="sw" data-shot="${id}"><div class="tag">${o.tag||id}</div><div class="win ${cls} ${o.rt?'rt':''}" style="width:${w}px;height:${h}px"><div class="lattice"></div>
+  <div class="frame">${o.bare?'':rail(o.active,o.role||'Agent',o.roles!==false,w)}<div class="main">${top}${o.banner||''}${o.body}${o.modal||''}</div></div></div></section>`;
+}
+const SCREENS=[];
+const add=o=>SCREENS.push(win(o));
+const L=[
+ {id:'MG-KD-8E9AC4',t:'2-bed flat, Block C, Barnawa GRA, Kaduna South',st:'Awaiting payment',k:'brass',r:'Agent',m:'Aisha Garba · Window closes Mon 30 Nov, 14:30',a:2310000},
+ {id:'MG-KD-52C0E1',t:'Self-contained room and parlour, Ungwan Rimi, Kaduna North',st:'Disputed',k:'stop',r:'Agent',m:'Yusuf Lawal · Reported 26 Nov, 18:02',a:1350000},
+ {id:'MG-LG-31B7D0',t:'3-bed flat with boys quarters, Admiralty Way, Lekki Phase 1, Lagos',st:'Funds held',k:'ind',r:'Tenant',m:'Held since Wed 25 Nov, 10:48 · Keys ready Fri',a:6200000},
+ {id:'MG-FC-77AE12',t:'Newly renovated 3-bedroom flat with boys quarters and generator house, off Ahmadu Bello Way, close to the market, Wuse 2, Abuja',st:'Keys ready',k:'ok',r:'Tenant',m:'Handover Sat 28 Nov, 16:00',a:4800000},
+ {id:'MG-KN-09D3F8',t:'1-bed flat, Nasarawa GRA, Kano',st:'Awaiting landlord',k:'brass',r:'Landlord',m:'Tenant Bashir Sule · Lock by Sun 29 Nov',a:1200000},
+ {id:'MG-FC-40BB27',t:'2-bed flat, Phase 2, Gwarinpa Estate, Abuja',st:'Released',k:'ok',r:'Agent',m:'Released 12 Nov · Receipt ready',a:3100000},
+ {id:'MG-KD-1A6E90',t:'Mini flat, Sabon Tasha, Kaduna South',st:'Draft',k:'mut',r:'Agent',m:'Not sent yet · Edited 24 Nov',a:900000},
+];
+function lrow(o,sel,compact){return `<div class="lrow ${sel?'sel':''}" role="option" aria-selected="${!!sel}" tabindex="${sel?0:-1}"><div class="row sp" style="align-items:flex-start;gap:8px"><span class="t clamp2">${o.t}</span><span class="mono-n" style="font-size:13px;white-space:nowrap">${N(o.a)}</span></div><div class="row sp"><span class="m trunc">${o.m}</span>${chip(o.k,o.st)}</div>${compact?'':`<span class="m mono">${o.id} · ${o.r}</span>`}</div>`}
+function lpane(sel,w,opt={}){
+  const rows=(opt.rows||L).map((o,i)=>lrow(o,i===sel,w===768)).join('');
+  return `<div class="lpane" role="listbox" aria-label="My lettings, 7"><div class="lhead">
+   <div class="field"><div class="inp" style="min-height:44px">${ic('search',17)}<span style="flex:1;color:var(--muted)">Search by address, tenant or code</span></div></div>
+   <div class="tabs"><span class="seg on">All <span class="n">7</span></span><span class="seg">Needs me <span class="n">3</span></span><span class="seg">Held <span class="n">2</span></span><span class="seg">Disputed <span class="n">1</span></span><span class="seg">Done <span class="n">1</span></span></div>
+   <div class="row"><div class="inp" style="min-height:40px;font-size:13px"><span>Role: All (2)</span>${ic('down',16)}</div><div class="inp" style="min-height:40px;font-size:13px"><span>Estate: All</span>${ic('down',16)}</div></div></div>
+   <div class="lscroll">${rows}</div>
+   <div class="kb"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>/</kbd> search</span><span><kbd>N</kbd> new letting</span><span>No bulk money actions: every payment is one letting at a time.</span></div></div>`;
+}
+function detAgent(w){
+  const wide=w===1440;
+  return `<div class="dpane">
+  <div class="row sp" style="align-items:flex-start"><div class="grow"><div class="row wrap" style="margin-bottom:4px">${chip('brass','Awaiting payment')}<span class="mono cap">MG-KD-8E9AC4</span><span class="cap">· Kaduna rule pack (sample)</span></div>
+    <h2 class="serif" style="font-size:24px;line-height:1.2">2-bed flat, Block C, Barnawa GRA, Kaduna South</h2>
+    <p class="cap" style="margin-top:4px">Tenant Aisha Garba · Landlord Alh. Sani Dahiru (verified) · You are the agent</p></div>${wide?btn('Open deed','', 'file'):''}</div>
+  <div class="card" style="background:var(--tubali-soft);border-color:var(--tubali-line)"><div class="cp"><div class="row sp wrap"><div><span class="lbl" style="color:var(--tubali-deep)">NEXT ACTION</span><h3 class="serif" style="font-size:18px;margin-top:2px">Waiting for Aisha's transfer of ${N(2310000)}</h3><p class="cap" style="color:#5b2a14">The landlord locked the deed on 25 Nov, 16:40 WAT. Nothing moves until the transfer arrives and the keys work.</p></div><div class="row">${btn('Send reminder','','send')}${btn('Copy invite link','','copy')}</div></div></div></div>
+  <div class="${wide?'g2':'stack'}" style="align-items:start">
+   <div class="card"><div class="cp"><h3>Where the money goes ${chip('mut','Sandbox')}</h3>
+    ${sbar([['Landlord rent',1800000,'#15623a'],['Agent fee 10%',180000,'#8d3314'],['Agreement fee 10%',180000,'#1e3a52'],['Caution, held',150000,'#e5c158']])}
+    ${kv('Total tenant pays',N(2310000),'tot')}<p class="cap">Fee caps from the Kaduna sample rule pack. Rent is paid out only when the tenant's Release code is entered.</p></div></div>
+   <div class="card"><div class="cp"><h3>Payment window</h3><div class="row sp"><div><div class="mono-n" style="font-size:30px;line-height:1">1d 20h 14m</div><span class="cap">closes Mon 30 Nov 2026, 14:30 WAT</span></div>${btn('Extend 24 h','sm','clock')}</div>
+    <p class="cap">One extension per letting. The tenant and landlord are told in their inbox. Extending never releases money.</p></div></div>
+  </div>
+  <div class="${wide?'g2':'stack'}" style="align-items:start">
+   <div class="card"><div class="cp"><h3>Timeline</h3><div class="tl">
+    <div class="ev done"><i class="d"></i><div><b>Draft sent to landlord</b><span>Tue 24 Nov, 09:12 WAT · Musa Danladi</span></div></div>
+    <div class="ev done"><i class="d"></i><div><b>Landlord locked the deed</b><span>Wed 25 Nov, 16:40 · Alh. Sani Dahiru</span></div></div>
+    <div class="ev done"><i class="d"></i><div><b>Tenant reviewed the deed (Hausa)</b><span>Thu 26 Nov, 11:05 · Aisha Garba</span></div></div>
+    <div class="ev now"><i class="d"></i><div><b>Waiting for transfer</b><span>Part payment allowed, see the strip below</span></div></div>
+    <div class="ev"><i class="d"></i><div><b>Keys ready, test the keys, handover</b><span>Not started</span></div></div></div></div></div>
+   <div class="stack">
+    <div class="card"><div class="cp"><h3>Part payments</h3><div class="sbar"><i style="flex:1000000;background:var(--ok)"></i><i style="flex:1310000;background:var(--plaster-deep)"></i></div>
+     <div class="kv"><span>Received</span><b class="mono-n">${N(1000000)}</b></div><div class="kv"><span>Still to come</span><b class="mono-n">${N(1310000)}</b></div><span class="cap">Mon 23 Nov, 15:22 · Opay ••1180 · matched in sandbox</span></div></div>
+    <div class="card"><div class="cp"><h3>Evidence and uploads</h3>
+     <div class="row sp"><span class="row">${ic('file',18)}<span>Meter proof, PHCN-style bill</span></span>${chip('ok','Read ✓')}</div>
+     <div class="row sp"><span class="row">${ic('file',18)}<span>Utility bill, 90 days</span></span>${chip('ok','Uploaded')}</div>
+     <div class="row sp"><span class="row">${ic('cam',18)}<span>Walk-through video</span></span>${chip('brass','Needs live capture on phone')}</div>
+     <div class="inp" style="border-style:dashed;min-height:56px;justify-content:center;color:var(--muted)">${ic('up',18)}&nbsp;Drop a file here, or choose one · PDF, JPG, PNG up to 10 MB</div></div></div>
+   </div></div></div>`;
+}
+function detDispute(){
+  return `<div class="dpane"><div class="row sp" style="align-items:flex-start"><div class="grow"><div class="row wrap" style="margin-bottom:4px">${chip('stop','Disputed')}<span class="mono cap">MG-KD-52C0E1</span><span class="cap">· A person decides this, not the app</span></div>
+   <h2 class="serif" style="font-size:24px;line-height:1.2">Self-contained room and parlour, Ungwan Rimi, Kaduna North</h2><p class="cap" style="margin-top:4px">Tenant Yusuf Lawal · Landlord Mrs. Ngozi Eze · You are the agent</p></div></div>
+   <div class="card" style="background:var(--stop-soft);border-color:var(--stop-line)"><div class="cp"><span class="lbl" style="color:var(--stop)">FUNDS FROZEN</span><h3 class="serif" style="font-size:18px">${N(1350000)} stays held until the resolver settles</h3><p class="cap" style="color:#7a1a12">Opened by the tenant on Thu 26 Nov, 18:02 WAT. The resolver has until Mon 30 Nov. You can add evidence and replies. You cannot release or refund.</p></div></div>
+   <div class="g2" style="align-items:start"><div class="card"><div class="cp"><h3>Dispute thread</h3>
+    <div class="stack" style="gap:10px">
+     <div class="row" style="align-items:flex-start"><span class="av">YL</span><div class="card" style="padding:10px 12px;flex:1"><b>Yusuf Lawal · tenant</b> <span class="cap">26 Nov, 18:02</span><p>The gate key opens, but the room key does not turn. Agent says the caretaker has the other one.</p><span class="chip c-mut" style="margin-top:6px">${ic('cam',14)}2 photos</span></div></div>
+     <div class="row" style="align-items:flex-start"><span class="av" style="background:var(--tubali-soft);color:var(--tubali-deep);border-color:var(--tubali-line)">MD</span><div class="card" style="padding:10px 12px;flex:1"><b>You · agent</b> <span class="cap">27 Nov, 08:40</span><p>Caretaker Mallam Garba was at the property today with the spare. He says the lock was changed.</p></div></div>
+     <div class="field"><div class="inp ta" style="min-height:70px;color:var(--muted)">Reply to the resolver and tenant. Please keep to what happened.</div></div><div class="row sp">${btn('Add evidence','sm','up')}${btn('Send reply','pri sm','send')}</div></div></div></div>
+   <div class="card"><div class="cp"><h3>Evidence on file</h3><div class="row sp"><span class="row">${ic('cam',18)}Photo, room lock</span><span class="cap">26 Nov</span></div><div class="row sp"><span class="row">${ic('cam',18)}Photo, key in lock</span><span class="cap">26 Nov</span></div><div class="row sp"><span class="row">${ic('file',18)}Caretaker note</span><span class="cap">27 Nov</span></div>
+    <div class="rule"><span class="rd br"></span><div><strong>Resolver Hajiya Binta Yusuf has opened this</strong><span>Mon 30 Nov deadline · simulated notice sent to all three parties</span></div></div></div></div></div></div>`;
+}
+add({id:'w01-lettings-1440',tag:'My lettings · 1440 · list + letting detail',active:'lettings',crumb:'Lettings',title:'My lettings',actions:btn('New letting','pri','plus'),
+  body:`<div class="split" style="--lw:430px">${lpane(0,1440)}${detAgent(1440)}</div>`});
+add({id:'w01-lettings-1024',w:1024,tag:'My lettings · 1024',active:'lettings',crumb:'Lettings',title:'My lettings',actions:btn('New','pri sm','plus'),
+  body:`<div class="split" style="--lw:330px">${lpane(0,1024)}${detAgent(1024)}</div>`});
+add({id:'w01-lettings-768',w:768,tag:'My lettings · 768 (list + detail, detail single column)',active:'lettings',crumb:'Lettings',title:'My lettings',actions:`<button class="btn pri" type="button" aria-label="New letting">${ic('plus',20)}</button>`,
+  body:`<div class="split" style="--lw:268px">${lpane(0,768)}${detAgent(768)}</div>`});
+add({id:'w02-lettings-dispute-1440',tag:'My lettings · disputed letting with thread',active:'lettings',crumb:'Lettings › MG-KD-52C0E1',title:'My lettings',actions:btn('New letting','pri','plus'),
+  body:`<div class="split" style="--lw:430px">${lpane(1,1440)}${detDispute()}</div>`});
+const T=[
+ {id:'MG-LG-31B7D0',t:'3-bed flat with boys quarters, Admiralty Way, Lekki Phase 1, Lagos',st:'Awaiting payment',k:'brass',r:'Tenant',m:'₦4,200,000 still to send · expires in 47:12',a:6200000},
+ {id:'MG-FC-77AE12',t:'Newly renovated 3-bedroom flat with boys quarters and generator house, off Ahmadu Bello Way, close to the market, Wuse 2, Abuja',st:'Keys ready',k:'ok',r:'Tenant',m:'Handover Sat 28 Nov, 16:00',a:4800000},
+ {id:'MG-FC-40BB27',t:'2-bed flat, Phase 2, Gwarinpa Estate, Abuja',st:'Released',k:'ok',r:'Tenant',m:'Released 12 Nov · Receipt ready',a:3100000},
+ {id:'MG-LG-6C2D55',t:'Mini flat, Ikeja GRA, Lagos',st:'Refunded',k:'mut',r:'Tenant',m:'Landlord did not lock · refunded 20 Nov',a:1800000},
+];
+const tlist=sel=>lpane(sel,1440,{rows:T});
+const tPage=(id,tag,sel,det,w=1440)=>add({id,tag,w,active:'lettings',role:'Tenant',crumb:'Lettings',title:'My lettings',actions:btn('Explore flats','','explore'),body:`<div class="split" style="--lw:${w===1440?430:(w===1024?330:268)}px">${w===768?lpane(sel,768,{rows:T}):(w===1024?lpane(sel,1024,{rows:T}):tlist(sel))}${det(w)}</div>`});
+
+const detPay=w=>{const wide=w===1440;return `<div class="dpane">
+ <div class="row sp" style="align-items:flex-start"><div class="grow"><div class="row wrap" style="margin-bottom:4px">${chip('brass','Awaiting payment')}<span class="mono cap">MG-LG-31B7D0</span><span class="cap">· Lagos rule pack (sample)</span></div><h2 class="serif" style="font-size:24px;line-height:1.2">3-bed flat with boys quarters, Admiralty Way, Lekki Phase 1, Lagos</h2><p class="cap" style="margin-top:4px">Landlord Chief Adeyemi Balogun (verified) · Agent Tunde Okafor</p></div></div>
+ <div class="${wide?'g2':'stack'}" style="align-items:start">
+  <div class="stack"><div class="bankcard"><div class="t"><span>SEND A BANK TRANSFER TO</span><span>SANDBOX · SIMULATED ACCOUNT</span></div><div class="num">7821 044 193</div><div class="row sp" style="color:#f4ece0;font-size:13px"><span>Wema Bank · MAIGIDA / MG-LG-31B7D0</span><button class="btn sm" type="button" style="background:rgba(251,248,242,.14);color:#fff;border-color:rgba(251,248,242,.4)">${ic('copy',16)}Copy</button></div></div>
+   <div class="card"><div class="cp"><div class="row sp"><span class="lbl">AMOUNT TO SEND NOW</span><span class="chip c-brass">${ic('clock',14)}<span class="mono">47:12</span> left</span></div><div class="mono-n" style="font-size:36px;line-height:1">${N(4200000)}</div><span class="cap">Send from any bank or fintech app. Part payments are fine; the account stays the same until ${N(6200000)} is in.</span>
+    <div class="row">${btn('I have sent it, check now','pri','refresh')}${btn('Get a new account number','','key')}</div></div></div></div>
+  <div class="stack"><div class="card"><div class="cp"><h3>Part payments</h3><div class="sbar"><i style="flex:2000000;background:var(--ok)"></i><i style="flex:4200000;background:var(--plaster-deep)"></i></div>
+    ${kv('Received · Fri 27 Nov, 11:20 · Kuda ••6642',N(2000000))}${kv('Still to send',N(4200000))}${kv('Total',N(6200000),'tot')}<p class="cap">Money sits in the hold. It is not paid to anyone until the keys work and you enter the Release code.</p></div></div>
+   <div class="card"><div class="cp"><h3>What you pay for</h3>${kv('Rent, 12 months',N(5000000))}${kv('Agent fee 10%',N(500000))}${kv('Agreement fee 10%',N(500000))}${kv('Estate service charge, receipted',N(200000))}
+    ${rule('ok','No caution deposit','Lagos sample rule pack bans it. If a quote adds one, Check quote flags it.')}</div></div></div></div>
+ <p class="cap">Simulated: no bank was contacted. In the sandbox a transfer is matched by this account number and amount only.</p></div>`};
+
+const detKeys=w=>{const wide=w===1440;return `<div class="dpane">
+ <div class="row sp" style="align-items:flex-start"><div class="grow"><div class="row wrap" style="margin-bottom:4px">${chip('ok','Keys ready')}<span class="mono cap">MG-FC-77AE12</span></div><h2 class="serif" style="font-size:24px;line-height:1.2" >Newly renovated 3-bedroom flat with boys quarters and generator house, Wuse 2, Abuja</h2><p class="cap" style="margin-top:4px">Handover Sat 28 Nov 2026, 16:00 WAT · ${N(4800000)} held</p></div></div>
+ <div class="${wide?'g2':'stack'}" style="align-items:start">
+  <div class="card"><div class="cp"><h3>Test the keys ${chip('brass','3 of 5')}</h3><p class="cap">Tick each one only after you tried it at the flat.</p>
+   <div class="ck t"><span class="ring">${ic('check',14)}</span>Front door opens and locks</div><div class="ck t"><span class="ring">${ic('check',14)}</span>Compound gate key</div><div class="ck t"><span class="ring">${ic('check',14)}</span>Meter box key</div>
+   <div class="ck"><span class="ring"></span>Water tank and pump</div><div class="ck"><span class="ring"></span>Generator house lock</div></div></div>
+  <div class="stack"><div class="card"><div class="cp"><h3>Your two codes ${chip('c-ind'.slice(2),'Only you see these')}</h3><p class="cap">Give the Release code to the agent only when every key works. The Reject code stops the payout.</p>
+   <div class="g2"><div class="code o"><span class="lbl" style="color:var(--ok)">RELEASE</span><span class="n">4 8 2 7</span></div><div class="code s"><span class="lbl" style="color:var(--stop)">REJECT</span><span class="n">9 1 6 3</span></div></div>
+   <div class="row">${btn('Hide codes','sm','eye')}<span class="cap">Hidden again in 30 s. Not shown on any other screen or in your inbox.</span></div></div></div>
+   <div class="card"><div class="cp"><h3>Something wrong?</h3><p class="cap">Open a dispute with photos. The money stays held and a person decides.</p>${btn('Report a problem','stop block','alert')}</div></div></div></div></div>`};
+
+const detReceipt=w=>{const wide=w===1440;return `<div class="dpane">
+ <div class="row sp"><div class="grow"><div class="row wrap" style="margin-bottom:4px">${chip('ok','Released')}<span class="mono cap">MG-FC-40BB27</span></div><h2 class="serif" style="font-size:24px">Receipt · 2-bed flat, Phase 2, Gwarinpa Estate, Abuja</h2></div>${btn('Download PDF receipt','pri','dl')}</div>
+ <div class="${wide?'g2':'stack'}" style="align-items:start">
+  <div class="card" style="background:var(--white)"><div class="cp" style="gap:8px"><div class="row sp"><b class="serif" style="font-size:18px">MaiGida receipt</b><span class="mono cap">No. RC-2026-003112</span></div><span class="cap">Released Thu 12 Nov 2026, 17:36 WAT · Sandbox, simulated money</span>
+   ${kv('Tenant','Musa Danladi, +234 803 555 0147')}${kv('Landlord','Dr. Halima Idris, Zenith ••3309')}${kv('Rent paid to landlord',N(2500000))}${kv('Agent fee',N(250000))}${kv('Agreement fee',N(250000))}${kv('Caution, returnable at exit',N(100000))}${kv('Total paid',N(3100000),'tot')}
+   <p class="cap">This is a record of a sandbox ledger entry. MaiGida is not a deposit holder.</p></div></div>
+  <div class="stack"><div class="card"><div class="cp"><h3>Year-2 renewal reminder</h3><div class="row sp"><span>Remind me on <b>Mon 1 Nov 2027</b></span>${tg(true)}</div><span class="cap">In-app notice only in the sandbox. A real SMS provider is not connected.</span></div></div>
+   <div class="card"><div class="cp"><h3>Files</h3><div class="row sp"><span class="row">${ic('file',18)}Deed, signed copy</span>${btn('Download','sm','dl')}</div><div class="row sp"><span class="row">${ic('file',18)}Receipt PDF, 84 KB</span>${btn('Download','sm','dl')}</div></div></div></div></div></div>`};
+
+const detRefund=w=>`<div class="dpane"><div class="row wrap">${chip('mut','Refunded')}<span class="mono cap">MG-LG-6C2D55</span></div><h2 class="serif" style="font-size:24px">Mini flat, Ikeja GRA, Lagos</h2>
+ <div class="card" style="background:var(--ok-soft);border-color:var(--ok-line)"><div class="cp"><span class="lbl" style="color:var(--ok)">REFUND DONE · SIMULATED</span><h3 class="serif" style="font-size:20px">${N(1800000)} went back to your Kuda account ••6642</h3><p class="cap" style="color:#0f4a2b">The landlord did not lock the deed before Fri 20 Nov, 12:00 WAT, so the hold ended and your money was returned in full. No fee was taken.</p></div></div>
+ <div class="${w===1440?'g2':'stack'}" style="align-items:start"><div class="card"><div class="cp"><h3>Timeline</h3><div class="tl"><div class="ev done"><i class="d"></i><div><b>You sent ${N(1800000)}</b><span>Mon 16 Nov, 10:02 · Opay ••1180</span></div></div><div class="ev done"><i class="d"></i><div><b>Landlord had 72 hours to lock</b><span>Ended Fri 20 Nov, 12:00 WAT</span></div></div><div class="ev done"><i class="d"></i><div><b>Refund sent to the account you paid from</b><span>Fri 20 Nov, 12:01 · ref RF-2026-000441</span></div></div></div></div></div>
+ <div class="card"><div class="cp"><h3>Receipt</h3>${kv('Sent',N(1800000))}${kv('Refunded',N(1800000))}${kv('Fee kept',N(0),'tot')}${btn('Download PDF','block','dl')}</div></div></div></div>`;
+
+tPage('w04-tenant-pay-1440','Tenant · pay by transfer, part payment strip',0,detPay);
+tPage('w04-tenant-pay-1024','Tenant · pay by transfer · 1024',0,detPay,1024);
+tPage('w04-tenant-pay-768','Tenant · pay by transfer · 768',0,detPay,768);
+tPage('w05-tenant-keys-1440','Tenant · test keys and codes reveal (tenant only)',1,detKeys);
+tPage('w06-receipt-1440','Tenant · receipt with PDF download',2,detReceipt);
+tPage('w07-refund-1440','Tenant · refund state',3,detRefund);
+const FL=[
+ ['Flat 2B · 2 bed','Barnawa GRA, Kaduna South',1800000,2310000,'v','Alh. Sani Dahiru','#8d3314'],
+ ['Flat 7 · 3 bed','Wuse 2, Abuja',4000000,4800000,'v','Dr. Halima Idris','#1e3a52'],
+ ['Flat 1 · 1 bed','Nasarawa GRA, Kano',1200000,1450000,'a','Agent Bashir Sule','#15623a'],
+ ['Flat 3A · 2 bed','Lekki Phase 1, Lagos',5000000,6200000,'v','Chief A. Balogun','#8d3314'],
+ ['Room and parlour','Ungwan Rimi, Kaduna North',650000,820000,'a','Agent Yakubu Musa','#1e3a52'],
+ ['Flat 5 · 2 bed','Gwarinpa Estate, Abuja',2500000,3100000,'v','Mrs. Ngozi Eze','#15623a'],
+ ['Flat 9 · 3 bed','Sabon Gari, Kano',1600000,1950000,'v','Alh. Aminu Kabir','#8d3314'],
+ ['Mini flat','Yaba, Lagos',1800000,2250000,'e','Tenant listing, unverified','#1e3a52'],
+ ['Flat 4 · 2 bed','Maitama, Abuja',7000000,8400000,'v','Hajiya Zainab Lawal','#15623a'],
+];
+const fcard=f=>`<article class="card" tabindex="0" style="overflow:hidden">${art(112,f[6],'#e5c158',f[0])}<div class="cp" style="gap:6px;padding:12px 14px"><div class="row sp"><b style="font-size:14px">${f[1]}</b></div>
+ <div class="row sp"><span class="mono-n" style="font-size:18px">${N(f[2])}<span class="cap" style="font-weight:400">/yr</span></span></div><div class="cap">All-in, year one <b class="mono-n" style="color:var(--kohl)">${N(f[3])}</b></div>
+ <div class="row">${f[4]==='v'?chip('ok','✓ Verified landlord'):f[4]==='a'?chip('brass','Agent listing'):chip('mut','Not verified')}<span class="cap trunc">${f[5]}</span></div></article>`;
+function sidebar(w){return `<aside class="card" style="width:${w===1440?280:(w===1024?230:184)}px;flex:none;align-self:flex-start"><div class="cp" style="gap:12px"><h3>Filters</h3>
+ <div class="field"><label>State · all 36 and FCT</label><div class="inp foc"><span>Ka</span><span class="cap">3 match</span></div>
+  <div class="card" style="box-shadow:0 8px 20px rgba(36,22,14,.12)" role="listbox"><div class="cp" style="gap:0;padding:4px"><div class="row sp" style="min-height:40px;padding:0 10px;background:var(--tubali-soft);border-radius:8px"><b>Kaduna</b><span class="cap">212</span></div><div class="row sp" style="min-height:40px;padding:0 10px"><span>Kano</span><span class="cap">148</span></div><div class="row sp" style="min-height:40px;padding:0 10px"><span>Katsina</span><span class="cap">17</span></div></div></div></div>
+ ${field('City or estate','Barnawa, Kaduna South',{})}
+ <div class="field"><label>Bedrooms</label><div class="tabs"><span class="seg">Any</span><span class="seg">1</span><span class="seg on">2</span><span class="seg">3</span><span class="seg">4+</span></div></div>
+ <div class="field"><label>Budget, year-one total</label><div class="row"><div class="inp"><span class="mono-n">₦1,000,000</span></div><span>to</span><div class="inp"><span class="mono-n">₦3,000,000</span></div></div></div>
+ <div class="row sp"><span><b>Verified landlords only</b><br><span class="cap">Hides agent and unverified listings</span></span>${tg(true)}</div>
+ ${btn('Clear filters','block sm')}</div></aside>`}
+const bar768=()=>`<div class="card"><div class="cp" style="gap:10px"><div class="row"><div class="inp foc" style="flex:1"><span>Kaduna</span><span class="cap">State, all 37</span></div><div class="inp" style="flex:1"><span>Barnawa</span><span class="cap">City</span></div></div><div class="row sp"><div class="tabs"><span class="seg">Any</span><span class="seg">1</span><span class="seg on">2</span><span class="seg">3</span><span class="seg">4+</span></div><span class="mono-n">₦1M to ₦3M</span></div><div class="row sp"><b>Verified landlords only</b>${tg(true)}</div></div></div>`;
+function explore(w){const cols=w===1440?3:(w===1024?2:2),n=w===1440?9:(w===1024?6:4);
+ return `<div class="page" style="flex-direction:${w===768?'column':'row'};gap:16px"><div style="display:contents">${w===768?bar768():sidebar(w)}<div style="flex:1;min-width:0;display:grid;gap:14px;align-content:start"><div class="row sp"><span><b>212 flats</b> in Kaduna, 2 bed, ₦1.0M to ₦3.0M all-in</span><div class="inp" style="width:210px;min-height:40px;font-size:13px"><span>Sort: Lowest all-in total</span>${ic('down',16)}</div></div>
+ <div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:16px">${FL.slice(0,n).map(fcard).join('')}</div></div></div></div>`}
+add({id:'w08-explore-1440',tag:'Explore · 1440 · grid + filter sidebar',active:'explore',crumb:'Explore',title:'Explore flats',actions:btn('Post a flat','pri','plus'),body:explore(1440)});
+add({id:'w08-explore-1024',w:1024,tag:'Explore · 1024',active:'explore',crumb:'Explore',title:'Explore flats',actions:btn('Post','pri sm','plus'),body:explore(1024)});
+add({id:'w08-explore-768',w:768,tag:'Explore · 768',active:'explore',crumb:'Explore',title:'Explore flats',actions:`<button class="btn pri" type="button" aria-label="Post a flat">${ic('plus',20)}</button>`,body:explore(768)});
+
+add({id:'w09-flat-detail-1440',tag:'Flat detail · verified landlord, one-tap lock',active:'explore',crumb:'Explore › Kaduna › Barnawa GRA',title:'Flat 2B, Barnawa GRA, Kaduna South',actions:btn('Back to Explore','','chev'),
+ body:`<div class="page"><div class="g2" style="grid-template-columns:1.25fr 1fr;align-items:start"><div class="stack"><div class="card" style="overflow:hidden">${art(330,'#8d3314','#e5c158','Flat 2B · 2 bed')}</div><div class="g3">${[0,1,2].map(i=>`<div class="card" style="overflow:hidden">${art(92,['#8d3314','#1e3a52','#15623a'][i])}</div>`).join('')}</div>
+  <div class="card"><div class="cp"><h3>About this flat</h3><p>Second floor, tiled, prepaid meter, borehole water, fenced compound with a gate man. 4 minutes from the Barnawa market. Photos taken by the landlord on 22 Nov 2026.</p><div class="tabs"><span class="seg">2 bed · 2 bath</span><span class="seg">Prepaid meter</span><span class="seg">Borehole</span><span class="seg">Parking</span></div></div></div></div>
+  <div class="stack" style="position:sticky;top:0"><div class="card"><div class="cp"><div class="row sp">${chip('ok','✓ Verified landlord')}<span class="cap">Listed 22 Nov</span></div><div class="mono-n" style="font-size:32px;line-height:1">${N(1800000)}<span class="cap" style="font-weight:400"> / year</span></div>
+   ${kv('Agent fee 10%',N(180000))}${kv('Agreement fee 10%',N(180000))}${kv('Caution, returnable',N(150000))}${kv('All-in, year one',N(2310000),'tot')}
+   <div class="row"><span class="av">SD</span><div><b>Alh. Sani Dahiru</b><div class="cap">Bank, name and meter checked 25 Nov · GTBank ••4821</div></div></div>
+   ${btn('One-tap lock this flat','pri block','lock')}${btn('Check the quote you were given','block','quote')}<p class="cap">You pay by transfer. The money is held, not paid, until the keys work. Sandbox: simulated.</p></div></div>
+   <div class="card"><div class="cp"><h3>Other lister types</h3><div class="row sp"><span>Agent listing, landlord not verified</span>${chip('brass','Invite agent to Hold')}</div><div class="row sp"><span>Outside MaiGida, tenant-posted</span>${chip('mut','No lock · over-cap fee warning')}</div></div></div></div></div></div>`});
+
+const stepper=n=>`<nav class="card" style="width:230px;flex:none;align-self:flex-start" aria-label="Steps"><div class="cp" style="gap:6px">${['Basics','Rent and fees','Photos','Proof and review'].map((s,i)=>`<div class="row" style="min-height:44px;padding:0 10px;border-radius:10px;${i+1===n?'background:var(--tubali-soft);font-weight:700':''}"><span class="mono" style="width:24px;height:24px;border-radius:99px;display:grid;place-items:center;font-size:12px;${i+1<n?'background:var(--ok);color:#fff':i+1===n?'background:var(--tubali);color:#fff':'background:var(--plaster-deep)'}">${i+1<n?'✓':i+1}</span>${s}</div>`).join('')}</div></nav>`;
+add({id:'w10-post-flat-1440',tag:'Post a flat · step 2 of 4 with live fee and rule strip',active:'explore',crumb:'Explore › Post a flat',title:'Post a flat',actions:btn('Save draft','','file'),
+ body:`<div class="page" style="flex-direction:row;gap:20px">${stepper(2)}<div class="card" style="flex:1"><div class="cp" style="gap:14px"><h3>Rent and fees</h3><div class="g2">${field('Yearly rent','₦1,800,000',{m:1,f:1,h:'Whole naira, paid once a year'})}${field('Agent fee %','10 %',{m:1,h:'Cap for Kaduna sample pack: 10 %'})}${field('Agreement (legal) fee %','10 %',{m:1,h:'Cap 10 %'})}${field('Caution deposit','₦150,000',{m:1,h:'Returnable at exit. Allowed in Kaduna'})}</div>
+  ${field('Who is the lister?','I am the landlord',{r:ic('down',16)})}<div class="row sp"><span><b>Estate service charge</b><br><span class="cap">Only if the estate gives a receipt</span></span>${tg(false)}</div><div class="row sp" style="margin-top:6px">${btn('Back','','chev')}${btn('Continue to photos','pri','chev')}</div></div></div>
+  <aside class="card" style="width:340px;flex:none;align-self:flex-start;position:sticky;top:0"><div class="cp"><h3>Live check ${chip('ok','Within caps')}</h3>${kv('Rent',N(1800000))}${kv('Agent fee',N(180000))}${kv('Agreement fee',N(180000))}${kv('Caution',N(150000))}${kv('Tenant pays, year one',N(2310000),'tot')}
+   ${rule('ok','Agent fee 10 % is at the cap','Kaduna sample rule pack')}${rule('ok','Caution is under the cap','Returnable at exit')}${rule('br','Photos not added yet','Posts as pending verification until Property Proof is done')}<p class="cap">Updates as you type. Same rule engine the server runs on save.</p></div></aside></div>`});
+const nl=(care)=>`<div class="page" style="flex-direction:row;gap:20px"><div class="card" style="flex:1"><div class="cp" style="gap:14px"><div class="tabs"><span class="seg ${care?'':'on'}">I am the agent</span><span class="seg ${care?'on':''}">I am the caretaker</span></div>
+ <div class="g2">${field('Flat','2-bed flat, Block C, Barnawa GRA',{r:ic('down',16)})}${field('Landlord phone (must be on MaiGida)','+234 803 412 0098',{m:1,h:'Alh. Sani Dahiru found · verified'})}${field('Tenant name','Aisha Garba')}${field('Tenant phone','+234 806 220 1175',{m:1,f:1})}${field('Yearly rent','₦1,800,000',{m:1})}${care?field('Fee','No fee for a caretaker',{h:'Caretakers do not charge a fee. The field is not asked.'}):field('Agent fee %','10 %',{m:1,h:'Cap 10 %'})}</div>
+ ${field('Note to tenant, optional','Gate man will show you the flat on Saturday after 10am.',{ta:1})}<div class="row sp">${btn('Save as draft','','file')}${btn('Send to landlord to lock','pri','send')}</div></div></div>
+ <aside class="card" style="width:340px;flex:none;align-self:flex-start"><div class="cp"><h3>Deed preview</h3>${kv('Rent to landlord',N(1800000))}${care?'':kv('Agent fee',N(180000))}${kv('Agreement fee',N(180000))}${kv('Caution, held',N(150000))}${kv('Tenant pays',care?N(2130000):N(2310000),'tot')}${rule('ok',care?'No agent fee, as a caretaker':'Agent fee within cap','Kaduna sample rule pack')}${rule('br','Landlord must lock before the tenant sees it','Only the landlord can lock the deed')}</div></aside></div>`;
+add({id:'w11-new-letting-agent-1440',tag:'New letting · agent',active:'lettings',crumb:'Lettings › New',title:'New letting',actions:'',body:nl(false)});
+add({id:'w12-new-letting-caretaker-1440',tag:'New letting · caretaker (fee hidden)',active:'lettings',role:'Caretaker',crumb:'Lettings › New',title:'New letting',actions:'',body:nl(true)});
+
+const orig='Good day sir. For the 2 bedroom at Barnawa the rent is 2.5M, agency 10% 250k, legal 250k, caution 375k, service charge 150k, inspection fee 50k. Total 3,575,000. Send to GTB 0123456789 today, many people are asking.';
+const pl=[['Rent','2,500,000','Rent, as quoted','ok','Allowed'],['Agency fee','250,000','10 % of rent','ok','At cap'],['Legal (agreement) fee','250,000','10 % of rent','ok','At cap'],['Caution','375,000','Cap in this pack: 10 % = ₦250,000','st','Over by ₦125,000'],['Service charge','150,000','Needs an estate receipt','br','Check receipt'],['Inspection fee','50,000','Viewing fees are not allowed on MaiGida','st','Not allowed']];
+add({id:'w13-check-quote-1440',tag:'Check quote · parsed lines beside the original text',active:'quote',crumb:'Check quote',title:'Check a quote',actions:btn('Paste another','','plus'),
+ body:`<div class="page"><div class="g2" style="grid-template-columns:1fr 1.25fr;align-items:start"><div class="card"><div class="cp"><div class="row sp"><h3>What you were sent</h3>${chip('ind','WhatsApp text')}</div><div class="inp ta" style="min-height:170px;line-height:1.6;font-size:15px;display:block">Good day sir. For the 2 bedroom at Barnawa the rent is <mark style="background:var(--brass-soft)">2.5M</mark>, agency 10% <mark style="background:var(--brass-soft)">250k</mark>, legal <mark style="background:var(--brass-soft)">250k</mark>, caution <mark style="background:#f6d4d0">375k</mark>, service charge <mark style="background:var(--brass-soft)">150k</mark>, <mark style="background:#f6d4d0">inspection fee 50k</mark>. Total <mark style="background:var(--brass-soft)">3,575,000</mark>. Send to GTB 0123456789 today, many people are asking.</div>
+  <div class="row sp"><span class="cap">State: Kaduna · reads 2.5M, 375k and 3,575,000</span>${btn('Check again','pri sm','refresh')}</div></div></div>
+  <div class="stack"><div class="card"><div class="cp"><h3>Line by line</h3><table class="tbl"><thead><tr><th>Line</th><th style="text-align:right">Quoted</th><th>Rule</th><th>Result</th></tr></thead><tbody>${pl.map(r=>`<tr><td><b>${r[0]}</b></td><td style="text-align:right" class="mono-n">₦${r[1]}</td><td class="cap">${r[2]}</td><td>${chip(r[3]==='ok'?'ok':r[3]==='st'?'stop':'brass',r[4])}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="g3"><div class="card"><div class="cp"><span class="lbl">QUOTED TOTAL</span><div class="mono-n" style="font-size:22px">${N(3575000)}</div></div></div><div class="card" style="background:var(--ok-soft);border-color:var(--ok-line)"><div class="cp"><span class="lbl" style="color:var(--ok)">LEGAL TOTAL</span><div class="mono-n" style="font-size:22px">${N(3400000)}</div></div></div><div class="card" style="background:var(--tubali-soft);border-color:var(--tubali-line)"><div class="cp"><span class="lbl" style="color:var(--tubali-deep)">YOU SAVE</span><div class="mono-n" style="font-size:22px">${N(175000)}</div></div></div></div>
+  <p class="cap">Sample Kaduna rule pack for the sandbox, not legal advice. The account in the text is not checked or verified by MaiGida.</p>${btn('Ask this agent to put it on a MaiGida Hold','pri block','send')}</div></div></div>`});
+const lockRow=(t,who,amt,k,b)=>`<div class="row sp" style="padding:10px 0;border-top:1px solid var(--line)"><div style="min-width:0"><b class="trunc" style="display:block">${t}</b><span class="cap">${who}</span></div><div class="row"><span class="mono-n">${N(amt)}</span>${btn(b,k+' sm')}</div></div>`;
+add({id:'w14-landlord-1440',tag:'Landlord workspace · lock, payout bank, meter proof, agent links',active:'lettings',role:'Landlord',crumb:'Lettings › Landlord',title:'Landlord workspace',actions:btn('Invite agent or caretaker','pri','plus'),
+ body:`<div class="page"><div class="g2" style="align-items:start"><div class="card"><div class="cp"><h3>Waiting for your lock ${chip('brass','2')}</h3><p class="cap">Only you can lock a deed. Locking lets the tenant see and pay it.</p>
+  ${lockRow('2-bed flat, Block C, Barnawa GRA, Kaduna South','Tenant Aisha Garba · agent Musa Danladi',2310000,'pri','Review and lock')}${lockRow('1-bed flat, Nasarawa GRA, Kano','Tenant Bashir Sule · lock by Sun 29 Nov',1200000,'pri','Review and lock')}</div></div>
+  <div class="card"><div class="cp"><h3>Payout bank ${chip('ok','✓ Name matched')}</h3><div class="bankcard"><div class="t"><span>PAID TO</span><span>GTBANK · NUBAN CHECKED</span></div><div class="num">•••• •• 4821</div><div class="row sp" style="font-size:13px"><span>SANI DAHIRU</span><span>Last changed 3 Nov 2026</span></div></div><div class="row">${btn('Change bank account','','bank')}<span class="cap">A change pauses new locks for 24 h.</span></div></div></div></div>
+  <div class="g2" style="align-items:start"><div class="card"><div class="cp"><h3>Meter proof</h3>${kv('Flat','Block C, Barnawa GRA')}${kv('Meter no.','0412 7788 301')}${kv('Disco','Kaduna Electric')}${kv('Name on the meter','S. DAHIRU · matches you')}<div class="row">${chip('ok','Read ✓ 22 Nov')}${btn('Check again','sm','refresh')}${btn('Upload a bill','sm','up')}</div></div></div>
+  <div class="card"><div class="cp"><h3>Agents and caretakers</h3><table class="tbl"><thead><tr><th>Name</th><th>Phone</th><th>Role</th><th>Fee cap</th><th></th></tr></thead><tbody>
+   <tr><td><b>Musa Danladi</b></td><td class="mono">+234 803 555 0147</td><td>Agent</td><td class="mono-n">10 %</td><td>${btn('Revoke','sm stop')}</td></tr>
+   <tr><td><b>Mal. Garba Ibrahim</b></td><td class="mono">+234 810 904 3321</td><td>Caretaker</td><td class="mono-n">No fee</td><td>${btn('Revoke','sm stop')}</td></tr>
+   <tr><td><b>Tunde Okafor</b></td><td class="mono">+234 802 118 6650</td><td>Agent</td><td class="mono-n">10 %</td><td>${chip('brass','Invite sent 26 Nov')}</td></tr></tbody></table></div></div></div></div>`});
+
+const bankModal=`<div class="modal-scrim"><div class="modal glass" role="dialog" aria-modal="true" aria-label="Choose your bank"><div class="cp" style="border-bottom:1px solid var(--line)"><div class="row sp"><h3 class="serif" style="font-size:20px">More banks and fintechs</h3><button class="iconbtn" type="button" aria-label="Close">${ic('x',18)}</button></div><div class="inp foc">${ic('search',17)}<span style="flex:1">ge</span><span class="cap">3 of 58</span></div></div>
+ <div style="overflow:hidden;padding:12px 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start">${['Gemini MFB','Globus Bank','GTBank','GoMoney (Kuda)','Greenwich MFB','Grooming MFB'].map((b,i)=>`<button class="bk ${i===2?'on':''}" type="button"><i style="background:${BANKS[(i*3)%24][1]}">${b.slice(0,2).toUpperCase()}</i><span class="trunc">${b}</span></button>`).join('')}</div>
+ <div class="cp" style="border-top:1px solid var(--line)"><span class="cap">Showing banks, microfinance banks and fintechs from the processor's list. Sandbox: the name check is simulated.</span></div></div></div>`;
+add({id:'w15-bank-picker-1440',tag:'Payout bank · picker with top banks and More modal (glass over content)',active:'bank',role:'Landlord',crumb:'Bank',title:'Payout bank',actions:'',modal:bankModal,
+ body:`<div class="page"><div class="g2" style="align-items:start"><div class="card"><div class="cp"><h3>Where should your rent go?</h3><div class="field"><label>Popular banks and fintechs</label><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>bk(i,i===1)).join('')}</div></div>${btn('More banks and fintechs (46)','block','down')}
+ ${field('Account number','0123 456 789',{m:1,f:1,h:'10 digits, NUBAN'})}<div class="card" style="background:var(--ok-soft);border-color:var(--ok-line)"><div class="cp" style="padding:12px 14px"><span class="lbl" style="color:var(--ok)">NAME FOUND · SIMULATED</span><b>SANI DAHIRU</b></div></div>${btn('Save payout bank','pri block','lock')}</div></div>
+ <div class="card"><div class="cp"><h3>Why this check</h3>${rule('ok','The name must match your profile','So rent cannot be sent to a stranger')}${rule('br','Changes pause new locks for 24 hours','Protects you if someone gets into your phone')}</div></div></div></div>`});
+
+const kp=`<div class="kpad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button class="kk" type="button">${k}</button>`).join('')}</div>`;
+add({id:'w16-agent-workspace-1440',tag:'Agent workspace · drafts, handover keypad (no codes shown)',active:'lettings',role:'Agent',crumb:'Lettings › Agent',title:'Agent workspace',actions:btn('New letting','pri','plus'),
+ body:`<div class="page"><div class="g2" style="grid-template-columns:1.5fr 1fr;align-items:start"><div class="stack"><div class="card"><div class="cp"><h3>My drafts ${chip('mut','3')}</h3><table class="tbl"><thead><tr><th>Flat</th><th>Tenant</th><th style="text-align:right">Rent</th><th>Fee</th><th></th></tr></thead><tbody>
+ <tr><td><b>Mini flat, Sabon Tasha, Kaduna South</b><div class="cap">Edited 24 Nov</div></td><td>Not set</td><td class="mono-n" style="text-align:right">${N(900000)}</td><td class="mono-n">10 %</td><td>${btn('Continue','sm')}</td></tr>
+ <tr><td><b>Self-con, Kawo, Kaduna North</b><div class="cap">Edited 23 Nov</div></td><td>Hauwa Tanko</td><td class="mono-n" style="text-align:right">${N(700000)}</td><td class="mono-n">10 %</td><td>${btn('Continue','sm')}</td></tr>
+ <tr><td><b>2-bed flat, Wuse 2, Abuja</b><div class="cap">Waiting for landlord</div></td><td>Ibrahim Sule</td><td class="mono-n" style="text-align:right">${N(4000000)}</td><td class="mono-n">10 %</td><td>${chip('brass','Sent')}</td></tr></tbody></table></div></div>
+ <div class="card"><div class="cp"><h3>Fees this month</h3>${sbar([['Released',250000,'#15623a'],['Held, not yours yet',180000,'#e5c158']])}<span class="cap">You are paid your fee only after the tenant's Release code is entered.</span></div></div></div>
+ <div class="card"><div class="cp"><h3>Handover: enter the tenant's Release code</h3><span class="cap">2-bed flat, Phase 2, Gwarinpa. Ask the tenant to read it to you at the flat. It is never shown here.</span><div class="wells"><div class="well f">4</div><div class="well f">8</div><div class="well"></div><div class="well"></div></div>${kp}<span class="cap">2 wrong tries lock this for 15 minutes. The tenant is told.</span></div></div></div></div>`});
+add({id:'w17-caretaker-1440',tag:'Caretaker view · no fee anywhere',active:'lettings',role:'Caretaker',crumb:'Lettings › Caretaker',title:'Caretaker workspace',actions:'',
+ body:`<div class="page"><div class="g2" style="grid-template-columns:1.5fr 1fr;align-items:start"><div class="card"><div class="cp"><h3>Flats I look after ${chip('mut','2')}</h3><table class="tbl"><thead><tr><th>Flat</th><th>Landlord</th><th>Tenant</th><th>Status</th></tr></thead><tbody>
+ <tr><td><b>Block C, Barnawa GRA, Kaduna South</b></td><td>Alh. Sani Dahiru</td><td>Aisha Garba</td><td>${chip('brass','Awaiting payment')}</td></tr>
+ <tr><td><b>Block A, Barnawa GRA, Kaduna South</b></td><td>Alh. Sani Dahiru</td><td>Not let</td><td>${chip('mut','No letting')}</td></tr></tbody></table><div class="rule"><span class="rd ok"></span><div><strong>Caretakers do not take a fee</strong><span>Fee fields, fee totals and earnings are not shown to you.</span></div></div></div></div>
+ <div class="card"><div class="cp"><h3>Handover keypad</h3><span class="cap">Enter the tenant's Release code at the flat.</span><div class="wells"><div class="well"></div><div class="well"></div><div class="well"></div><div class="well"></div></div>${kp}</div></div></div></div>`});
+
+const q=[['MG-KD-52C0E1','Self-contained room and parlour, Ungwan Rimi, Kaduna North','Yusuf Lawal vs Mrs. Ngozi Eze',1350000,'Due Mon 30 Nov',1],['MG-LG-8812AA','Boys quarters, Surulere, Lagos','Tolu Adebayo vs Mr. Sade Coker',900000,'Due Tue 1 Dec',0],['MG-KN-4C09E1','1-bed flat, Fagge, Kano','Aminu Hassan vs Alh. Rabiu Sani',1100000,'Due Wed 2 Dec',0]];
+add({id:'w18-resolver-1440',tag:'Resolver console · queue, neutral summary, allocation, audit trail',active:'lettings',role:'Resolver',crumb:'Lettings › Disputes',title:'Resolver console',actions:chip('c-mut'.slice(2),'Hajiya Binta Yusuf · person, not automatic'),
+ body:`<div class="split" style="--lw:360px"><div class="lpane"><div class="lhead"><div class="tabs"><span class="seg on">Open <span class="n">3</span></span><span class="seg">Settled <span class="n">11</span></span></div></div><div class="lscroll">${q.map(r=>`<div class="lrow ${r[5]?'sel':''}"><div class="t clamp2">${r[1]}</div><div class="row sp"><span class="m">${r[2]}</span><span class="mono-n">${N(r[3])}</span></div><div class="row sp"><span class="m mono">${r[0]}</span>${chip(r[5]?'brass':'mut',r[4])}</div></div>`).join('')}</div><div class="kb"><span><kbd>J</kbd> <kbd>K</kbd> move</span><span><kbd>A</kbd> focus allocation</span></div></div>
+ <div class="dpane"><div class="g2" style="grid-template-columns:1.1fr 1fr;align-items:start"><div class="stack"><div><span class="mono cap">MG-KD-52C0E1</span><h2 class="serif" style="font-size:22px">Self-contained room and parlour, Ungwan Rimi, Kaduna North</h2></div>
+  <div class="card"><div class="cp"><h3>Neutral summary</h3><ul style="margin:0;padding-left:18px;display:grid;gap:6px"><li>Tenant paid ${N(1350000)} on 22 Nov. Landlord locked on 21 Nov.</li><li>Tenant says the room key does not turn and shows 2 photos.</li><li>Agent says the caretaker has the working key. Landlord has not replied.</li></ul><span class="cap">Written from the record. It does not say who is right.</span></div></div>
+  <div class="card"><div class="cp"><h3>Evidence</h3><div class="row sp"><span class="row">${ic('cam',18)}Photo, room lock</span>${btn('Open','sm')}</div><div class="row sp"><span class="row">${ic('cam',18)}Photo, key in lock</span>${btn('Open','sm')}</div><div class="row sp"><span class="row">${ic('file',18)}Caretaker note</span>${btn('Open','sm')}</div></div></div></div>
+ <div class="stack"><div class="card"><div class="cp"><h3>Allocation ${chip('ok','Fully allocated')}</h3>${kv('Held now',N(1350000))}${field('To landlord','₦900,000',{m:1,f:1})}${field('Back to tenant','₦450,000',{m:1})}<div class="kv tot"><span>Still to allocate</span><b class="mono-n" style="color:var(--ok)">${N(0)}</b></div><div class="sbar"><i style="flex:900;background:var(--ok)"></i><i style="flex:450;background:var(--tubali)"></i></div>${btn('Settle this dispute','pri block','check')}<span class="cap">Settling cannot be undone. Both parties are told with your note.</span></div></div>
+  <div class="card"><div class="cp"><h3>Audit trail</h3><div class="tl"><div class="ev done"><i class="d"></i><div><b>Dispute opened by tenant</b><span>26 Nov, 18:02 WAT</span></div></div><div class="ev done"><i class="d"></i><div><b>Funds frozen</b><span>26 Nov, 18:02 · system</span></div></div><div class="ev done"><i class="d"></i><div><b>Resolver opened the case</b><span>27 Nov, 09:14 · Binta Yusuf</span></div></div></div></div></div></div></div></div>`});
+
+const ib=[['Landlord locked the deed','2-bed flat, Block C, Barnawa GRA, Kaduna South','Today 07:02',1],['Transfer received in the sandbox','₦1,000,000 from Opay ••1180 · MG-KD-8E9AC4','Fri 27 Nov, 15:22',1],['New reply on a dispute','Ungwan Rimi, Kaduna North · tenant added 2 photos','Fri 27 Nov, 08:40',0],['Window extended 24 h','Admiralty Way, Lekki Phase 1, Lagos','Thu 26 Nov, 17:11',0],['Receipt ready','2-bed flat, Phase 2, Gwarinpa Estate, Abuja','Thu 12 Nov, 17:36',0]];
+add({id:'w19-inbox-1440',tag:'Inbox · two-pane',active:'inbox',crumb:'Inbox',title:'Inbox',actions:btn('Mark all read','','check'),
+ body:`<div class="split" style="--lw:440px"><div class="lpane" role="listbox"><div class="lhead"><div class="tabs"><span class="seg on">All <span class="n">5</span></span><span class="seg">Unread <span class="n">2</span></span><span class="seg">Money</span><span class="seg">Disputes</span></div></div><div class="lscroll">${ib.map((r,i)=>`<div class="lrow ${i===0?'sel':''}"><div class="row sp"><span class="row t">${r[3]?'<i class="udot2"></i>':''}${r[0]}</span><span class="m mono">${r[2].split(' ').slice(-1)}</span></div><span class="m trunc">${r[1]}</span></div>`).join('')}</div><div class="kb"><span>Simulated: no SMS was sent for these notices.</span></div></div>
+ <div class="dpane"><div class="row wrap">${chip('ok','Lettings')}<span class="cap">Today, 07:02 WAT · simulated notice</span></div><h2 class="serif" style="font-size:24px">Alh. Sani Dahiru locked the deed</h2><p>The deed for <b>2-bed flat, Block C, Barnawa GRA, Kaduna South</b> is locked. Aisha Garba can now pay ${N(2310000)} by transfer. She has until Mon 30 Nov, 14:30 WAT.</p><div class="row">${btn('Open the letting','pri','chev')}${btn('Send Aisha a reminder','','send')}</div></div></div>`});
+
+const setrow=(t,s,r)=>`<div class="row sp" style="padding:12px 0;border-top:1px solid var(--line);min-height:56px"><div style="min-width:0"><b>${t}</b><div class="cap">${s}</div></div>${r}</div>`;
+add({id:'w20-settings-1440',tag:'Settings · payout, meter, renewal, sound, language',active:'settings',crumb:'Settings',title:'Settings',actions:'',
+ body:`<div class="page" style="flex-direction:row;gap:20px"><nav class="card" style="width:220px;flex:none;align-self:flex-start"><div class="cp" style="gap:2px">${['Account','Payout bank','Meter proof','Reminders','Sound and language','Sign out'].map((s,i)=>`<div class="row" style="min-height:44px;padding:0 10px;border-radius:10px;${i===0?'background:var(--tubali-soft);font-weight:700':''}">${s}</div>`).join('')}</div></nav>
+ <div class="stack" style="flex:1;max-width:820px"><div class="card"><div class="cp"><h3>Your details</h3><div class="g2">${field('Name','Musa Danladi')}${field('Phone','+234 803 555 0147',{m:1,h:'Verified in the sandbox. Simulated SMS proves nothing about who owns a number.'})}</div></div></div>
+ <div class="card"><div class="cp"><h3>Payout, meter and reminders</h3>${setrow('Payout bank','GTBank ••4821 · SANI DAHIRU',btn('Change','sm'))}${setrow('Meter proof','Kaduna Electric 0412 7788 301 · read 22 Nov',btn('Check again','sm'))}${setrow('Year-2 renewal reminder','Remind me 30 days before the year ends',tg(true))}</div></div>
+ <div class="card"><div class="cp"><h3>Sound and language</h3>${setrow('Sound','Short tone on payment received and keys ready',tg(false))}<div class="field" style="padding-top:6px"><label>Language</label><div class="tabs"><span class="seg on">English</span><span class="seg">Hausa</span><span class="seg">Pidgin</span></div><span class="cap">Changes the app and the plain-words deed review.</span></div></div></div></div></div>`});
+const lsplit=(inner,rows)=>`<div class="split" style="--lw:430px">${rows}${inner}</div>`;
+const emptyList=`<div class="lpane"><div class="lhead"><div class="tabs"><span class="seg on">All <span class="n">0</span></span></div></div><div class="lscroll" style="display:grid;place-items:center"><div style="text-align:center;padding:24px;max-width:320px"><div class="emptyart">${ic('home',44)}</div><h3 class="serif" style="font-size:19px">No lettings yet</h3><p class="cap" style="margin:6px 0 12px">Start one for a tenant, or check a quote you were sent first.</p><div class="row" style="justify-content:center">${btn('New letting','pri','plus')}${btn('Check a quote','','quote')}</div></div></div></div>`;
+add({id:'w21-state-empty-1440',h:560,tag:'State · empty',active:'lettings',crumb:'Lettings',title:'My lettings',actions:btn('New letting','pri','plus'),body:lsplit(`<div class="dpane" style="place-content:center;text-align:center"><p class="cap">Pick a letting on the left to see its money, timeline and next step.</p></div>`,emptyList)});
+const sk=(w)=>`<div class="skel" style="width:${w}%"></div>`;
+const skRows=[0,1,2,3,4].map(()=>`<div class="lrow" aria-hidden="true">${sk(80)}${sk(55)}${sk(30)}</div>`).join('');
+add({id:'w22-state-loading-1440',h:560,tag:'State · loading skeleton (static, no shimmer)',active:'lettings',crumb:'Lettings',title:'My lettings',actions:'',body:lsplit(`<div class="dpane" aria-busy="true" role="status"><span class="sr cap">Loading your lettings…</span>${sk(30)}<div class="skel" style="height:28px;width:70%"></div><div class="card"><div class="cp">${sk(40)}<div class="skel" style="height:12px;border-radius:99px"></div>${sk(60)}</div></div><div class="g2"><div class="card"><div class="cp">${sk(50)}${sk(80)}${sk(65)}</div></div><div class="card"><div class="cp">${sk(45)}${sk(70)}</div></div></div></div>`,`<div class="lpane"><div class="lhead">${sk(100)}<div class="skel" style="height:34px"></div></div><div class="lscroll">${skRows}</div></div>`)});
+add({id:'w23-state-error-1440',h:560,tag:'State · error with retry',active:'lettings',crumb:'Lettings',title:'My lettings',actions:'',body:lsplit(`<div class="dpane" style="place-content:center"><div class="card" style="background:var(--stop-soft);border-color:var(--stop-line);max-width:520px"><div class="cp"><div class="row"><span style="color:var(--stop)">${ic('alert',24)}</span><h3 class="serif" style="font-size:19px">We could not load your lettings</h3></div><p class="cap" style="color:#7a1a12">The server did not answer in time. Your money and codes are not affected. Nothing was changed.</p><div class="row">${btn('Try again','pri','refresh')}${btn('Copy error ref MG-ERR-5H21','sm','copy')}</div></div></div></div>`,emptyList.replace('No lettings yet','Could not load'))});
+add({id:'w24-state-offline-1440',h:560,tag:'State · offline banner (reads stay, money actions pause)',active:'lettings',crumb:'Lettings',title:'My lettings',actions:btn('New letting','','plus').replace('<button','<button disabled'),
+ banner:`<div class="offline" role="status">${ic('wifi',18)}<b>You are offline.</b><span>Showing what was saved at 07:02 WAT. Payments, locks and codes need a connection.</span><button class="btn" type="button">Try again</button></div>`,
+ body:lsplit(`<div class="dpane"><div class="row wrap">${chip('brass','Awaiting payment')}<span class="mono cap">MG-KD-8E9AC4 · saved copy</span></div><h2 class="serif" style="font-size:24px">2-bed flat, Block C, Barnawa GRA, Kaduna South</h2><div class="row">${btn('Send reminder','','send').replace('<button','<button disabled')}${btn('Extend 24 h','','clock').replace('<button','<button disabled')}</div></div>`,lpane(0,1440).replace(/<div class="kb">[\s\S]*$/,'')+'</div>')});
+const longT='Newly renovated 3-bedroom flat with boys quarters, generator house and ample parking for four cars, off Ahmadu Bello Way, opposite the Wuse Market, close to Banex Plaza, Wuse 2, Abuja';
+add({id:'w25-state-long-text-1440',h:560,tag:'State · long text (2 and 3 line titles, truncated names)',active:'lettings',crumb:'Lettings',title:'My lettings',actions:'',
+ body:lsplit(`<div class="dpane"><div class="row wrap">${chip('ok','Keys ready')}<span class="mono cap">MG-FC-77AE12</span></div><h2 class="serif" style="font-size:24px;line-height:1.2">${longT}</h2><div class="card"><div class="cp"><div class="kv"><span>Landlord</span><b class="trunc" style="max-width:320px">Alhaji Dr. Mohammed Bello Abdulkadir Tanimu Rabiu</b></div><div class="kv"><span>Estate</span><b class="trunc" style="max-width:320px">Gwarinpa Federal Housing Authority Estate, Phase 2, Extension</b></div><p class="cap">Titles show 2 lines in the list and up to 3 in the detail. Names cut with … and open in full on hover, focus or the Open button.</p></div></div></div>`,
+ `<div class="lpane"><div class="lscroll">${[{t:'2-bed flat, Block C, Barnawa GRA',k:'brass',st:'Awaiting payment'},{t:'Newly renovated 3-bedroom flat with boys quarters and generator house, off Ahmadu Bello Way, close to the market, Wuse 2, Abuja',k:'ok',st:'Keys ready'},{t:longT,k:'ind',st:'Funds held'}].map((x,i)=>lrow({t:x.t,st:x.st,k:x.k,r:'Tenant',m:'Alhaji Dr. Mohammed Bello Abdulkadir Tanimu Rabiu',a:4800000,id:'MG-FC-77AE12'},i===1)).join('')}</div></div>`)});
+const glassDemo=(rt)=>`<div class="mini"><div class="mh">${rt?'Reduced transparency: solid fill, no blur':'Glass: top bar over scrolling rows'}</div><div class="mb ${rt?'rt':''}" style="position:relative;background:linear-gradient(120deg,#8d3314 0 30%,#e5c158 30% 55%,#1e3a52 55%);padding-top:64px;min-height:250px"><div class="glass" style="position:absolute;left:0;right:0;top:0;padding:14px 18px;border-bottom:1px solid var(--line)"><b class="serif">My lettings</b><div class="cap" style="color:#3d2b1e">Same text colour in both modes: #24160e on ${rt?'#fbf8f2':'84 % #fbf8f2'}</div></div><div class="card" style="padding:12px">Row under the bar<br><span class="cap">Contrast is checked against the worst backdrop in the notes.</span></div></div></div>`;
+add({id:'w26-state-reduced-transparency-1440',h:520,tag:'State · glass and reduced-transparency fallback',active:'lettings',crumb:'Lettings',title:'My lettings',actions:'',body:`<div class="page"><div class="g2">${glassDemo(false)}${glassDemo(true)}</div><p class="cap">Glass is used in three places only: the sticky top bar, modals (the scrim sits over content) and the Explore state dropdown. <span class="mono">prefers-reduced-transparency</span>, a Settings switch and an <span class="mono">@supports</span> check all give the solid fill. The peaks, dots and text colours are the same either way.</p></div>`});
+
+document.getElementById('gal').innerHTML=SCREENS.join('');
+</script></body></html>
