@@ -294,7 +294,8 @@ void main() {
       await tester.tap(find.text('Check my transfer'));
       await tester.pumpAndSettle();
       expect(find.text('Transfer received'), findsOneWidget);
-      expect(find.text('₦1,490,000.00 confirmed in hold ✓'), findsOneWidget);
+      expect(find.text('₦1,490,000.00 confirmed in hold'), findsOneWidget);
+      expect(find.byKey(const Key('doneCheck')), findsOneWidget);
     });
   });
 

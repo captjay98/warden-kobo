@@ -211,7 +211,7 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
           primaryKey: const Key('nip-done'),
           done: funded,
           label: funded
-              ? '${view.expectedDisplay} confirmed in hold ✓'
+              ? '${view.expectedDisplay} confirmed in hold'
               : _sent
               ? 'Check my transfer'
               : 'I have sent ${view.transfer.isPartial ? view.transfer.remainingDisplay : view.expectedDisplay}',

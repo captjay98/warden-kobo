@@ -219,8 +219,8 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
         dot: released ? TubaliTokens.ok : TubaliTokens.stop,
         title: released ? 'Released · Both paid' : 'Rejected · Full refund',
         detail: released
-            ? '$rent → Landlord · $fee → You'
-            : '$hold → Tenant · ₦0 → You',
+            ? '$rent to Landlord · $fee to You'
+            : '$hold to Tenant · ₦0 to You',
         rule: false,
       );
     }

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/widgets/tubali_glass.dart';
+import 'package:maigida_mobile/core/widgets/tubali_glyphs.dart';
 import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
 
 const _mono = 'IBM Plex Mono';
@@ -626,7 +627,7 @@ class PayDock extends StatelessWidget {
                       HapticFeedback.mediumImpact();
                       onPressed!();
                     },
-              child: Text(label),
+              child: done ? PayDoneLabel(label) : Text(label),
             ),
             if (secondaryLabel != null && onSecondary != null)
               OutlinedButton(
@@ -709,4 +710,26 @@ class PayRuleStrip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The label of a done button: the text and a drawn check mark (a check-mark character is an empty box in the bundled fonts).
+class PayDoneLabel extends StatelessWidget {
+  const PayDoneLabel(this.label, {super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 6,
+    children: [
+      Flexible(child: Text(label)),
+      const TubaliGlyph(
+        key: Key('doneCheck'),
+        paths: TubaliGlyphs.check,
+        color: Colors.white,
+        size: 16,
+      ),
+    ],
+  );
 }

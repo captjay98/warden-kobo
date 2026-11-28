@@ -630,7 +630,7 @@ class BrowseDock extends StatelessWidget {
               HapticFeedback.mediumImpact();
               onPressed!();
             },
-      child: Text(label),
+      child: done ? PayDoneLabel(label) : Text(label),
     );
     if (muted) {
       primary = Opacity(opacity: 0.55, child: primary);

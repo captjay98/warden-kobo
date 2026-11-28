@@ -408,7 +408,7 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
         glass: true,
         primaryKey: Key(external ? 'flatDetail.invite' : 'flatDetail.lock'),
         label: locked != null
-            ? 'Locked · landlord signs next ✓'
+            ? 'Locked · landlord signs next'
             : (external
                   ? (_busy
                         ? 'Preparing invite…'

@@ -400,7 +400,8 @@ void main() {
         expect(find.byKey(const Key('flatDetail.locked')), findsOneWidget);
         expect(find.text('Locked'), findsOneWidget);
         expect(find.text('LOCKED'), findsOneWidget);
-        expect(find.text('Locked · landlord signs next ✓'), findsOneWidget);
+        expect(find.text('Locked · landlord signs next'), findsOneWidget);
+        expect(find.byKey(const Key('doneCheck')), findsOneWidget);
       },
     );
 
