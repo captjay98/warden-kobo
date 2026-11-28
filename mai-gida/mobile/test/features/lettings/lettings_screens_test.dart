@@ -138,14 +138,16 @@ void main() {
       await tester.tap(find.byKey(const Key('agentDraft.submit')));
       await tester.pumpAndSettle();
 
-      final listing = r.explore.publishCalls.single;
-      expect(listing.rentMinor, 120000000);
-      // The server works the fee out from the percent; the landlord is named by phone.
-      expect(listing.agencyFeeBps, 1000);
-      expect(listing.landlordPhone, '08039999999');
-      expect(listing.state, 'KD');
       final call = r.letting.draftCalls.single;
-      expect(call['listing_id'], 99);
+      final listing = call['listing'] as Map;
+      expect(listing['rent_minor'], 120000000);
+      // The server works the fee out from the percent; the landlord is named by phone.
+      expect(listing['agency_fee_bps'], 1000);
+      expect(listing['landlord_phone'], '08039999999');
+      expect(listing['state'], 'KD');
+      // One request: the listing travels inside the draft and nothing is published on its own.
+      expect(call['listing_id'], isNull);
+      expect(r.explore.publishCalls, isEmpty);
       expect(call['tenant_phone'], '08031234567');
       expect(
         (call['tenancy_end_date'] as String).compareTo(
@@ -193,7 +195,8 @@ void main() {
       await tester.tap(find.byKey(const Key('agentDraft.submit')));
       await tester.pumpAndSettle();
 
-      expect(r.explore.publishCalls, hasLength(1));
+      expect(r.letting.draftCalls, hasLength(1));
+      expect(r.explore.publishCalls, isEmpty);
       expect(find.text('Refused by the state rule pack'), findsOneWidget);
       expect(
         find.text('The agency fee exceeds the Lagos State cap of 10%.'),
@@ -201,13 +204,31 @@ void main() {
       );
     });
 
+    testWidgets(
+      'an older server that wants listing_id gets publish then draft',
+      (tester) async {
+        final r = await open(tester, letting: _OldServerLettings());
+        await fill(tester);
+        await tester.tap(find.byKey(const Key('agentDraft.submit')));
+        await tester.pumpAndSettle();
+
+        expect(r.explore.publishCalls, hasLength(1));
+        expect(r.letting.draftCalls, hasLength(2));
+        expect(r.letting.draftCalls.last['listing_id'], 99);
+        expect(
+          find.text('Draft ready — fees pass the state rule pack'),
+          findsOneWidget,
+        );
+      },
+    );
+
     testWidgets('asks for what is missing instead of sending', (tester) async {
       final r = await open(tester);
       await tester.tap(find.byKey(const Key('agentDraft.submit')));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('agentDraft.error')), findsOneWidget);
-      expect(r.explore.publishCalls, isEmpty);
+      expect(r.letting.draftCalls, isEmpty);
     });
   });
 
@@ -369,3 +390,35 @@ const _platform = QuoteAudit(
   blockedFeesMinor: 18000000,
   ruleLegalStatus: 'platform_rule',
 );
+
+/// A server from before fix 8: it wants `listing_id` and says so when it is sent an inline `listing`.
+class _OldServerLettings extends FakeLettingsRepository {
+  @override
+  Future<Letting> draft({
+    int? listingId,
+    Map<String, dynamic>? listing,
+    String? tenantPhone,
+    required String tenancyStartDate,
+    required String tenancyEndDate,
+    int? agentId,
+    int? inspectionMinor,
+    int? advanceRentMonths,
+  }) {
+    if (listing != null) {
+      draftCalls.add({'listing': listing});
+      throw const ApiFailure(
+        code: 'VALIDATION_ERROR',
+        message: 'The listing id field is required.',
+        fields: {
+          'listing_id': ['required'],
+        },
+      );
+    }
+    return super.draft(
+      listingId: listingId,
+      tenantPhone: tenantPhone,
+      tenancyStartDate: tenancyStartDate,
+      tenancyEndDate: tenancyEndDate,
+    );
+  }
+}

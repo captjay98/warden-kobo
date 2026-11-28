@@ -9,7 +9,8 @@ import 'package:maigida_mobile/features/lettings/data/letting_models.dart';
 /// cap is ever applied in the app (MG-R9.1).
 abstract interface class LettingsRepository {
   Future<Letting> draft({
-    required int listingId,
+    int? listingId,
+    Map<String, dynamic>? listing,
     String? tenantPhone,
     required String tenancyStartDate,
     required String tenancyEndDate,
@@ -27,7 +28,8 @@ class DioLettingsRepository implements LettingsRepository {
 
   @override
   Future<Letting> draft({
-    required int listingId,
+    int? listingId,
+    Map<String, dynamic>? listing,
     String? tenantPhone,
     required String tenancyStartDate,
     required String tenancyEndDate,
@@ -38,7 +40,8 @@ class DioLettingsRepository implements LettingsRepository {
     final res = await _dio.post<Map<String, dynamic>>(
       '/lettings',
       data: {
-        'listing_id': listingId,
+        'listing_id': ?listingId,
+        'listing': ?listing,
         'tenant_phone': ?tenantPhone,
         'tenancy_start_date': tenancyStartDate,
         'tenancy_end_date': tenancyEndDate,

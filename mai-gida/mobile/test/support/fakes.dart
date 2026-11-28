@@ -555,7 +555,8 @@ class FakeLettingsRepository implements LettingsRepository {
 
   @override
   Future<Letting> draft({
-    required int listingId,
+    int? listingId,
+    Map<String, dynamic>? listing,
     String? tenantPhone,
     required String tenancyStartDate,
     required String tenancyEndDate,
@@ -564,6 +565,7 @@ class FakeLettingsRepository implements LettingsRepository {
     int? advanceRentMonths,
   }) async {
     draftCalls.add({
+      'listing': listing,
       'listing_id': listingId,
       'tenant_phone': tenantPhone,
       'tenancy_start_date': tenancyStartDate,

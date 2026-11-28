@@ -231,34 +231,45 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
         }
         return;
       }
-      // 2. The listing (once per set of numbers), 3. the letting.
-      _listingId ??=
-          (await ref
-                  .read(exploreRepositoryProvider)
-                  .publish(
-                    PublishListingInput(
-                      title: '',
-                      state: _state,
-                      city: _city.text.trim(),
-                      streetAddress: _street.text.trim(),
-                      rentMinor: rent,
-                      // The server works the fee out from the percent (the amount below is ignored when bps is sent).
-                      agencyFeeMinor: 0,
-                      agencyFeeBps: _noFee ? 0 : _pct * 100,
-                      landlordPhone: _landlordPhone.text.trim(),
-                      legalFeeMinor: 0,
-                      cautionMinor: caution,
-                    ),
-                  ))
-              .id;
-      final letting = await ref
-          .read(lettingsRepositoryProvider)
-          .draft(
-            listingId: _listingId!,
-            tenantPhone: _tenantPhone.text.trim(),
-            tenancyStartDate: _iso(_start!),
-            tenancyEndDate: _iso(_end),
-          );
+      // 2. The listing and the letting in one request: a refused draft leaves no listing behind (server fix 8).
+      final input = PublishListingInput(
+        title: '',
+        state: _state,
+        city: _city.text.trim(),
+        streetAddress: _street.text.trim(),
+        rentMinor: rent,
+        // The server works the fee out from the percent (the amount below is ignored when bps is sent).
+        agencyFeeMinor: 0,
+        agencyFeeBps: _noFee ? 0 : _pct * 100,
+        landlordPhone: _landlordPhone.text.trim(),
+        legalFeeMinor: 0,
+        cautionMinor: caution,
+      );
+      final lettings = ref.read(lettingsRepositoryProvider);
+      Letting letting;
+      try {
+        letting = await lettings.draft(
+          listing: input.toJson(),
+          tenantPhone: _tenantPhone.text.trim(),
+          tenancyStartDate: _iso(_start!),
+          tenancyEndDate: _iso(_end),
+        );
+      } on ApiFailure catch (e) {
+        // shortcut: a server from before fix 8 asks for `listing_id` and says so; only then publish first and draft
+        // after, the old two calls. Remove with the old server.
+        if (e.code != 'VALIDATION_ERROR' ||
+            !e.fields.containsKey('listing_id')) {
+          rethrow;
+        }
+        _listingId ??=
+            (await ref.read(exploreRepositoryProvider).publish(input)).id;
+        letting = await lettings.draft(
+          listingId: _listingId,
+          tenantPhone: _tenantPhone.text.trim(),
+          tenancyStartDate: _iso(_start!),
+          tenancyEndDate: _iso(_end),
+        );
+      }
       if (!mounted) {
         return;
       }

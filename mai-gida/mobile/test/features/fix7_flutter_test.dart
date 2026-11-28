@@ -62,10 +62,10 @@ void main() {
     open(
       WidgetTester tester,
       List<Map<String, String>> links, {
-      ApiFailure? publishError,
+      ApiFailure? draftError,
     }) async {
-      final explore = FakeExploreRepository()..publishError = publishError;
-      final letting = FakeLettingsRepository();
+      final explore = FakeExploreRepository();
+      final letting = FakeLettingsRepository()..draftError = draftError;
       await pumpScreen(
         tester,
         const AgentDraftScreen(),
@@ -77,7 +77,7 @@ void main() {
           ),
           meProvider.overrideWith((ref) async => _profile(links)),
         ],
-        size: const Size(600, 3000),
+        size: const Size(599, 3000),
       );
       await tester.pumpAndSettle();
 
@@ -118,9 +118,10 @@ void main() {
 
       await fillAndSend(tester);
 
-      final sent = r.explore.publishCalls.single;
-      expect(sent.agencyFeeMinor, 0);
-      expect(sent.agencyFeeBps, 0);
+      final sent = r.letting.draftCalls.single['listing'] as Map;
+      expect(sent['agency_fee_minor'], 0);
+      expect(sent['agency_fee_bps'], 0);
+      expect(r.explore.publishCalls, isEmpty);
     });
 
     testWidgets('no links, or an agent link: the chips stay and 10% is sent', (
@@ -135,7 +136,10 @@ void main() {
         expect(find.textContaining('no agency fee'), findsNothing);
 
         await fillAndSend(tester);
-        expect(r.explore.publishCalls.single.agencyFeeBps, 1000);
+        expect(
+          (r.letting.draftCalls.single['listing'] as Map)['agency_fee_bps'],
+          1000,
+        );
       }
     });
 
@@ -171,7 +175,10 @@ void main() {
         );
         await tester.pumpAndSettle();
         await fillAndSend(tester);
-        expect(r.explore.publishCalls.single.agencyFeeBps, 0);
+        expect(
+          (r.letting.draftCalls.single['listing'] as Map)['agency_fee_bps'],
+          0,
+        );
       },
     );
 
@@ -193,7 +200,7 @@ void main() {
       await open(
         tester,
         const [],
-        publishError: const ApiFailure(
+        draftError: const ApiFailure(
           code: 'STATE_RULE_VIOLATION',
           message: 'Refused',
           statusCode: 422,
