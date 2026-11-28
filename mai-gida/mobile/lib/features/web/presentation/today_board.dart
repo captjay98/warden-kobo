@@ -51,6 +51,7 @@ class TodayBoardView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(todayProvider);
     return today.when(
+      skipLoadingOnReload: true,
       loading: () => const _Skeleton(),
       error: (e, _) => _Message(
         text: e is ApiFailure ? e.message : 'Could not load Today.',

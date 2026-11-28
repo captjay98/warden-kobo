@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/features/lettings/providers/refresh_letting.dart';
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -112,11 +113,18 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
     setState(() => _sent = true);
     // Re-read the account: the webhook settles it and flips `status` to funded.
     ref.invalidate(virtualAccountProvider(widget.ref));
+    refreshLetting(ref, widget.ref);
   }
 
   @override
   Widget build(BuildContext context) {
     final account = ref.watch(virtualAccountProvider(widget.ref));
+    // The webhook funds the letting: when the account reads funded, every list and card reads it too.
+    ref.listen(virtualAccountProvider(widget.ref), (prev, next) {
+      if (next.value?.isFunded == true && prev?.value?.isFunded != true) {
+        refreshLetting(ref, widget.ref);
+      }
+    });
     final current = account.value;
     final funded = current?.isFunded ?? false;
     if (current != null && current.accountNumber != _number) {

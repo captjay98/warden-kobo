@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
@@ -29,16 +31,63 @@ String? routeForNext(String ref, String? label) => switch (label) {
 };
 
 /// The right pane: one letting in three headed sections (what happens next, the money, the record).
-class LettingDetailPane extends ConsumerWidget {
-  const LettingDetailPane({super.key, required this.lettingRef, this.pane});
+/// It re-reads every [pollEvery] while it is on screen and the letting is not finished, so a person who
+/// stays here sees the other side's step without a reload.
+class LettingDetailPane extends ConsumerStatefulWidget {
+  const LettingDetailPane({
+    super.key,
+    required this.lettingRef,
+    this.pane,
+    this.pollEvery = const Duration(seconds: 20),
+  });
 
   final String lettingRef;
 
   /// The step open beside the letting (`lock`, `checkout`, `codes`, `keypad`, `receipt`), from `?pane=` in the link.
   final String? pane;
+  final Duration pollEvery;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LettingDetailPane> createState() => _LettingDetailPaneState();
+}
+
+class _LettingDetailPaneState extends ConsumerState<LettingDetailPane>
+    with WidgetsBindingObserver {
+  Timer? _poll;
+  bool _hidden = false;
+
+  String get lettingRef => widget.lettingRef;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _poll = Timer.periodic(widget.pollEvery, (_) => _tick());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _hidden = state != AppLifecycleState.resumed;
+  }
+
+  void _tick() {
+    final done = ref.read(lettingDetailProvider(lettingRef)).value?.view;
+    if (!mounted || _hidden || (done?.isTerminal ?? false)) {
+      return;
+    }
+    ref.invalidate(lettingDetailProvider(lettingRef));
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pane = widget.pane;
     // The window card's Extend refreshes the phone provider; refresh this pane with it.
     ref.listen(
       lettingProvider(lettingRef),
@@ -46,6 +95,7 @@ class LettingDetailPane extends ConsumerWidget {
     );
     final d = ref.watch(lettingDetailProvider(lettingRef));
     return d.when(
+      skipLoadingOnReload: true,
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => Center(
         child: Column(
@@ -64,7 +114,7 @@ class LettingDetailPane extends ConsumerWidget {
         ),
       ),
       data: (x) =>
-          pane == null ? _Body(detail: x) : _WithPane(detail: x, pane: pane!),
+          pane == null ? _Body(detail: x) : _WithPane(detail: x, pane: pane),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/features/lettings/providers/refresh_letting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
@@ -271,7 +272,7 @@ class _ResolverPaneState extends ConsumerState<ResolverPane> {
       }
       setState(() => _done = true);
       ref.invalidate(resolverQueueProvider);
-      ref.invalidate(lettingDetailProvider(widget.lettingRef));
+      refreshLetting(ref, widget.lettingRef);
     } on ApiFailure catch (e) {
       if (mounted) {
         setState(() => _error = e.message);

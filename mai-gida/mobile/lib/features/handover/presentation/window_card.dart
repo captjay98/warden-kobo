@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/features/lettings/providers/refresh_letting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
@@ -71,7 +72,7 @@ class _WindowCardState extends ConsumerState<WindowCard> {
     });
     try {
       await ref.read(lockRepositoryProvider).extend(widget.lettingRef);
-      ref.invalidate(lettingProvider(widget.lettingRef));
+      refreshLetting(ref, widget.lettingRef);
     } on ApiFailure catch (e) {
       if (mounted) {
         setState(() => _error = e.message);

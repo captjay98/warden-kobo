@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/features/lettings/providers/refresh_letting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,6 +71,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
         return;
       }
       HapticFeedback.mediumImpact();
+      refreshLetting(ref, widget.ref);
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('PDF receipt saved')));

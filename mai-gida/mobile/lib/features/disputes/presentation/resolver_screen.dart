@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/features/lettings/providers/refresh_letting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,6 +88,7 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
         return;
       }
       HapticFeedback.mediumImpact();
+      refreshLetting(ref, widget.ref);
       setState(() => _done = true);
     } on ApiFailure catch (e) {
       if (mounted) {

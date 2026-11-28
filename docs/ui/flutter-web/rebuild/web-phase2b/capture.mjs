@@ -131,7 +131,7 @@ if (SET === 'owner') {
   await go(page, '#/auth/sign-in');
   await shot(page, `${t}-390-signin`);
   await signIn(page, '08030000003');
-  await go(page, '#/holds');
+  await go(page, '#/holds', 10000);
   await shot(page, `${t}-390-holds`);
   await page.context().close();
 } else if (SET === 'phone') {

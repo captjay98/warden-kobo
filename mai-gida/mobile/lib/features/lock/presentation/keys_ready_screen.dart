@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/features/lettings/providers/refresh_letting.dart';
 import 'package:maigida_mobile/features/handover/presentation/window_card.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,7 +42,7 @@ class _KeysReadyScreenState extends ConsumerState<KeysReadyScreen> {
         return;
       }
       HapticFeedback.mediumImpact();
-      ref.invalidate(lettingProvider(widget.ref));
+      refreshLetting(ref, widget.ref);
       setState(() => _done = true);
     } on ApiFailure catch (e) {
       if (mounted) {

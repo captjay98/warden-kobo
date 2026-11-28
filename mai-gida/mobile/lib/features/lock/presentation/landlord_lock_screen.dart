@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/features/lettings/providers/refresh_letting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
@@ -40,7 +41,7 @@ class _LandlordLockScreenState extends ConsumerState<LandlordLockScreen> {
         return;
       }
       setState(() => _locked = true);
-      ref.invalidate(lettingProvider(widget.ref));
+      refreshLetting(ref, widget.ref);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Deed signed. Your payout account is locked.'),

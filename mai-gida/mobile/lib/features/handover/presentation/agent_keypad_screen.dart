@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/features/lettings/providers/refresh_letting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,6 +62,7 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
         return;
       }
       HapticFeedback.mediumImpact();
+      refreshLetting(ref, widget.ref);
       setState(() => _result = result);
     } on ApiFailure catch (e) {
       if (mounted) {
@@ -88,7 +90,7 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
     try {
       await ref.read(handoverRepositoryProvider).keysReady(widget.ref);
       HapticFeedback.mediumImpact();
-      ref.invalidate(lettingProvider(widget.ref));
+      refreshLetting(ref, widget.ref);
       await ref.read(lettingProvider(widget.ref).future);
     } on ApiFailure catch (e) {
       if (mounted) {

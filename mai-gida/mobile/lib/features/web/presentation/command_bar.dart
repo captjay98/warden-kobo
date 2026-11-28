@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
@@ -112,10 +114,10 @@ class _CommandBarState extends ConsumerState<CommandBar> {
     // On Flutter web the hidden text-input host only takes focus once the overlay is built and the
     // semantics tree has the field; ask again a moment later if the first request did not stick.
     WidgetsBinding.instance.addPostFrameCallback((_) => _grab());
-    for (final ms in const [80, 250, 600]) {
-      Future<void>.delayed(Duration(milliseconds: ms), _grab);
-    }
+    _retry = Timer(const Duration(milliseconds: 120), _grab);
   }
+
+  Timer? _retry;
 
   void _grab() {
     if (mounted && !_focus.hasPrimaryFocus) {
@@ -125,6 +127,7 @@ class _CommandBarState extends ConsumerState<CommandBar> {
 
   @override
   void dispose() {
+    _retry?.cancel();
     _focus.dispose();
     _text.dispose();
     super.dispose();
