@@ -48,6 +48,9 @@ int dockIndexFor(String path) {
   if (path.startsWith('/lettings')) {
     return ('Lettings', 'My lettings');
   }
+  if (path == '/resolver') {
+    return ('Lettings', 'Resolve disputes');
+  }
   if (path.startsWith('/inbox')) {
     return ('Inbox', 'Inbox');
   }
@@ -68,6 +71,7 @@ bool usesFullWidth(String path) =>
     path == '/today' ||
     path == '/explore' ||
     path == '/inbox' ||
+    path == '/resolver' ||
     path == '/lettings' ||
     (path.startsWith('/lettings/') &&
         !path.substring(10).contains('/') &&

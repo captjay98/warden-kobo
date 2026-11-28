@@ -28,6 +28,7 @@ import 'package:maigida_mobile/features/lettings/presentation/shareable_invite_s
 import 'package:maigida_mobile/features/quotes/presentation/quote_checker_screen.dart';
 import 'package:maigida_mobile/features/web/presentation/inbox_workspace.dart';
 import 'package:maigida_mobile/features/web/presentation/lettings_workspace.dart';
+import 'package:maigida_mobile/features/web/presentation/resolver_console.dart';
 import 'package:maigida_mobile/features/web/presentation/today_board.dart';
 import 'package:maigida_mobile/features/web/providers/web_providers.dart';
 import 'package:maigida_mobile/features/verification/presentation/bank_kyc_screen.dart';
@@ -81,6 +82,7 @@ bool isShellPath(String p) {
       p == '/inbox' ||
       p == '/verify/bank' ||
       p == '/settings' ||
+      p == '/resolver' ||
       p == '/lettings') {
     return true;
   }
@@ -113,6 +115,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final path = state.uri.path;
       if (wide.value && path == AppRoutes.holds) {
         return '/today';
+      }
+      // Wide windows settle a dispute in the resolver console, not on the phone screen.
+      final resolve = RegExp(r'^/lettings/([^/]+)/resolve$').firstMatch(path);
+      if (wide.value && resolve != null) {
+        return '/resolver?ref=${resolve.group(1)}';
+      }
+      if (!wide.value && path == '/resolver') {
+        final ref = state.uri.queryParameters['ref'];
+        return ref == null ? AppRoutes.holds : '/lettings/$ref/resolve';
       }
       if (!wide.value &&
           (path == '/today' ||
@@ -163,6 +174,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   child: LettingsWorkspace(
                     lettingRef: state.pathParameters['ref'],
                   ),
+                ),
+              ),
+              GoRoute(
+                path: '/resolver',
+                builder: (context, state) => ResolverConsole(
+                  lettingRef: state.uri.queryParameters['ref'],
                 ),
               ),
               GoRoute(

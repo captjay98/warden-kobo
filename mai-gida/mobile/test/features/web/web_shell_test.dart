@@ -298,7 +298,7 @@ void main() {
 
   group('Today board', () {
     final kinds = {
-      'resolve_dispute': ('Resolve the dispute', 'Open the case', '/resolve'),
+      'resolve_dispute': ('Resolve the dispute', 'Open the case', '/resolver'),
       'pay_rest': ('Send rest by transfer', 'Show the account', '/checkout'),
       'lock_bank': ('Lock bank', 'Review and lock', '/lock'),
       'enter_code': ("Enter the tenant's code", 'Open the keypad', '/keypad'),

@@ -50,6 +50,12 @@ const _screens = [
     Icons.settings_outlined,
   ),
   CommandTarget('New letting', 'Draft a letting', '/lettings/new', Icons.add),
+  CommandTarget(
+    'Dispute cases',
+    'Resolver console: disputed lettings',
+    '/resolver',
+    Icons.balance_outlined,
+  ),
   // Explore filter jumps: each is a plain link, the same one the page writes when you pick the filter.
   CommandTarget(
     'Explore flats in Kaduna',
