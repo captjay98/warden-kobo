@@ -17,7 +17,7 @@ import '../../support/fakes.dart';
 import '../../support/screen_harness.dart';
 
 /// A tall surface, wide enough for the test font (every glyph is a full-size square), so the whole scrollable screen is laid out for assertions.
-const Size _tall = Size(600, 2400);
+const Size _tall = Size(599, 2400);
 
 /// A quote audit with nothing wrong (the fee check on a Kaduna flat that passes).
 const _cleanAudit = QuoteAudit(

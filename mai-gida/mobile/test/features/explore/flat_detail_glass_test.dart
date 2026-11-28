@@ -33,7 +33,7 @@ Future<void> _pump(WidgetTester tester) => pumpScreen(
     ),
     authSessionProvider.overrideWith(FakeAuthSession.new),
   ],
-  size: const Size(600, 2400),
+  size: const Size(599, 2400),
 );
 
 void main() {
