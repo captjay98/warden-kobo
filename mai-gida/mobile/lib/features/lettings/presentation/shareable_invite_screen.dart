@@ -227,7 +227,7 @@ class InvitePropArt extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     height: 1.3,
-                    color: context.tubali.paper,
+                    color: const Color(0xFFFBF8F2),
                   ),
                 ),
               ),

@@ -119,6 +119,11 @@ abstract final class AppTheme {
               ),
             ),
       ),
+      // Text links and spinners are terracotta ink: the fill colour is too dark to read on a dark ground.
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: c.brandInk),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: c.brandInk),
       // Toggles and ticks are green (`--ok`) like the mock's switch and tick ring.
       switchTheme: SwitchThemeData(
         thumbColor: const WidgetStatePropertyAll(Colors.white),
