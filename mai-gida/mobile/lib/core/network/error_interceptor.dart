@@ -38,6 +38,9 @@ class ApiErrorInterceptor extends Interceptor {
           }
         } else if (value is List) {
           parsedFields[key] = value.map((e) => e.toString()).toList();
+        } else if (value is String) {
+          // `reason` and `next_step` come as one sentence each.
+          parsedFields[key] = [value];
         }
       });
     }

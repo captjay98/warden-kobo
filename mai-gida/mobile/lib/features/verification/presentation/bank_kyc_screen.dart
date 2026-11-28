@@ -93,11 +93,13 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
             bank: _bank!,
             accountNumber: _accountNumber.text,
             nin: _nin.text,
-            accountName: resolved.accountName,
           );
       setState(() => _identity = identity);
     } on ApiFailure catch (e) {
-      setState(() => _error = _reason(e.message));
+      // The server's own next step (name mismatch, account already taken), else its message.
+      setState(
+        () => _error = e.fields['next_step']?.firstOrNull ?? _reason(e.message),
+      );
     } catch (_) {
       setState(
         () => _error = 'We could not verify that account. Please try again.',

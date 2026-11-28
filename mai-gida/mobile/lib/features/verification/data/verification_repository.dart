@@ -17,7 +17,6 @@ abstract interface class VerificationRepository {
     required String bank,
     required String accountNumber,
     required String nin,
-    required String accountName,
   });
 
   /// The holder, address and active-letting count behind a meter, before it is bound; nothing is saved.
@@ -89,17 +88,11 @@ class DioVerificationRepository implements VerificationRepository {
     required String bank,
     required String accountNumber,
     required String nin,
-    required String accountName,
   }) async {
     final res = await _guard(
       () => _dio.post<Map<String, dynamic>>(
         '/verifications/bank',
-        data: {
-          'bank': bank,
-          'account_number': accountNumber,
-          'nin': nin,
-          'account_name': accountName,
-        },
+        data: {'bank': bank, 'account_number': accountNumber, 'nin': nin},
       ),
     );
     return BankIdentity.fromJson(_data(res));

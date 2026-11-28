@@ -50,7 +50,6 @@ void main() {
           'bank': '058',
           'account_number': '0123456789',
           'nin': '12345678901',
-          'account_name': 'Aisha Bello',
         });
 
         // The matched strip appears (masked account, never the full NUBAN) and Continue advances.
@@ -256,6 +255,43 @@ void main() {
           findsOneWidget,
         );
       });
+
+      testWidgets(
+        'shows the server next_step when the account is not in the member\'s name',
+        (tester) async {
+          final repo = await pump(tester);
+          await tester.tap(find.byKey(const Key('bank.pill.058')));
+          await tester.pumpAndSettle();
+          await tester.enterText(
+            find.byKey(const Key('bank.accountNumber')),
+            '0123456789',
+          );
+          await tester.pumpAndSettle();
+          repo.bankError = const ApiFailure(
+            code: 'STATE_RULE_VIOLATION',
+            message: 'This account is not in your own name.',
+            fields: {
+              'reason': ['name_mismatch'],
+              'next_step': [
+                'Use an account in your own name, or ask the holder to sign up.',
+              ],
+            },
+          );
+          await tester.enterText(
+            find.byKey(const Key('bank.nin')),
+            '12345678901',
+          );
+          await tester.tap(find.byKey(const Key('bank.submit')));
+          await tester.pumpAndSettle();
+          expect(
+            find.text(
+              'Use an account in your own name, or ask the holder to sign up.',
+            ),
+            findsOneWidget,
+          );
+          expect(repo.bankCalls.single.containsKey('account_name'), isFalse);
+        },
+      );
     });
   });
 

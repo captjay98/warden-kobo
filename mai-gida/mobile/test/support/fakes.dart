@@ -147,14 +147,8 @@ class FakeVerificationRepository implements VerificationRepository {
     required String bank,
     required String accountNumber,
     required String nin,
-    required String accountName,
   }) async {
-    bankCalls.add({
-      'bank': bank,
-      'account_number': accountNumber,
-      'nin': nin,
-      'account_name': accountName,
-    });
+    bankCalls.add({'bank': bank, 'account_number': accountNumber, 'nin': nin});
     if (bankError != null) {
       throw bankError!;
     }
@@ -164,7 +158,7 @@ class FakeVerificationRepository implements VerificationRepository {
       bank: bank,
       accountNumberMasked:
           '••••••${accountNumber.substring(accountNumber.length - 4)}',
-      accountName: accountName,
+      accountName: resolvedName,
       provider: 'sandbox',
       verifiedAt: '2027-01-01T00:00:00Z',
       label: identityLabel,
