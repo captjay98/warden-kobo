@@ -505,6 +505,39 @@ void main() {
       await tester.pump();
     }
 
+    testWidgets('Post a flat: clearing an amount and typing again starts clean', (
+      tester,
+    ) async {
+      await pumpPost(tester, FakeExploreRepository());
+      final rent = find.byKey(const Key('postFlat.rent'));
+      String typed() => tester
+          .widget<EditableText>(
+            find.descendant(of: rent, matching: find.byType(EditableText)),
+          )
+          .controller
+          .text;
+
+      await tester.enterText(rent, '2000000');
+      expect(typed(), '2,000,000');
+      await tester.enterText(rent, '');
+      expect(typed(), '');
+      for (final step in [
+        '1',
+        '12',
+        '120',
+        '1200',
+        '12000',
+        '120000',
+        '1200000',
+      ]) {
+        await tester.enterText(rent, step);
+      }
+      expect(typed(), '1,200,000');
+      // Typing one more digit after the commas keeps counting digits, not the old value.
+      await tester.enterText(rent, '1,200,0000');
+      expect(typed(), '12,000,000');
+    });
+
     testWidgets('Post a flat: typed amounts group thousands as the mock does', (
       tester,
     ) async {
