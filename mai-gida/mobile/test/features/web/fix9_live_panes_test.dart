@@ -7,6 +7,8 @@ import 'package:maigida_mobile/features/lettings/providers/refresh_letting.dart'
 import 'package:maigida_mobile/features/web/data/web_models.dart';
 import 'package:maigida_mobile/features/web/presentation/letting_detail_pane.dart';
 import 'package:maigida_mobile/features/web/providers/web_providers.dart';
+import 'package:maigida_mobile/features/settings/data/member_profile.dart';
+import 'package:maigida_mobile/features/settings/providers/settings_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'web_shell_test.dart' show FakeWeb, lettingJson;
@@ -120,7 +122,10 @@ void main() {
       final slow = _Slow();
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [webRepositoryProvider.overrideWithValue(slow)],
+          overrides: [
+            webRepositoryProvider.overrideWithValue(slow),
+            meProvider.overrideWith((ref) => Completer<MemberProfile>().future),
+          ],
           child: const MaterialApp(
             home: Scaffold(body: LettingDetailPane(lettingRef: 'MG-KD-0001')),
           ),
