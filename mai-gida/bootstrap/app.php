@@ -7,6 +7,8 @@ use App\Services\Ai\BillExtractionException;
 use App\Services\Handover\ReceiptNotDueException;
 use App\Services\Lettings\DoubleLettingException;
 use App\Services\Lettings\LettingRefusedException;
+use App\Services\Verification\BankIdentityRefusedException;
+use App\Services\Verification\BankIdentityService;
 use App\Services\Verification\VerificationRefusedException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -113,6 +115,13 @@ return Application::configure(basePath: dirname(__DIR__))
                 }
                 if (property_exists($e, 'violations') && is_array($e->{'violations'}) && $e->{'violations'} !== []) {
                     $fields['violations'] = $e->{'violations'};
+                }
+
+                // A name that does not match says what to do next (screen 04).
+                if ($e instanceof BankIdentityRefusedException && $e->reason === 'name_mismatch') {
+                    $fields['next_step'] = BankIdentityService::NAME_MISMATCH_NEXT_STEP;
+
+                    return ApiEnvelope::error($code, $status, $fields, BankIdentityService::NAME_MISMATCH_NEXT_STEP);
                 }
 
                 return ApiEnvelope::error($code, $status, $fields, $e->getMessage());

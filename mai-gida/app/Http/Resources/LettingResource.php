@@ -10,6 +10,7 @@ use App\Services\Banks\BankDirectory;
 use App\Services\Disputes\DisputeService;
 use App\Services\Handover\RentWindowService;
 use App\Services\Lettings\LettingLookup;
+use App\Services\Lettings\LettingNextAction;
 use App\Services\Payments\VirtualAccountService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -51,6 +52,8 @@ final class LettingResource extends JsonResource
             'legal_fee_display' => NairaFormatter::format(Money::kobo((int) $this->legal_fee_minor)),
             'caution_display' => NairaFormatter::format(Money::kobo((int) $this->caution_minor)),
             'total_hold_display' => NairaFormatter::format(Money::kobo((int) $this->total_hold_minor)),
+            'unit_label' => DB::table('listings')->where('id', (int) $this->listing_id)->value('unit_label'),
+            'next_action' => app(LettingNextAction::class)->for($request->user() instanceof WkUser ? $request->user() : null, $this->resource, app(LettingLookup::class)->dealState($this->resource)),
             'tenancy_start_date' => $this->tenancy_start_date?->toDateString(),
             'tenancy_end_date' => $this->tenancy_end_date?->toDateString(),
             'keys_ready_at' => $this->keys_ready_at?->toISOString(),

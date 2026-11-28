@@ -76,7 +76,9 @@ final class RentWindowService
      * The running window for the screen: kind, when it started and ends (local time), and whether the tenant may
      * still extend it. Null when no window runs.
      *
-     * @return array{kind: string, starts_at: string, ends_at: string, can_extend: bool, extended: bool}|null
+     * `label_en` is the end in one sentence ("Pick up by Sun 29 Nov, 8:13 pm (Lagos time)"; the year only when it is not this year).
+     *
+     * @return array{kind: string, starts_at: string, ends_at: string, label_en: string, can_extend: bool, extended: bool}|null
      */
     public function status(Letting $letting): ?array
     {
@@ -86,9 +88,12 @@ final class RentWindowService
         }
         $tz = (string) config('escrow.rent_windows.timezone', 'Africa/Lagos');
         $isPickup = $deal->deadline_kind === 'pickup';
+        $end = CarbonImmutable::parse((string) $deal->deadline_at)->setTimezone($tz);
+        $when = $end->format($end->year === Clocks::forWorkspace((int) $letting->workspace_id)->now()->setTimezone($tz)->year ? 'D j M, g:i a' : 'D j M Y, g:i a');
 
         return [
             'kind' => (string) $deal->deadline_kind,
+            'label_en' => ($isPickup ? 'Pick up by ' : 'Landlord to mark the flat ready by ').$when.' (Lagos time)',
             'starts_at' => $this->windowStart($letting, $deal)->setTimezone($tz)->toIso8601String(),
             'ends_at' => CarbonImmutable::parse((string) $deal->deadline_at)->setTimezone($tz)->toIso8601String(),
             'can_extend' => $isPickup && $letting->pickup_extended_at === null,

@@ -18,6 +18,9 @@ use WardenKobo\Clock\Clocks;
  */
 final class BankIdentityService
 {
+    /** What to do when the account name is not the member's own name (screen 04). */
+    public const NAME_MISMATCH_NEXT_STEP = 'This account is not in your own name. Use an account in your own name, or ask the account holder to sign up and use it themselves.';
+
     public function __construct(
         private readonly BankIdentityInterface $identity,
         private readonly BankDirectory $banks,
@@ -26,7 +29,7 @@ final class BankIdentityService
     /**
      * The name on the account and whether it is the member's own registered name (titles, order and initials aside). Records nothing.
      *
-     * @return array{account_name: string, bank: string, bank_name: string, account_number_masked: string, name_matches_profile: bool, name_match: string}
+     * @return array{account_name: string, bank: string, bank_name: string, account_number_masked: string, name_matches_profile: bool, name_match: string, next_step: string|null}
      */
     public function resolve(string $bank, string $accountNumber, string $memberName): array
     {
@@ -40,6 +43,7 @@ final class BankIdentityService
             'account_number_masked' => '••••••'.substr($accountNumber, -4),
             'name_matches_profile' => $matches,
             'name_match' => $matches ? 'matched' : 'mismatch',
+            'next_step' => $matches ? null : self::NAME_MISMATCH_NEXT_STEP,
         ];
     }
 

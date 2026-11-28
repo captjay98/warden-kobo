@@ -142,6 +142,19 @@ final class VirtualAccountService
         return $closed;
     }
 
+    /** Money from the tenant is sitting on this letting: a part payment waiting, or a refund still owed. */
+    public function hasMoneyIn(Letting $letting): bool
+    {
+        return $this->pendingMinor((int) $letting->id) > 0
+            || RefundTask::query()->where('letting_id', $letting->id)->where('status', 'open')->exists();
+    }
+
+    /** The newest account the letting has, open or closed. */
+    public function latestAccount(Letting $letting): ?VirtualAccount
+    {
+        return VirtualAccount::query()->where('letting_id', $letting->id)->orderByDesc('id')->first();
+    }
+
     /** Kobo received into the letting's balance and not yet applied or returned. */
     public function pendingMinor(int $lettingId): int
     {

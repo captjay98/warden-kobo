@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\Api\CreateLettingRequest;
 use App\Http\Resources\LettingResource;
+use App\Services\Lettings\DoubleLettingException;
 use App\Services\Lettings\LettingLookup;
 use App\Services\Lettings\LettingService;
 use App\Services\Payments\VirtualAccountService;
@@ -60,11 +61,22 @@ final class LettingController extends ApiController
         return $this->envelope(new LettingResource($letting->refresh()));
     }
 
-    /** Flow step 3 — the letting's own dedicated NIP virtual account (MG-R6.1). */
+    /**
+     * Flow step 3 — the letting's own dedicated NIP virtual account (MG-R6.1). Once money is in and the flat can no longer be
+     * held, the answer is 200 with the same `transfer` view as GET /lettings/{ref} (state partial or refund_due, refunds[]).
+     */
     public function checkout(Request $request, string $ref): JsonResponse
     {
         $letting = $this->lookup->forParty($request->user(), $ref);
-        $account = $this->accounts->issueFor($letting);
+        try {
+            $account = $this->accounts->issueFor($letting);
+        } catch (DoubleLettingException $e) {
+            // The flat is taken. A tenant whose money is already in sees where it is (part payment or refund due), never a wall.
+            $account = $this->accounts->hasMoneyIn($letting) ? $this->accounts->latestAccount($letting) : null;
+            if ($account === null) {
+                throw $e;
+            }
+        }
 
         return $this->envelope([
             'bank_name' => (string) $account->bank_name,
