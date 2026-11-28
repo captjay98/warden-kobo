@@ -229,7 +229,7 @@ Widget host(ProviderScope scope) =>
 
 /// A tall surface so list screens render their primary controls on-screen for taps.
 void _big(WidgetTester tester) {
-  tester.view.physicalSize = const Size(1200, 3200);
+  tester.view.physicalSize = const Size(599, 3200);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 }
