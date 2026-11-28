@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/features/handover/presentation/key_handover_screen.dart';
+import 'package:maigida_mobile/features/handover/presentation/window_card.dart';
 import 'package:maigida_mobile/features/handover/providers/handover_providers.dart';
 import 'package:maigida_mobile/features/lock/data/letting_view.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
@@ -91,6 +92,18 @@ Future<_Lock> _open(
 }
 
 void main() {
+  test('Lagos time is UTC+1 whatever zone the input carries', () {
+    expect(
+      lagosTime(DateTime.utc(2026, 11, 29, 19, 19)),
+      'Sun 29 Nov, 8:19 pm',
+    );
+    expect(
+      lagosTime(DateTime.parse('2026-11-29T20:19:32+01:00')),
+      'Sun 29 Nov, 8:19 pm',
+    );
+    expect(lagosTime(DateTime.utc(2026, 12, 1, 23, 5)), 'Wed 2 Dec, 12:05 am');
+  });
+
   testWidgets('the card names the window and its end in Lagos time', (
     tester,
   ) async {
