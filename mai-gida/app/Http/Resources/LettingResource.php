@@ -33,9 +33,21 @@ final class LettingResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $this->resource->beginMemo();
+        try {
+            return $this->view($request);
+        } finally {
+            $this->resource->endMemo();
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private function view(Request $request): array
+    {
         $transfer = app(VirtualAccountService::class)->transferStatus($this->resource);
         $dealState = app(LettingLookup::class)->dealState($this->resource);
-        $listing = DB::table('listings')->where('id', (int) $this->listing_id)->first(['unit_label', 'neighborhood']);
+        $listing = $this->resource->memoized('listing', fn (): ?object => DB::table('listings')->where('id', (int) $this->listing_id)->first(['unit_label', 'neighborhood']));
+        $names = $this->resource->memoized('names', fn () => WkUser::query()->whereIn('id', [(int) $this->tenant_user_id, (int) $this->landlord_user_id])->pluck('name', 'id'));
 
         return [
             'ref' => $this->ref,
@@ -50,8 +62,8 @@ final class LettingResource extends JsonResource
             'landlord_user_id' => (int) $this->landlord_user_id,
             'agent_user_id' => $this->agent_user_id === null ? null : (int) $this->agent_user_id,
             // Display names of the two principals: this resource is only served to the letting's own parties.
-            'tenant_name' => WkUser::query()->whereKey((int) $this->tenant_user_id)->value('name'),
-            'landlord_name' => WkUser::query()->whereKey((int) $this->landlord_user_id)->value('name'),
+            'tenant_name' => $names[(int) $this->tenant_user_id] ?? null,
+            'landlord_name' => $names[(int) $this->landlord_user_id] ?? null,
             'rent_minor' => (int) $this->rent_minor,
             'agency_fee_minor' => (int) $this->agency_fee_minor,
             'legal_fee_minor' => (int) $this->legal_fee_minor,
@@ -110,10 +122,10 @@ final class LettingResource extends JsonResource
         $user = $request->user();
         $isParty = $user instanceof WkUser
             && in_array((int) $user->id, [(int) $this->tenant_user_id, (int) $this->landlord_user_id, (int) ($this->agent_user_id ?? 0)], true);
-        $locked = $isParty && DB::table('landlord_approvals')->where('letting_id', $this->id)->exists();
+        $locked = $isParty && $this->resource->deedSigned();
 
         return [
-            'landlord_payout' => $locked ? app(BankDirectory::class)->maskedLabel((int) $this->landlord_user_id) : null,
+            'landlord_payout' => $locked ? $this->resource->memoized('payout_label', fn (): ?string => app(BankDirectory::class)->maskedLabel((int) $this->landlord_user_id)) : null,
             'landlord_verified' => $locked,
         ];
     }

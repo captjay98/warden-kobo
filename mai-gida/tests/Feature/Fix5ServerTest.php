@@ -319,3 +319,43 @@ test('a second reveal of the codes is refused unless the tenant confirms, and th
     $this->postJson("/api/v1/lettings/{$ref}/codes/submit", ['kind' => 'release', 'code' => $second['release'], 'key' => 'f9-new'])
         ->assertOk()->assertJsonPath('data.to', 'completed_released');
 });
+
+// Fix round 9b · N5 -----------------------------------------------------------------------------------------------------
+// Measured on the dev DB (48 lettings): the list took 1068 queries and about 590 ms, now 26 and about 200 ms; the detail
+// takes 14 to 21 queries. The caps below leave room for a new field but not for a query per row.
+
+/** Run a GET and return [response, number of queries it ran]. */
+function f9Queries(string $uri): array
+{
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $res = test()->getJson($uri)->assertOk();
+    $n = count(DB::getQueryLog());
+    DB::disableQueryLog();
+
+    return [$res, $n];
+}
+
+test('the lettings list costs the same few queries for 2 lettings or for 8, and the detail stays under its cap', function (): void {
+    [$landlord, $caretaker] = f5Landlord();
+    [$tenant, $phone] = f5Member('Tenant '.random_int(1, 9999));
+    $refs = [];
+    foreach (['A', 'B'] as $unit) {
+        $refs[] = f5Letting($landlord, $phone, "Flat {$unit}", ['2027-01-01', '2027-12-31']);
+    }
+    Sanctum::actingAs($tenant);
+    [, $few] = f9Queries('/api/v1/lettings');
+
+    foreach (['C', 'D', 'E', 'F', 'G', 'H'] as $unit) {
+        $refs[] = f5Letting($landlord, $phone, "Flat {$unit}", ['2027-01-01', '2027-12-31']);
+    }
+    Sanctum::actingAs($tenant);
+    [$res, $many] = f9Queries('/api/v1/lettings');
+
+    expect($res->json('data.lettings'))->toHaveCount(8)
+        ->and($many)->toBe($few, "list queries grew with the rows: {$few} for 2, {$many} for 8")
+        ->and($many)->toBeLessThanOrEqual(40);
+
+    [, $detail] = f9Queries("/api/v1/lettings/{$refs[0]}");
+    expect($detail)->toBeLessThanOrEqual(30);
+});

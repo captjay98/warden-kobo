@@ -82,7 +82,7 @@ final class LettingNextAction
     /** @return array{0: string|null, 1: string|null} */
     private function beforePayment(string $role, Letting $letting): array
     {
-        $locked = DB::table('landlord_approvals')->where('letting_id', $letting->id)->exists();
+        $locked = $letting->deedSigned();
         $transfer = $this->accounts->transferStatus($letting)['state'];
 
         return match ($role) {

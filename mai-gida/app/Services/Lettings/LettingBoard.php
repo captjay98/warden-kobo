@@ -133,6 +133,11 @@ final class LettingBoard
         $listings = DB::table('listings')->whereIn('id', array_map(fn (Letting $l): int => (int) $l->listing_id, $lettings))->get()->keyBy('id');
         $names = WkUser::query()->whereIn('id', array_unique(array_merge(...array_map(fn (Letting $l): array => [(int) $l->tenant_user_id, (int) $l->landlord_user_id], $lettings))))->pluck('name', 'id');
 
+        foreach ($lettings as $letting) {
+            $letting->beginMemo(); // the response resource reads the same answers; it ends the memo
+        }
+        app(LettingPrimer::class)->prime($lettings, $listings, $names);
+
         $rows = [];
         foreach ($lettings as $letting) {
             $deal = $this->lookup->dealState($letting);
@@ -194,7 +199,7 @@ final class LettingBoard
         if ($letting->deal_id === null) {
             return null;
         }
-        $at = DB::table('escrow_deals')->where('id', (int) $letting->deal_id)->value('deadline_at');
+        $at = $this->lookup->dealRow($letting)?->deadline_at;
 
         return $at === null ? null : CarbonImmutable::parse((string) $at)->setTimezone((string) config('escrow.rent_windows.timezone', 'Africa/Lagos'))->toIso8601String();
     }

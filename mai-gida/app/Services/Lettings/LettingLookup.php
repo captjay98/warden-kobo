@@ -90,7 +90,7 @@ final class LettingLookup
             return false;
         }
 
-        return $letting->draft_id === null || ! DB::table('warden_drafts')->where('id', $letting->draft_id)->whereNotNull('cancelled_at')->exists();
+        return $letting->draft_id === null || ! $letting->memoized('draft_cancelled', fn (): bool => DB::table('warden_drafts')->where('id', $letting->draft_id)->whereNotNull('cancelled_at')->exists());
     }
 
     /**
@@ -233,8 +233,14 @@ final class LettingLookup
             return null;
         }
 
-        $state = DB::table('escrow_deals')->where('id', (int) $letting->deal_id)->value('state');
+        $state = $this->dealRow($letting)?->state;
 
         return $state === null ? null : (string) $state;
+    }
+
+    /** The letting's escrow deal row (null on a draft), read once per view. */
+    public function dealRow(Letting $letting): ?object
+    {
+        return $letting->deal_id === null ? null : $letting->memoized('deal_row', fn (): ?object => DB::table('escrow_deals')->where('id', (int) $letting->deal_id)->first());
     }
 }

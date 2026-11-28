@@ -190,7 +190,7 @@ final class RentWindowService
 
     private function deal(Letting $letting): ?object
     {
-        return $letting->deal_id === null ? null : DB::table('escrow_deals')->where('id', (int) $letting->deal_id)->first();
+        return $letting->deal_id === null ? null : $letting->memoized('deal_row', fn (): ?object => DB::table('escrow_deals')->where('id', (int) $letting->deal_id)->first());
     }
 
     private function escrow(Letting $letting): Escrow

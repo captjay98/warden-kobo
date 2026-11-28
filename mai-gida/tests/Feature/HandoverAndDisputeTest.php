@@ -194,6 +194,15 @@ function hdStoredCodeText(): string
     return implode('|', $parts);
 }
 
+/**
+ * Does the stored text hold this code as a whole token? A 4-digit code can sit inside a 64-character hex hash or salt by
+ * chance (now and then), which is not a leak, so a code only counts when no hex character touches it on either side.
+ */
+function hdHoldsCode(string $text, string $code): bool
+{
+    return preg_match('/(?<![0-9a-f])'.preg_quote($code, '/').'(?![0-9a-f])/i', $text) === 1;
+}
+
 function hdDealState(): string
 {
     $t = test();
@@ -213,7 +222,7 @@ test('release code splits rent to landlord and capped fee to agent', function ()
     $stored = DB::table('escrow_codes')->where('deal_id', $this->letting->deal_id)->where('kind', 'release')->first();
     expect((string) $stored->code_hash)->not->toBe($codes['release'])
         ->and(CodeIssuer::hash((string) $stored->salt, $codes['release']))->toBe((string) $stored->code_hash)
-        ->and(hdStoredCodeText())->not->toContain($codes['release']);
+        ->and(hdHoldsCode(hdStoredCodeText(), $codes['release']))->toBeFalse();
 
     // The agent (carrier) enters the tenant's Release Code.
     $result = hdHandover()->submitRelease($this->agent, $this->letting, $codes['release'], 'hd-release-1');
@@ -271,8 +280,8 @@ test('reject code triggers Row 18 refunding 100% to tenant and 0 to agent', func
         ->and(RenewalReminder::query()->count())->toBe(0);
 
     // Codes never appear in any stored row (R7.4).
-    expect(hdStoredCodeText())->not->toContain($codes['reject'])
-        ->and(hdStoredCodeText())->not->toContain($codes['release']);
+    expect(hdHoldsCode(hdStoredCodeText(), $codes['reject']))->toBeFalse()
+        ->and(hdHoldsCode(hdStoredCodeText(), $codes['release']))->toBeFalse();
 });
 
 test('dispute freezes hold and resolver exact-sum split clears hold to 0', function (): void {

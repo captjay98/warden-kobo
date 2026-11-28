@@ -169,10 +169,16 @@ final class VirtualAccountService
      */
     public function transferStatus(Letting $letting): array
     {
+        return $letting->memoized('transfer_status', fn (): array => $this->buildTransferStatus($letting));
+    }
+
+    /** @return array<string, mixed> */
+    private function buildTransferStatus(Letting $letting): array
+    {
         $expected = (int) $letting->total_hold_minor;
-        $pending = $this->pendingMinor((int) $letting->id);
-        $va = VirtualAccount::query()->where('letting_id', $letting->id)->orderByDesc('id')->first();
-        $refunds = RefundTask::query()->where('letting_id', $letting->id)->orderBy('id')->get();
+        $pending = (int) $letting->memoized('pending_minor', fn (): int => $this->pendingMinor((int) $letting->id));
+        $va = $letting->memoized('virtual_account', fn (): ?VirtualAccount => VirtualAccount::query()->where('letting_id', $letting->id)->orderByDesc('id')->first());
+        $refunds = $letting->memoized('refunds', fn () => RefundTask::query()->where('letting_id', $letting->id)->orderBy('id')->get());
 
         $state = match (true) {
             $letting->deal_id !== null => 'paid',
