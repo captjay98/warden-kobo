@@ -175,6 +175,14 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
                             detail:
                                 'Send the rest to the same account. Your rent is held only when the full amount is in.',
                           ),
+                        if (view.transfer.isRefundDue)
+                          PayRuleStrip(
+                            key: const Key('nip-refund-due'),
+                            first: !(_notice && !funded),
+                            title: 'Your money is coming back',
+                            detail:
+                                'Nothing more to send. We told you in your inbox as well.',
+                          ),
                         for (final refund in view.transfer.refunds)
                           PayRuleStrip(
                             key: Key('nip-refund-${refund.reason}'),
@@ -212,10 +220,12 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
           done: funded,
           label: funded
               ? '${view.expectedDisplay} confirmed in hold'
+              : view.transfer.isRefundDue
+              ? 'Refund on its way'
               : _sent
               ? 'Check my transfer'
               : 'I have sent ${view.transfer.isPartial ? view.transfer.remainingDisplay : view.expectedDisplay}',
-          onPressed: funded ? null : _iHaveSent,
+          onPressed: funded || view.transfer.isRefundDue ? null : _iHaveSent,
         ),
         orElse: () => null,
       ),
@@ -225,6 +235,8 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
 
 String _refundLine(TransferRefund r) => switch (r.reason) {
   'overpaid' => '${r.amountDisplay} extra will be returned to you.',
+  'cannot_fund' =>
+    '${r.amountDisplay} could not be used because another tenancy now holds the flat. All of it will be returned to you.',
   'paid_late' =>
     '${r.amountDisplay} arrived after the deed ended and will be returned to you.',
   _ => '${r.amountDisplay} was not enough and will be returned to you.',

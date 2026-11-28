@@ -44,3 +44,9 @@ Screen 05 (3 proof paths), 08 (Copy buttons, no fee total), 14 (release/reject s
 ## Not checked
 
 Part-paid card on screen, item 4 in a real browser, Post a flat capture, other widths. Risk: the glass facts strip now covers most of the 118 px picture on Flat detail.
+
+## Addendum: server fix 5 follow-ups (a), (b), (c)
+
+- **(a) `detail`:** already done under item 9 (`QuoteViolation.detail`, `flat_detail_screen.dart` shows it as written; the local "caps" text survives only as the fallback for a server that sends no `detail`, and says "bans" for refused fees). Nothing more to change.
+- **(b) `refund_due`:** `TransferView.isRefundDue`. Screen 11 shows "Your money is coming back" plus one line per refund; new reason `cannot_fund` reads "₦1,200,000 could not be used because another tenancy now holds the flat. All of it will be returned to you." The dock reads "Refund on its way" and is disabled. Amounts come from the server's display strings. Test red first (`nip_transfer_test.dart`). Not seen on screen (no such letting in the dev DB), and not mutation-checked.
+- **(c) plain 422 messages:** `not_funded`, `wrong_step`, `already_funded` arrive as `STATE_RULE_VIOLATION` with a plain `message`. I grepped every screen that shows a failure: all print `error.message`, none prints `error.code`, so no code change was needed. Test: `ApiErrorInterceptor.failureOf` on an `already_funded` envelope, then the checkout screen shows the sentence and neither the reason nor `STATE_RULE_VIOLATION`. Only the checkout screen is tested; the other screens were checked by reading the code. `public/app` was NOT rebuilt for these three; it still has the build from 573e535.

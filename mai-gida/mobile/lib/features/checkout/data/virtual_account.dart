@@ -1,4 +1,4 @@
-/// A refund the server has queued for money it could not use: `underpaid`, `overpaid` or `paid_late`.
+/// A refund the server has queued for money it could not use: `underpaid`, `overpaid`, `paid_late` or `cannot_fund`.
 class TransferRefund {
   const TransferRefund({required this.reason, required this.amountDisplay});
 
@@ -30,13 +30,16 @@ class TransferView {
     ],
   );
 
-  /// `awaiting`, `partial`, `underpaid` or `paid`.
+  /// `awaiting`, `partial`, `underpaid`, `refund_due` or `paid`.
   final String state;
   final String? pendingDisplay;
   final String? remainingDisplay;
   final List<TransferRefund> refunds;
 
   bool get isPartial => state == 'partial';
+
+  /// The flat was taken before the money could fund it: the whole balance is queued to go back.
+  bool get isRefundDue => state == 'refund_due';
 }
 
 /// One dedicated NIP virtual account issued for a letting (MG-R6, design §10).

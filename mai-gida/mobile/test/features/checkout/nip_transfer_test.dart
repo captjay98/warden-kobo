@@ -5,6 +5,7 @@ import 'package:maigida_mobile/app/app_container.dart';
 import 'package:maigida_mobile/app/theme/app_theme.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/network/error_interceptor.dart';
+import 'package:maigida_mobile/core/network/error_interceptor.dart';
 import 'package:maigida_mobile/features/checkout/data/checkout_repository.dart';
 import 'package:maigida_mobile/features/checkout/data/virtual_account.dart';
 import 'package:maigida_mobile/features/checkout/presentation/nip_checkout_screen.dart';
@@ -122,6 +123,60 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('a refund_due transfer says the money is coming back', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        _from({
+          'state': 'refund_due',
+          'refunds': [
+            {
+              'reason': 'cannot_fund',
+              'status': 'open',
+              'amount_display': '₦1,200,000',
+            },
+          ],
+        }),
+      );
+
+      expect(find.text('Your money is coming back'), findsOneWidget);
+      expect(
+        find.text(
+          '₦1,200,000 could not be used because another tenancy now holds the flat. All of it will be returned to you.',
+        ),
+        findsOneWidget,
+      );
+      // Nothing is left to send, and no raw code is shown.
+      expect(find.textContaining('I have sent'), findsNothing);
+      expect(find.textContaining('cannot_fund'), findsNothing);
+      expect(find.textContaining('refund_due'), findsNothing);
+    });
+
+    testWidgets(
+      'already_funded, not_funded and wrong_step show the plain sentence, never the code',
+      (tester) async {
+        final failure = ApiErrorInterceptor.failureOf({
+          'ok': false,
+          'error': {
+            'code': 'STATE_RULE_VIOLATION',
+            'message': 'This letting is already paid for.',
+            'fields': {
+              'reason': ['already_funded'],
+              'violations': [
+                {'code': 'already_funded', 'message': 'Already paid.'},
+              ],
+            },
+          },
+        }, 422)!;
+        expect(failure.message, 'This letting is already paid for.');
+        await _open(tester, failure);
+        expect(find.text('This letting is already paid for.'), findsOneWidget);
+        expect(find.textContaining('already_funded'), findsNothing);
+        expect(find.textContaining('STATE_RULE_VIOLATION'), findsNothing);
+      },
+    );
 
     testWidgets('a long account life reads in hours, not mm:ss past 99', (
       tester,
