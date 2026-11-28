@@ -85,6 +85,7 @@ bool isShellPath(String p) {
       p == '/settings' ||
       p == '/resolver' ||
       p == '/post-flat' ||
+      p.startsWith('/flat/') ||
       p == '/lettings') {
     return true;
   }
@@ -122,6 +123,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final resolve = RegExp(r'^/lettings/([^/]+)/resolve$').firstMatch(path);
       if (wide.value && resolve != null) {
         return '/resolver?ref=${resolve.group(1)}';
+      }
+      final flat = RegExp(r'^/explore/(\d+)$').firstMatch(path);
+      if (wide.value && flat != null) {
+        return '/flat/${flat.group(1)}';
+      }
+      if (!wide.value && path.startsWith('/flat/')) {
+        return '/explore/${path.substring(6)}';
       }
       if (wide.value && path == AppRoutes.postFlat) {
         return '/post-flat';
@@ -182,6 +190,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   child: LettingsWorkspace(
                     lettingRef: state.pathParameters['ref'],
                   ),
+                ),
+              ),
+              GoRoute(
+                path: '/flat/:id',
+                builder: (context, state) => FlatDetailScreen(
+                  key: ValueKey('flat-${state.pathParameters['id']}'),
+                  listingId:
+                      int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
                 ),
               ),
               GoRoute(

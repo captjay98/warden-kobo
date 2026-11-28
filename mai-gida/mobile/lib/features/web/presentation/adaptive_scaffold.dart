@@ -32,7 +32,10 @@ int dockIndexFor(String path) {
   if (path.startsWith('/inbox')) {
     return 1;
   }
-  if (path.startsWith('/explore') || path == '/check' || path == '/post-flat') {
+  if (path.startsWith('/explore') ||
+      path == '/check' ||
+      path == '/post-flat' ||
+      path.startsWith('/flat/')) {
     return 2;
   }
   if (path.startsWith('/verify')) {
@@ -50,6 +53,9 @@ int dockIndexFor(String path) {
   }
   if (path == '/post-flat') {
     return ('Explore', 'Post a flat');
+  }
+  if (path.startsWith('/flat/')) {
+    return ('Explore', 'Flat detail');
   }
   if (path == '/resolver') {
     return ('Lettings', 'Resolve disputes');
@@ -76,6 +82,7 @@ bool usesFullWidth(String path) =>
     path == '/inbox' ||
     path == '/resolver' ||
     path == '/post-flat' ||
+    path.startsWith('/flat/') ||
     path == '/lettings' ||
     (path.startsWith('/lettings/') &&
         !path.substring(10).contains('/') &&
