@@ -98,6 +98,10 @@ bool isShellPath(String p) {
   return false;
 }
 
+/// Where a member lands after signing in: Today on a window 600 dp or wider, My lettings on a phone.
+String landingPath(WidgetRef ref) =>
+    ref.read(wideScreenProvider).value ? '/today' : AppRoutes.holds;
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   // Re-runs `redirect` whenever the member signs in or out (sign-out, expired token).
   final session = ValueNotifier<bool>(ref.read(authSessionProvider) != null);

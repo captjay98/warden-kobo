@@ -50,7 +50,7 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
       if (!mounted) {
         return;
       }
-      context.go(AppRoutes.explore);
+      context.go(landingPath(ref));
     } on ApiFailure catch (e) {
       setState(() => _error = e.message);
     } catch (_) {

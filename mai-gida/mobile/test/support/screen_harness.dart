@@ -51,6 +51,14 @@ Future<void> pumpScreen(
         builder: (_, _) => const Scaffold(body: Text('PROOF_NEXT')),
       ),
       GoRoute(
+        path: AppRoutes.holds,
+        builder: (_, _) => const Scaffold(body: Text('HOLDS_NEXT')),
+      ),
+      GoRoute(
+        path: '/today',
+        builder: (_, _) => const Scaffold(body: Text('TODAY_NEXT')),
+      ),
+      GoRoute(
         path: AppRoutes.explore,
         builder: (_, _) => const Scaffold(body: Text('EXPLORE_NEXT')),
       ),

@@ -10,6 +10,7 @@ import 'package:maigida_mobile/features/inbox/data/inbox_message.dart';
 import 'package:maigida_mobile/features/inbox/data/inbox_repository.dart';
 import 'package:maigida_mobile/features/inbox/providers/inbox_providers.dart';
 import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
+import 'package:maigida_mobile/features/web/providers/web_providers.dart';
 import 'package:maigida_mobile/features/auth/presentation/sign_in_screen.dart';
 import 'package:maigida_mobile/features/auth/presentation/sign_up_screen.dart';
 import 'package:maigida_mobile/features/auth/presentation/verify_otp_screen.dart';
@@ -177,17 +178,45 @@ void main() {
       expect(find.textContaining('Not available in this build'), findsNothing);
     });
 
-    testWidgets('signs in with phone + password and lands on Explore', (
-      tester,
-    ) async {
-      final repo = FakeAuthRepository();
+    testWidgets(
+      'signs in with phone + password and lands on My lettings on a phone',
+      (tester) async {
+        final repo = FakeAuthRepository();
+        await pumpScreen(
+          tester,
+          const SignInScreen(),
+          overrides: [authRepositoryProvider.overrideWithValue(repo)],
+        );
+
+        expect(find.text('Welcome Back'), findsOneWidget);
+        await tester.enterText(
+          find.byKey(const Key('signIn.phone')),
+          '08034421908',
+        );
+        await tester.enterText(
+          find.byKey(const Key('signIn.password')),
+          'correct-horse',
+        );
+        await tester.tap(find.byKey(const Key('signIn.submit')));
+        await tester.pumpAndSettle();
+
+        expect(repo.loginCalls.single, {
+          'phone': '08034421908',
+          'password': 'correct-horse',
+        });
+        expect(find.text('HOLDS_NEXT'), findsOneWidget);
+      },
+    );
+
+    testWidgets('on a wide window sign-in lands on Today', (tester) async {
       await pumpScreen(
         tester,
         const SignInScreen(),
-        overrides: [authRepositoryProvider.overrideWithValue(repo)],
+        overrides: [
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+          wideScreenProvider.overrideWithValue(ValueNotifier(true)),
+        ],
       );
-
-      expect(find.text('Welcome Back'), findsOneWidget);
       await tester.enterText(
         find.byKey(const Key('signIn.phone')),
         '08034421908',
@@ -198,12 +227,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('signIn.submit')));
       await tester.pumpAndSettle();
-
-      expect(repo.loginCalls.single, {
-        'phone': '08034421908',
-        'password': 'correct-horse',
-      });
-      expect(find.text('EXPLORE_NEXT'), findsOneWidget);
+      expect(find.text('TODAY_NEXT'), findsOneWidget);
     });
 
     testWidgets('one message covers either sign-in failure', (tester) async {
@@ -234,28 +258,29 @@ void main() {
   });
 
   group('03 SMS OTP', () {
-    testWidgets('verifies the six-digit code and lands on Explore', (
-      tester,
-    ) async {
-      final repo = FakeAuthRepository();
-      await pumpScreen(
-        tester,
-        const VerifyOtpScreen(phone: '08034421908'),
-        overrides: [authRepositoryProvider.overrideWithValue(repo)],
-      );
+    testWidgets(
+      'verifies the six-digit code and lands on My lettings on a phone',
+      (tester) async {
+        final repo = FakeAuthRepository();
+        await pumpScreen(
+          tester,
+          const VerifyOtpScreen(phone: '08034421908'),
+          overrides: [authRepositoryProvider.overrideWithValue(repo)],
+        );
 
-      expect(find.text('Enter 6-digit SMS code'), findsOneWidget);
-      expect(find.text('Simulated SMS'), findsOneWidget);
-      expect(find.byKey(const Key('otp.autofill')), findsNothing);
-      expect(find.text('0803 442 1908'), findsOneWidget);
+        expect(find.text('Enter 6-digit SMS code'), findsOneWidget);
+        expect(find.text('Simulated SMS'), findsOneWidget);
+        expect(find.byKey(const Key('otp.autofill')), findsNothing);
+        expect(find.text('0803 442 1908'), findsOneWidget);
 
-      await tester.enterText(find.byKey(const Key('otp.code')), '583912');
-      await tester.tap(find.byKey(const Key('otp.submit')));
-      await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const Key('otp.code')), '583912');
+        await tester.tap(find.byKey(const Key('otp.submit')));
+        await tester.pumpAndSettle();
 
-      expect(repo.otpCalls.single, '583912');
-      expect(find.text('EXPLORE_NEXT'), findsOneWidget);
-    });
+        expect(repo.otpCalls.single, '583912');
+        expect(find.text('HOLDS_NEXT'), findsOneWidget);
+      },
+    );
 
     testWidgets('shows a refusal for a wrong code', (tester) async {
       final repo = FakeAuthRepository()
