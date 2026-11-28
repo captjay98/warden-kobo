@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Lettings;
 
+use App\Services\Agents\CarrierKinds;
 use App\Models\LandlordKycCheck;
 use App\Models\Letting as LettingModel;
 use App\Models\Listing;
@@ -434,6 +435,9 @@ final class LettingService
                 'message' => 'Link your letting agent first (Settings, Your letting agent), or set the agency fee to ₦0.',
             ]]);
         }
+
+        // A caretaker is never paid a fee, whoever drafted: the payout plan would otherwise pay them the agency fee.
+        app(CarrierKinds::class)->assertPayable((int) $listing->owner_user_id, $agentId, $agencyMinor);
 
         return $agentId;
     }

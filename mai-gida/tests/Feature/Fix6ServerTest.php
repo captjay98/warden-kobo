@@ -36,13 +36,13 @@ function f6Member(string $name): array
 }
 
 /** @return array{0: WkUser, 1: WkUser} landlord (verified bank) and the caretaker they linked */
-function f6Landlord(): array
+function f6Landlord(string $kind = 'caretaker'): array
 {
     [$landlord] = f6Member('Landlord '.random_int(1, 9999));
     [$caretaker, $cPhone] = f6Member('Caretaker '.random_int(1, 9999));
     test()->postJson('/api/v1/verifications/bank', ['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
     Sanctum::actingAs($landlord);
-    test()->postJson('/api/v1/agents/invite', ['phone' => $cPhone])->assertCreated();
+    test()->postJson('/api/v1/agents/invite', ['phone' => $cPhone, 'kind' => $kind])->assertCreated();
     Sanctum::actingAs($caretaker);
     $id = test()->getJson('/api/v1/agents/invites')->assertOk()->json('data.0.id');
     test()->postJson("/api/v1/agents/invites/{$id}/accept", [])->assertOk();

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Verification;
 
 use App\Models\Listing;
+use App\Services\Agents\CarrierKinds;
 use App\Models\PropertyVerification;
 use App\Services\Lettings\PropertyDoubleLettingGuard;
 use Illuminate\Support\Facades\DB;
@@ -49,16 +50,37 @@ final class VerifiedLandlordSummary
     }
 
     /**
-     * Who listed the flat, from its own rows: the owner when no carrier is named, else the carrier. A carrier on a fee is an
-     * agent; one on no fee is the caretaker (the ₦0-fee carrier the landlord links, see VirtualAccountService R-09).
-     * shortcut: the data has no stored carrier kind, so the fee decides; add a column if a fee-charging caretaker ever exists.
+     * Who listed the flat: the owner when no carrier is named, else the carrier, as the landlord invited them (agent or
+     * caretaker, stored with the invite, never guessed from the fee).
      */
     public function listerRole(Listing $listing): string
     {
-        return match (true) {
-            $listing->agent_user_id === null => 'landlord',
-            (int) $listing->agency_fee_minor > 0 => 'agent',
-            default => 'caretaker',
-        };
+        return $listing->agent_user_id === null
+            ? 'landlord'
+            : app(CarrierKinds::class)->of((int) $listing->owner_user_id, (int) $listing->agent_user_id);
+    }
+
+    /**
+     * Who listed the flat and who owns it, for the flat detail: `listed_by` is the lister's own name and role, `landlord` the
+     * owner's name and whether they have linked the lister (always true for the owner's own listing). Null for an unowned
+     * (external) listing.
+     *
+     * @return array{listed_by: array{name: string, role: string}, landlord: array{name: string, linked: bool}}|null
+     */
+    public function listedBy(Listing $listing): ?array
+    {
+        if ($listing->owner_user_id === null) {
+            return null;
+        }
+        $names = WkUser::query()->whereIn('id', array_filter([(int) $listing->owner_user_id, $listing->agent_user_id === null ? null : (int) $listing->agent_user_id]))
+            ->pluck('name', 'id');
+        $owner = (string) ($names[(int) $listing->owner_user_id] ?? '');
+        $lister = $listing->agent_user_id === null ? $owner : (string) ($names[(int) $listing->agent_user_id] ?? '');
+
+        return [
+            'listed_by' => ['name' => $lister, 'role' => $this->listerRole($listing)],
+            // shortcut: a link is never removed today, so a carrier on the listing is linked; check CarrierLinks::isLinked if unlinking ships.
+            'landlord' => ['name' => $owner, 'linked' => true],
+        ];
     }
 }

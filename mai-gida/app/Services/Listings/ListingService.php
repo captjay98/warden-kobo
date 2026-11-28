@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Listings;
 
+use App\Services\Agents\CarrierKinds;
 use App\Enums\ListingSource;
 use App\Enums\ListingStatus;
 use App\Enums\ListingVerificationStatus;
@@ -47,6 +48,8 @@ final class ListingService
         $agency = isset($input['agency_fee_bps'])
             ? intdiv(Money::kobo($rent)->mul((int) $input['agency_fee_bps'])->minor(), 10_000)
             : (int) $input['agency_fee_minor'];
+        // A caretaker listing carries no fee: refused, never quietly zeroed.
+        app(CarrierKinds::class)->assertPayable((int) $owner->id, isset($input['agent_user_id']) ? (int) $input['agent_user_id'] : null, $agency);
         $legal = (int) ($input['legal_fee_minor'] ?? 0);
         $caution = (int) ($input['caution_minor'] ?? 0);
         $input['title'] ??= sprintf('%s flat, %s', isset($input['bedrooms']) ? $input['bedrooms'].'-bed' : 'A', $input['city']);

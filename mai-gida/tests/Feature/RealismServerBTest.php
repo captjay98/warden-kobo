@@ -76,7 +76,7 @@ function rbCaretaker(WkUser $landlord): WkUser
     // The package seats a carrier only with a saved payout account, even on a ₦0 fee.
     test()->postJson('/api/v1/verifications/bank', ['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
     Sanctum::actingAs($landlord);
-    test()->postJson('/api/v1/agents/invite', ['phone' => $phone])->assertCreated();
+    test()->postJson('/api/v1/agents/invite', ['phone' => $phone, 'kind' => 'caretaker'])->assertCreated();
     Sanctum::actingAs($caretaker);
     $invites = test()->getJson('/api/v1/agents/invites')->assertOk()->json('data');
     test()->postJson('/api/v1/agents/invites/'.$invites[0]['id'].'/accept', [])->assertOk();

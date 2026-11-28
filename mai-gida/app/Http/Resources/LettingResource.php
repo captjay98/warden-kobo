@@ -17,6 +17,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\DB;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\Clocks;
+use WardenKobo\Escrow\DealState;
 use WardenKobo\Kobo\Kobo;
 use WardenKobo\Money\Money;
 use WardenKobo\Money\NairaFormatter;
@@ -31,10 +32,15 @@ final class LettingResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $transfer = app(VirtualAccountService::class)->transferStatus($this->resource);
+        $dealState = app(LettingLookup::class)->dealState($this->resource);
+
         return [
             'ref' => $this->ref,
             'state' => $this->state,
-            'deal_state' => app(LettingLookup::class)->dealState($this->resource),
+            'deal_state' => $dealState,
+            // False once the letting is done, refunded, cancelled or expired: My lettings counts and totals only the open ones.
+            'is_open' => $this->isOpen($dealState, (string) $transfer['state']),
             'listing_id' => (int) $this->listing_id,
             'tenant_user_id' => (int) $this->tenant_user_id,
             'landlord_user_id' => (int) $this->landlord_user_id,
@@ -58,9 +64,22 @@ final class LettingResource extends JsonResource
             'tenancy_end_date' => $this->tenancy_end_date?->toDateString(),
             'keys_ready_at' => $this->keys_ready_at?->toISOString(),
             'receipt_ready' => $this->receipt_pdf_key !== null,
-            'transfer' => app(VirtualAccountService::class)->transferStatus($this->resource),
+            'transfer' => $transfer,
             'window' => app(RentWindowService::class)->status($this->resource),
         ] + $this->landlordPayoutBlock($request) + $this->disputeBlock($request);
+    }
+
+    private function isOpen(?string $dealState, string $transferState): bool
+    {
+        if ($dealState !== null) {
+            return ! (DealState::tryFrom($dealState)?->isTerminal() ?? false);
+        }
+        if ($transferState === 'refund_due') {
+            return false;
+        }
+
+        // No deal yet: closed when its draft was cancelled or ran out.
+        return $this->draft_id === null || ! DB::table('warden_drafts')->where('id', $this->draft_id)->whereNotNull('cancelled_at')->exists();
     }
 
     /**

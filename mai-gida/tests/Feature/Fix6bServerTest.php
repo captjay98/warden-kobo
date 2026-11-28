@@ -35,7 +35,7 @@ test('verified.role is landlord when the landlord listed the flat', function ():
 });
 
 test('verified.role is agent when a linked agent listed it for a fee', function (): void {
-    [$landlord, $carrier] = f6Landlord();
+    [$landlord, $carrier] = f6Landlord('agent');
     Sanctum::actingAs($landlord);
     $this->postJson('/api/v1/verifications/property/meter', ['disco' => 'kaduna-electric', 'meter_number' => '041122334455'])->assertOk();
     Sanctum::actingAs($carrier);

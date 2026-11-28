@@ -44,7 +44,7 @@ function f5Caretaker(WkUser $landlord): WkUser
     [$caretaker, $phone] = f5Member('Caretaker '.random_int(1, 9999));
     test()->postJson('/api/v1/verifications/bank', ['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
     Sanctum::actingAs($landlord);
-    test()->postJson('/api/v1/agents/invite', ['phone' => $phone])->assertCreated();
+    test()->postJson('/api/v1/agents/invite', ['phone' => $phone, 'kind' => 'caretaker'])->assertCreated();
     Sanctum::actingAs($caretaker);
     $invites = test()->getJson('/api/v1/agents/invites')->assertOk()->json('data');
     test()->postJson('/api/v1/agents/invites/'.$invites[0]['id'].'/accept', [])->assertOk();

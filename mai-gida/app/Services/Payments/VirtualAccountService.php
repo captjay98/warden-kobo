@@ -192,6 +192,10 @@ final class VirtualAccountService
             'remaining_display' => $fmt($letting->deal_id !== null ? 0 : max(0, $expected - $pending)),
             'account_status' => $va?->status,
             'expires_at' => $va?->expires_at === null || $va->status !== 'pending' ? null : CarbonImmutable::parse((string) $va->expires_at)->toIso8601String(),
+            // One sentence for the refund_due screen, so the app need not stitch lines together; null in every other state.
+            'refund_message' => $state === 'refund_due'
+                ? $fmt((int) $refunds->where('reason', 'cannot_fund')->where('status', 'open')->sum('amount_minor')).' could not be used because another tenancy now holds the flat. All of it will be returned to you.'
+                : null,
             'refunds' => $refunds->map(fn (RefundTask $r): array => [
                 'reason' => (string) $r->reason, 'status' => (string) $r->status,
                 'amount_minor' => (int) $r->amount_minor, 'amount_display' => $fmt((int) $r->amount_minor),

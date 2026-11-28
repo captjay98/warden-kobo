@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\Api\InviteAgentRequest;
 use App\Services\Agents\AgentLinkService;
+use App\Services\Agents\CarrierKinds;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -16,7 +17,9 @@ final class AgentController extends ApiController
 
     public function invite(InviteAgentRequest $request): JsonResponse
     {
-        return $this->envelope(['invite_id' => $this->agents->invite($request->user(), (string) $request->validated('phone'))], 201);
+        $kind = (string) ($request->validated('kind') ?? CarrierKinds::AGENT);
+
+        return $this->envelope(['invite_id' => $this->agents->invite($request->user(), (string) $request->validated('phone'), $kind), 'kind' => $kind], 201);
     }
 
     public function pending(Request $request): JsonResponse

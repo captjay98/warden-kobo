@@ -26,6 +26,8 @@ final class InviteAgentRequest extends FormRequest
     {
         return [
             'phone' => ['required', 'string', 'max:20', NigerianPhone::rule()],
+            // What the landlord means: an agent earns the agency fee, a caretaker only hands over the keys. Omitted means agent.
+            'kind' => ['nullable', 'string', 'in:agent,caretaker'],
         ];
     }
 }
