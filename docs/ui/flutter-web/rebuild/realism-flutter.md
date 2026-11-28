@@ -1,6 +1,6 @@
 # MaiGida Flutter realism must-fixes
 
-Worker session for item it_689a8e19, 28 Nov 2026, in `mai-gida/mobile`. Seven local commits on top of `aa27370`, none pushed. Last: `flutter test` 178 pass, `flutter analyze` clean. Each new test was written red first where the code allowed, and the key lines were mutation-checked (a change that must turn a test red was applied, the test went red, the line was restored).
+Worker session for item it_689a8e19, 28 Nov 2026, in `mai-gida/mobile`. Nine code commits (plus this report) on top of `aa27370`, none pushed. Last: `flutter test` 178 pass, `flutter analyze` clean. Each new test was written red first where the code allowed, and the key lines were mutation-checked (a change that must turn a test red was applied, the test went red, the line was restored).
 
 ## Deviations and unverified (read first)
 
