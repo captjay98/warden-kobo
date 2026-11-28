@@ -6,6 +6,7 @@ import 'package:maigida_mobile/features/checkout/data/virtual_account.dart';
 import 'package:maigida_mobile/features/checkout/providers/checkout_providers.dart';
 import 'package:maigida_mobile/features/handover/providers/handover_providers.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
+import 'package:maigida_mobile/features/lock/data/letting_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../m3_5_handover_dispute_hub_screens_test.dart'
@@ -36,6 +37,7 @@ class _Checkout extends CheckoutRepository {
 }
 
 void main() {
+  keypadBadgeTests();
   const ref = 'MG-8F3K';
 
   Future<(P2, FakeHandoverRepository)> open(
@@ -167,5 +169,45 @@ void main() {
     await tester.tap(find.byKey(const Key('download-receipt')));
     await settle(tester);
     expect(saver.saved, hasLength(1));
+  });
+}
+
+void keypadBadgeTests() {
+  Future<void> open(WidgetTester tester, String? role) async {
+    final view = LettingView.fromJson({
+      'ref': 'MG-8F3K',
+      'state': 'draft',
+      'deal_state': 'arrived',
+      'rent_minor': 120000000,
+      'total_hold_minor': 120000000,
+      'rent_display': '₦1,200,000',
+      'total_hold_display': '₦1,200,000',
+      'my_role': ?role,
+    });
+    await pumpAt(
+      tester,
+      width: 1440,
+      height: 1000,
+      path: '/lettings/MG-8F3K/keypad',
+      extra: [
+        lockRepositoryProvider.overrideWithValue(FakeLockRepository(view)),
+        handoverRepositoryProvider.overrideWithValue(FakeHandoverRepository()),
+      ],
+    );
+  }
+
+  testWidgets('Enter Code says Caretaker for a caretaker', (tester) async {
+    await open(tester, 'caretaker');
+    expect(find.text('Caretaker'), findsWidgets);
+    expect(find.text('Agent'), findsNothing);
+  });
+
+  testWidgets('Enter Code says Agent for an agent or an older server', (
+    tester,
+  ) async {
+    await open(tester, 'agent');
+    expect(find.text('Agent'), findsWidgets);
+    await open(tester, null);
+    expect(find.text('Agent'), findsWidgets);
   });
 }

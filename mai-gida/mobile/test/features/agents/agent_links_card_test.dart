@@ -59,6 +59,7 @@ Widget host(FakeAgentsRepository repo, {List<CarrierLink> links = const []}) =>
     );
 
 void main() {
+  caretakerListTests();
   testWidgets('a landlord invites their agent by phone', (tester) async {
     final repo = FakeAgentsRepository();
     await tester.pumpWidget(host(repo));
@@ -193,5 +194,25 @@ void main() {
     );
     // The member's own agent (as a landlord) is labelled as theirs, not as a link of the member.
     expect(find.text('Your agents: Agent Bala (default)'), findsOneWidget);
+  });
+}
+
+void caretakerListTests() {
+  testWidgets('caretakers are listed apart from agents', (tester) async {
+    final repo = FakeAgentsRepository()
+      ..linked = const [
+        LinkedAgent(id: 3, name: 'Folake Adeyemi', isDefault: true),
+        LinkedAgent(
+          id: 4,
+          name: 'Bala Musa',
+          isDefault: false,
+          kind: 'caretaker',
+        ),
+      ];
+    await tester.pumpWidget(host(repo));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your agents: Folake Adeyemi (default)'), findsOneWidget);
+    expect(find.text('Your caretakers: Bala Musa'), findsOneWidget);
   });
 }

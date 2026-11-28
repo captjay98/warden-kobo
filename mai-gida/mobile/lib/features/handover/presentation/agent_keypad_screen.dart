@@ -140,7 +140,7 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
               subtitle: view == null
                   ? 'Loading…'
                   : '${view.placeLabel} · Handover',
-              pill: 'Agent',
+              pill: view?.myRole == 'caretaker' ? 'Caretaker' : 'Agent',
             ),
             Expanded(
               child: TubaliMain(

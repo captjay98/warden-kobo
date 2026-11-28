@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 
+import 'package:maigida_mobile/features/agents/data/agents_repository.dart';
 import 'package:maigida_mobile/features/settings/providers/settings_providers.dart';
 
 import '../providers/agents_providers.dart';
@@ -65,6 +66,10 @@ class _AgentLinksCardState extends ConsumerState<AgentLinksCard> {
     final invites = ref.watch(agentInvitesProvider).value ?? const [];
     final links = ref.watch(meProvider).value?.carrierLinks ?? const [];
     final text = Theme.of(context).textTheme;
+    final agentsOnly = agents.where((a) => a.kind != 'caretaker').toList();
+    final caretakersOnly = agents.where((a) => a.kind == 'caretaker').toList();
+    String names(List<LinkedAgent> l) =>
+        l.map((a) => a.isDefault ? '${a.name} (default)' : a.name).join(', ');
 
     // semanticContainer: false — a Card folds all its children into one accessibility node by default, which made
     // the field's accessible name the whole card's text.
@@ -80,10 +85,18 @@ class _AgentLinksCardState extends ConsumerState<AgentLinksCard> {
             Text(
               agents.isEmpty
                   ? 'No agent linked yet. Invite yours by phone; they accept in their own MaiGida app.'
-                  : 'Your agents: ${agents.map((a) => a.isDefault ? '${a.name} (default)' : a.name).join(', ')}',
+                  : agentsOnly.isEmpty
+                  ? 'No agent linked yet.'
+                  : 'Your agents: ${names(agentsOnly)}',
               key: const Key('agents-linked'),
               style: text.bodySmall,
             ),
+            if (caretakersOnly.isNotEmpty)
+              Text(
+                'Your caretakers: ${names(caretakersOnly)}',
+                key: const Key('caretakers-linked'),
+                style: text.bodySmall,
+              ),
             // The member's own links as someone else's agent or caretaker: a different thing from the line above.
             for (final link in links)
               Padding(

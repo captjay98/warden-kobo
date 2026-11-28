@@ -7,16 +7,21 @@ class LinkedAgent {
     required this.id,
     required this.name,
     required this.isDefault,
+    this.kind = 'agent',
   });
 
   final int id;
   final String name;
   final bool isDefault;
 
+  /// `agent` or `caretaker`; `GET /agents` sends no kind yet, so every link reads agent until it does.
+  final String kind;
+
   factory LinkedAgent.fromJson(Map<String, dynamic> json) => LinkedAgent(
     id: (json['id'] as num?)?.toInt() ?? 0,
     name: (json['name'] ?? '').toString(),
     isDefault: json['is_default'] == true,
+    kind: json['kind'] == 'caretaker' ? 'caretaker' : 'agent',
   );
 }
 
