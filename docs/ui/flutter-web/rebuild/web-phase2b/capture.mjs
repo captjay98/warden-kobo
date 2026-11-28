@@ -124,6 +124,16 @@ if (SET === 'owner') {
     console.log('bar', w);
     await page.context().close();
   }
+} else if (SET === 'phone1') {
+  // One build, named by argv[3] (`old` or `new`): 390 sign-in and My lettings, to cmp across a swap of public/app.
+  const t = process.argv[3];
+  const page = await open('/app/', 390, 812, 'light');
+  await go(page, '#/auth/sign-in');
+  await shot(page, `${t}-390-signin`);
+  await signIn(page, '08030000003');
+  await go(page, '#/holds');
+  await shot(page, `${t}-390-holds`);
+  await page.context().close();
 } else if (SET === 'phone') {
   for (const [t, base] of [['before', '/before/'], ['after', '/app/']]) {
     const page = await open(base, 390, 812, 'light');
