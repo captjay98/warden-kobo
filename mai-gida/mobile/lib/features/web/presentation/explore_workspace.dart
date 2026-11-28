@@ -661,7 +661,7 @@ class ListingCard extends StatelessWidget {
           side: BorderSide(color: t.hair),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: RingInkWell(
           key: Key('explore-card-${listing.id}'),
           onTap: () => context.push('/explore/${listing.id}'),
           focusColor: t.brandSoft,

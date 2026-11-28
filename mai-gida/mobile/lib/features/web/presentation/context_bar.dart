@@ -52,7 +52,7 @@ class ContextBar extends ConsumerWidget {
             button: true,
             focusable: true,
             label: 'MaiGida, home',
-            child: InkWell(
+            child: RingInkWell(
               key: const Key('bar-home'),
               borderRadius: BorderRadius.circular(TubaliTokens.rMd),
               onTap: onHome,
@@ -94,7 +94,7 @@ class ContextBar extends ConsumerWidget {
                   excludeSemantics: true,
                   child: MouseRegion(
                     cursor: SystemMouseCursors.click,
-                    child: InkWell(
+                    child: RingInkWell(
                       key: const Key('bar-search'),
                       borderRadius: BorderRadius.circular(TubaliTokens.rPill),
                       onTap: onSearch,
@@ -197,7 +197,7 @@ class ContextBar extends ConsumerWidget {
             excludeSemantics: true,
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
-              child: InkWell(
+              child: RingInkWell(
                 key: const Key('bar-bell'),
                 borderRadius: BorderRadius.circular(TubaliTokens.rMd),
                 onTap: onBell,

@@ -272,7 +272,7 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
                         if (listing.bedrooms != null)
                           '${listing.bedrooms} bed${listing.bedrooms == 1 ? '' : 's'}',
                         listing.stateName,
-                        listing.isVerified ? 'Verified' : 'Unverified',
+                        listing.statusWord,
                       ],
                     ),
                     if (locked != null)
@@ -362,7 +362,7 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
               meta:
                   '${_personMeta(listing)} · meter ${listing.verified!.meterMasked}',
               monoMeta: true,
-              chip: const BrowseChip('Verified'),
+              chip: const BrowseChip('Meter verified'),
             ),
           ),
         for (final (i, violation) in violations.indexed)
@@ -576,7 +576,7 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
                   ),
                 BrowseChip(listing.stateName, tone: BrowseChipTone.plain),
                 BrowseChip(
-                  listing.isVerified ? 'Verified' : 'Unverified',
+                  listing.statusWord,
                   tone: listing.isVerified
                       ? BrowseChipTone.ok
                       : BrowseChipTone.plain,
@@ -610,7 +610,9 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
                   : (external ? 'External · Unverified' : listing.tierLabel),
               tone: locked != null
                   ? BrowseChipTone.ok
-                  : (external ? BrowseChipTone.plain : BrowseChipTone.ok),
+                  : (listing.isVerified
+                        ? BrowseChipTone.ok
+                        : BrowseChipTone.plain),
             ),
             const SizedBox(height: Space.s3),
             Text.rich(

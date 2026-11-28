@@ -614,7 +614,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
               label:
                   'Tenancy starts: ${_start == null ? 'not chosen' : _pretty(_start!)}',
               excludeSemantics: true,
-              child: InkWell(
+              child: RingInkWell(
                 key: const Key('agentDraft.start'),
                 onTap: _pickStart,
                 child: InputDecorator(

@@ -95,7 +95,7 @@ class TubaliRowItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(color: context.tubali.hair),
       ),
-      child: InkWell(
+      child: RingInkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Padding(

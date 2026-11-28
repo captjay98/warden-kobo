@@ -104,4 +104,28 @@ void main() {
     expect(find.byKey(const Key('settings-card-account')), findsNothing);
     expect(find.byKey(const Key('settings-sign-out')), findsOneWidget);
   });
+
+  testWidgets('1440: the section list marks where you are', (tester) async {
+    await open(tester, 1440);
+    final active = find.byKey(const Key('settings-section-active'));
+    expect(active, findsOneWidget);
+    expect(
+      find.descendant(of: active, matching: find.text('Account')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('settings-sections')),
+        matching: find.text('Appearance'),
+      ),
+    );
+    await settle(tester);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('settings-section-active')),
+        matching: find.text('Appearance'),
+      ),
+      findsOneWidget,
+    );
+  });
 }

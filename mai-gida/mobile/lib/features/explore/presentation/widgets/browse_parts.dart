@@ -93,7 +93,7 @@ class BrowseFilterButton extends StatelessWidget {
       child: Material(
         color: fill,
         shape: StadiumBorder(side: BorderSide(color: line, width: 1.5)),
-        child: InkWell(
+        child: RingInkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: Container(
@@ -191,7 +191,7 @@ class BrowseListingRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: context.tubali.hair),
         ),
-        child: InkWell(
+        child: RingInkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: Padding(

@@ -157,7 +157,7 @@ class _NavTab extends StatelessWidget {
       selected: selected,
       label: label,
       excludeSemantics: true,
-      child: InkWell(
+      child: RingInkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: ConstrainedBox(

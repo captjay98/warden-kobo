@@ -126,6 +126,12 @@ class Listing {
   /// The Verified Flat badge (`verification_status = verified`).
   bool get isVerified => verificationStatus == 'verified';
 
+  /// The same status word for the picture tag and the chip, so they never disagree: Verified, Unverified
+  /// (an external listing) or Pending verification (MaiGida has not finished checking it).
+  String get statusWord => isVerified
+      ? 'Verified'
+      : (isExternal ? 'Unverified' : 'Pending verification');
+
   /// One honest badge word for the card: never colour alone (R16/§8 state rule).
   String get tierLabel {
     if (isVerified) {

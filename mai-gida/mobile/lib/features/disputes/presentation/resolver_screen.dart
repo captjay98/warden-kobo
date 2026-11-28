@@ -300,7 +300,7 @@ class _SummaryRow extends ConsumerWidget {
     if (detail == null || detail.summary.isEmpty) {
       return const SizedBox.shrink();
     }
-    return InkWell(
+    return RingInkWell(
       key: const Key('dispute-summary'),
       onTap: () {
         HapticFeedback.selectionClick();

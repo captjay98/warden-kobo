@@ -189,7 +189,7 @@ class _LettingsListState extends ConsumerState<LettingsList> {
         selected: on,
         child: MouseRegion(
           cursor: SystemMouseCursors.click,
-          child: InkWell(
+          child: RingInkWell(
             key: Key('chip-$key'),
             borderRadius: BorderRadius.circular(TubaliTokens.rPill),
             onTap: () => _setFilter(filter.copyWith(status: key)),
@@ -407,7 +407,7 @@ class _Row extends StatelessWidget {
       excludeSemantics: true,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        child: InkWell(
+        child: RingInkWell(
           key: Key('row-${row.view.ref}'),
           onTap: onTap,
           hoverColor: c.brandSoft.withValues(alpha: .5),

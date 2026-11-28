@@ -310,7 +310,7 @@ class _Row extends StatelessWidget {
       excludeSemantics: true,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        child: InkWell(
+        child: RingInkWell(
           onTap: onTap,
           child: Container(
             color: active ? c.brandSoft : null,

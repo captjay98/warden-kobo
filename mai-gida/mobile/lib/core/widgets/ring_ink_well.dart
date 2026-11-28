@@ -10,6 +10,9 @@ class RingInkWell extends StatefulWidget {
     required this.child,
     this.onLongPress,
     this.borderRadius,
+    this.customBorder,
+    this.focusColor,
+    this.hoverColor,
     this.focusNode,
     this.autofocus = false,
   });
@@ -17,6 +20,9 @@ class RingInkWell extends StatefulWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final BorderRadius? borderRadius;
+  final ShapeBorder? customBorder;
+  final Color? focusColor;
+  final Color? hoverColor;
   final FocusNode? focusNode;
   final bool autofocus;
   final Widget child;
@@ -30,11 +36,21 @@ class _RingInkWellState extends State<RingInkWell> {
 
   @override
   Widget build(BuildContext context) {
-    final radius = widget.borderRadius ?? BorderRadius.circular(4);
+    final shape = widget.customBorder;
+    final radius =
+        widget.borderRadius ??
+        (shape is RoundedRectangleBorder
+            ? shape.borderRadius.resolve(Directionality.of(context))
+            : shape != null
+            ? BorderRadius.circular(999)
+            : BorderRadius.circular(4));
     return InkWell(
       onTap: widget.onTap,
       onLongPress: widget.onLongPress,
       borderRadius: widget.borderRadius,
+      customBorder: widget.customBorder,
+      focusColor: widget.focusColor,
+      hoverColor: widget.hoverColor,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       onFocusChange: (f) {

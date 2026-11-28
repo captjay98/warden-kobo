@@ -33,6 +33,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  int _activeSection = 0;
   // What the member has flipped in this visit; null = show what the server sent. Flipped at once,
   // put back if the save fails.
   bool? _renewal;
@@ -300,47 +301,97 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       child: Column(
         children: [
-          for (final (label, key) in sections)
-            InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: () => Scrollable.ensureVisible(
-                key.currentContext!,
-                duration: const Duration(milliseconds: 200),
-              ),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Space.s3,
-                  vertical: Space.s3,
+          for (final (i, (label, key)) in sections.indexed)
+            Semantics(
+              selected: i == _activeSection,
+              child: RingInkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () {
+                  setState(() => _activeSection = i);
+                  Scrollable.ensureVisible(
+                    key.currentContext!,
+                    duration: const Duration(milliseconds: 200),
+                  );
+                },
+                child: Container(
+                  key: i == _activeSection
+                      ? const Key('settings-section-active')
+                      : null,
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Space.s3,
+                    vertical: Space.s3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: i == _activeSection ? t.brandSoft : null,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border(
+                      left: BorderSide(
+                        width: 4,
+                        color: i == _activeSection
+                            ? t.brandInk
+                            : const Color(0x00000000),
+                      ),
+                    ),
+                  ),
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontWeight: i == _activeSection
+                          ? FontWeight.w800
+                          : FontWeight.w500,
+                      color: i == _activeSection ? t.brandInk : t.ink,
+                    ),
+                  ),
                 ),
-                child: Text(label),
               ),
             ),
         ],
       ),
     );
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        Space.s5,
-        Space.s4,
-        Space.s5,
-        Space.dockSafe,
-      ),
-      child: workspace
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(width: 240, child: nav),
-                const SizedBox(width: Space.s5),
-                Expanded(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 860),
-                    child: cards,
+    return NotificationListener<ScrollNotification>(
+      onNotification: (n) {
+        if (n.metrics.axis != Axis.vertical) {
+          return false;
+        }
+        // The active section is the last one whose top has passed the top of the page.
+        var active = 0;
+        for (final (i, (_, key)) in sections.indexed) {
+          final box = key.currentContext?.findRenderObject() as RenderBox?;
+          if (box != null &&
+              box.attached &&
+              box.localToGlobal(Offset.zero).dy <= 200) {
+            active = i;
+          }
+        }
+        if (active != _activeSection) {
+          setState(() => _activeSection = active);
+        }
+        return false;
+      },
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          Space.s5,
+          Space.s4,
+          Space.s5,
+          Space.dockSafe,
+        ),
+        child: workspace
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(width: 240, child: nav),
+                  const SizedBox(width: Space.s5),
+                  Expanded(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 860),
+                      child: cards,
+                    ),
                   ),
-                ),
-              ],
-            )
-          : cards,
+                ],
+              )
+            : cards,
+      ),
     );
   }
 

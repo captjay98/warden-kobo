@@ -281,7 +281,7 @@ class _EvidenceRow extends StatelessWidget {
     );
     return locked
         ? row
-        : InkWell(
+        : RingInkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: onAdd,
             child: row,

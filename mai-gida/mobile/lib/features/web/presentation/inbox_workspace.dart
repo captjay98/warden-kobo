@@ -233,7 +233,7 @@ class _Row extends StatelessWidget {
     final t = context.tubali;
     return Semantics(
       selected: selected,
-      child: InkWell(
+      child: RingInkWell(
         key: Key('inbox-row-${message.id}'),
         onTap: onTap,
         focusColor: t.brandSoft,

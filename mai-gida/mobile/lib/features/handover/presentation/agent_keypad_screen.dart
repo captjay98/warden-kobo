@@ -317,7 +317,7 @@ class _Keypad extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             side: BorderSide(color: context.tubali.hair),
           ),
-          child: InkWell(
+          child: RingInkWell(
             key: Key('key-$value'),
             customBorder: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),

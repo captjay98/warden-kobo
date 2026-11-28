@@ -248,7 +248,7 @@ class HCheckTile extends StatelessWidget {
             width: 1.5,
           ),
         ),
-        child: InkWell(
+        child: RingInkWell(
           customBorder: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),

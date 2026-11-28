@@ -191,7 +191,7 @@ class _QueueRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(TubaliTokens.rMd),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: RingInkWell(
           key: Key('resolver-queue-${row.view.ref}'),
           onTap: () => context.go('/resolver?ref=${row.view.ref}'),
           focusColor: t.brandSoft,

@@ -352,7 +352,7 @@ class TubaliSelectPill extends StatelessWidget {
           color: selected ? context.tubali.ink : context.tubali.hair,
         ),
       ),
-      child: InkWell(
+      child: RingInkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
         // Sized to its label (no alignment), so a Wrap of chips stays one wrapping row.
@@ -409,7 +409,7 @@ class TubaliPillButton extends StatelessWidget {
             width: 1.5,
           ),
         ),
-        child: InkWell(
+        child: RingInkWell(
           customBorder: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(11),
           ),
