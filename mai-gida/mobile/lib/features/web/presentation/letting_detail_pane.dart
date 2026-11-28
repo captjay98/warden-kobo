@@ -1,0 +1,386 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:maigida_mobile/app/theme/design_tokens.dart';
+import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/core/layout/layout.dart';
+import 'package:maigida_mobile/features/handover/presentation/window_card.dart';
+import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
+import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
+import 'package:maigida_mobile/features/web/data/web_models.dart';
+import 'package:maigida_mobile/features/web/providers/web_providers.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The screen that does the viewer's next step, by the server's own label. Null when the next step is not theirs.
+String? routeForNext(String ref, String? label) => switch (label) {
+  'Lock bank' => '/lettings/$ref/lock',
+  'Pay by transfer' || 'Send rest by transfer' => '/lettings/$ref/checkout',
+  'Mark keys ready' || 'Hand over keys' => '/lettings/$ref/keys-ready',
+  'Test the keys' => '/lettings/$ref/codes',
+  "Enter the tenant's code" => '/lettings/$ref/keypad',
+  'Resolve the dispute' => '/lettings/$ref/resolve',
+  _ => null,
+};
+
+/// The right pane: one letting in three headed sections (what happens next, the money, the record).
+class LettingDetailPane extends ConsumerWidget {
+  const LettingDetailPane({super.key, required this.lettingRef});
+
+  final String lettingRef;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The window card's Extend refreshes the phone provider; refresh this pane with it.
+    ref.listen(lettingProvider(lettingRef), (_, _) => ref.invalidate(lettingDetailProvider(lettingRef)));
+    final d = ref.watch(lettingDetailProvider(lettingRef));
+    return d.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: Space.s3,
+          children: [
+            Text(e is ApiFailure ? e.message : 'Could not load this letting.'),
+            OutlinedButton(
+              key: const Key('detail-retry'),
+              onPressed: () => ref.invalidate(lettingDetailProvider(lettingRef)),
+              child: const Text('Try again'),
+            ),
+          ],
+        ),
+      ),
+      data: (x) => _Body(detail: x),
+    );
+  }
+}
+
+class _Body extends StatelessWidget {
+  const _Body({required this.detail});
+
+  final LettingDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tubali;
+    final v = detail.view;
+    final tone = switch (v.dealState) {
+      'completed_released' || 'arrived' || 'dispatched' => MockChipTone.ok,
+      'completed_rejected_refunded' || 'disputed_pending_resolution' => MockChipTone.stop,
+      _ => MockChipTone.brass,
+    };
+    final next = (v.nextAction ?? '').isNotEmpty ? v.nextAction! : v.dealStateLabel;
+    final route = routeForNext(v.ref, v.nextAction);
+    final title = detail.title ?? [if ((v.unitLabel ?? '').isNotEmpty) v.unitLabel!, if ((detail.estate ?? '').isNotEmpty) detail.estate!].join(', ');
+    final people = [
+      if ((v.tenantName ?? '').isNotEmpty) 'Tenant ${v.tenantName}',
+      if ((v.landlordName ?? '').isNotEmpty) 'Landlord ${v.landlordName}${v.landlordVerified ? ' (verified)' : ''}',
+    ].join(' · ');
+
+    Widget section(String heading, List<Widget> children) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Space.s4,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(heading, style: TextStyle(fontFamily: 'Besley', fontSize: 22, fontWeight: FontWeight.w700, color: c.ink)),
+        ),
+        ...children,
+      ],
+    );
+
+    return SelectionArea(
+      child: ListView(
+        key: const Key('detail-scroll'),
+        padding: const EdgeInsets.fromLTRB(Space.s6, Space.s5, Space.s6, Space.dockSafe),
+        children: [
+          Wrap(
+            spacing: Space.s3,
+            runSpacing: Space.s2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              MockChip(v.dealStateLabel, tone: tone),
+              Text(v.ref, style: TextStyle(fontFamily: 'IBM Plex Mono', fontSize: 12, color: c.muted)),
+              if ((detail.myRole ?? '').isNotEmpty)
+                Text('You are the ${detail.myRole}', style: TextStyle(fontSize: 12, color: c.muted)),
+            ],
+          ),
+          const SizedBox(height: Space.s2),
+          Semantics(
+            header: true,
+            child: Text(
+              title.isEmpty ? v.ref : title,
+              key: const Key('detail-title'),
+              style: TextStyle(fontFamily: 'Besley', fontSize: 28, fontWeight: FontWeight.w700, color: c.ink),
+            ),
+          ),
+          if (people.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.s2),
+              child: Text(people, style: TextStyle(fontSize: 12, color: c.muted)),
+            ),
+          const SizedBox(height: Space.s5),
+          section('What happens next', [
+            Container(
+              key: const Key('next-card'),
+              padding: const EdgeInsets.all(Space.s5),
+              decoration: BoxDecoration(
+                color: c.brandSoft,
+                borderRadius: BorderRadius.circular(TubaliTokens.rLg),
+                border: Border.all(color: c.brandLine),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.s3,
+                children: [
+                  Text('NEXT STEP', style: TextStyle(fontSize: 12, letterSpacing: .8, color: c.muted)),
+                  Text(next, style: TextStyle(fontFamily: 'Besley', fontSize: 22, fontWeight: FontWeight.w700, color: c.ink)),
+                  if (route != null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: FilledButton(
+                        key: const Key('next-action'),
+                        onPressed: () => context.go(route),
+                        child: Text(next),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            WindowCard(lettingRef: v.ref, view: v),
+          ]),
+          const SizedBox(height: Space.s5),
+          section('The money', [
+            LayoutBuilder(
+              builder: (context, box) {
+                final two = box.maxWidth >= 720;
+                final split = _SplitCard(detail: detail);
+                final parts = _PartPayments(detail: detail);
+                return two
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: Space.s4,
+                        children: [Expanded(child: split), Expanded(child: parts)],
+                      )
+                    : Column(spacing: Space.s4, children: [split, parts]);
+              },
+            ),
+          ]),
+          const SizedBox(height: Space.s5),
+          section('The record', [
+            _Timeline(events: detail.timeline),
+            _Evidence(items: detail.evidence),
+          ]),
+        ],
+      ),
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.title, required this.children, super.key});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tubali;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(Space.s5),
+      decoration: BoxDecoration(
+        color: c.paper,
+        border: Border.all(color: c.hair),
+        borderRadius: BorderRadius.circular(TubaliTokens.rLg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Space.s3,
+        children: [
+          Text(title, style: TextStyle(fontFamily: 'Besley', fontSize: 18, fontWeight: FontWeight.w700, color: c.ink)),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+class _SplitCard extends StatelessWidget {
+  const _SplitCard({required this.detail});
+
+  final LettingDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tubali;
+    final v = detail.view;
+    final parts = [
+      ('Landlord rent', v.rentMinor, v.rentDisplay, c.segOk),
+      ('Agency fee', v.agencyFeeMinor, v.agencyFeeDisplay, c.segBrand),
+      ('Legal fee', v.legalFeeMinor, v.legalFeeDisplay, c.segIndigo),
+      ('Caution deposit', v.cautionMinor, v.cautionDisplay, c.segBrass),
+    ].where((p) => p.$2 > 0).toList();
+    final total = parts.fold<int>(0, (s, p) => s + p.$2);
+    return _Card(
+      key: const Key('split-card'),
+      title: 'Where the money goes',
+      children: [
+        Semantics(
+          label: 'Split of ${v.totalHoldDisplay}: ${parts.map((p) => '${p.$1} ${p.$3}').join(', ')}',
+          excludeSemantics: true,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: SizedBox(
+              key: const Key('split-bar'),
+              height: 12,
+              child: Row(
+                spacing: 2,
+                children: [
+                  for (final p in parts)
+                    Expanded(flex: total == 0 ? 1 : p.$2, child: ColoredBox(color: p.$4)),
+                  if (parts.isEmpty) Expanded(child: ColoredBox(color: c.plasterDeep)),
+                ],
+              ),
+            ),
+          ),
+        ),
+        for (final p in parts)
+          Row(
+            spacing: Space.s2,
+            children: [
+              Container(width: 10, height: 10, decoration: BoxDecoration(color: p.$4, borderRadius: BorderRadius.circular(2))),
+              Expanded(child: Text(p.$1, style: TextStyle(color: c.ink))),
+              Text(p.$3, style: TextStyle(fontFamily: 'IBM Plex Mono', fontFamilyFallback: const ['Noto Sans Naira'], fontWeight: FontWeight.w700, color: c.ink)),
+            ],
+          ),
+        Row(
+          children: [
+            Expanded(child: Text('Total in hold', style: TextStyle(fontWeight: FontWeight.w700, color: c.ink))),
+            Text(v.totalHoldDisplay, style: TextStyle(fontFamily: 'IBM Plex Mono', fontFamilyFallback: const ['Noto Sans Naira'], fontWeight: FontWeight.w700, color: c.ink)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _PartPayments extends StatelessWidget {
+  const _PartPayments({required this.detail});
+
+  final LettingDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tubali;
+    final items = detail.partPayments;
+    return _Card(
+      key: const Key('part-payments'),
+      title: 'Part payments',
+      children: [
+        if (items.isEmpty) Text('No transfer yet', style: TextStyle(color: c.muted)),
+        for (final p in items)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Space.s2,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(p.matched ? 'Received' : 'Not counted (excess or late)', style: TextStyle(color: c.ink)),
+                    Text(
+                      [
+                        if (p.at != null) lagosTime(p.at!),
+                        if ((p.sourceBankLast4 ?? '').isNotEmpty) 'from account ••${p.sourceBankLast4}',
+                      ].join(' · '),
+                      style: TextStyle(fontSize: 12, color: c.muted),
+                    ),
+                  ],
+                ),
+              ),
+              Text(p.amountDisplay, style: TextStyle(fontFamily: 'IBM Plex Mono', fontFamilyFallback: const ['Noto Sans Naira'], fontWeight: FontWeight.w700, color: c.ink)),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _Timeline extends StatelessWidget {
+  const _Timeline({required this.events});
+
+  final List<TimelineEvent> events;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tubali;
+    return _Card(
+      key: const Key('timeline'),
+      title: 'Timeline',
+      children: [
+        if (events.isEmpty) Text('Nothing has happened yet', style: TextStyle(color: c.muted)),
+        for (final e in events)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Space.s3,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Container(width: 8, height: 8, decoration: BoxDecoration(color: c.brandInk, shape: BoxShape.circle)),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(e.label, style: TextStyle(color: c.ink)),
+                    Text(
+                      [e.actorName, if (e.at != null) lagosTime(e.at!)].where((s) => s.isNotEmpty).join(' · '),
+                      style: TextStyle(fontSize: 12, color: c.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _Evidence extends StatelessWidget {
+  const _Evidence({required this.items});
+
+  final List<EvidenceItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final c = context.tubali;
+    return _Card(
+      key: const Key('evidence'),
+      title: 'Evidence',
+      children: [
+        Wrap(
+          spacing: Space.s2,
+          runSpacing: Space.s2,
+          children: [
+            for (final e in items)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: Space.s3, vertical: Space.s2),
+                decoration: BoxDecoration(color: c.plasterDeep, borderRadius: BorderRadius.circular(TubaliTokens.rSm)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: Space.s2,
+                  children: [
+                    Icon(e.kind == 'video' ? Icons.videocam_outlined : Icons.photo_outlined, size: 16, color: c.inkSoft),
+                    Text(e.label, style: TextStyle(color: c.ink)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}

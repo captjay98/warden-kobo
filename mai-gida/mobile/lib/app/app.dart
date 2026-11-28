@@ -7,6 +7,7 @@ import 'package:maigida_mobile/app/theme/app_theme.dart';
 import 'package:maigida_mobile/app/theme/theme_mode.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
+import 'package:maigida_mobile/features/web/providers/web_providers.dart';
 
 class MaiGidaApp extends ConsumerWidget {
   const MaiGidaApp({super.key});
@@ -24,17 +25,34 @@ class MaiGidaApp extends ConsumerWidget {
       supportedLocales: const [kAppLocale],
       localizationsDelegates: kAppLocalizationsDelegates,
       routerConfig: router,
-      builder: (context, child) => AppFrame(child: child!),
+      builder: (context, child) {
+        final wide = MediaQuery.sizeOf(context).width >= AppFrame.phoneBreakpoint;
+        final flag = ref.read(wideScreenProvider);
+        if (flag.value != wide) {
+          // After the frame: the router listens to this flag and must not be told during a build.
+          WidgetsBinding.instance.addPostFrameCallback((_) => flag.value = wide);
+        }
+        return ListenableBuilder(
+          listenable: ref.read(routePathProvider),
+          builder: (context, _) => AppFrame(
+            fullBleed: isShellPath(ref.read(routePathProvider).value),
+            child: child!,
+          ),
+        );
+      },
     );
   }
 }
 
-/// Phones (under 600 dp wide) fill the screen. Wider screens keep a centred 390 column.
-// shortcut: no desktop layout yet, so wide screens get the phone column; replace when a desktop mock exists.
+/// Phones (under 600 dp wide) fill the screen. On wider screens the shell pages fill it too ([fullBleed]); the other
+/// screens keep a centred 390 column until their desktop layouts exist (phase 2).
 class AppFrame extends StatelessWidget {
-  const AppFrame({super.key, required this.child});
+  const AppFrame({super.key, required this.child, this.fullBleed = false});
 
   final Widget child;
+
+  /// Shell pages use the whole window on wide screens; every other screen keeps the centred 390 column.
+  final bool fullBleed;
 
   static const double phoneBreakpoint = 600;
 
@@ -62,7 +80,7 @@ class AppFrame extends StatelessWidget {
   }
 
   Widget _frame(BuildContext context, TubaliColors c, Widget ground) {
-    if (MediaQuery.sizeOf(context).width < phoneBreakpoint) {
+    if (fullBleed || MediaQuery.sizeOf(context).width < phoneBreakpoint) {
       return ground;
     }
 

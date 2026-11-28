@@ -5,7 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:maigida_mobile/core/layout/layout.dart';
 import 'package:maigida_mobile/core/widgets/tubali_glass.dart';
+import 'package:maigida_mobile/features/web/presentation/adaptive_scaffold.dart';
 import 'package:maigida_mobile/features/checkout/providers/checkout_providers.dart';
 import 'package:maigida_mobile/core/widgets/tubali_nav.dart';
 import 'package:maigida_mobile/features/inbox/providers/inbox_providers.dart';
@@ -105,6 +107,16 @@ class _TubaliAppShellState extends ConsumerState<TubaliAppShell> {
   @override
   Widget build(BuildContext context) {
     final navigationShell = _shell.navigationShell;
+    if (LayoutClass.ofContext(context).isWide) {
+      // 600 dp and wider: the dock, command bar and top bar. The phone layout below is untouched.
+      return Scaffold(
+        body: AdaptiveScaffold(
+          location: _shell.location,
+          unread: (ref.watch(inboxUnreadProvider).value ?? 0) > 0,
+          child: navigationShell,
+        ),
+      );
+    }
     final showTabs = _shell.showTabs;
     // The unread dot: shown on the Inbox tab while something is unread, not on the Inbox itself.
     final unread =

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/phone_view.dart';
 import 'package:maigida_mobile/app/app.dart';
 import 'package:maigida_mobile/app/app_container.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
@@ -14,6 +15,7 @@ void main() {
   testWidgets('MaiGidaApp renders the mock\'s 4-tab Tubali shell', (
     tester,
   ) async {
+    phoneView(tester);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [authSessionProvider.overrideWith(FakeAuthSession.new)],
@@ -31,6 +33,7 @@ void main() {
   testWidgets('Explore and Check stay reachable inside the Lettings tab', (
     tester,
   ) async {
+    phoneView(tester);
     final container = createAppContainer(
       overrides: [
         authSessionProvider.overrideWith(FakeAuthSession.new),
@@ -64,6 +67,7 @@ void main() {
   // The dot only goes out once the inbox is opened (that marks notices read), so a screenshot taken
   // after visiting the Inbox correctly shows none.
   testWidgets('Inbox tab dot shows while a notice is unread', (tester) async {
+    phoneView(tester);
     final container = ProviderContainer(
       overrides: [
         inboxUnreadProvider.overrideWith((ref) async => 1),

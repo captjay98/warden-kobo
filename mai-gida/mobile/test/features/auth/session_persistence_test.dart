@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/phone_view.dart';
 import 'package:maigida_mobile/app/app.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
@@ -170,6 +171,7 @@ void main() {
   testWidgets('signing out from inside the app routes to sign-in', (
     tester,
   ) async {
+    phoneView(tester);
     final c = ProviderContainer(
       overrides: [authSessionProvider.overrideWith(FakeAuthSession.new)],
     );

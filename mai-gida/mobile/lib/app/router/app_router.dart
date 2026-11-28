@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,6 +27,9 @@ import 'package:maigida_mobile/features/lettings/data/letting_models.dart';
 import 'package:maigida_mobile/features/lettings/presentation/agent_draft_screen.dart';
 import 'package:maigida_mobile/features/lettings/presentation/shareable_invite_screen.dart';
 import 'package:maigida_mobile/features/quotes/presentation/quote_checker_screen.dart';
+import 'package:maigida_mobile/features/web/presentation/lettings_workspace.dart';
+import 'package:maigida_mobile/features/web/presentation/today_board.dart';
+import 'package:maigida_mobile/features/web/providers/web_providers.dart';
 import 'package:maigida_mobile/features/verification/presentation/bank_kyc_screen.dart';
 import 'package:maigida_mobile/features/verification/presentation/property_proof_screen.dart';
 
@@ -67,6 +72,25 @@ bool _isPublic(String path) =>
     path == AppRoutes.signIn ||
     path.startsWith('/invite/');
 
+/// Screens drawn inside the shell (the dock's pages). Anything else is a screen of its own.
+bool isShellPath(String p) {
+  if (p == '/today' ||
+      p == '/holds' ||
+      p == '/explore' ||
+      p == '/check' ||
+      p == '/inbox' ||
+      p == '/verify/bank' ||
+      p == '/settings' ||
+      p == '/lettings') {
+    return true;
+  }
+  if (p.startsWith('/lettings/')) {
+    final rest = p.substring('/lettings/'.length);
+    return rest.isNotEmpty && !rest.contains('/') && rest != 'new';
+  }
+  return false;
+}
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   // Re-runs `redirect` whenever the member signs in or out (sign-out, expired token).
   final session = ValueNotifier<bool>(ref.read(authSessionProvider) != null);
@@ -75,18 +99,33 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     (_, member) => session.value = member != null,
   );
   ref.onDispose(session.dispose);
+  // Wide windows start on Today and use the lettings workspace; the phone keeps My holds.
+  final wide = ref.read(wideScreenProvider);
 
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: AppRoutes.holds,
-    refreshListenable: session,
+    refreshListenable: Listenable.merge([session, wide]),
     redirect: (context, state) {
       final signedIn = ref.read(authSessionProvider) != null;
       if (!signedIn && !_isPublic(state.uri.path)) {
         return AppRoutes.signIn;
       }
+      final path = state.uri.path;
+      if (wide.value && path == AppRoutes.holds) {
+        return '/today';
+      }
+      if (!wide.value &&
+          (path == '/today' || path == '/lettings' || (isShellPath(path) && path.startsWith('/lettings/')))) {
+        return AppRoutes.holds;
+      }
       return null;
     },
     routes: [
+      // Declared before the shell so `/lettings/new` is never read as a letting called "new".
+      GoRoute(
+        path: AppRoutes.newLetting,
+        builder: (context, state) => const AgentDraftScreen(),
+      ),
       // The mock's four tabs: Lettings, Inbox, Bank, Settings. `/explore` and `/check` have no
       // tab in the mock, so they sit in the Lettings branch (reached from its "New letting or
       // check quote" button) and keep the Lettings tab lit.
@@ -102,6 +141,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.holds,
                 builder: (context, state) => const MyHoldsScreen(),
+              ),
+              GoRoute(
+                path: '/today',
+                builder: (context, state) => const TodayBoardView(),
+              ),
+              // One page key for the list and a selected letting, so the list keeps its place and scroll.
+              GoRoute(
+                path: '/lettings',
+                pageBuilder: (context, state) => NoTransitionPage(
+                  key: const ValueKey('lettings-workspace'),
+                  child: const LettingsWorkspace(),
+                ),
+                routes: [
+                  GoRoute(
+                    path: ':ref',
+                    pageBuilder: (context, state) => NoTransitionPage(
+                      key: const ValueKey('lettings-workspace'),
+                      child: LettingsWorkspace(lettingRef: state.pathParameters['ref']),
+                    ),
+                  ),
+                ],
               ),
               GoRoute(
                 path: AppRoutes.explore,
@@ -219,10 +279,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
-        path: AppRoutes.newLetting,
-        builder: (context, state) => const AgentDraftScreen(),
-      ),
-      GoRoute(
         path: AppRoutes.guestInvite,
         builder: (context, state) => ShareableInviteScreen(
           token: state.pathParameters['token'] ?? '',
@@ -231,4 +287,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+  final path = ref.read(routePathProvider);
+  void tell() => scheduleMicrotask(() {
+    path.value = router.routerDelegate.currentConfiguration.uri.path;
+  });
+  router.routerDelegate.addListener(tell);
+  ref.onDispose(() => router.routerDelegate.removeListener(tell));
+  return router;
 });
