@@ -4,6 +4,8 @@ import 'package:maigida_mobile/core/layout/layout.dart';
 import 'package:maigida_mobile/features/web/providers/web_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'today_board.dart' show compactButton;
+
 /// The top bar of the wide shell: wordmark, "Where to?" trigger, sandbox pill, role switcher (only with several
 /// roles) and the bell with its unread dot.
 class ContextBar extends ConsumerWidget {
@@ -25,17 +27,23 @@ class ContextBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.tubali;
-    final narrow = MediaQuery.sizeOf(context).width < 720;
+    final w = MediaQuery.sizeOf(context).width;
+    final narrow = w < 960;
     // Roles come from the member's own lettings (the server's my_role); only a member on several sees the switcher.
     final board = ref.watch(boardProvider).value;
     final roles = {
-      for (final r in board?.rows ?? const []) if ((r.myRole ?? '').isNotEmpty) r.myRole!,
-    }.toList()
-      ..sort();
+      for (final r in board?.rows ?? const [])
+        if ((r.myRole ?? '').isNotEmpty) r.myRole!,
+    }.toList()..sort();
     final role = ref.watch(boardFilterProvider).role;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.s5, Space.s4, Space.s5, Space.s2),
+      padding: const EdgeInsets.fromLTRB(
+        Space.s5,
+        Space.s4,
+        Space.s5,
+        Space.s2,
+      ),
       child: Row(
         spacing: Space.s4,
         children: [
@@ -78,7 +86,8 @@ class ContextBar extends ConsumerWidget {
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: Semantics(
                   button: true,
-                  label: 'Where to? Search lettings, screens. Shortcut slash or Command K',
+                  label:
+                      'Where to? Search lettings, screens. Shortcut slash or Command K',
                   excludeSemantics: true,
                   child: MouseRegion(
                     cursor: SystemMouseCursors.click,
@@ -88,17 +97,27 @@ class ContextBar extends ConsumerWidget {
                       onTap: onSearch,
                       child: Container(
                         height: 44,
-                        padding: const EdgeInsets.symmetric(horizontal: Space.s4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Space.s4,
+                        ),
                         decoration: BoxDecoration(
                           color: c.paper,
                           border: Border.all(color: c.hair),
-                          borderRadius: BorderRadius.circular(TubaliTokens.rPill),
+                          borderRadius: BorderRadius.circular(
+                            TubaliTokens.rPill,
+                          ),
                         ),
                         child: Row(
                           spacing: Space.s2,
                           children: [
                             Icon(Icons.search, size: 20, color: c.muted),
-                            Text('Where to?', style: TextStyle(fontWeight: FontWeight.w700, color: c.ink)),
+                            Text(
+                              'Where to?',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: c.ink,
+                              ),
+                            ),
                             if (!narrow)
                               Expanded(
                                 child: Text(
@@ -120,19 +139,25 @@ class ContextBar extends ConsumerWidget {
               ),
             ),
           ),
-          if (!narrow)
-            Container(
-              key: const Key('sandbox-pill'),
-              padding: const EdgeInsets.symmetric(horizontal: Space.s3, vertical: Space.s2),
-              decoration: BoxDecoration(
-                color: c.brassSoft,
-                borderRadius: BorderRadius.circular(TubaliTokens.rPill),
-              ),
-              child: Text(
-                'Sandbox · simulated',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c.brassInk),
+          Container(
+            key: const Key('sandbox-pill'),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.s3,
+              vertical: Space.s2,
+            ),
+            decoration: BoxDecoration(
+              color: c.brassSoft,
+              borderRadius: BorderRadius.circular(TubaliTokens.rPill),
+            ),
+            child: Text(
+              narrow ? 'Sandbox' : 'Sandbox · simulated',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: c.brassInk,
               ),
             ),
+          ),
           if (roles.length > 1)
             PopupMenuButton<String?>(
               key: const Key('role-switcher'),
@@ -142,7 +167,8 @@ class ContextBar extends ConsumerWidget {
                   .set(ref.read(boardFilterProvider).copyWith(role: () => r)),
               itemBuilder: (_) => [
                 const PopupMenuItem(value: null, child: Text('All roles')),
-                for (final r in roles) PopupMenuItem(value: r, child: Text(_cap(r))),
+                for (final r in roles)
+                  PopupMenuItem(value: r, child: Text(_cap(r))),
               ],
               child: Container(
                 height: 44,
@@ -154,7 +180,9 @@ class ContextBar extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(TubaliTokens.rMd),
                 ),
                 child: Text(
-                  '${role == null ? 'All roles' : _cap(role)} · ${roles.length} roles',
+                  narrow
+                      ? '${roles.length} roles'
+                      : '${role == null ? 'All roles' : _cap(role)} · ${roles.length} roles',
                   style: TextStyle(fontWeight: FontWeight.w700, color: c.ink),
                 ),
               ),
@@ -184,7 +212,10 @@ class ContextBar extends ConsumerWidget {
                           child: Container(
                             width: 9,
                             height: 9,
-                            decoration: BoxDecoration(color: c.brandInk, shape: BoxShape.circle),
+                            decoration: BoxDecoration(
+                              color: c.brandInk,
+                              shape: BoxShape.circle,
+                            ),
                           ),
                         ),
                     ],
@@ -198,7 +229,8 @@ class ContextBar extends ConsumerWidget {
     );
   }
 
-  static String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+  static String _cap(String s) =>
+      s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 }
 
 class _Key extends StatelessWidget {
@@ -211,15 +243,30 @@ class _Key extends StatelessWidget {
     final c = context.tubali;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-      decoration: BoxDecoration(border: Border.all(color: c.hair), borderRadius: BorderRadius.circular(4)),
-      child: Text(label, style: TextStyle(fontFamily: 'IBM Plex Mono', fontSize: 11, color: c.muted)),
+      decoration: BoxDecoration(
+        border: Border.all(color: c.hair),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'IBM Plex Mono',
+          fontSize: 11,
+          color: c.muted,
+        ),
+      ),
     );
   }
 }
 
 /// Crumb, page title, the New letting button and the `?` shortcuts button.
 class TitleRow extends StatelessWidget {
-  const TitleRow({super.key, required this.crumb, required this.title, required this.onNew});
+  const TitleRow({
+    super.key,
+    required this.crumb,
+    required this.title,
+    required this.onNew,
+  });
 
   final String crumb;
   final String title;
@@ -229,8 +276,15 @@ class TitleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.tubali;
     return Container(
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.hair))),
-      padding: const EdgeInsets.fromLTRB(Space.s5, Space.s2, Space.s5, Space.s3),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.hair)),
+      ),
+      padding: const EdgeInsets.fromLTRB(
+        Space.s5,
+        Space.s2,
+        Space.s5,
+        Space.s3,
+      ),
       child: Row(
         children: [
           Expanded(
@@ -257,6 +311,7 @@ class TitleRow extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: Space.s3),
               child: FilledButton.icon(
+                style: compactButton,
                 key: const Key('title-new-letting'),
                 onPressed: onNew,
                 icon: const Icon(Icons.add),
@@ -293,15 +348,22 @@ class ShortcutsPopover extends StatelessWidget {
     return Stack(
       children: [
         Positioned.fill(
-          child: GestureDetector(onTap: onClose, child: const SizedBox.expand()),
+          child: GestureDetector(
+            onTap: onClose,
+            child: const SizedBox.expand(),
+          ),
         ),
         Align(
           alignment: Alignment.topRight,
           child: Padding(
-            padding: const EdgeInsets.only(top: Space.s7 + Space.s6, right: Space.s5),
+            padding: const EdgeInsets.only(
+              top: Space.s7 + Space.s6,
+              right: Space.s5,
+            ),
             child: Semantics(
               label: 'Keyboard shortcuts',
               scopesRoute: true,
+              explicitChildNodes: true,
               child: Material(
                 key: const Key('shortcuts'),
                 color: c.paper,
@@ -314,7 +376,14 @@ class ShortcutsPopover extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: Space.s2,
                     children: [
-                      Text('Keyboard', style: TextStyle(fontFamily: 'Besley', fontSize: 18, color: c.ink)),
+                      Text(
+                        'Keyboard',
+                        style: TextStyle(
+                          fontFamily: 'Besley',
+                          fontSize: 18,
+                          color: c.ink,
+                        ),
+                      ),
                       for (final (k, v) in rows)
                         Row(
                           mainAxisSize: MainAxisSize.min,
@@ -322,7 +391,14 @@ class ShortcutsPopover extends StatelessWidget {
                           children: [
                             SizedBox(
                               width: 140,
-                              child: Text(k, style: TextStyle(fontFamily: 'IBM Plex Mono', fontSize: 12, color: c.brandInk)),
+                              child: Text(
+                                k,
+                                style: TextStyle(
+                                  fontFamily: 'IBM Plex Mono',
+                                  fontSize: 12,
+                                  color: c.brandInk,
+                                ),
+                              ),
                             ),
                             Text(v, style: TextStyle(color: c.ink)),
                           ],

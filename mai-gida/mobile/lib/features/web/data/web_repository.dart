@@ -16,7 +16,9 @@ class WebRepository {
   }
 
   Future<TodayBoard> today() => _guard(() async {
-    return TodayBoard.fromJson(_data(await _dio.get<Map<String, dynamic>>('/today')));
+    return TodayBoard.fromJson(
+      _data(await _dio.get<Map<String, dynamic>>('/today')),
+    );
   });
 
   Future<LettingsBoard> board(BoardFilter f) => _guard(() async {

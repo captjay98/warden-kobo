@@ -26,11 +26,14 @@ class MaiGidaApp extends ConsumerWidget {
       localizationsDelegates: kAppLocalizationsDelegates,
       routerConfig: router,
       builder: (context, child) {
-        final wide = MediaQuery.sizeOf(context).width >= AppFrame.phoneBreakpoint;
+        final wide =
+            MediaQuery.sizeOf(context).width >= AppFrame.phoneBreakpoint;
         final flag = ref.read(wideScreenProvider);
         if (flag.value != wide) {
           // After the frame: the router listens to this flag and must not be told during a build.
-          WidgetsBinding.instance.addPostFrameCallback((_) => flag.value = wide);
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => flag.value = wide,
+          );
         }
         return ListenableBuilder(
           listenable: ref.read(routePathProvider),

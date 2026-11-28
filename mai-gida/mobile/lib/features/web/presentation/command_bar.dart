@@ -18,12 +18,37 @@ class CommandTarget {
 
 const _screens = [
   CommandTarget('Today', 'What needs you now', '/today', Icons.today_outlined),
-  CommandTarget('My lettings', 'Every letting you are on', '/lettings', Icons.home_outlined),
+  CommandTarget(
+    'My lettings',
+    'Every letting you are on',
+    '/lettings',
+    Icons.home_outlined,
+  ),
   CommandTarget('Inbox', 'Notices', '/inbox', Icons.mail_outline),
-  CommandTarget('Explore flats', 'Browse and filter', '/explore', Icons.explore_outlined),
-  CommandTarget('Check a quote', 'Check fees against the rules', '/check', Icons.rule),
-  CommandTarget('Bank', 'Your payout account', '/verify/bank', Icons.account_balance_outlined),
-  CommandTarget('Settings', 'Appearance and account', '/settings', Icons.settings_outlined),
+  CommandTarget(
+    'Explore flats',
+    'Browse and filter',
+    '/explore',
+    Icons.explore_outlined,
+  ),
+  CommandTarget(
+    'Check a quote',
+    'Check fees against the rules',
+    '/check',
+    Icons.rule,
+  ),
+  CommandTarget(
+    'Bank',
+    'Your payout account',
+    '/verify/bank',
+    Icons.account_balance_outlined,
+  ),
+  CommandTarget(
+    'Settings',
+    'Appearance and account',
+    '/settings',
+    Icons.settings_outlined,
+  ),
   CommandTarget('New letting', 'Draft a letting', '/lettings/new', Icons.add),
 ];
 
@@ -52,9 +77,15 @@ class _CommandBarState extends ConsumerState<CommandBar> {
   List<CommandTarget> _results(String q) {
     final lower = q.trim().toLowerCase();
     final screens = _screens
-        .where((s) => lower.isEmpty || s.label.toLowerCase().contains(lower) || s.hint.toLowerCase().contains(lower))
+        .where(
+          (s) =>
+              lower.isEmpty ||
+              s.label.toLowerCase().contains(lower) ||
+              s.hint.toLowerCase().contains(lower),
+        )
         .toList();
-    final lettings = ref.watch(commandSearchProvider(q)).value ?? const <BoardRow>[];
+    final lettings =
+        ref.watch(commandSearchProvider(q)).value ?? const <BoardRow>[];
     return [
       for (final r in lettings)
         CommandTarget(
@@ -91,6 +122,7 @@ class _CommandBarState extends ConsumerState<CommandBar> {
               constraints: const BoxConstraints(maxWidth: 640),
               child: Semantics(
                 scopesRoute: true,
+                explicitChildNodes: true,
                 namesRoute: true,
                 label: 'Where to?',
                 child: Material(
@@ -112,14 +144,25 @@ class _CommandBarState extends ConsumerState<CommandBar> {
                             return KeyEventResult.handled;
                           }
                           if (k == LogicalKeyboardKey.arrowDown) {
-                            setState(() => _active = (_active + 1).clamp(0, results.length - 1));
+                            setState(
+                              () => _active = (_active + 1).clamp(
+                                0,
+                                results.length - 1,
+                              ),
+                            );
                             return KeyEventResult.handled;
                           }
                           if (k == LogicalKeyboardKey.arrowUp) {
-                            setState(() => _active = (_active - 1).clamp(0, results.length - 1));
+                            setState(
+                              () => _active = (_active - 1).clamp(
+                                0,
+                                results.length - 1,
+                              ),
+                            );
                             return KeyEventResult.handled;
                           }
-                          if (k == LogicalKeyboardKey.enter && results.isNotEmpty) {
+                          if (k == LogicalKeyboardKey.enter &&
+                              results.isNotEmpty) {
                             widget.onGo(results[_active].path);
                             return KeyEventResult.handled;
                           }
@@ -144,11 +187,16 @@ class _CommandBarState extends ConsumerState<CommandBar> {
                         child: results.isEmpty
                             ? Padding(
                                 padding: const EdgeInsets.all(Space.s5),
-                                child: Text('Nothing matches', style: TextStyle(color: c.muted)),
+                                child: Text(
+                                  'Nothing matches',
+                                  style: TextStyle(color: c.muted),
+                                ),
                               )
                             : ListView(
                                 shrinkWrap: true,
-                                padding: const EdgeInsets.only(bottom: Space.s2),
+                                padding: const EdgeInsets.only(
+                                  bottom: Space.s2,
+                                ),
                                 children: [
                                   for (var i = 0; i < results.length; i++)
                                     _Row(
@@ -160,7 +208,12 @@ class _CommandBarState extends ConsumerState<CommandBar> {
                               ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(Space.s4, Space.s2, Space.s4, Space.s3),
+                        padding: const EdgeInsets.fromLTRB(
+                          Space.s4,
+                          Space.s2,
+                          Space.s4,
+                          Space.s3,
+                        ),
                         child: Text(
                           'This only takes you somewhere. Nothing here pays, locks or releases.',
                           style: TextStyle(fontSize: 12, color: c.muted),
@@ -199,7 +252,10 @@ class _Row extends StatelessWidget {
           onTap: onTap,
           child: Container(
             color: active ? c.brandSoft : null,
-            padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s3),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.s4,
+              vertical: Space.s3,
+            ),
             child: Row(
               spacing: Space.s3,
               children: [
@@ -212,7 +268,10 @@ class _Row extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.w700, color: c.ink),
                   ),
                 ),
-                Text(target.hint, style: TextStyle(fontSize: 12, color: c.muted)),
+                Text(
+                  target.hint,
+                  style: TextStyle(fontSize: 12, color: c.muted),
+                ),
               ],
             ),
           ),

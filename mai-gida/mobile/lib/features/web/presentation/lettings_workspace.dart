@@ -12,13 +12,17 @@ import 'package:maigida_mobile/features/web/providers/web_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'letting_detail_pane.dart';
+import 'today_board.dart' show compactOutlined;
 
 /// The route and chip of a list row's next step.
 (String, MockChipTone) rowChip(BoardRow r) {
-  final label = (r.view.nextAction ?? '').isNotEmpty ? r.view.nextAction! : _stateWord(r.view.dealState);
+  final label = (r.view.nextAction ?? '').isNotEmpty
+      ? r.view.nextAction!
+      : _stateWord(r.view.dealState);
   final tone = switch (r.view.dealState) {
     'completed_released' || 'arrived' || 'dispatched' => MockChipTone.ok,
-    'completed_rejected_refunded' || 'disputed_pending_resolution' => MockChipTone.stop,
+    'completed_rejected_refunded' ||
+    'disputed_pending_resolution' => MockChipTone.stop,
     _ => MockChipTone.brass,
   };
   return (label, tone);
@@ -51,7 +55,10 @@ class LettingsWorkspace extends ConsumerWidget {
           Expanded(
             child: lettingRef == null
                 ? const _PickOne()
-                : LettingDetailPane(key: ValueKey(lettingRef), lettingRef: lettingRef!),
+                : LettingDetailPane(
+                    key: ValueKey(lettingRef),
+                    lettingRef: lettingRef!,
+                  ),
           ),
         ],
       );
@@ -68,7 +75,12 @@ class LettingsWorkspace extends ConsumerWidget {
               label: const Text('All lettings'),
             ),
           ),
-          Expanded(child: LettingDetailPane(key: ValueKey(lettingRef), lettingRef: lettingRef!)),
+          Expanded(
+            child: LettingDetailPane(
+              key: ValueKey(lettingRef),
+              lettingRef: lettingRef!,
+            ),
+          ),
         ],
       );
     }
@@ -83,7 +95,11 @@ class _PickOne extends StatelessWidget {
   Widget build(BuildContext context) => Center(
     child: Text(
       'Pick a letting to see it here',
-      style: TextStyle(fontFamily: 'Besley', fontSize: 20, color: context.tubali.muted),
+      style: TextStyle(
+        fontFamily: 'Besley',
+        fontSize: 20,
+        color: context.tubali.muted,
+      ),
     ),
   );
 }
@@ -120,7 +136,8 @@ class _LettingsListState extends ConsumerState<LettingsList> {
     super.dispose();
   }
 
-  void _setFilter(BoardFilter f) => ref.read(boardFilterProvider.notifier).set(f);
+  void _setFilter(BoardFilter f) =>
+      ref.read(boardFilterProvider.notifier).set(f);
 
   KeyEventResult _key(FocusNode n, KeyEvent e, List<BoardRow> rows) {
     if (e is KeyUpEvent || rows.isEmpty) {
@@ -129,7 +146,8 @@ class _LettingsListState extends ConsumerState<LettingsList> {
     final k = e.logicalKey;
     if (k == LogicalKeyboardKey.arrowDown || k == LogicalKeyboardKey.arrowUp) {
       setState(() {
-        _cursor = (_cursor + (k == LogicalKeyboardKey.arrowDown ? 1 : -1)).clamp(0, rows.length - 1);
+        _cursor = (_cursor + (k == LogicalKeyboardKey.arrowDown ? 1 : -1))
+            .clamp(0, rows.length - 1);
       });
       final top = _cursor * rowHeight;
       if (_scroll.hasClients) {
@@ -169,7 +187,10 @@ class _LettingsListState extends ConsumerState<LettingsList> {
             borderRadius: BorderRadius.circular(TubaliTokens.rPill),
             onTap: () => _setFilter(filter.copyWith(status: key)),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: Space.s3, vertical: Space.s2),
+              padding: const EdgeInsets.symmetric(
+                horizontal: Space.s3,
+                vertical: Space.s2,
+              ),
               decoration: BoxDecoration(
                 color: on ? c.ink : c.paper,
                 border: Border.all(color: on ? c.ink : c.hair),
@@ -177,7 +198,10 @@ class _LettingsListState extends ConsumerState<LettingsList> {
               ),
               child: Text(
                 count == null ? label : '$label  $count',
-                style: TextStyle(fontWeight: FontWeight.w700, color: on ? c.onInk : c.ink),
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: on ? c.onInk : c.ink,
+                ),
               ),
             ),
           ),
@@ -198,7 +222,10 @@ class _LettingsListState extends ConsumerState<LettingsList> {
                 controller: _search,
                 onChanged: (v) {
                   _debounce?.cancel();
-                  _debounce = Timer(const Duration(milliseconds: 300), () => _setFilter(filter.copyWith(q: v)));
+                  _debounce = Timer(
+                    const Duration(milliseconds: 300),
+                    () => _setFilter(filter.copyWith(q: v)),
+                  );
                 },
                 decoration: const InputDecoration(
                   hintText: 'Search by address, tenant or ref',
@@ -221,13 +248,17 @@ class _LettingsListState extends ConsumerState<LettingsList> {
               Row(
                 children: [
                   OutlinedButton.icon(
+                    style: compactOutlined,
                     key: const Key('more-filters'),
                     onPressed: () => setState(() => _more = !_more),
                     icon: Icon(_more ? Icons.expand_less : Icons.expand_more),
                     label: const Text('More filters'),
                   ),
                   const Spacer(),
-                  Text('Role, estate, status', style: TextStyle(fontSize: 12, color: c.muted)),
+                  Text(
+                    'Role, estate, status',
+                    style: TextStyle(fontSize: 12, color: c.muted),
+                  ),
                 ],
               ),
               if (_more)
@@ -240,12 +271,19 @@ class _LettingsListState extends ConsumerState<LettingsList> {
                       spacing: Space.s2,
                       runSpacing: Space.s2,
                       children: [
-                        for (final r in const ['tenant', 'landlord', 'agent', 'resolver'])
+                        for (final r in const [
+                          'tenant',
+                          'landlord',
+                          'agent',
+                          'resolver',
+                        ])
                           FilterChip(
                             key: Key('role-$r'),
                             label: Text(r[0].toUpperCase() + r.substring(1)),
                             selected: filter.role == r,
-                            onSelected: (on) => _setFilter(filter.copyWith(role: () => on ? r : null)),
+                            onSelected: (on) => _setFilter(
+                              filter.copyWith(role: () => on ? r : null),
+                            ),
                           ),
                         chip('done', 'Done', count: n('done')),
                       ],
@@ -257,10 +295,15 @@ class _LettingsListState extends ConsumerState<LettingsList> {
                         value: filter.estate,
                         hint: const Text('Any estate'),
                         items: [
-                          const DropdownMenuItem(value: null, child: Text('Any estate')),
-                          for (final e in data!.estates) DropdownMenuItem(value: e, child: Text(e)),
+                          const DropdownMenuItem(
+                            value: null,
+                            child: Text('Any estate'),
+                          ),
+                          for (final e in data!.estates)
+                            DropdownMenuItem(value: e, child: Text(e)),
                         ],
-                        onChanged: (v) => _setFilter(filter.copyWith(estate: () => v)),
+                        onChanged: (v) =>
+                            _setFilter(filter.copyWith(estate: () => v)),
                       ),
                   ],
                 ),
@@ -275,8 +318,13 @@ class _LettingsListState extends ConsumerState<LettingsList> {
                     mainAxisSize: MainAxisSize.min,
                     spacing: Space.s3,
                     children: [
-                      Text(board.error is ApiFailure ? (board.error as ApiFailure).message : 'Could not load your lettings.'),
+                      Text(
+                        board.error is ApiFailure
+                            ? (board.error as ApiFailure).message
+                            : 'Could not load your lettings.',
+                      ),
                       OutlinedButton(
+                        style: compactOutlined,
                         key: const Key('board-retry'),
                         onPressed: () => ref.invalidate(boardProvider),
                         child: const Text('Try again'),
@@ -290,7 +338,11 @@ class _LettingsListState extends ConsumerState<LettingsList> {
               ? Center(
                   child: Text(
                     'No lettings match',
-                    style: TextStyle(fontFamily: 'Besley', fontSize: 18, color: c.muted),
+                    style: TextStyle(
+                      fontFamily: 'Besley',
+                      fontSize: 18,
+                      color: c.muted,
+                    ),
                   ),
                 )
               : Focus(
@@ -321,7 +373,12 @@ class _LettingsListState extends ConsumerState<LettingsList> {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.row, required this.selected, required this.cursor, required this.onTap});
+  const _Row({
+    required this.row,
+    required this.selected,
+    required this.cursor,
+    required this.onTap,
+  });
 
   final BoardRow row;
   final bool selected;
@@ -348,14 +405,22 @@ class _Row extends StatelessWidget {
           onTap: onTap,
           hoverColor: c.brandSoft.withValues(alpha: .5),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s3),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.s4,
+              vertical: Space.s3,
+            ),
             decoration: BoxDecoration(
               color: selected ? c.brandSoft : null,
               border: Border(
                 bottom: BorderSide(color: c.hair),
-                left: BorderSide(color: selected ? c.brandInk : Colors.transparent, width: 3),
+                left: BorderSide(
+                  color: selected ? c.brandInk : Colors.transparent,
+                  width: 3,
+                ),
               ),
-              boxShadow: cursor ? [BoxShadow(color: c.ring, spreadRadius: 2)] : null,
+              boxShadow: cursor
+                  ? [BoxShadow(color: c.ring, spreadRadius: 2)]
+                  : null,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -369,12 +434,23 @@ class _Row extends StatelessWidget {
                         row.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontWeight: FontWeight.w700, color: c.ink),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: c.ink,
+                        ),
                       ),
                     ),
                     Text(
-                      row.view.totalHoldDisplay.replaceFirst(RegExp(r'\.00$'), ''),
-                      style: TextStyle(fontFamily: 'IBM Plex Mono', fontFamilyFallback: const ['Noto Sans Naira'], fontWeight: FontWeight.w700, color: c.ink),
+                      row.view.totalHoldDisplay.replaceFirst(
+                        RegExp(r'\.00$'),
+                        '',
+                      ),
+                      style: TextStyle(
+                        fontFamily: 'IBM Plex Mono',
+                        fontFamilyFallback: const ['Noto Sans Naira'],
+                        fontWeight: FontWeight.w700,
+                        color: c.ink,
+                      ),
                     ),
                   ],
                 ),

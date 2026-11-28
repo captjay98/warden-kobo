@@ -19,7 +19,7 @@ final wideScreenProvider = Provider<ValueNotifier<bool>>((ref) {
 
 /// The path on screen, for `AppFrame`. The router tells it after the current build (a delegate may notify mid-build).
 final routePathProvider = Provider<ValueNotifier<String>>((ref) {
-  final n = ValueNotifier<String>('/');
+  final n = ValueNotifier<String>('/holds');
   ref.onDispose(n.dispose);
   return n;
 });
@@ -42,7 +42,8 @@ final boardFilterProvider = NotifierProvider<BoardFilterNotifier, BoardFilter>(
 /// The list reads with the current filters; the previous list stays on screen while a new one loads, so the
 /// list keeps its place.
 final boardProvider = FutureProvider<LettingsBoard>(
-  (ref) => ref.watch(webRepositoryProvider).board(ref.watch(boardFilterProvider)),
+  (ref) =>
+      ref.watch(webRepositoryProvider).board(ref.watch(boardFilterProvider)),
 );
 
 final lettingDetailProvider = FutureProvider.autoDispose
@@ -56,8 +57,6 @@ final commandSearchProvider = FutureProvider.autoDispose
       if (q.trim().length < 2) {
         return const [];
       }
-      final b = await ref
-          .watch(webRepositoryProvider)
-          .board(BoardFilter(q: q));
+      final b = await ref.watch(webRepositoryProvider).board(BoardFilter(q: q));
       return b.rows.take(6).toList();
     });

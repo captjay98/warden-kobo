@@ -17,7 +17,13 @@ const _explorePaths = [
 ];
 
 /// The dock's five tabs and where each goes (the phone bar keeps its own four).
-const dockPaths = ['/lettings', '/inbox', '/explore', '/verify/bank', '/settings'];
+const dockPaths = [
+  '/lettings',
+  '/inbox',
+  '/explore',
+  '/verify/bank',
+  '/settings',
+];
 
 int dockIndexFor(String path) {
   if (path == '/today' || path.startsWith('/lettings')) {
@@ -61,7 +67,9 @@ int dockIndexFor(String path) {
 bool usesFullWidth(String path) =>
     path == '/today' ||
     path == '/lettings' ||
-    (path.startsWith('/lettings/') && !path.substring(10).contains('/') && path != '/lettings/new');
+    (path.startsWith('/lettings/') &&
+        !path.substring(10).contains('/') &&
+        path != '/lettings/new');
 
 /// The shell for 600 dp and wider: top context bar, the page, a floating dock that gets out of the way
 /// while you scroll, the "Where to?" command bar and the keyboard shortcuts.
@@ -113,7 +121,8 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
     }
     final k = e.logicalKey;
     final kb = HardwareKeyboard.instance;
-    if (k == LogicalKeyboardKey.keyK && (kb.isMetaPressed || kb.isControlPressed)) {
+    if (k == LogicalKeyboardKey.keyK &&
+        (kb.isMetaPressed || kb.isControlPressed)) {
       setState(() => _command = !_command);
       return KeyEventResult.handled;
     }
@@ -150,7 +159,9 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
       }
       return KeyEventResult.ignored;
     }
-    if (k == LogicalKeyboardKey.keyG && !kb.isMetaPressed && !kb.isControlPressed) {
+    if (k == LogicalKeyboardKey.keyG &&
+        !kb.isMetaPressed &&
+        !kb.isControlPressed) {
       _chord = true;
       return KeyEventResult.handled;
     }
@@ -197,7 +208,11 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
                       onBell: () => _go('/inbox'),
                       unread: widget.unread,
                     ),
-                    TitleRow(crumb: crumb, title: title, onNew: () => _go('/lettings/new')),
+                    TitleRow(
+                      crumb: crumb,
+                      title: title,
+                      onNew: () => _go('/lettings/new'),
+                    ),
                     Expanded(
                       child: NotificationListener<UserScrollNotification>(
                         onNotification: (n) {
@@ -236,7 +251,9 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
                             ? Duration.zero
                             : const Duration(milliseconds: 220),
                         curve: Curves.easeOut,
-                        offset: _dock.hidden ? const Offset(0, 1.4) : Offset.zero,
+                        offset: _dock.hidden
+                            ? const Offset(0, 1.4)
+                            : Offset.zero,
                         child: IgnorePointer(
                           ignoring: _dock.hidden,
                           // Never removed from the accessibility tree; focus into it shows it.
@@ -250,7 +267,9 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
                             },
                             child: ClipRRect(
                               key: const Key('dock'),
-                              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
+                              borderRadius: const BorderRadius.vertical(
+                                bottom: Radius.circular(32),
+                              ),
                               child: Semantics(
                                 container: true,
                                 label: 'Main',
@@ -259,11 +278,20 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
                                   selectedIndex: dockIndexFor(widget.location),
                                   unread: unreadDot,
                                   items: const [
-                                    TubaliNavItem('Lettings', TubaliGlyphs.navLettings),
-                                    TubaliNavItem('Inbox', TubaliGlyphs.navInbox),
+                                    TubaliNavItem(
+                                      'Lettings',
+                                      TubaliGlyphs.navLettings,
+                                    ),
+                                    TubaliNavItem(
+                                      'Inbox',
+                                      TubaliGlyphs.navInbox,
+                                    ),
                                     TubaliNavItem('Explore', _explorePaths),
                                     TubaliNavItem('Bank', TubaliGlyphs.navBank),
-                                    TubaliNavItem('Settings', TubaliGlyphs.navSettings),
+                                    TubaliNavItem(
+                                      'Settings',
+                                      TubaliGlyphs.navSettings,
+                                    ),
                                   ],
                                   onTap: (i) => _go(dockPaths[i]),
                                 ),
@@ -275,28 +303,38 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
                     ),
                   ),
                 ),
-                if (_dock.hidden)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 4,
-                    child: Center(
-                      child: IgnorePointer(
-                        child: Container(
-                          key: const Key('dock-handle'),
-                          width: 48,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: c.brandLine,
-                            borderRadius: BorderRadius.circular(3),
+                ListenableBuilder(
+                  listenable: _dock,
+                  builder: (context, _) => _dock.hidden
+                      ? Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 4,
+                          child: Center(
+                            child: IgnorePointer(
+                              child: Container(
+                                key: const Key('dock-handle'),
+                                width: 48,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: c.brandLine,
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                if (_help)
+                  ShortcutsPopover(
+                    onClose: () => setState(() => _help = false),
                   ),
-                if (_help) ShortcutsPopover(onClose: () => setState(() => _help = false)),
                 if (_command)
-                  CommandBar(onGo: _go, onClose: () => setState(() => _command = false)),
+                  CommandBar(
+                    onGo: _go,
+                    onClose: () => setState(() => _command = false),
+                  ),
               ],
             ),
           ),

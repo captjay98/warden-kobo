@@ -9,6 +9,15 @@ import 'package:maigida_mobile/features/web/data/web_models.dart';
 import 'package:maigida_mobile/features/web/providers/web_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The theme's filled button is full width (phone). The wide screens use content-width buttons.
+final ButtonStyle compactButton = FilledButton.styleFrom(
+  minimumSize: const Size(0, 44),
+);
+
+final ButtonStyle compactOutlined = OutlinedButton.styleFrom(
+  minimumSize: const Size(0, 44),
+);
+
 /// The button text per card kind: the screen it opens, in plain words.
 String todayButton(String kind) => switch (kind) {
   'resolve_dispute' => 'Open the case',
@@ -46,6 +55,7 @@ class TodayBoardView extends ConsumerWidget {
       error: (e, _) => _Message(
         text: e is ApiFailure ? e.message : 'Could not load Today.',
         action: OutlinedButton(
+          style: compactOutlined,
           key: const Key('today-retry'),
           onPressed: () => ref.invalidate(todayProvider),
           child: const Text('Try again'),
@@ -70,15 +80,28 @@ class _Board extends StatelessWidget {
     final dated = items.where((i) => i.dueAt != null).toList()
       ..sort((a, b) => a.dueAt!.compareTo(b.dueAt!));
     final n = items.length;
-    final head = StringBuffer(n == 1 ? 'One thing needs you.' : '$n things need you.');
+    final head = StringBuffer(
+      n == 1 ? 'One thing needs you.' : '$n things need you.',
+    );
     if (dated.isNotEmpty) {
-      head.write(' The closest deadline is ${dated.first.title}, ${dueText(dated.first.dueAt!, now).toLowerCase()}.');
+      head.write(
+        ' The closest deadline is ${dated.first.title}, ${dueText(dated.first.dueAt!, now).toLowerCase()}.',
+      );
     }
     return LayoutBuilder(
       builder: (context, box) {
-        final cols = box.maxWidth >= 1100 ? 3 : box.maxWidth >= 640 ? 2 : 1;
+        final cols = box.maxWidth >= 1100
+            ? 3
+            : box.maxWidth >= 640
+            ? 2
+            : 1;
         return ListView(
-          padding: const EdgeInsets.fromLTRB(Space.s5, Space.s5, Space.s5, Space.dockSafe),
+          padding: const EdgeInsets.fromLTRB(
+            Space.s5,
+            Space.s5,
+            Space.s5,
+            Space.dockSafe,
+          ),
           children: [
             Container(
               key: const Key('today-insight'),
@@ -94,7 +117,12 @@ class _Board extends StatelessWidget {
                 children: [
                   Text(
                     head.toString(),
-                    style: TextStyle(fontFamily: 'Besley', fontSize: 24, fontWeight: FontWeight.w700, color: c.ink),
+                    style: TextStyle(
+                      fontFamily: 'Besley',
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      color: c.ink,
+                    ),
                   ),
                   Text(
                     'Each card opens one letting. Nothing on this board pays, locks or releases by itself.',
@@ -111,7 +139,11 @@ class _Board extends StatelessWidget {
                   spacing: Space.s4,
                   runSpacing: Space.s4,
                   children: [
-                    for (final i in items) SizedBox(width: w, child: TodayCard(item: i, now: now)),
+                    for (final i in items)
+                      SizedBox(
+                        width: w,
+                        child: TodayCard(item: i, now: now),
+                      ),
                   ],
                 );
               },
@@ -151,12 +183,19 @@ class TodayCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   item.roleLabel.toUpperCase(),
-                  style: TextStyle(fontSize: 12, letterSpacing: .8, color: c.muted),
+                  style: TextStyle(
+                    fontSize: 12,
+                    letterSpacing: .8,
+                    color: c.muted,
+                  ),
                 ),
               ),
               if (due != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.s3, vertical: Space.s1),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Space.s3,
+                    vertical: Space.s1,
+                  ),
                   decoration: BoxDecoration(
                     color: urgent ? c.stopSoft : c.brassSoft,
                     borderRadius: BorderRadius.circular(TubaliTokens.rPill),
@@ -174,9 +213,17 @@ class TodayCard extends StatelessWidget {
           ),
           Text(
             item.label,
-            style: TextStyle(fontFamily: 'Besley', fontSize: 22, fontWeight: FontWeight.w700, color: c.ink),
+            style: TextStyle(
+              fontFamily: 'Besley',
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: c.ink,
+            ),
           ),
-          Text(item.title, style: TextStyle(fontWeight: FontWeight.w700, color: c.ink)),
+          Text(
+            item.title,
+            style: TextStyle(fontWeight: FontWeight.w700, color: c.ink),
+          ),
           if ((item.amountDisplay ?? '').isNotEmpty)
             Text(
               item.amountDisplay!,
@@ -184,9 +231,13 @@ class TodayCard extends StatelessWidget {
             ),
           Padding(
             padding: const EdgeInsets.only(top: Space.s2),
-            child: FilledButton(
-              onPressed: () => context.go(item.route),
-              child: Text(todayButton(item.kind)),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FilledButton(
+                style: compactButton,
+                onPressed: () => context.go(item.route),
+                child: Text(todayButton(item.kind)),
+              ),
             ),
           ),
         ],
@@ -203,7 +254,10 @@ class _Skeleton extends StatelessWidget {
     final c = context.tubali;
     Widget block(double h) => Container(
       height: h,
-      decoration: BoxDecoration(color: c.plasterDeep, borderRadius: BorderRadius.circular(TubaliTokens.rLg)),
+      decoration: BoxDecoration(
+        color: c.plasterDeep,
+        borderRadius: BorderRadius.circular(TubaliTokens.rLg),
+      ),
     );
     return Semantics(
       label: 'Loading Today',
@@ -214,7 +268,12 @@ class _Skeleton extends StatelessWidget {
           spacing: Space.s4,
           children: [
             block(96),
-            Row(spacing: Space.s4, children: [for (var i = 0; i < 3; i++) Expanded(child: block(190))]),
+            Row(
+              spacing: Space.s4,
+              children: [
+                for (var i = 0; i < 3; i++) Expanded(child: block(190)),
+              ],
+            ),
           ],
         ),
       ),
@@ -238,7 +297,11 @@ class _Message extends StatelessWidget {
           Text(
             text,
             textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: 'Besley', fontSize: 22, color: context.tubali.ink),
+            style: TextStyle(
+              fontFamily: 'Besley',
+              fontSize: 22,
+              color: context.tubali.ink,
+            ),
           ),
           ?action,
         ],

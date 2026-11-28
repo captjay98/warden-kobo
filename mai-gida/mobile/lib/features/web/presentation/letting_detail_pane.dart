@@ -7,6 +7,8 @@ import 'package:maigida_mobile/features/handover/presentation/window_card.dart';
 import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
 import 'package:maigida_mobile/features/web/data/web_models.dart';
+import 'package:maigida_mobile/features/web/presentation/today_board.dart'
+    show compactButton, compactOutlined;
 import 'package:maigida_mobile/features/web/providers/web_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,7 +32,10 @@ class LettingDetailPane extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // The window card's Extend refreshes the phone provider; refresh this pane with it.
-    ref.listen(lettingProvider(lettingRef), (_, _) => ref.invalidate(lettingDetailProvider(lettingRef)));
+    ref.listen(
+      lettingProvider(lettingRef),
+      (_, _) => ref.invalidate(lettingDetailProvider(lettingRef)),
+    );
     final d = ref.watch(lettingDetailProvider(lettingRef));
     return d.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -41,8 +46,10 @@ class LettingDetailPane extends ConsumerWidget {
           children: [
             Text(e is ApiFailure ? e.message : 'Could not load this letting.'),
             OutlinedButton(
+              style: compactOutlined,
               key: const Key('detail-retry'),
-              onPressed: () => ref.invalidate(lettingDetailProvider(lettingRef)),
+              onPressed: () =>
+                  ref.invalidate(lettingDetailProvider(lettingRef)),
               child: const Text('Try again'),
             ),
           ],
@@ -64,15 +71,24 @@ class _Body extends StatelessWidget {
     final v = detail.view;
     final tone = switch (v.dealState) {
       'completed_released' || 'arrived' || 'dispatched' => MockChipTone.ok,
-      'completed_rejected_refunded' || 'disputed_pending_resolution' => MockChipTone.stop,
+      'completed_rejected_refunded' ||
+      'disputed_pending_resolution' => MockChipTone.stop,
       _ => MockChipTone.brass,
     };
-    final next = (v.nextAction ?? '').isNotEmpty ? v.nextAction! : v.dealStateLabel;
+    final next = (v.nextAction ?? '').isNotEmpty
+        ? v.nextAction!
+        : v.dealStateLabel;
     final route = routeForNext(v.ref, v.nextAction);
-    final title = detail.title ?? [if ((v.unitLabel ?? '').isNotEmpty) v.unitLabel!, if ((detail.estate ?? '').isNotEmpty) detail.estate!].join(', ');
+    final title =
+        detail.title ??
+        [
+          if ((v.unitLabel ?? '').isNotEmpty) v.unitLabel!,
+          if ((detail.estate ?? '').isNotEmpty) detail.estate!,
+        ].join(', ');
     final people = [
       if ((v.tenantName ?? '').isNotEmpty) 'Tenant ${v.tenantName}',
-      if ((v.landlordName ?? '').isNotEmpty) 'Landlord ${v.landlordName}${v.landlordVerified ? ' (verified)' : ''}',
+      if ((v.landlordName ?? '').isNotEmpty)
+        'Landlord ${v.landlordName}${v.landlordVerified ? ' (verified)' : ''}',
     ].join(' · ');
 
     Widget section(String heading, List<Widget> children) => Column(
@@ -81,7 +97,15 @@ class _Body extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(heading, style: TextStyle(fontFamily: 'Besley', fontSize: 22, fontWeight: FontWeight.w700, color: c.ink)),
+          child: Text(
+            heading,
+            style: TextStyle(
+              fontFamily: 'Besley',
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: c.ink,
+            ),
+          ),
         ),
         ...children,
       ],
@@ -90,7 +114,12 @@ class _Body extends StatelessWidget {
     return SelectionArea(
       child: ListView(
         key: const Key('detail-scroll'),
-        padding: const EdgeInsets.fromLTRB(Space.s6, Space.s5, Space.s6, Space.dockSafe),
+        padding: const EdgeInsets.fromLTRB(
+          Space.s6,
+          Space.s5,
+          Space.s6,
+          Space.dockSafe,
+        ),
         children: [
           Wrap(
             spacing: Space.s3,
@@ -98,9 +127,19 @@ class _Body extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               MockChip(v.dealStateLabel, tone: tone),
-              Text(v.ref, style: TextStyle(fontFamily: 'IBM Plex Mono', fontSize: 12, color: c.muted)),
+              Text(
+                v.ref,
+                style: TextStyle(
+                  fontFamily: 'IBM Plex Mono',
+                  fontSize: 12,
+                  color: c.muted,
+                ),
+              ),
               if ((detail.myRole ?? '').isNotEmpty)
-                Text('You are the ${detail.myRole}', style: TextStyle(fontSize: 12, color: c.muted)),
+                Text(
+                  'You are the ${detail.myRole}',
+                  style: TextStyle(fontSize: 12, color: c.muted),
+                ),
             ],
           ),
           const SizedBox(height: Space.s2),
@@ -109,13 +148,21 @@ class _Body extends StatelessWidget {
             child: Text(
               title.isEmpty ? v.ref : title,
               key: const Key('detail-title'),
-              style: TextStyle(fontFamily: 'Besley', fontSize: 28, fontWeight: FontWeight.w700, color: c.ink),
+              style: TextStyle(
+                fontFamily: 'Besley',
+                fontSize: 28,
+                fontWeight: FontWeight.w700,
+                color: c.ink,
+              ),
             ),
           ),
           if (people.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: Space.s2),
-              child: Text(people, style: TextStyle(fontSize: 12, color: c.muted)),
+              child: Text(
+                people,
+                style: TextStyle(fontSize: 12, color: c.muted),
+              ),
             ),
           const SizedBox(height: Space.s5),
           section('What happens next', [
@@ -131,12 +178,28 @@ class _Body extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: Space.s3,
                 children: [
-                  Text('NEXT STEP', style: TextStyle(fontSize: 12, letterSpacing: .8, color: c.muted)),
-                  Text(next, style: TextStyle(fontFamily: 'Besley', fontSize: 22, fontWeight: FontWeight.w700, color: c.ink)),
+                  Text(
+                    'NEXT STEP',
+                    style: TextStyle(
+                      fontSize: 12,
+                      letterSpacing: .8,
+                      color: c.muted,
+                    ),
+                  ),
+                  Text(
+                    next,
+                    style: TextStyle(
+                      fontFamily: 'Besley',
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: c.ink,
+                    ),
+                  ),
                   if (route != null)
                     Align(
                       alignment: Alignment.centerLeft,
                       child: FilledButton(
+                        style: compactButton,
                         key: const Key('next-action'),
                         onPressed: () => context.go(route),
                         child: Text(next),
@@ -158,7 +221,10 @@ class _Body extends StatelessWidget {
                     ? Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: Space.s4,
-                        children: [Expanded(child: split), Expanded(child: parts)],
+                        children: [
+                          Expanded(child: split),
+                          Expanded(child: parts),
+                        ],
                       )
                     : Column(spacing: Space.s4, children: [split, parts]);
               },
@@ -196,7 +262,15 @@ class _Card extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Space.s3,
         children: [
-          Text(title, style: TextStyle(fontFamily: 'Besley', fontSize: 18, fontWeight: FontWeight.w700, color: c.ink)),
+          Text(
+            title,
+            style: TextStyle(
+              fontFamily: 'Besley',
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: c.ink,
+            ),
+          ),
           ...children,
         ],
       ),
@@ -225,7 +299,8 @@ class _SplitCard extends StatelessWidget {
       title: 'Where the money goes',
       children: [
         Semantics(
-          label: 'Split of ${v.totalHoldDisplay}: ${parts.map((p) => '${p.$1} ${p.$3}').join(', ')}',
+          label:
+              'Split of ${v.totalHoldDisplay}: ${parts.map((p) => '${p.$1} ${p.$3}').join(', ')}',
           excludeSemantics: true,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(6),
@@ -236,8 +311,12 @@ class _SplitCard extends StatelessWidget {
                 spacing: 2,
                 children: [
                   for (final p in parts)
-                    Expanded(flex: total == 0 ? 1 : p.$2, child: ColoredBox(color: p.$4)),
-                  if (parts.isEmpty) Expanded(child: ColoredBox(color: c.plasterDeep)),
+                    Expanded(
+                      flex: total == 0 ? 1 : p.$2,
+                      child: ColoredBox(color: p.$4),
+                    ),
+                  if (parts.isEmpty)
+                    Expanded(child: ColoredBox(color: c.plasterDeep)),
                 ],
               ),
             ),
@@ -247,15 +326,45 @@ class _SplitCard extends StatelessWidget {
           Row(
             spacing: Space.s2,
             children: [
-              Container(width: 10, height: 10, decoration: BoxDecoration(color: p.$4, borderRadius: BorderRadius.circular(2))),
-              Expanded(child: Text(p.$1, style: TextStyle(color: c.ink))),
-              Text(p.$3, style: TextStyle(fontFamily: 'IBM Plex Mono', fontFamilyFallback: const ['Noto Sans Naira'], fontWeight: FontWeight.w700, color: c.ink)),
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: p.$4,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Expanded(
+                child: Text(p.$1, style: TextStyle(color: c.ink)),
+              ),
+              Text(
+                p.$3,
+                style: TextStyle(
+                  fontFamily: 'IBM Plex Mono',
+                  fontFamilyFallback: const ['Noto Sans Naira'],
+                  fontWeight: FontWeight.w700,
+                  color: c.ink,
+                ),
+              ),
             ],
           ),
         Row(
           children: [
-            Expanded(child: Text('Total in hold', style: TextStyle(fontWeight: FontWeight.w700, color: c.ink))),
-            Text(v.totalHoldDisplay, style: TextStyle(fontFamily: 'IBM Plex Mono', fontFamilyFallback: const ['Noto Sans Naira'], fontWeight: FontWeight.w700, color: c.ink)),
+            Expanded(
+              child: Text(
+                'Total in hold',
+                style: TextStyle(fontWeight: FontWeight.w700, color: c.ink),
+              ),
+            ),
+            Text(
+              v.totalHoldDisplay,
+              style: TextStyle(
+                fontFamily: 'IBM Plex Mono',
+                fontFamilyFallback: const ['Noto Sans Naira'],
+                fontWeight: FontWeight.w700,
+                color: c.ink,
+              ),
+            ),
           ],
         ),
       ],
@@ -276,7 +385,8 @@ class _PartPayments extends StatelessWidget {
       key: const Key('part-payments'),
       title: 'Part payments',
       children: [
-        if (items.isEmpty) Text('No transfer yet', style: TextStyle(color: c.muted)),
+        if (items.isEmpty)
+          Text('No transfer yet', style: TextStyle(color: c.muted)),
         for (final p in items)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,18 +396,30 @@ class _PartPayments extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(p.matched ? 'Received' : 'Not counted (excess or late)', style: TextStyle(color: c.ink)),
+                    Text(
+                      p.matched ? 'Received' : 'Not counted (excess or late)',
+                      style: TextStyle(color: c.ink),
+                    ),
                     Text(
                       [
                         if (p.at != null) lagosTime(p.at!),
-                        if ((p.sourceBankLast4 ?? '').isNotEmpty) 'from account ••${p.sourceBankLast4}',
+                        if ((p.sourceBankLast4 ?? '').isNotEmpty)
+                          'from account ••${p.sourceBankLast4}',
                       ].join(' · '),
                       style: TextStyle(fontSize: 12, color: c.muted),
                     ),
                   ],
                 ),
               ),
-              Text(p.amountDisplay, style: TextStyle(fontFamily: 'IBM Plex Mono', fontFamilyFallback: const ['Noto Sans Naira'], fontWeight: FontWeight.w700, color: c.ink)),
+              Text(
+                p.amountDisplay,
+                style: TextStyle(
+                  fontFamily: 'IBM Plex Mono',
+                  fontFamilyFallback: const ['Noto Sans Naira'],
+                  fontWeight: FontWeight.w700,
+                  color: c.ink,
+                ),
+              ),
             ],
           ),
       ],
@@ -317,7 +439,8 @@ class _Timeline extends StatelessWidget {
       key: const Key('timeline'),
       title: 'Timeline',
       children: [
-        if (events.isEmpty) Text('Nothing has happened yet', style: TextStyle(color: c.muted)),
+        if (events.isEmpty)
+          Text('Nothing has happened yet', style: TextStyle(color: c.muted)),
         for (final e in events)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,7 +448,14 @@ class _Timeline extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Container(width: 8, height: 8, decoration: BoxDecoration(color: c.brandInk, shape: BoxShape.circle)),
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: c.brandInk,
+                    shape: BoxShape.circle,
+                  ),
+                ),
               ),
               Expanded(
                 child: Column(
@@ -333,7 +463,10 @@ class _Timeline extends StatelessWidget {
                   children: [
                     Text(e.label, style: TextStyle(color: c.ink)),
                     Text(
-                      [e.actorName, if (e.at != null) lagosTime(e.at!)].where((s) => s.isNotEmpty).join(' · '),
+                      [
+                        e.actorName,
+                        if (e.at != null) lagosTime(e.at!),
+                      ].where((s) => s.isNotEmpty).join(' · '),
                       style: TextStyle(fontSize: 12, color: c.muted),
                     ),
                   ],
@@ -367,13 +500,25 @@ class _Evidence extends StatelessWidget {
           children: [
             for (final e in items)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: Space.s3, vertical: Space.s2),
-                decoration: BoxDecoration(color: c.plasterDeep, borderRadius: BorderRadius.circular(TubaliTokens.rSm)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.s3,
+                  vertical: Space.s2,
+                ),
+                decoration: BoxDecoration(
+                  color: c.plasterDeep,
+                  borderRadius: BorderRadius.circular(TubaliTokens.rSm),
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: Space.s2,
                   children: [
-                    Icon(e.kind == 'video' ? Icons.videocam_outlined : Icons.photo_outlined, size: 16, color: c.inkSoft),
+                    Icon(
+                      e.kind == 'video'
+                          ? Icons.videocam_outlined
+                          : Icons.photo_outlined,
+                      size: 16,
+                      color: c.inkSoft,
+                    ),
                     Text(e.label, style: TextStyle(color: c.ink)),
                   ],
                 ),

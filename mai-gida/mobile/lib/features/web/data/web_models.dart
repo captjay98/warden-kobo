@@ -64,7 +64,10 @@ class TodayBoard {
     final raw = json['items'];
     return TodayBoard(
       items: raw is List
-          ? raw.whereType<Map<String, dynamic>>().map(TodayItem.fromJson).toList()
+          ? raw
+                .whereType<Map<String, dynamic>>()
+                .map(TodayItem.fromJson)
+                .toList()
           : const [],
     );
   }
@@ -234,12 +237,7 @@ class LettingDetail {
 
 /// The workspace list's filters. `status` is one of `all`, `needs_me`, `held`, `disputed`, `done`.
 class BoardFilter {
-  const BoardFilter({
-    this.status = 'all',
-    this.role,
-    this.estate,
-    this.q = '',
-  });
+  const BoardFilter({this.status = 'all', this.role, this.estate, this.q = ''});
 
   final String status;
   final String? role;

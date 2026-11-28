@@ -115,7 +115,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return '/today';
       }
       if (!wide.value &&
-          (path == '/today' || path == '/lettings' || (isShellPath(path) && path.startsWith('/lettings/')))) {
+          (path == '/today' ||
+              path == '/lettings' ||
+              (isShellPath(path) && path.startsWith('/lettings/')))) {
         return AppRoutes.holds;
       }
       return null;
@@ -153,15 +155,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   key: const ValueKey('lettings-workspace'),
                   child: const LettingsWorkspace(),
                 ),
-                routes: [
-                  GoRoute(
-                    path: ':ref',
-                    pageBuilder: (context, state) => NoTransitionPage(
-                      key: const ValueKey('lettings-workspace'),
-                      child: LettingsWorkspace(lettingRef: state.pathParameters['ref']),
-                    ),
+              ),
+              GoRoute(
+                path: '/lettings/:ref',
+                pageBuilder: (context, state) => NoTransitionPage(
+                  key: const ValueKey('lettings-workspace'),
+                  child: LettingsWorkspace(
+                    lettingRef: state.pathParameters['ref'],
                   ),
-                ],
+                ),
               ),
               GoRoute(
                 path: AppRoutes.explore,
