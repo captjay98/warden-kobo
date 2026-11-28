@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -117,6 +118,7 @@ class AdaptiveScaffold extends ConsumerStatefulWidget {
 
 class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
   final _dock = DockVisibility();
+  final _content = FocusNode(debugLabel: 'page content', skipTraversal: true);
   bool _command = false;
   bool _help = false;
   bool _chord = false;
@@ -134,6 +136,7 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_global);
     _dock.dispose();
+    _content.dispose();
     super.dispose();
   }
 
@@ -232,23 +235,41 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
       color: c.brand,
       child: Focus(
         child: FocusTraversalGroup(
-          policy: ReadingOrderTraversalPolicy(),
+          policy: OrderedTraversalPolicy(
+            secondary: ReadingOrderTraversalPolicy(),
+          ),
           child: SelectionArea(
             child: Stack(
               children: [
                 Column(
                   children: [
-                    ContextBar(
-                      onSearch: () => setState(() => _command = true),
-                      onHelp: () => setState(() => _help = !_help),
-                      onHome: () => _go('/today'),
-                      onBell: () => _go('/inbox'),
-                      unread: widget.unread,
+                    // Tab order: skip link, dock, top bar, then the page (the sort keys set it).
+                    _order(
+                      2,
+                      Semantics(
+                        container: true,
+                        sortKey: const OrdinalSortKey(2),
+                        label: 'Top bar',
+                        child: ContextBar(
+                          onSearch: () => setState(() => _command = true),
+                          onHelp: () => setState(() => _help = !_help),
+                          onHome: () => _go('/today'),
+                          onBell: () => _go('/inbox'),
+                          unread: widget.unread,
+                        ),
+                      ),
                     ),
-                    TitleRow(
-                      crumb: crumb,
-                      title: title,
-                      onNew: () => _go('/lettings/new'),
+                    _order(
+                      2.5,
+                      Semantics(
+                        container: true,
+                        sortKey: const OrdinalSortKey(2.5),
+                        child: TitleRow(
+                          crumb: crumb,
+                          title: title,
+                          onNew: () => _go('/lettings/new'),
+                        ),
+                      ),
                     ),
                     Expanded(
                       child: NotificationListener<UserScrollNotification>(
@@ -258,7 +279,15 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
                           }
                           return false;
                         },
-                        child: page,
+                        child: Semantics(
+                          container: true,
+                          sortKey: const OrdinalSortKey(3),
+                          label: 'Page content',
+                          child: _order(
+                            3,
+                            Focus(focusNode: _content, child: page),
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -309,28 +338,37 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
                               ),
                               child: Semantics(
                                 container: true,
-                                label: 'Main',
-                                child: TubaliBottomNav(
-                                  dockWidth: dockWidth,
-                                  selectedIndex: dockIndexFor(widget.location),
-                                  unread: unreadDot,
-                                  items: const [
-                                    TubaliNavItem(
-                                      'Lettings',
-                                      TubaliGlyphs.navLettings,
+                                sortKey: const OrdinalSortKey(1),
+                                label: 'Main navigation',
+                                child: _order(
+                                  1,
+                                  TubaliBottomNav(
+                                    dockWidth: dockWidth,
+                                    selectedIndex: dockIndexFor(
+                                      widget.location,
                                     ),
-                                    TubaliNavItem(
-                                      'Inbox',
-                                      TubaliGlyphs.navInbox,
-                                    ),
-                                    TubaliNavItem('Explore', _explorePaths),
-                                    TubaliNavItem('Bank', TubaliGlyphs.navBank),
-                                    TubaliNavItem(
-                                      'Settings',
-                                      TubaliGlyphs.navSettings,
-                                    ),
-                                  ],
-                                  onTap: (i) => _go(dockPaths[i]),
+                                    unread: unreadDot,
+                                    items: const [
+                                      TubaliNavItem(
+                                        'Lettings',
+                                        TubaliGlyphs.navLettings,
+                                      ),
+                                      TubaliNavItem(
+                                        'Inbox',
+                                        TubaliGlyphs.navInbox,
+                                      ),
+                                      TubaliNavItem('Explore', _explorePaths),
+                                      TubaliNavItem(
+                                        'Bank',
+                                        TubaliGlyphs.navBank,
+                                      ),
+                                      TubaliNavItem(
+                                        'Settings',
+                                        TubaliGlyphs.navSettings,
+                                      ),
+                                    ],
+                                    onTap: (i) => _go(dockPaths[i]),
+                                  ),
                                 ),
                               ),
                             ),
@@ -363,6 +401,7 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
                         )
                       : const SizedBox.shrink(),
                 ),
+                SkipLink(onSkip: _content.requestFocus),
                 if (_help)
                   ShortcutsPopover(
                     onClose: () => setState(() => _help = false),
@@ -374,6 +413,50 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
                   ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The first Tab stop: hidden until it has focus, then a pill at the top left that jumps to the page content.
+Widget _order(double n, Widget child) =>
+    FocusTraversalOrder(order: NumericFocusOrder(n), child: child);
+
+class SkipLink extends StatefulWidget {
+  const SkipLink({super.key, required this.onSkip});
+
+  final VoidCallback onSkip;
+
+  @override
+  State<SkipLink> createState() => _SkipLinkState();
+}
+
+class _SkipLinkState extends State<SkipLink> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tubali;
+    return Positioned(
+      left: Space.s4,
+      top: _focused ? Space.s3 : -80,
+      child: Semantics(
+        container: true,
+        sortKey: const OrdinalSortKey(0),
+        child: _order(
+          0,
+          FilledButton(
+            key: const Key('skip-link'),
+            onFocusChange: (f) => setState(() => _focused = f),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 40),
+              backgroundColor: c.ink,
+              foregroundColor: c.paper,
+            ),
+            onPressed: widget.onSkip,
+            child: const Text('Skip to content'),
           ),
         ),
       ),

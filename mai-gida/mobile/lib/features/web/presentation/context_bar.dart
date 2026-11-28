@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/core/widgets/ring_ink_well.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/layout/layout.dart';
@@ -49,6 +50,7 @@ class ContextBar extends ConsumerWidget {
         children: [
           Semantics(
             button: true,
+            focusable: true,
             label: 'MaiGida, home',
             child: InkWell(
               key: const Key('bar-home'),
@@ -86,6 +88,7 @@ class ContextBar extends ConsumerWidget {
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: Semantics(
                   button: true,
+                  focusable: true,
                   label:
                       'Where to? Search lettings, screens. Shortcut slash or Command K',
                   excludeSemantics: true,
@@ -189,6 +192,7 @@ class ContextBar extends ConsumerWidget {
             ),
           Semantics(
             button: true,
+            focusable: true,
             label: unread ? 'Notifications, unread' : 'Notifications',
             excludeSemantics: true,
             child: MouseRegion(

@@ -49,6 +49,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       if (!mounted) {
         return;
       }
+      // Let go of the field so no hidden input stays as a stray Tab stop on the next screen.
+      FocusManager.instance.primaryFocus?.unfocus();
       context.go(landingPath(ref));
     } on ApiFailure catch (e) {
       setState(() => _error = e.message);

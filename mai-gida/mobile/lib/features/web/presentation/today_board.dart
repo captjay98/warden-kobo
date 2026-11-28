@@ -238,7 +238,10 @@ class TodayCard extends StatelessWidget {
               child: FilledButton(
                 style: compactButton,
                 onPressed: () => context.go(item.route),
-                child: Text(todayButton(item.kind)),
+                child: Text(
+                  todayButton(item.kind),
+                  semanticsLabel: '${todayButton(item.kind)}, ${item.title}',
+                ),
               ),
             ),
           ),

@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/core/widgets/ring_ink_well.dart';
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -303,6 +304,7 @@ class _Row extends StatelessWidget {
     final c = context.tubali;
     return Semantics(
       button: true,
+      focusable: true,
       selected: active,
       label: '${target.label}, ${target.hint}',
       excludeSemantics: true,

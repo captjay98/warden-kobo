@@ -93,7 +93,10 @@ abstract final class AppTheme {
                     ),
                   ),
                 )
-                .copyWith(textStyle: const WidgetStatePropertyAll(_ctaLabel)),
+                .copyWith(
+                  textStyle: const WidgetStatePropertyAll(_ctaLabel),
+                  side: _ring(c, null),
+                ),
       ),
       // Mock `.btn-soft` (secondary): 44px, 12px radius, plaster fill, hairline, 14/700.
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -108,6 +111,7 @@ abstract final class AppTheme {
                 borderRadius: BorderRadius.circular(12),
               ),
             ).copyWith(
+              side: _ring(c, BorderSide(color: c.hair)),
               textStyle: const WidgetStatePropertyAll(
                 TextStyle(
                   fontFamily: 'Hanken Grotesk',
@@ -121,7 +125,9 @@ abstract final class AppTheme {
       ),
       // Text links and spinners are terracotta ink: the fill colour is too dark to read on a dark ground.
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: c.brandInk),
+        style: TextButton.styleFrom(
+          foregroundColor: c.brandInk,
+        ).copyWith(side: _ring(c, null)),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: c.brandInk),
       // Toggles and ticks are green (`--ok`) like the mock's switch and tick ring.
@@ -167,3 +173,11 @@ abstract final class AppTheme {
     );
   }
 }
+
+/// A 3 px ink ring while a button has keyboard focus (clear in light and dark); [rest] otherwise.
+WidgetStateProperty<BorderSide?> _ring(TubaliColors c, BorderSide? rest) =>
+    WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.focused)
+          ? BorderSide(color: c.ink, width: 3)
+          : rest,
+    );

@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/core/widgets/ring_ink_well.dart';
 import 'package:flutter/services.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/widgets/tubali_glass.dart';
@@ -152,6 +153,7 @@ class _NavTab extends StatelessWidget {
     final color = selected ? context.tubali.brandInk : context.tubali.navInk;
     return Semantics(
       button: true,
+      focusable: true,
       selected: selected,
       label: label,
       excludeSemantics: true,
