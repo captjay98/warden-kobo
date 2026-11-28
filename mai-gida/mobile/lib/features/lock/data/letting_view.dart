@@ -1,3 +1,5 @@
+import 'package:maigida_mobile/core/format/bank_label.dart';
+
 /// The running dispatch or pickup window (`window` on `GET /lettings/{ref}`), or absent when none runs.
 class LettingWindow {
   const LettingWindow({
@@ -159,17 +161,8 @@ class LettingView {
     if (i < 0) {
       return raw;
     }
-    // shortcut: the sandbox bank keys only (same list as the Settings payout line); a live bank list replaces it.
-    const names = {
-      'access': 'Access Bank',
-      'gtbank': 'GTBank',
-      'zenith': 'Zenith Bank',
-      'kuda': 'Kuda',
-      'uba': 'UBA',
-      'firstbank': 'First Bank',
-    };
-    final bank = raw.substring(0, i);
-    return '${names[bank.toLowerCase()] ?? bank} ·${raw.substring(i)}';
+    final (name, last4) = bankLabelParts(raw);
+    return '$name · ••••$last4';
   }
 
   /// "2-bed flat · Barnawa GRA" when the listing resolved, otherwise the letting's own ref.

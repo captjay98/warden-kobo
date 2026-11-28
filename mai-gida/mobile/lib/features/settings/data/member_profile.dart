@@ -1,3 +1,5 @@
+import 'package:maigida_mobile/core/format/bank_label.dart';
+
 /// The member's own account view (Screen 23) from `GET /api/v1/me` — never a password or token.
 class MemberProfile {
   const MemberProfile({
@@ -49,20 +51,7 @@ class MemberProfile {
   /// "gtbank ••••6789" from the server becomes "GTBank ••••6789" (names for the sandbox bank keys).
   String? get payoutDisplay {
     final label = payoutLabel;
-    if (label == null) {
-      return null;
-    }
-    const names = {
-      'access': 'Access Bank',
-      'gtbank': 'GTBank',
-      'zenith': 'Zenith Bank',
-      'kuda': 'Kuda',
-      'uba': 'UBA',
-      'firstbank': 'First Bank',
-    };
-    final i = label.indexOf(' ');
-    final key = i < 0 ? label : label.substring(0, i);
-    return '${names[key.toLowerCase()] ?? key}${i < 0 ? '' : label.substring(i)}';
+    return label == null ? null : bankLabel(label);
   }
 
   String get verifiedLabel => phoneVerified ? 'Verified' : 'Not verified yet';
