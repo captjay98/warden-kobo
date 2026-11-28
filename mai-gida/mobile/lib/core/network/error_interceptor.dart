@@ -5,6 +5,18 @@ import 'package:maigida_mobile/core/errors/api_failure.dart';
 class ApiErrorInterceptor extends Interceptor {
   /// The typed failure for a `{ok: false, error: {...}}` body, or null when the body is not that envelope.
   static ApiFailure? failureOf(Object? data, int? statusCode) {
+    // A refusal from the framework itself (`{message: ...}`, no envelope) still has a sentence worth showing.
+    if (data is Map<String, dynamic> &&
+        data['error'] is! Map<String, dynamic> &&
+        data['message'] is String &&
+        (statusCode ?? 0) >= 400 &&
+        (statusCode ?? 0) < 500) {
+      return ApiFailure(
+        code: 'HTTP_$statusCode',
+        message: data['message'] as String,
+        statusCode: statusCode,
+      );
+    }
     if (data is! Map<String, dynamic> ||
         data['error'] is! Map<String, dynamic>) {
       return null;

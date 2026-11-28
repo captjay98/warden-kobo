@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/features/lettings/data/letting_models.dart';
 
 /// Repository contract for drafting a letting (`POST /api/v1/lettings`, design §4 step 1).
@@ -33,7 +34,7 @@ class DioLettingsRepository implements LettingsRepository {
     int? agentId,
     int? inspectionMinor,
     int? advanceRentMonths,
-  }) async {
+  }) => guardApi(() async {
     final res = await _dio.post<Map<String, dynamic>>(
       '/lettings',
       data: {
@@ -48,7 +49,7 @@ class DioLettingsRepository implements LettingsRepository {
     );
 
     return Letting.fromJson(_data(res));
-  }
+  });
 
   Map<String, dynamic> _data(Response<Map<String, dynamic>> res) =>
       (res.data?['data'] as Map).cast<String, dynamic>();

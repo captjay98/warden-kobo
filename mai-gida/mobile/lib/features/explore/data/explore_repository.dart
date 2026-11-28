@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/features/explore/data/listing_models.dart';
 
 /// Repository contract for `/api/v1/listings` (MG-R3). Screens depend on this interface only;
@@ -85,7 +86,7 @@ class DioExploreRepository implements ExploreRepository {
   final Dio _dio;
 
   @override
-  Future<List<Listing>> explore(ExploreFilters filters) async {
+  Future<List<Listing>> explore(ExploreFilters filters) => guardApi(() async {
     final res = await _dio.get<Map<String, dynamic>>(
       '/listings',
       queryParameters: filters.toQuery(),
@@ -97,24 +98,24 @@ class DioExploreRepository implements ExploreRepository {
     return rows
         .map((row) => Listing.fromJson(row.cast<String, dynamic>()))
         .toList(growable: false);
-  }
+  });
 
   @override
-  Future<Listing> find(int id) async {
+  Future<Listing> find(int id) => guardApi(() async {
     final res = await _dio.get<Map<String, dynamic>>('/listings/$id');
 
     return Listing.fromJson(_data(res));
-  }
+  });
 
   @override
-  Future<Listing> publish(PublishListingInput input) async {
+  Future<Listing> publish(PublishListingInput input) => guardApi(() async {
     final res = await _dio.post<Map<String, dynamic>>(
       '/listings',
       data: input.toJson(),
     );
 
     return Listing.fromJson(_data(res));
-  }
+  });
 
   Map<String, dynamic> _data(Response<Map<String, dynamic>> res) =>
       (res.data?['data'] as Map).cast<String, dynamic>();

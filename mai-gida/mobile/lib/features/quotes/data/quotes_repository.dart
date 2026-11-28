@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/features/quotes/data/quote_models.dart';
 
 /// Repository contract for the fee check and the paste-any-listing importer (MG-R2, MG-R3.5, MG-R8).
@@ -23,7 +24,7 @@ class DioQuotesRepository implements QuotesRepository {
   final Dio _dio;
 
   @override
-  Future<QuoteAudit> check(String text, {String? state}) async {
+  Future<QuoteAudit> check(String text, {String? state}) => guardApi(() async {
     final res = await _dio.post<Map<String, dynamic>>(
       '/quotes/check',
       data: {
@@ -33,7 +34,7 @@ class DioQuotesRepository implements QuotesRepository {
     );
 
     return QuoteAudit.fromJson(_data(res));
-  }
+  });
 
   @override
   Future<ImportResult> importListing(
@@ -41,7 +42,7 @@ class DioQuotesRepository implements QuotesRepository {
     String? state,
     String? sourceUrl,
     int? listingId,
-  }) async {
+  }) => guardApi(() async {
     final res = await _dio.post<Map<String, dynamic>>(
       '/listings/import',
       data: {
@@ -53,7 +54,7 @@ class DioQuotesRepository implements QuotesRepository {
     );
 
     return ImportResult.fromJson(_data(res));
-  }
+  });
 
   Map<String, dynamic> _data(Response<Map<String, dynamic>> res) =>
       (res.data?['data'] as Map).cast<String, dynamic>();
