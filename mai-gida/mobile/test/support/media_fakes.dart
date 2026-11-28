@@ -24,10 +24,19 @@ PickedMedia samplePhoto([String name = 'crack.jpg']) =>
     PickedMedia(name: name, bytes: Uint8List.fromList([1, 2, 3]));
 
 class UploadCall {
-  const UploadCall(this.purpose, this.filename);
+  const UploadCall(
+    this.purpose,
+    this.filename, [
+    this.captureSource,
+    this.lat,
+    this.lng,
+  ]);
 
   final String purpose;
   final String filename;
+  final String? captureSource;
+  final double? lat;
+  final double? lng;
 }
 
 class FakeMediaRepository extends MediaRepository {
@@ -35,6 +44,7 @@ class FakeMediaRepository extends MediaRepository {
 
   final List<UploadCall> calls = [];
   ApiFailure? failure;
+  bool failOnce = false;
 
   @override
   Future<UploadedMedia> upload({
@@ -44,10 +54,16 @@ class FakeMediaRepository extends MediaRepository {
     String? captureSource,
     double? lat,
     double? lng,
+    void Function(int sent, int total)? onProgress,
   }) async {
-    calls.add(UploadCall(purpose, filename));
+    calls.add(UploadCall(purpose, filename, captureSource, lat, lng));
+    onProgress?.call(1, 2);
     if (failure != null) {
-      throw failure!;
+      final f = failure!;
+      if (failOnce) {
+        failure = null;
+      }
+      throw f;
     }
 
     return UploadedMedia(

@@ -49,6 +49,12 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>MaiGida uses the camera to record a short live video of the flat. The tenant and the resolver can see it.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>MaiGida records sound with the short live video of the flat.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>MaiGida notes where you are when you record the live video of the flat. The tenant and the resolver can see the place.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

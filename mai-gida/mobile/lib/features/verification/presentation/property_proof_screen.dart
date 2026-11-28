@@ -4,6 +4,7 @@ import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/core/media/live_capture.dart';
 import 'package:maigida_mobile/core/media/media_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
@@ -43,6 +44,15 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
   String? _billKey;
   String? _billName;
   bool _uploading = false;
+
+  // The live clip as recorded (kept after a failed upload so Try again resends it), its server key,
+  // upload progress (null when no upload runs) and why the last attempt did not go through.
+  LiveClip? _clip;
+  String? _liveKey;
+  double? _liveProgress;
+  bool _liveBusy = false;
+  LiveCaptureProblem? _liveProblem;
+  String? _liveNote;
   final _billState = TextEditingController(text: 'KD');
   final _billLga = TextEditingController();
   final _billStreet = TextEditingController();
@@ -132,6 +142,89 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
     }
   }
 
+  /// Place permission, recording up to 30 s, the place at the end, then the upload. Each refusal says
+  /// what to do next and leaves the other proof paths untouched.
+  Future<void> _recordLive() async {
+    setState(() {
+      _liveBusy = true;
+      _liveProblem = null;
+      _liveNote = null;
+      _error = null;
+    });
+    try {
+      final clip = await ref.read(liveCaptureProvider).capture();
+      if (clip == null) {
+        if (mounted) {
+          setState(() => _liveNote = 'Recording cancelled. Nothing was sent.');
+        }
+        return;
+      }
+      if (mounted) {
+        setState(() {
+          _clip = clip;
+          _liveKey = null;
+        });
+      }
+      await _uploadClip();
+    } on LiveCaptureException catch (e) {
+      if (mounted) {
+        setState(() => _liveProblem = e.problem);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error =
+              'The camera did not work on this phone. Try again, or use a prepaid meter or a utility bill.',
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _liveBusy = false);
+      }
+    }
+  }
+
+  /// The camera and place go up exactly as the phone reported them; the server stores them as a claim.
+  Future<void> _uploadClip() async {
+    final clip = _clip!;
+    setState(() {
+      _liveBusy = true;
+      _liveProgress = 0;
+      _error = null;
+    });
+    try {
+      final uploaded = await ref
+          .read(mediaRepositoryProvider)
+          .upload(
+            purpose: 'live_video',
+            filename: clip.name,
+            bytes: clip.bytes,
+            captureSource: liveCameraSource,
+            lat: clip.lat,
+            lng: clip.lng,
+            onProgress: (sent, total) {
+              if (mounted && total > 0) {
+                setState(() => _liveProgress = sent / total);
+              }
+            },
+          );
+      if (mounted) {
+        setState(() => _liveKey = uploaded.key);
+      }
+    } on ApiFailure catch (e) {
+      if (mounted) {
+        setState(() => _error = e.message);
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _liveProgress = null;
+          _liveBusy = false;
+        });
+      }
+    }
+  }
+
   Future<void> _submit() async {
     if (_path == PropertyProofPath.bill && _billKey == null) {
       setState(() => _error = 'Choose a photo of the bill first.');
@@ -158,8 +251,16 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
               ? null
               : _billUnit.text.trim(),
         ),
-        // Never reached: the live path has no submit (see _pathFields).
-        PropertyProofPath.liveVideo => throw StateError('live video is off'),
+        PropertyProofPath.liveVideo => await repo.verifyLiveVideo(
+          mediaKey: _liveKey!,
+          captureSource: liveCameraSource,
+          lat: _clip!.lat,
+          lng: _clip!.lng,
+          state: _billState.text.trim(),
+          lga: _billLga.text.trim(),
+          streetAddress: _billStreet.text.trim(),
+          unitLabel: _unit(_billUnit),
+        ),
       };
       setState(() => _proof = proof);
     } on ApiFailure catch (e) {
@@ -276,7 +377,9 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
             : (_submitting ? 'Verifying…' : _submitLabel),
         onPressed: proof != null
             ? () => context.go(AppRoutes.explore)
-            : (_submitting || _path == PropertyProofPath.liveVideo
+            : (_submitting ||
+                      _liveBusy ||
+                      (_path == PropertyProofPath.liveVideo && _liveKey == null)
                   ? null
                   : _submit),
         helper: proof == null && _path == PropertyProofPath.meter
@@ -308,6 +411,143 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
 
   String get _discoSuffix =>
       _path == PropertyProofPath.meter ? (_discos[_disco] ?? '') : _path.label;
+
+  List<Widget> _addressFields() => [
+    TubaliTextField(
+      key: const Key('proof.bill.state'),
+      label: 'State',
+      controller: _billState,
+      hintText: 'KD',
+    ),
+    TubaliTextField(
+      key: const Key('proof.bill.lga'),
+      label: 'LGA',
+      controller: _billLga,
+      hintText: 'Kaduna North',
+    ),
+    TubaliTextField(
+      key: const Key('proof.bill.street'),
+      label: 'Street address',
+      controller: _billStreet,
+      hintText: '12 Kachia Road',
+    ),
+    TubaliTextField(
+      key: const Key('proof.bill.unit'),
+      label: 'Unit (optional)',
+      controller: _billUnit,
+      hintText: 'Flat 2B',
+    ),
+  ];
+
+  String? get _problemText => switch (_liveProblem) {
+    LiveCaptureProblem.cameraDenied =>
+      'MaiGida cannot use the camera. Allow the camera for MaiGida in your phone settings, or use a prepaid meter or a utility bill instead.',
+    LiveCaptureProblem.locationDenied =>
+      'MaiGida cannot read your place. Allow the place for MaiGida in your phone settings, or use a prepaid meter or a utility bill instead.',
+    LiveCaptureProblem.locationUnavailable =>
+      'A live video needs the place it was recorded at, and your phone gave none. Switch on location and try again, or use a prepaid meter or a utility bill instead.',
+    LiveCaptureProblem.unsupported || null => null,
+  };
+
+  List<Widget> _liveFields() {
+    final live = ref.watch(liveCaptureProvider);
+    if (!live.supported) {
+      return [
+        Padding(
+          key: const Key('proof.live.web'),
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(
+            'A live video has to be recorded in the MaiGida phone app. A browser cannot show that a video came straight from the camera, so this page sends none. Use a prepaid meter or a utility bill here.',
+            style: AppTextStyles.body,
+          ),
+        ),
+      ];
+    }
+    final clip = _clip;
+    final problem = _problemText;
+    final progress = _liveProgress;
+    final failedUpload = clip != null && _liveKey == null && !_liveBusy;
+    return [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          'The tenant and the resolver can see this video and where you recorded it.',
+          key: const Key('proof.live.explain'),
+          style: AppTextStyles.body,
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Text(
+          'MaiGida records up to $liveVideoMaxSeconds seconds with your camera and reads your place when you stop. Your phone reports the camera and place itself, so MaiGida treats them as your own claim, not as proof. Your phone may ask to use the camera and your place.',
+          style: AppTextStyles.caption,
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: OutlinedButton(
+          key: const Key('proof.live.record'),
+          onPressed: _liveBusy ? null : _recordLive,
+          child: Text(
+            _liveBusy
+                ? (progress == null ? 'Recording…' : 'Uploading…')
+                : (clip == null ? 'Record a live video' : 'Record again'),
+          ),
+        ),
+      ),
+      if (progress != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: LinearProgressIndicator(
+            key: const Key('proof.live.progress'),
+            value: progress,
+          ),
+        ),
+      if (_liveKey != null && clip != null)
+        Padding(
+          key: const Key('proof.live.clip'),
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(
+            '${clip.name} sent · place ${clip.lat.toStringAsFixed(4)}, ${clip.lng.toStringAsFixed(4)}',
+            style: AppTextStyles.body,
+          ),
+        ),
+      if (failedUpload)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: OutlinedButton(
+            key: const Key('proof.live.retry'),
+            onPressed: _uploadClip,
+            child: const Text('Try sending the video again'),
+          ),
+        ),
+      if (_liveNote != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(_liveNote!, style: AppTextStyles.body),
+        ),
+      if (problem != null) ...[
+        Padding(
+          key: const Key('proof.live.problem'),
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(
+            problem,
+            style: AppTextStyles.body.copyWith(color: TubaliTokens.stop),
+          ),
+        ),
+        if (_liveProblem != LiveCaptureProblem.locationUnavailable)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: OutlinedButton(
+              key: const Key('proof.live.settings'),
+              onPressed: live.openSettings,
+              child: const Text('Open phone settings'),
+            ),
+          ),
+      ],
+      ..._addressFields(),
+    ];
+  }
 
   List<Widget> _pathFields() {
     switch (_path) {
@@ -345,46 +585,10 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
               ),
             ),
           ),
-          TubaliTextField(
-            key: const Key('proof.bill.state'),
-            label: 'State',
-            controller: _billState,
-            hintText: 'KD',
-          ),
-          TubaliTextField(
-            key: const Key('proof.bill.lga'),
-            label: 'LGA',
-            controller: _billLga,
-            hintText: 'Kaduna North',
-          ),
-          TubaliTextField(
-            key: const Key('proof.bill.street'),
-            label: 'Street address',
-            controller: _billStreet,
-            hintText: '12 Kachia Road',
-          ),
-          TubaliTextField(
-            key: const Key('proof.bill.unit'),
-            label: 'Unit (optional)',
-            controller: _billUnit,
-            hintText: 'Flat 2B',
-          ),
+          ..._addressFields(),
         ];
       case PropertyProofPath.liveVideo:
-        // shortcut: no camera-recording or GPS plugin is in the app yet, so a live walkthrough cannot be
-        // captured honestly (the server takes `live_camera` and the GPS as the phone's claim). Typing a
-        // key and coordinates would be a made-up claim, so this path says so and sends nothing.
-        // Upgrade with `geolocator` plus the camera source of `image_picker`.
-        return [
-          Padding(
-            key: const Key('proof.live.unavailable'),
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              'A live walkthrough needs the phone camera and its GPS, which this version of MaiGida cannot use yet. Use a prepaid meter or a utility bill instead.',
-              style: AppTextStyles.body,
-            ),
-          ),
-        ];
+        return _liveFields();
     }
   }
 }

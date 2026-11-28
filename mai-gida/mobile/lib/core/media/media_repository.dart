@@ -29,10 +29,12 @@ class MediaRepository {
     String? captureSource,
     double? lat,
     double? lng,
+    void Function(int sent, int total)? onProgress,
   }) async {
     try {
       final res = await _dio.post<Map<String, dynamic>>(
         '/media',
+        onSendProgress: onProgress,
         data: FormData.fromMap({
           'purpose': purpose,
           'file': MultipartFile.fromBytes(bytes, filename: filename),
