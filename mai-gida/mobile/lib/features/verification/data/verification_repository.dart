@@ -24,11 +24,14 @@ abstract interface class VerificationRepository {
   Future<MeterLookup> lookupMeter({
     required String disco,
     required String meterNumber,
+    String? unitLabel,
   });
 
+  /// [unitLabel] names the flat when several share a meter ("Flat B"); without it the proof claims the whole meter.
   Future<PropertyProof> verifyMeter({
     required String disco,
     required String meterNumber,
+    String? unitLabel,
   });
 
   Future<PropertyProof> verifyBill({
@@ -106,11 +109,16 @@ class DioVerificationRepository implements VerificationRepository {
   Future<MeterLookup> lookupMeter({
     required String disco,
     required String meterNumber,
+    String? unitLabel,
   }) async {
     final res = await _guard(
       () => _dio.post<Map<String, dynamic>>(
         '/verifications/property/meter/lookup',
-        data: {'disco': disco, 'meter_number': meterNumber},
+        data: {
+          'disco': disco,
+          'meter_number': meterNumber,
+          'unit_label': ?unitLabel,
+        },
       ),
     );
     return MeterLookup.fromJson(_data(res));
@@ -120,11 +128,16 @@ class DioVerificationRepository implements VerificationRepository {
   Future<PropertyProof> verifyMeter({
     required String disco,
     required String meterNumber,
+    String? unitLabel,
   }) async {
     final res = await _guard(
       () => _dio.post<Map<String, dynamic>>(
         '/verifications/property/meter',
-        data: {'disco': disco, 'meter_number': meterNumber},
+        data: {
+          'disco': disco,
+          'meter_number': meterNumber,
+          'unit_label': ?unitLabel,
+        },
       ),
     );
     return PropertyProof.fromJson(_data(res));

@@ -176,8 +176,13 @@ class FakeVerificationRepository implements VerificationRepository {
   Future<MeterLookup> lookupMeter({
     required String disco,
     required String meterNumber,
+    String? unitLabel,
   }) async {
-    lookupCalls.add({'disco': disco, 'meter_number': meterNumber});
+    lookupCalls.add({
+      'disco': disco,
+      'meter_number': meterNumber,
+      'unit_label': ?unitLabel,
+    });
     return MeterLookup(
       disco: 'KAEDCO',
       meterMasked: '••••••••4455',
@@ -191,8 +196,13 @@ class FakeVerificationRepository implements VerificationRepository {
   Future<PropertyProof> verifyMeter({
     required String disco,
     required String meterNumber,
+    String? unitLabel,
   }) async {
-    meterCalls.add({'disco': disco, 'meter_number': meterNumber});
+    meterCalls.add({
+      'disco': disco,
+      'meter_number': meterNumber,
+      'unit_label': ?unitLabel,
+    });
     if (meterError != null) {
       throw meterError!;
     }

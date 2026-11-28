@@ -47,6 +47,10 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
   final _billLga = TextEditingController();
   final _billStreet = TextEditingController();
   final _billUnit = TextEditingController();
+  final _meterUnit = TextEditingController();
+
+  static String? _unit(TextEditingController c) =>
+      c.text.trim().isEmpty ? null : c.text.trim();
 
   PropertyProof? _proof;
   MeterLookup? _lookup;
@@ -61,6 +65,7 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
     _billLga.dispose();
     _billStreet.dispose();
     _billUnit.dispose();
+    _meterUnit.dispose();
     super.dispose();
   }
 
@@ -79,7 +84,11 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
     try {
       final found = await ref
           .read(verificationRepositoryProvider)
-          .lookupMeter(disco: _disco, meterNumber: number);
+          .lookupMeter(
+            disco: _disco,
+            meterNumber: number,
+            unitLabel: _unit(_meterUnit),
+          );
       if (mounted && run == _lookupRuns) {
         setState(() => _lookup = found);
       }
@@ -138,6 +147,7 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
         PropertyProofPath.meter => await repo.verifyMeter(
           disco: _disco,
           meterNumber: _meterNumber.text.trim(),
+          unitLabel: _unit(_meterUnit),
         ),
         PropertyProofPath.bill => await repo.verifyBill(
           mediaKey: _billKey!,
@@ -310,6 +320,13 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
             hintText: '4501-8829-310',
             // Set in mono like the mock's `.mono` input; `datetime` is the digits-and-dash keypad.
             keyboardType: TextInputType.datetime,
+            onChanged: (_) => _lookupMeter(),
+          ),
+          TubaliTextField(
+            key: const Key('proof.meter.unit'),
+            label: 'Unit (optional, for a block of flats)',
+            controller: _meterUnit,
+            hintText: 'Flat B',
             onChanged: (_) => _lookupMeter(),
           ),
         ];

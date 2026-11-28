@@ -257,6 +257,30 @@ void main() {
       },
     );
 
+    testWidgets('a flat in a block sends its unit with the meter (R-08)', (
+      tester,
+    ) async {
+      final repo = FakeVerificationRepository();
+      await pumpScreen(
+        tester,
+        const PropertyProofScreen(),
+        overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
+      );
+      await tester.enterText(
+        find.byKey(const Key('proof.meterNumber')),
+        '4501-8829-310',
+      );
+      await tester.enterText(
+        find.byKey(const Key('proof.meter.unit')),
+        'Flat B',
+      );
+      await tester.tap(find.byKey(const Key('proof.submit')));
+      await tester.pumpAndSettle();
+
+      expect(repo.meterCalls.single['unit_label'], 'Flat B');
+      expect(repo.lookupCalls.last['unit_label'], 'Flat B');
+    });
+
     testWidgets(
       'typing a meter shows who it is registered to and its active lettings before anything is bound',
       (tester) async {
