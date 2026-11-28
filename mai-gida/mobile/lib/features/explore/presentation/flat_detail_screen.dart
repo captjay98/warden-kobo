@@ -261,7 +261,6 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
                   children: [
                     PayPropArt(
                       tag: listing.pictureTag,
-                      tall: true,
                       count: listing.photos.isEmpty
                           ? null
                           : '1 / ${listing.photos.length}',

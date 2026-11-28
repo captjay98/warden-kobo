@@ -362,11 +362,7 @@ class PayPropArt extends StatelessWidget {
     required this.tag,
     this.count,
     this.facts,
-    this.tall = false,
   });
-
-  /// The glass mock's `.prop-art--tall` (190 px) against the plain 118.
-  final bool tall;
 
   final String tag;
   final String? count;
@@ -375,7 +371,7 @@ class PayPropArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: tall ? 190 : 118,
+      height: 118,
       child: Stack(
         fit: StackFit.expand,
         children: [

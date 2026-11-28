@@ -150,7 +150,7 @@ class _Body extends StatelessWidget {
       gap: 12,
       children: [
         PayCard(
-          top: PayPropArt(tag: view.propertyLabel, tall: true),
+          top: PayPropArt(tag: view.propertyLabel),
           children: [
             PayMoneyHero(
               label: 'Held safely until keys fit',

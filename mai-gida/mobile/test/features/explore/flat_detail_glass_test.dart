@@ -3,6 +3,7 @@ import 'package:maigida_mobile/core/widgets/tubali_glass.dart';
 import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
 import 'package:maigida_mobile/features/explore/presentation/flat_detail_screen.dart';
 import 'package:maigida_mobile/features/explore/providers/explore_providers.dart';
+import 'package:maigida_mobile/features/lock/presentation/pay_parts.dart';
 import 'package:maigida_mobile/features/lettings/providers/lettings_providers.dart';
 import 'package:maigida_mobile/features/quotes/data/quote_models.dart';
 import 'package:maigida_mobile/features/quotes/providers/quotes_providers.dart';
@@ -45,6 +46,13 @@ void main() {
     expect(find.byKey(const Key('propArt.facts')), findsOneWidget);
     // tag + facts strip + dock
     expect(find.byType(BackdropFilter), findsNWidgets(3));
+  });
+
+  testWidgets('Flat detail: the house picture is the mock\'s 118 px, not stretched', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(tester.getSize(find.byType(PayPropArt)).height, 118);
   });
 
   testWidgets('Flat detail: money and the button are never inside a blur', (

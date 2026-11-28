@@ -12,6 +12,7 @@ import 'package:maigida_mobile/features/lock/data/letting_view.dart';
 import 'package:maigida_mobile/features/lock/data/lock_repository.dart';
 import 'package:maigida_mobile/features/lock/presentation/keys_ready_screen.dart';
 import 'package:maigida_mobile/features/lock/presentation/landlord_lock_screen.dart';
+import 'package:maigida_mobile/features/lock/presentation/pay_parts.dart';
 import 'package:maigida_mobile/features/lock/presentation/tenant_deed_review_screen.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
 import 'package:maigida_mobile/features/settings/data/member_profile.dart';
@@ -204,6 +205,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('deed-total')), findsOneWidget);
+      expect(tester.getSize(find.byType(PayPropArt)).height, 118);
       expect(find.text('₦1,490,000'), findsWidgets);
       expect(find.text('Landlord ₦1,200,000'), findsOneWidget);
       expect(find.text('Agent ₦120,000'), findsOneWidget);
