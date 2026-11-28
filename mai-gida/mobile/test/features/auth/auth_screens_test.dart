@@ -162,6 +162,21 @@ void main() {
   });
 
   group('02 Sign In', () {
+    testWidgets('no biometric strip while the build cannot do biometrics', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        const SignInScreen(),
+        overrides: [
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+        ],
+      );
+
+      expect(find.textContaining('Biometric'), findsNothing);
+      expect(find.textContaining('Not available in this build'), findsNothing);
+    });
+
     testWidgets('signs in with phone + password and lands on Explore', (
       tester,
     ) async {

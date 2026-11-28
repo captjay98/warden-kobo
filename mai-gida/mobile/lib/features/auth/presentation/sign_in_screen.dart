@@ -91,14 +91,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               controller: _password,
               obscureText: true,
             ),
-            // shortcut: the mock says "Face ID / Biometric unlock ready", but this build has no
-            // biometric plugin (no local_auth), so the strip says so; wire local_auth to make it true.
-            const TubaliRuleStrip(
-              title: 'Face ID / Biometric unlock',
-              detail:
-                  'Not available in this build yet. Sign in with your password.',
-              tone: TubaliRuleTone.brass,
-            ),
+            // shortcut: the mock's "Face ID / Biometric unlock" strip is left out: this build has no biometric plugin
+            // (no local_auth), so showing it would only say "not available". Add it back when local_auth is wired.
             if (_error != null) ...[
               const SizedBox(height: TubaliTokens.s3),
               Text(
