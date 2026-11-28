@@ -23,7 +23,7 @@ Map<String, dynamic> _transfer(String state, List<Map<String, dynamic>> refunds,
       'pending_display': pending == 0 ? '₦0' : '₦528,000',
       'remaining_minor': remaining,
       'remaining_display': remaining == 132000000 ? '₦1,320,000' : '₦792,000',
-      'account_status': 'closed',
+      'account_status': 'expired',
       'expires_at': null,
       'refunds': refunds,
     };
@@ -97,7 +97,7 @@ Future<void> _open(
             'account_name': 'MAIGIDA HOLDS FBO',
             'expected_minor': 132000000,
             'expected_display': '₦1,320,000',
-            'status': 'closed',
+            'status': 'expired',
             'expires_at': null,
             'transfer': transfer,
           }

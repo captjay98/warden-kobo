@@ -149,21 +149,41 @@ class HRuleStrip extends StatelessWidget {
 
 /// A refused or failed action, as the same strip on its own paper card above the form.
 class HErrorCard extends StatelessWidget {
-  const HErrorCard({super.key, required this.title, required this.detail});
+  const HErrorCard({
+    super.key,
+    required this.title,
+    required this.detail,
+    this.onRetry,
+  });
 
   final String title;
   final String detail;
+
+  /// When set, a "Try again" button sits under the sentence.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: HRuleStrip(
-          dot: TubaliTokens.stop,
-          title: title,
-          detail: detail,
-          rule: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 10,
+          children: [
+            HRuleStrip(
+              dot: TubaliTokens.stop,
+              title: title,
+              detail: detail,
+              rule: false,
+            ),
+            if (onRetry != null)
+              OutlinedButton(
+                key: const Key('codes-retry'),
+                onPressed: onRetry,
+                child: const Text('Try again'),
+              ),
+          ],
         ),
       ),
     );

@@ -95,10 +95,16 @@ class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
                           child: Center(child: CircularProgressIndicator()),
                         ),
                         error: (e, _) => HErrorCard(
-                          title: 'Codes not open yet',
-                          detail: e is ApiFailure
+                          title: _offline(e)
+                              ? 'Codes did not load'
+                              : 'Codes not open yet',
+                          detail: _offline(e)
+                              ? 'Codes need a connection. Move to a place with signal and try again.'
+                              : e is ApiFailure
                               ? e.message
                               : 'The codes appear once the keys are confirmed on site.',
+                          onRetry: () =>
+                              ref.invalidate(revealedCodesProvider(widget.ref)),
                         ),
                         data: (pair) => _CodesPair(pair: pair),
                       ),
@@ -116,6 +122,9 @@ class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
       ),
     );
   }
+
+  /// No answer from the server at all (no signal), as against a refusal it sent.
+  static bool _offline(Object e) => e is! ApiFailure || e.code == 'NETWORK_ERROR';
 
   /// Before the keys are confirmed on site there are no codes to show (the mock has no such state).
   Widget _notYet() => Card(
