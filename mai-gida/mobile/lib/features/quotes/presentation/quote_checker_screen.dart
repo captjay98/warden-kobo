@@ -7,6 +7,7 @@ import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/format/naira.dart';
+import 'package:maigida_mobile/core/layout/layout.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/lettings/data/letting_models.dart';
 import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
@@ -326,8 +327,301 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
     );
   }
 
+  /// 600 dp and up: what you pasted on the left, the server's line-by-line reading on the right.
+  Widget _wide(BuildContext context) {
+    final t = context.tubali;
+    final audit = _audit;
+    final workspace = LayoutClass.ofContext(context) == LayoutClass.workspace;
+    BoxDecoration card() => BoxDecoration(
+      color: t.paper,
+      border: Border.all(color: t.hair),
+      borderRadius: BorderRadius.circular(TubaliTokens.rLg),
+    );
+    String result(QuoteLine l, QuoteViolation? v) {
+      if (v?.label != null) {
+        return v!.label!;
+      }
+      return switch (l.status) {
+        'ok' => 'Allowed',
+        'over_cap' => 'Over cap',
+        'refused' => 'Not allowed',
+        final s => s.replaceAll('_', ' '),
+      };
+    }
+
+    final left = Container(
+      padding: const EdgeInsets.all(Space.s5),
+      decoration: card(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'What you were sent',
+            style: TextStyle(fontFamily: 'Besley', fontSize: 20),
+          ),
+          const SizedBox(height: Space.s3),
+          StatePicker(
+            keyPrefix: 'quote.state',
+            selected: _stateCode,
+            onChanged: (code) {
+              setState(() => _stateCode = _stateCode == code ? null : code);
+              if (_text.text.trim().isNotEmpty) {
+                _debounce?.cancel();
+                _check();
+              }
+            },
+          ),
+          const SizedBox(height: Space.s3),
+          MockTextArea(
+            key: const Key('quote.text'),
+            label: 'Forwarded agent quote',
+            controller: _text,
+            onChanged: _onChanged,
+            hintText: '2-Bed Yaba, Lagos: Rent ₦2.5M, agency 15% …',
+          ),
+          const SizedBox(height: Space.s3),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  [
+                    if (stateNameOf(ref, _stateCode) ?? _audit?.ruleName
+                        case final s?)
+                      'State: $s',
+                    'The server reads the amounts, nothing is saved.',
+                  ].join(' · '),
+                  style: TextStyle(fontSize: 12, color: t.muted),
+                ),
+              ),
+              SizedBox(
+                width: 160,
+                child: FilledButton(
+                  key: const Key('quote.checkAgain'),
+                  onPressed: _checking || _text.text.trim().isEmpty
+                      ? null
+                      : () {
+                          _debounce?.cancel();
+                          _check();
+                        },
+                  child: Text(_checking ? 'Checking…' : 'Check again'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    final right = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(Space.s5),
+          decoration: card(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Line by line',
+                style: TextStyle(fontFamily: 'Besley', fontSize: 20),
+              ),
+              const SizedBox(height: Space.s3),
+              if (_error != null)
+                TubaliRuleStrip(
+                  key: const Key('quote.error'),
+                  title: 'That did not work',
+                  detail: _error!,
+                  tone: TubaliRuleTone.stop,
+                )
+              else if (audit == null)
+                Text(
+                  _checking
+                      ? 'Checking the quote…'
+                      : 'Paste the message and the reading appears here.',
+                  key: Key(_checking ? 'quote.checking' : 'quote.idle'),
+                  style: TextStyle(color: t.muted),
+                )
+              else ...[
+                for (final w in audit.warnings)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.s2),
+                    child: TubaliRuleStrip(
+                      key: Key('quote.warning.${w.code}'),
+                      title: w.message,
+                      detail: '',
+                      tone: TubaliRuleTone.brass,
+                    ),
+                  ),
+                if (audit.isUnclear)
+                  TubaliRuleStrip(
+                    key: const Key('quote.unclear'),
+                    title: 'Could not read this quote',
+                    detail: audit.message ?? '',
+                    tone: TubaliRuleTone.stop,
+                  )
+                else
+                  for (final l in audit.lines)
+                    Builder(
+                      builder: (context) {
+                        final v = audit.violations
+                            .where((v) => _lineOf[v.code] == l.key)
+                            .firstOrNull;
+                        final bad = l.status != 'ok';
+                        return Container(
+                          key: Key('quote.line.${l.key}'),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: Space.s3,
+                          ),
+                          decoration: BoxDecoration(
+                            border: Border(top: BorderSide(color: t.hair)),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: Text(
+                                  l.label,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  l.display,
+                                  textAlign: TextAlign.right,
+                                  style: const TextStyle(
+                                    fontFamily: 'IBM Plex Mono',
+                                    fontFamilyFallback: [
+                                      'Noto Sans Naira',
+                                      'monospace',
+                                    ],
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: Space.s4),
+                              Expanded(
+                                flex: 4,
+                                child: FittedBox(
+                                  alignment: Alignment.centerLeft,
+                                  fit: BoxFit.scaleDown,
+                                  child: MockChip(
+                                    result(l, v),
+                                    tone: !bad
+                                        ? MockChipTone.ok
+                                        : v?.legalStatus == 'platform_rule'
+                                        ? MockChipTone.brass
+                                        : MockChipTone.stop,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                for (final v in audit.violations)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.s2),
+                    child: Text(
+                      v.message,
+                      key: Key('quote.reason.${v.code}'),
+                      style: TextStyle(fontSize: 12.5, color: t.muted),
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+        if (audit != null && !audit.isUnclear) ...[
+          const SizedBox(height: Space.s4),
+          Row(
+            children: [
+              if (audit.legalTotalDisplay != null)
+                Expanded(
+                  child: _SumCard(
+                    keyName: 'quote.legalTotal',
+                    label: 'Legal total',
+                    value: audit.legalTotalDisplay!,
+                    fill: t.okSoft,
+                    ink: t.okInk,
+                  ),
+                ),
+              if (audit.legalTotalDisplay != null && audit.hasSavings)
+                const SizedBox(width: Space.s3),
+              if (audit.hasSavings)
+                Expanded(
+                  child: _SumCard(
+                    keyName: 'quote.blocked',
+                    label: 'You save',
+                    value:
+                        audit.savingsDisplay ??
+                        Naira.fromMinor(audit.blockedFeesMinor),
+                    fill: t.stopSoft,
+                    ink: t.stopInk,
+                  ),
+                ),
+            ],
+          ),
+          if (audit.isClean)
+            const Padding(
+              padding: EdgeInsets.only(top: Space.s3),
+              child: TubaliRuleStrip(
+                key: Key('quote.clean'),
+                title: 'No illegal fees found',
+                detail: 'Same check runs via MaiGida WhatsApp Bot & MCP.',
+              ),
+            ),
+        ],
+        const SizedBox(height: Space.s4),
+        FilledButton(
+          key: const Key('quote.makeHold'),
+          onPressed: _importing || _text.text.trim().isEmpty
+              ? null
+              : _turnIntoHold,
+          child: Text(
+            _importing
+                ? 'Working…'
+                : 'Ask this agent to put it on a MaiGida Hold',
+          ),
+        ),
+        const SizedBox(height: Space.s2),
+        Text(
+          'Powered by check_rent_quote · draft-only, never moves rent. The account in the text is not checked or verified by MaiGida.',
+          style: TextStyle(fontSize: 12, color: t.muted),
+        ),
+      ],
+    );
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(Space.s5, 0, Space.s5, Space.dockSafe),
+      child: workspace
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 5, child: left),
+                const SizedBox(width: Space.s5),
+                Expanded(flex: 7, child: right),
+              ],
+            )
+          : Column(
+              children: [
+                left,
+                const SizedBox(height: Space.s4),
+                right,
+              ],
+            ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (LayoutClass.ofContext(context).isWide) {
+      return _wide(context);
+    }
     final results = _results(_audit);
     return TubaliFormScaffold(
       kicker: 'Check Quote',
@@ -366,6 +660,55 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
             ? null
             : _turnIntoHold,
         caption: 'Powered by check_rent_quote · draft-only, never moves rent',
+      ),
+    );
+  }
+}
+
+/// A total on the wide Check quote page: the server's figure, never one we work out.
+class _SumCard extends StatelessWidget {
+  const _SumCard({
+    required this.keyName,
+    required this.label,
+    required this.value,
+    required this.fill,
+    required this.ink,
+  });
+
+  final String keyName;
+  final String label;
+  final String value;
+  final Color fill;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: Key(keyName),
+      padding: const EdgeInsets.all(Space.s4),
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(TubaliTokens.rLg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: TextStyle(fontSize: 11, letterSpacing: 0.6, color: ink),
+          ),
+          const SizedBox(height: Space.s2),
+          Text(
+            value,
+            style: TextStyle(
+              fontFamily: 'IBM Plex Mono',
+              fontFamilyFallback: const ['Noto Sans Naira', 'monospace'],
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: ink,
+            ),
+          ),
+        ],
       ),
     );
   }
