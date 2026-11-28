@@ -56,6 +56,15 @@ void main() {
     },
   );
 
+  testWidgets('Flat detail: the facts strip covers only the bottom 28 px', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final art = tester.getRect(find.byType(PayPropArt));
+    final strip = tester.getRect(find.byKey(const Key('propArt.facts')));
+    expect(art.bottom - strip.top, lessThanOrEqualTo(28));
+  });
+
   testWidgets('Flat detail: money and the button are never inside a blur', (
     tester,
   ) async {

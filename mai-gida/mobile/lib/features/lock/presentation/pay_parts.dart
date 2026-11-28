@@ -397,7 +397,9 @@ class PayPropArt extends StatelessWidget {
               key: const Key('propArt.facts'),
               left: 10,
               right: 10,
-              bottom: 10,
+              // shortcut: a 26 px strip so the door and windows stay visible on the 118 px picture; the mock's taller
+              // picture (190 px) is not used, upgrade when the picture grows.
+              bottom: 4,
               child: TubaliGlass(
                 fill: const Color(0x9E24160E),
                 solid: const Color(0xFF382419),
@@ -406,7 +408,7 @@ class PayPropArt extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
-                    vertical: 8,
+                    vertical: 3,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -415,7 +417,8 @@ class PayPropArt extends StatelessWidget {
                         Text(
                           f,
                           style: const TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 12,
+                            height: 1.25,
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
                           ),
