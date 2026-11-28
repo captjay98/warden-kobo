@@ -5,6 +5,8 @@ import 'package:maigida_mobile/app/theme/app_theme.dart';
 import 'package:maigida_mobile/features/agents/data/agents_repository.dart';
 import 'package:maigida_mobile/features/agents/presentation/agent_links_card.dart';
 import 'package:maigida_mobile/features/agents/providers/agents_providers.dart';
+import 'package:maigida_mobile/features/settings/data/member_profile.dart';
+import 'package:maigida_mobile/features/settings/providers/settings_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FakeAgentsRepository extends AgentsRepository {
@@ -12,6 +14,7 @@ class FakeAgentsRepository extends AgentsRepository {
   List<LinkedAgent> linked = const [];
   List<AgentInvite> pending = const [];
   String? invitedPhone;
+  String? invitedKind;
   int? acceptedId;
 
   @override
@@ -19,7 +22,10 @@ class FakeAgentsRepository extends AgentsRepository {
   @override
   Future<List<AgentInvite>> invites() async => pending;
   @override
-  Future<void> invite(String phone) async => invitedPhone = phone;
+  Future<void> invite(String phone, {String kind = 'agent'}) async {
+    invitedPhone = phone;
+    invitedKind = kind;
+  }
   @override
   Future<void> accept(int inviteId) async {
     acceptedId = inviteId;
@@ -27,8 +33,24 @@ class FakeAgentsRepository extends AgentsRepository {
   }
 }
 
-Widget host(FakeAgentsRepository repo) => ProviderScope(
-  overrides: [agentsRepositoryProvider.overrideWithValue(repo)],
+Widget host(
+  FakeAgentsRepository repo, {
+  List<CarrierLink> links = const [],
+}) => ProviderScope(
+  overrides: [
+    agentsRepositoryProvider.overrideWithValue(repo),
+    meProvider.overrideWith(
+      (ref) async => MemberProfile(
+        id: 41,
+        name: 'Musa Ibrahim',
+        phone: '08030000041',
+        phoneVerified: true,
+        kind: 'member',
+        workspaceId: 1,
+        carrierLinks: links,
+      ),
+    ),
+  ],
   child: MaterialApp(
     theme: AppTheme.light(),
     home: const Scaffold(body: SingleChildScrollView(child: AgentLinksCard())),
@@ -64,9 +86,9 @@ void main() {
       await tester.pumpWidget(host(repo));
       await tester.pumpAndSettle();
 
-      expect(find.text('Linked: Folake Adeyemi (default)'), findsOneWidget);
+      expect(find.text('Your agents: Folake Adeyemi (default)'), findsOneWidget);
       expect(
-        find.text('Aisha Bello wants you as their letting agent.'),
+        find.text('Aisha Bello wants you as their agent.'),
         findsOneWidget,
       );
       await tester.tap(find.byKey(const Key('agents-accept-41')));
@@ -105,7 +127,68 @@ void main() {
 
     // The same endpoint as an agent invite.
     expect(repo.invitedPhone, '0803 123 4567');
+    expect(repo.invitedKind, 'caretaker');
     expect(find.textContaining('Invite sent'), findsOneWidget);
     expect(find.text('Invite my caretaker'), findsOneWidget);
+  });
+
+  testWidgets('N6: the invite names the landlord and the kind it asks for', (
+    tester,
+  ) async {
+    final repo = FakeAgentsRepository()
+      ..pending = const [
+        AgentInvite(
+          id: 12,
+          fromName: 'Alhaji Musa',
+          landlordName: 'Alhaji Musa',
+          kind: 'caretaker',
+        ),
+        AgentInvite(
+          id: 13,
+          fromName: 'Aisha Bello',
+          landlordName: 'Aisha Bello',
+          kind: 'agent',
+        ),
+      ];
+    await tester.pumpWidget(host(repo));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Alhaji Musa wants you as their caretaker.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Aisha Bello wants you as their agent.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('their letting agent'), findsNothing);
+  });
+
+  testWidgets('N6: own links read "You are linked as {kind} to {landlord}"', (
+    tester,
+  ) async {
+    final repo = FakeAgentsRepository()
+      ..linked = const [LinkedAgent(id: 3, name: 'Agent Bala', isDefault: true)];
+    await tester.pumpWidget(
+      host(
+        repo,
+        links: const [
+          CarrierLink(landlordName: 'Alhaji Musa', kind: 'caretaker'),
+          CarrierLink(landlordName: 'Landlord Aisha', kind: 'agent'),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('You are linked as caretaker to Alhaji Musa'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('You are linked as agent to Landlord Aisha'),
+      findsOneWidget,
+    );
+    // The member's own agent (as a landlord) is labelled as theirs, not as a link of the member.
+    expect(find.text('Your agents: Agent Bala (default)'), findsOneWidget);
   });
 }

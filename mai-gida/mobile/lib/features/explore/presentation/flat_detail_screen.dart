@@ -353,16 +353,9 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
                   color: TubaliTokens.ok,
                 ),
               ),
-              title: listing.verified!.isAgentSide
-                  ? 'Listed by ${listing.verified!.landlordName}'
-                  : listing.verified!.landlordName,
+              title: _personTitle(listing),
               // Never call a member "Landlord" unless the server says so.
-              meta:
-                  '${listing.verified!.isLandlord
-                      ? 'Landlord'
-                      : listing.verified!.isAgentSide
-                      ? 'Landlord not yet linked'
-                      : 'Listed by this member'} · meter ${listing.verified!.meterMasked}',
+              meta: '${_personMeta(listing)} · meter ${listing.verified!.meterMasked}',
               monoMeta: true,
               chip: const BrowseChip('Verified'),
             ),
@@ -499,4 +492,35 @@ class _Kv extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "Listed by Musa Ibrahim · Caretaker" from the server's `listed_by`; the older wording when it sends none.
+String _personTitle(Listing listing) {
+  final by = listing.listedBy;
+  final v = listing.verified!;
+  if (by != null && by.roleLabel.isNotEmpty) {
+    return 'Listed by ${by.name} · ${by.roleLabel}';
+  }
+
+  return v.isAgentSide ? 'Listed by ${v.landlordName}' : v.landlordName;
+}
+
+/// The line under it: "Landlord Alhaji Musa" (the server's `landlord`), or the older role wording.
+String _personMeta(Listing listing) {
+  final by = listing.listedBy;
+  final landlord = listing.landlord;
+  final v = listing.verified!;
+  if (by != null && landlord != null && by.roleLabel.isNotEmpty) {
+    if (by.role == 'landlord') {
+      return 'Landlord';
+    }
+
+    return landlord.linked ? 'Landlord ${landlord.name}' : 'Landlord not yet linked';
+  }
+
+  return v.isLandlord
+      ? 'Landlord'
+      : v.isAgentSide
+      ? 'Landlord not yet linked'
+      : 'Listed by this member';
 }

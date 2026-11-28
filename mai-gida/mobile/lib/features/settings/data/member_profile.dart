@@ -1,5 +1,42 @@
 import 'package:maigida_mobile/core/format/bank_label.dart';
 
+/// One of the member's own accepted carrier links (`carrier_links` on `GET /me`): which landlord, and `agent` or
+/// `caretaker`. The server sends no id or phone, so a landlord is matched by name.
+class CarrierLink {
+  const CarrierLink({required this.landlordName, required this.kind});
+
+  factory CarrierLink.fromJson(Map<String, dynamic> json) => CarrierLink(
+    landlordName: (json['landlord_name'] ?? '').toString(),
+    kind: (json['kind'] ?? 'agent').toString(),
+  );
+
+  final String landlordName;
+  final String kind;
+
+  bool get isCaretaker => kind == 'caretaker';
+}
+
+extension CarrierLinks on List<CarrierLink> {
+  /// True when the links hold both kinds, so the landlord must be known before the fee rule can be told.
+  bool get isMixed => any((l) => l.isCaretaker) && any((l) => !l.isCaretaker);
+
+  /// Whether this member is a caretaker (no fee) for [landlordName]. An empty list or no match reads agent, the
+  /// server's own default. shortcut: with no name known, a member whose links are all caretaker links reads
+  /// caretaker (an agent link elsewhere cannot apply); the server enforces the rule either way.
+  bool isCaretakerFor(String? landlordName) {
+    if (isEmpty) {
+      return false;
+    }
+    for (final link in this) {
+      if (landlordName != null && link.landlordName == landlordName) {
+        return link.isCaretaker;
+      }
+    }
+
+    return !isMixed && first.isCaretaker;
+  }
+}
+
 /// The member's own account view (Screen 23) from `GET /api/v1/me` — never a password or token.
 class MemberProfile {
   const MemberProfile({
@@ -13,6 +50,7 @@ class MemberProfile {
     this.meterLabel,
     this.renewalReminder = true,
     this.haptics = true,
+    this.carrierLinks = const [],
   });
 
   final int id;
@@ -30,6 +68,9 @@ class MemberProfile {
   final bool renewalReminder;
   final bool haptics;
 
+  /// The member's own accepted links as agent or caretaker; empty when none (or an older server).
+  final List<CarrierLink> carrierLinks;
+
   factory MemberProfile.fromJson(Map<String, dynamic> json) => MemberProfile(
     id: json['id'] is int
         ? json['id'] as int
@@ -43,6 +84,10 @@ class MemberProfile {
     meterLabel: json['meter_label'] as String?,
     renewalReminder: _flag(json['settings'], 'renewal_reminder'),
     haptics: _flag(json['settings'], 'haptics'),
+    carrierLinks: [
+      for (final l in json['carrier_links'] as List? ?? const [])
+        if (l is Map) CarrierLink.fromJson(l.cast<String, dynamic>()),
+    ],
   );
 
   static bool _flag(Object? settings, String key) =>

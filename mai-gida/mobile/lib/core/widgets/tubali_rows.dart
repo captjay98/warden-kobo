@@ -9,6 +9,7 @@ class TubaliRowItem extends StatelessWidget {
   const TubaliRowItem({
     super.key,
     required this.title,
+    this.titleUnit,
     this.subtitle,
     this.monoSubtitle = false,
     this.fitSubtitle = false,
@@ -18,6 +19,10 @@ class TubaliRowItem extends StatelessWidget {
   });
 
   final String title;
+
+  /// A unit after the title ("Flat B"). It joins the title with " · " when that fits on one line; otherwise it drops to
+  /// its own second line so a long place never cuts it off (the row then grows by one line).
+  final String? titleUnit;
   final String? subtitle;
 
   /// The mock's `.mono` sub-line (amounts, account and meter numbers).
@@ -55,6 +60,35 @@ class TubaliRowItem extends StatelessWidget {
         : text;
   }
 
+  static const _titleStyle = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w700,
+    color: TubaliTokens.ink,
+    height: 1.4,
+  );
+
+  Widget _titleBlock() {
+    final unit = titleUnit ?? '';
+    Text line(String text) => Text(
+      text,
+      maxLines: fitSubtitle ? 1 : null,
+      overflow: fitSubtitle ? TextOverflow.ellipsis : null,
+      // Hug the text: a Wrap child that fills the line would push the unit down even when both fit.
+      textWidthBasis: TextWidthBasis.longestLine,
+      style: _titleStyle,
+    );
+    if (unit.isEmpty) {
+      return line(title);
+    }
+
+    // A Wrap, not a LayoutBuilder: the form scaffold asks for intrinsic sizes, which a LayoutBuilder refuses. The unit
+    // keeps its separator ("· Flat B") and drops to its own line only when the place plus unit would not fit.
+    return Wrap(
+      spacing: 4,
+      children: [line(title), line('· $unit')],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -76,17 +110,7 @@ class TubaliRowItem extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      maxLines: fitSubtitle ? 1 : null,
-                      overflow: fitSubtitle ? TextOverflow.ellipsis : null,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: TubaliTokens.ink,
-                        height: 1.4,
-                      ),
-                    ),
+                    _titleBlock(),
                     // The mock's `.person-meta` grid gap.
                     if (subtitle != null) const SizedBox(height: 1),
                     if (subtitle != null) _sub(),

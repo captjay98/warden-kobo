@@ -35,7 +35,8 @@ void main() {
   testWidgets('rows tell two flats in one estate apart, with the server next action', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(390, 1400);
+    // Wider than the phone: the test font draws every letter 14 px wide, so at 390 px the unit would drop to a second line (N5).
+    tester.view.physicalSize = const Size(720, 1400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(

@@ -14,12 +14,14 @@ class TransferView {
     this.pendingDisplay,
     this.remainingDisplay,
     this.refunds = const [],
+    this.refundMessage,
   });
 
   factory TransferView.fromJson(Map<String, dynamic> json) => TransferView(
     state: (json['state'] ?? 'awaiting').toString(),
     pendingDisplay: json['pending_display']?.toString(),
     remainingDisplay: json['remaining_display']?.toString(),
+    refundMessage: json['refund_message']?.toString(),
     refunds: [
       for (final r in (json['refunds'] as List? ?? const []))
         if (r is Map)
@@ -35,6 +37,9 @@ class TransferView {
   final String? pendingDisplay;
   final String? remainingDisplay;
   final List<TransferRefund> refunds;
+
+  /// `refund_message`: the one sentence about money coming back, in the server's words; only sent for `refund_due`.
+  final String? refundMessage;
 
   bool get isPartial => state == 'partial';
 

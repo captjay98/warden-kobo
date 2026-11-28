@@ -273,6 +273,8 @@ Listing sampleListing({
   String verificationStatus = 'verified',
   String status = 'available',
   VerifiedBy? verified,
+  ListedBy? listedBy,
+  ListingLandlord? landlord,
   List<String> photos = const [],
 }) => Listing(
   id: id,
@@ -299,6 +301,8 @@ Listing sampleListing({
   sourceName: '',
   sourceUrl: '',
   verified: verified,
+  listedBy: listedBy,
+  landlord: landlord,
   photos: photos,
 );
 

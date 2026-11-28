@@ -18,6 +18,8 @@ import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
 import 'package:maigida_mobile/features/lettings/providers/lettings_providers.dart';
 import 'package:maigida_mobile/features/quotes/data/quote_models.dart';
 import 'package:maigida_mobile/features/quotes/providers/quotes_providers.dart';
+import 'package:maigida_mobile/features/settings/data/member_profile.dart';
+import 'package:maigida_mobile/features/settings/providers/settings_providers.dart';
 import 'package:maigida_mobile/features/states/states.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,6 +48,10 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
   String _state = 'KD';
   int _pct = 10;
   bool _withCaution = false;
+
+  /// The landlord this letting is for, picked only when the member is an agent for one landlord and a caretaker for
+  /// another (the app knows landlords by name from `carrier_links`, not by the phone typed below).
+  String? _landlord;
   DateTime? _start;
 
   Timer? _debounce;
@@ -91,6 +97,12 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
     return rent == null ? null : rent * _pct ~/ 100;
   }
 
+  List<CarrierLink> get _links =>
+      ref.read(meProvider).value?.carrierLinks ?? const [];
+
+  /// A caretaker is never paid: no chips, fee 0 on the wire. Re-decided whenever the landlord changes.
+  bool get _caretaker => _links.isCaretakerFor(_landlord);
+
   String get _stateName => stateNameOf(ref, _state) ?? _state;
 
   /// The numbers as the one-line quote `/quotes/check` already understands.
@@ -98,7 +110,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
     final rent = _rentMinor! ~/ 100;
     final caution = (_cautionMinor ?? 0) ~/ 100;
 
-    return 'Rent ₦$rent per year, agency fee $_pct%'
+    return 'Rent ₦$rent per year, agency fee ${_caretaker ? 0 : _pct}%'
         '${_withCaution && caution > 0 ? ', caution ₦$caution' : ''}';
   }
 
@@ -166,8 +178,15 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
 
   Future<void> _submit() async {
     final rent = _rentMinor;
-    final fee = _feeMinor;
+    final fee = _caretaker ? 0 : _feeMinor;
     final caution = _cautionMinor;
+    if (_links.isMixed && _landlord == null) {
+      setState(() {
+        _refusal = null;
+        _error = 'Pick the landlord you are acting for.';
+      });
+      return;
+    }
     if (rent == null ||
         rent <= 0 ||
         fee == null ||
@@ -217,7 +236,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
                       rentMinor: rent,
                       // The server works the fee out from the percent (the amount below is ignored when bps is sent).
                       agencyFeeMinor: 0,
-                      agencyFeeBps: _pct * 100,
+                      agencyFeeBps: _caretaker ? 0 : _pct * 100,
                       landlordPhone: _landlordPhone.text.trim(),
                       legalFeeMinor: 0,
                       cautionMinor: caution,
@@ -267,10 +286,12 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
     if (refusal != null) {
       return TubaliRuleStrip(
         key: const Key('agentDraft.rule'),
-        title: refusal.code == 'STATE_RULE_VIOLATION'
+        title: refusal.violationMessage('caretaker_fee') != null
+            ? 'A caretaker is not paid a fee'
+            : refusal.code == 'STATE_RULE_VIOLATION'
             ? 'Refused by the state rule pack'
             : 'Refused',
-        detail: refusal.message,
+        detail: refusal.violationMessage('caretaker_fee') ?? refusal.message,
         tone: TubaliRuleTone.stop,
       );
     }
@@ -302,12 +323,14 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final fee = _feeMinor;
+    ref.watch(meProvider); // the links arrive after the first frame
+    final caretaker = _caretaker;
+    final fee = caretaker ? 0 : _feeMinor;
     final draft = _draft;
     return TubaliFormScaffold(
       kicker: 'New Letting',
       subtitle: 'Live state rule check',
-      pill: 'Agent',
+      pill: caretaker ? 'Caretaker' : 'Agent',
       gap: 12,
       body: [
         StatePicker(
@@ -391,10 +414,36 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
                 ),
               ],
             ),
+            if (_links.isMixed)
+              TubaliPillRow(
+                perRow: 2,
+                children: [
+                  for (final link in _links)
+                    TubaliPillButton(
+                      key: Key('agentDraft.landlord.${link.landlordName}'),
+                      label: link.landlordName,
+                      tubali: true,
+                      selected: _landlord == link.landlordName,
+                      onTap: () {
+                        _landlord = link.landlordName;
+                        _changed();
+                      },
+                    ),
+                ],
+              ),
+            if (caretaker)
+              Text(
+                'Caretaker: no agency fee (₦0)',
+                key: const Key('agentDraft.caretakerNote'),
+                style: AppTextStyles.caption.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             TubaliPillRow(
               perRow: 3,
               children: [
-                for (final pct in const [10, 15])
+                for (final pct in caretaker ? const <int>[] : const [10, 15])
                   TubaliPillButton(
                     key: Key('agentDraft.pct.$pct'),
                     label: '$pct%',
@@ -516,8 +565,9 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
               buttonKey: const Key('agentDraft.submit'),
               label: _submitting ? 'Sending…' : 'Send to landlord to lock',
               onPressed: _submitting ? null : _submit,
-              caption:
-                  'Guarantees your $_pct% payout the second keys are accepted',
+              caption: caretaker
+                  ? 'You hand over the keys and enter the code. No agency fee.'
+                  : 'Guarantees your $_pct% payout the second keys are accepted',
             ),
     );
   }

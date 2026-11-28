@@ -26,7 +26,7 @@ class MyHoldsScreen extends ConsumerWidget {
     final me = ref.watch(meProvider).value;
 
     final active = holds.maybeWhen(
-      data: (l) => l.where((x) => !x.isTerminal).length,
+      data: (l) => l.where((x) => x.isOpen).length,
       orElse: () => null,
     );
     final List<Widget> body = holds.when(
@@ -89,7 +89,7 @@ class _ProtectedTotal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final minor = lettings
-        .where((l) => !l.isTerminal)
+        .where((l) => l.isOpen)
         .fold<int>(0, (sum, l) => sum + l.totalHoldMinor);
 
     // The mock's `.bank-card`: a dark brown gradient, 18 px radius, 15 px padding, 12 px grid gap.
@@ -184,10 +184,8 @@ class _HoldRow extends StatelessWidget {
     return TubaliRowItem(
       onTap: () => context.push('/lettings/${letting.ref}/codes'),
       leading: TubaliHouseIcon(stop: stop),
-      title: [
-        place.isEmpty ? letting.placeLabel : place,
-        if ((letting.unitLabel ?? '').isNotEmpty) letting.unitLabel!,
-      ].join(' · '),
+      title: place.isEmpty ? letting.placeLabel : place,
+      titleUnit: letting.unitLabel,
       subtitle: [
         letting.totalHoldDisplay.replaceFirst(RegExp(r'\.00$'), ''),
         if (dayFirstIso(letting.tenancyStartDate) != null)

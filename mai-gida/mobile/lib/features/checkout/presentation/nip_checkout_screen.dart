@@ -122,7 +122,10 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
     if (current != null && current.accountNumber != _number) {
       _track(current);
     }
-    final left = funded ? null : _left;
+    // A closed account or a refund has nothing to count down to.
+    final closed =
+        current != null && (current.transfer.isRefundDue || !current.hasAccount);
+    final left = funded || closed ? null : _left;
 
     return Scaffold(
       body: SafeArea(
@@ -136,7 +139,9 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
               pill: funded
                   ? 'Received'
                   : left == null
-                  ? 'Pending'
+                  ? (current?.transfer.isRefundDue ?? false)
+                        ? 'Refund'
+                        : 'Pending'
                   : _clock(left),
             ),
             Expanded(
@@ -183,25 +188,32 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
                             key: const Key('nip-refund-due'),
                             first: !(_notice && !funded),
                             title: 'Your money is coming back',
+                            // The server's one sentence; the per-refund lines below only repeat it.
                             detail:
-                                'Nothing more to send. We told you in your inbox as well.',
+                                view.transfer.refundMessage ??
+                                (view.transfer.refunds.isEmpty
+                                    ? 'All of it will be returned to you.'
+                                    : _refundLine(view.transfer.refunds.first)),
                           ),
-                        for (final refund in view.transfer.refunds)
+                        if (!view.transfer.isRefundDue)
+                          for (final refund in view.transfer.refunds)
+                            PayRuleStrip(
+                              key: Key('nip-refund-${refund.reason}'),
+                              brass: true,
+                              title: _refundLine(refund),
+                              detail: 'We told you in your inbox as well.',
+                            ),
+                        if (funded ||
+                            (view.hasAccount && !view.transfer.isRefundDue))
                           PayRuleStrip(
-                            key: Key('nip-refund-${refund.reason}'),
-                            brass: true,
-                            title: _refundLine(refund),
-                            detail: 'We told you in your inbox as well.',
+                            first: !(_notice && !funded),
+                            title: funded
+                                ? 'Transfer received'
+                                : 'Held in licensed trustee partner account',
+                            detail: funded
+                                ? 'Your rent is now held safely. The landlord is only paid when you test the keys.'
+                                : 'Zero card limit issues · confirms in ~15 seconds.',
                           ),
-                        PayRuleStrip(
-                          first: !(_notice && !funded),
-                          title: funded
-                              ? 'Transfer received'
-                              : 'Held in licensed trustee partner account',
-                          detail: funded
-                              ? 'Your rent is now held safely. The landlord is only paid when you test the keys.'
-                              : 'Zero card limit issues · confirms in ~15 seconds.',
-                        ),
                         const PayRuleStrip(
                           brass: true,
                           title: 'Sandbox: no real money moves',

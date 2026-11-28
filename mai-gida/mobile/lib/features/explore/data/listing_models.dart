@@ -34,6 +34,8 @@ class Listing {
     required this.sourceUrl,
     this.photos = const [],
     this.verified,
+    this.listedBy,
+    this.landlord,
   });
 
   factory Listing.fromJson(Map<String, dynamic> json) => Listing(
@@ -67,6 +69,14 @@ class Listing {
     verified: json['verified'] is Map
         ? VerifiedBy.fromJson((json['verified'] as Map).cast<String, dynamic>())
         : null,
+    listedBy: json['listed_by'] is Map
+        ? ListedBy.fromJson((json['listed_by'] as Map).cast<String, dynamic>())
+        : null,
+    landlord: json['landlord'] is Map
+        ? ListingLandlord.fromJson(
+            (json['landlord'] as Map).cast<String, dynamic>(),
+          )
+        : null,
   );
 
   final int id;
@@ -98,6 +108,10 @@ class Listing {
 
   /// Who stands behind the flat (single-listing reads only); null when no verified meter.
   final VerifiedBy? verified;
+
+  /// Who listed it and who the landlord is (`listed_by`, `landlord`); null for external listings and older servers.
+  final ListedBy? listedBy;
+  final ListingLandlord? landlord;
 
   /// A Tier-2 listing that has not been verified by MaiGida (external feed or a pasted import).
   bool get isExternal => source == 'external_feed' || source == 'imported';
@@ -229,4 +243,39 @@ class ExploreFilters {
 
     return '₦${text}m';
   }
+}
+
+/// `listed_by`: the member who listed the flat and their role there (`landlord`, `agent` or `caretaker`).
+class ListedBy {
+  const ListedBy({required this.name, required this.role});
+
+  factory ListedBy.fromJson(Map<String, dynamic> json) => ListedBy(
+    name: (json['name'] ?? '').toString(),
+    role: (json['role'] ?? '').toString(),
+  );
+
+  final String name;
+  final String role;
+
+  /// "Landlord", "Agent" or "Caretaker".
+  String get roleLabel => switch (role) {
+    'landlord' => 'Landlord',
+    'agent' => 'Agent',
+    'caretaker' => 'Caretaker',
+    _ => '',
+  };
+}
+
+/// `landlord`: the landlord's name and whether the lister is linked to them.
+class ListingLandlord {
+  const ListingLandlord({required this.name, required this.linked});
+
+  factory ListingLandlord.fromJson(Map<String, dynamic> json) =>
+      ListingLandlord(
+        name: (json['name'] ?? '').toString(),
+        linked: json['linked'] == true,
+      );
+
+  final String name;
+  final bool linked;
 }

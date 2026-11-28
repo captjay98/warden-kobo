@@ -22,14 +22,25 @@ class LinkedAgent {
 
 /// An invite a landlord sent to this member's phone, waiting for them to accept.
 class AgentInvite {
-  const AgentInvite({required this.id, required this.fromName});
+  const AgentInvite({
+    required this.id,
+    required this.fromName,
+    this.landlordName,
+    this.kind = 'agent',
+  });
 
   final int id;
   final String fromName;
 
+  /// The landlord who sent it and what they ask for (`agent` or `caretaker`); an older server sends neither.
+  final String? landlordName;
+  final String kind;
+
   factory AgentInvite.fromJson(Map<String, dynamic> json) => AgentInvite(
     id: (json['id'] as num?)?.toInt() ?? 0,
     fromName: (json['from_name'] ?? '').toString(),
+    landlordName: json['landlord_name']?.toString(),
+    kind: json['kind'] == 'caretaker' ? 'caretaker' : 'agent',
   );
 }
 
@@ -51,11 +62,11 @@ class AgentsRepository {
     return _list(res).map(AgentInvite.fromJson).toList();
   });
 
-  /// `POST /api/v1/agents/invite` — the landlord invites their agent by phone.
-  Future<void> invite(String phone) => _guard(() async {
+  /// `POST /api/v1/agents/invite` — the landlord invites their agent or caretaker (`kind`) by phone.
+  Future<void> invite(String phone, {String kind = 'agent'}) => _guard(() async {
     await _dio.post<Map<String, dynamic>>(
       '/agents/invite',
-      data: {'phone': phone},
+      data: {'phone': phone, 'kind': kind},
     );
   });
 

@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 
+import 'package:maigida_mobile/features/settings/providers/settings_providers.dart';
+
 import '../providers/agents_providers.dart';
 
 /// "Your letting agent" on the settings screen (R23.9). A landlord invites their agent by phone; the agent sees the
@@ -41,7 +43,8 @@ class _AgentLinksCardState extends ConsumerState<AgentLinksCard> {
       HapticFeedback.mediumImpact();
       ref
         ..invalidate(linkedAgentsProvider)
-        ..invalidate(agentInvitesProvider);
+        ..invalidate(agentInvitesProvider)
+        ..invalidate(meProvider);
       if (mounted) {
         setState(() => _note = done);
       }
@@ -60,6 +63,7 @@ class _AgentLinksCardState extends ConsumerState<AgentLinksCard> {
   Widget build(BuildContext context) {
     final agents = ref.watch(linkedAgentsProvider).value ?? const [];
     final invites = ref.watch(agentInvitesProvider).value ?? const [];
+    final links = ref.watch(meProvider).value?.carrierLinks ?? const [];
     final text = Theme.of(context).textTheme;
 
     // semanticContainer: false — a Card folds all its children into one accessibility node by default, which made
@@ -76,10 +80,19 @@ class _AgentLinksCardState extends ConsumerState<AgentLinksCard> {
             Text(
               agents.isEmpty
                   ? 'No agent linked yet. Invite yours by phone; they accept in their own MaiGida app.'
-                  : 'Linked: ${agents.map((a) => a.isDefault ? '${a.name} (default)' : a.name).join(', ')}',
+                  : 'Your agents: ${agents.map((a) => a.isDefault ? '${a.name} (default)' : a.name).join(', ')}',
               key: const Key('agents-linked'),
               style: text.bodySmall,
             ),
+            // The member's own links as someone else's agent or caretaker: a different thing from the line above.
+            for (final link in links)
+              Padding(
+                padding: const EdgeInsets.only(top: TubaliTokens.s1),
+                child: Text(
+                  'You are linked as ${link.kind} to ${link.landlordName}',
+                  style: text.bodySmall,
+                ),
+              ),
             const SizedBox(height: TubaliTokens.s3),
             // A letting with no agent needs a caretaker; both are linked through the same invite.
             SegmentedButton<bool>(
@@ -127,7 +140,10 @@ class _AgentLinksCardState extends ConsumerState<AgentLinksCard> {
                     : () => _run(
                         () => ref
                             .read(agentsRepositoryProvider)
-                            .invite(_phone.text.trim()),
+                            .invite(
+                              _phone.text.trim(),
+                              kind: _caretaker ? 'caretaker' : 'agent',
+                            ),
                         _caretaker
                             ? 'Invite sent. Your caretaker accepts it in their app.'
                             : 'Invite sent. Your agent accepts it in their app.',
@@ -140,7 +156,7 @@ class _AgentLinksCardState extends ConsumerState<AgentLinksCard> {
             for (final invite in invites) ...[
               const SizedBox(height: TubaliTokens.s3),
               Text(
-                '${invite.fromName} wants you as their letting agent.',
+                '${invite.landlordName ?? invite.fromName} wants you as their ${invite.kind}.',
                 style: text.bodyMedium,
               ),
               const SizedBox(height: TubaliTokens.s2),
@@ -155,7 +171,7 @@ class _AgentLinksCardState extends ConsumerState<AgentLinksCard> {
                           () => ref
                               .read(agentsRepositoryProvider)
                               .accept(invite.id),
-                          'You are now ${invite.fromName}\'s agent.',
+                          'You are now ${invite.landlordName ?? invite.fromName}\'s ${invite.kind}.',
                         ),
                   child: const Text('Accept'),
                 ),

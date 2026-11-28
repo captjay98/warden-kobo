@@ -69,6 +69,7 @@ class LettingView {
     this.window,
     this.unitLabel,
     this.nextAction,
+    this.isOpen = true,
   });
 
   final String ref;
@@ -119,6 +120,10 @@ class LettingView {
   final String? unitLabel;
   final String? nextAction;
 
+  /// `is_open`: false once the letting is finished, cancelled, expired or refund-due. True when the server sends none.
+  /// Counts on My lettings use this; `isTerminal` is unchanged (the receipt screen uses it).
+  final bool isOpen;
+
   factory LettingView.fromJson(
     Map<String, dynamic> json, {
     Map<String, dynamic>? listing,
@@ -159,6 +164,7 @@ class LettingView {
       landlordVerified: json['landlord_verified'] == true,
       unitLabel: json['unit_label'] as String?,
       nextAction: json['next_action'] as String?,
+      isOpen: json['is_open'] as bool? ?? true,
       window: json['window'] is Map<String, dynamic>
           ? LettingWindow.fromJson(json['window'] as Map<String, dynamic>)
           : null,
