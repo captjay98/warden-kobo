@@ -149,7 +149,8 @@ void main() {
           find.byKey(const Key('agentDraft.landlord.Landlord Bala')),
           findsOneWidget,
         );
-        expect(find.byKey(const Key('agentDraft.pct.10')), findsOneWidget);
+        // Item 4: no fee chips until the landlord is known.
+        expect(find.byKey(const Key('agentDraft.pct.10')), findsNothing);
 
         await tester.tap(
           find.byKey(const Key('agentDraft.landlord.Landlord Bala')),

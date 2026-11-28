@@ -107,6 +107,10 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
   /// A caretaker is never paid: no chips, fee 0 on the wire. Re-decided whenever the landlord changes.
   bool get _caretaker => _links.isCaretakerFor(_landlord);
 
+  /// A member linked as agent for one landlord and caretaker for another does not know the fee rule until the
+  /// landlord chip is picked: no fee chips and a ₦0 fee until then.
+  bool get _noFee => _caretaker || (_links.isMixed && _landlord == null);
+
   String get _stateName => stateNameOf(ref, _state) ?? _state;
 
   /// The numbers as the one-line quote `/quotes/check` already understands.
@@ -114,7 +118,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
     final rent = _rentMinor! ~/ 100;
     final caution = (_cautionMinor ?? 0) ~/ 100;
 
-    return 'Rent ₦$rent per year, agency fee ${_caretaker ? 0 : _pct}%'
+    return 'Rent ₦$rent per year, agency fee ${_noFee ? 0 : _pct}%'
         '${_withCaution && caution > 0 ? ', caution ₦$caution' : ''}';
   }
 
@@ -182,7 +186,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
 
   Future<void> _submit() async {
     final rent = _rentMinor;
-    final fee = _caretaker ? 0 : _feeMinor;
+    final fee = _noFee ? 0 : _feeMinor;
     final caution = _cautionMinor;
     if (_links.isMixed && _landlord == null) {
       setState(() {
@@ -240,7 +244,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
                       rentMinor: rent,
                       // The server works the fee out from the percent (the amount below is ignored when bps is sent).
                       agencyFeeMinor: 0,
-                      agencyFeeBps: _caretaker ? 0 : _pct * 100,
+                      agencyFeeBps: _noFee ? 0 : _pct * 100,
                       landlordPhone: _landlordPhone.text.trim(),
                       legalFeeMinor: 0,
                       cautionMinor: caution,
@@ -352,7 +356,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
     return {
       'state': _state,
       'rent_minor': rent,
-      'agency_fee_bps': _caretaker ? 0 : _pct * 100,
+      'agency_fee_bps': _noFee ? 0 : _pct * 100,
       'caution_minor': _cautionMinor ?? 0,
     };
   }
@@ -377,7 +381,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
       _emitDraft();
     }
     final caretaker = _caretaker;
-    final fee = caretaker ? 0 : _feeMinor;
+    final fee = _noFee ? 0 : _feeMinor;
     final draft = _draft;
     return TubaliFormScaffold(
       kicker: 'New Letting',
@@ -492,10 +496,19 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
+            if (_noFee && !caretaker)
+              Text(
+                'Pick the landlord to see your fee.',
+                key: const Key('agentDraft.pickLandlordNote'),
+                style: context.type.caption.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             TubaliPillRow(
               perRow: 3,
               children: [
-                for (final pct in caretaker ? const <int>[] : const [10, 15])
+                for (final pct in _noFee ? const <int>[] : const [10, 15])
                   TubaliPillButton(
                     key: Key('agentDraft.pct.$pct'),
                     label: '$pct%',

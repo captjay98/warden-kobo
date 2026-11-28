@@ -125,6 +125,27 @@ void main() {
     expect(p.checks.last['agency_fee_bps'], 1000);
   });
 
+  testWidgets(
+    'both kinds: no fee chips and no fee until the landlord is picked',
+    (tester) async {
+      final p = await open(tester, 1440, [_agent, _caretaker]);
+      expect(find.byKey(const Key('agentDraft.pct.10')), findsNothing);
+      expect(
+        find.byKey(const Key('agentDraft.pickLandlordNote')),
+        findsOneWidget,
+      );
+      await rent(tester);
+      expect(p.checks.last['agency_fee_bps'], 0);
+      await tester.tap(find.byKey(const Key('agentDraft.landlord.Hj. Amina')));
+      await settle(tester);
+      expect(find.byKey(const Key('agentDraft.pct.10')), findsOneWidget);
+      expect(
+        find.byKey(const Key('agentDraft.pickLandlordNote')),
+        findsNothing,
+      );
+    },
+  );
+
   testWidgets('a refusal shows the server sentence and the next step', (
     tester,
   ) async {
