@@ -76,4 +76,36 @@ void main() {
       expect(find.byKey(const Key('agents-accept-41')), findsNothing);
     },
   );
+
+  testWidgets('a landlord with no agent can invite a caretaker by phone', (
+    tester,
+  ) async {
+    final repo = FakeAgentsRepository();
+    await tester.pumpWidget(host(repo));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('agents-caretaker-note')), findsNothing);
+    await tester.tap(find.byKey(const Key('agents-role-caretaker')));
+    await tester.pumpAndSettle();
+    // What a caretaker is, said plainly before the invite goes out.
+    final note = tester
+        .widget<Text>(find.byKey(const Key('agents-caretaker-note')))
+        .data!;
+    expect(note, contains('hands over the keys'));
+    expect(note, contains('enters the code'));
+    expect(note, contains('₦0'));
+    expect(note, contains('verified bank account'));
+
+    await tester.enterText(
+      find.byKey(const Key('agents-phone')),
+      '0803 123 4567',
+    );
+    await tester.tap(find.byKey(const Key('agents-invite')));
+    await tester.pumpAndSettle();
+
+    // The same endpoint as an agent invite.
+    expect(repo.invitedPhone, '0803 123 4567');
+    expect(find.textContaining('Invite sent'), findsOneWidget);
+    expect(find.text('Invite my caretaker'), findsOneWidget);
+  });
 }

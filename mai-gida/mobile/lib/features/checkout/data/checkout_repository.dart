@@ -52,10 +52,10 @@ class CheckoutRepository {
 }
 
 /// How long an account has left, from the reply's `expires_at` and the server's own `Date` header, so a wrong
-/// phone clock does not move the countdown. Clamped to the 30-minute window: a server clock that is not real time
-/// (the Time Machine) can never show more than 30:00 or less than 0. Falls back to the phone clock when the
+/// phone clock does not move the countdown. Clamped to the 24-hour window: a server clock that is not real time
+/// (the Time Machine) can never show more than 24 hours or less than 0. Falls back to the phone clock when the
 /// header is missing or unreadable. Null when there is no expiry. shortcut: the window length is hardcoded to the
-/// server's 30 minutes, upgrade when the server sends `ttl_seconds`.
+/// server's 24 hours (`payments.account_hours`), upgrade when the server sends `ttl_seconds`.
 Duration? remainingFrom({
   required String? expiresAt,
   required String? serverDate,
@@ -65,7 +65,7 @@ Duration? remainingFrom({
     return null;
   }
   final left = expires.difference(_httpDate(serverDate) ?? DateTime.now());
-  const window = Duration(minutes: 30);
+  const window = Duration(hours: 24);
   if (left.isNegative) {
     return Duration.zero;
   }

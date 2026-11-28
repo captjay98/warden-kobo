@@ -175,13 +175,13 @@ void main() {
       );
       expect(left, const Duration(minutes: 29, seconds: 45));
 
-      // A skewed server clock (Time Machine) can never show more than the 30-minute window or less than zero.
+      // A skewed server clock (Time Machine) can never show more than the 24-hour window or less than zero.
       expect(
         remainingFrom(
           expiresAt: '2026-12-27T21:00:00+01:00',
           serverDate: 'Fri, 27 Nov 2026 19:30:15 GMT',
         ),
-        const Duration(minutes: 30),
+        const Duration(hours: 24),
       );
       expect(
         remainingFrom(

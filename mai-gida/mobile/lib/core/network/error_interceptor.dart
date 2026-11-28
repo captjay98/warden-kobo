@@ -3,31 +3,47 @@ import 'package:maigida_mobile/core/errors/api_failure.dart';
 
 /// Maps Dio responses and MaiGida `{ok: false, error: {...}}` envelopes into typed ApiFailure.
 class ApiErrorInterceptor extends Interceptor {
+  /// The typed failure for a `{ok: false, error: {...}}` body, or null when the body is not that envelope.
+  static ApiFailure? failureOf(Object? data, int? statusCode) {
+    if (data is! Map<String, dynamic> ||
+        data['error'] is! Map<String, dynamic>) {
+      return null;
+    }
+    final error = data['error'] as Map<String, dynamic>;
+    final rawFields = error['fields'];
+    final parsedFields = <String, List<String>>{};
+    final violations = <ApiViolation>[];
+    if (rawFields is Map<String, dynamic>) {
+      rawFields.forEach((key, value) {
+        if (key == 'violations' && value is List) {
+          for (final v in value.whereType<Map>()) {
+            violations.add(
+              ApiViolation(
+                code: (v['code'] ?? '').toString(),
+                message: (v['message'] ?? '').toString(),
+              ),
+            );
+          }
+        } else if (value is List) {
+          parsedFields[key] = value.map((e) => e.toString()).toList();
+        }
+      });
+    }
+    return ApiFailure(
+      code: (error['code'] ?? 'API_ERROR').toString(),
+      message: (error['message'] ?? 'Request could not be completed.')
+          .toString(),
+      statusCode: statusCode,
+      fields: parsedFields,
+      violations: violations,
+    );
+  }
+
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    final data = err.response?.data;
-    if (data is Map<String, dynamic> && data['error'] is Map<String, dynamic>) {
-      final error = data['error'] as Map<String, dynamic>;
-      final rawFields = error['fields'];
-      final parsedFields = <String, List<String>>{};
-      if (rawFields is Map<String, dynamic>) {
-        rawFields.forEach((key, value) {
-          if (value is List) {
-            parsedFields[key] = value.map((e) => e.toString()).toList();
-          }
-        });
-      }
-      handler.reject(
-        err.copyWith(
-          error: ApiFailure(
-            code: (error['code'] ?? 'API_ERROR').toString(),
-            message: (error['message'] ?? 'Request could not be completed.')
-                .toString(),
-            statusCode: err.response?.statusCode,
-            fields: parsedFields,
-          ),
-        ),
-      );
+    final failure = failureOf(err.response?.data, err.response?.statusCode);
+    if (failure != null) {
+      handler.reject(err.copyWith(error: failure));
       return;
     }
 

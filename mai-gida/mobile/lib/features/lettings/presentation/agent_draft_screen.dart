@@ -16,6 +16,7 @@ import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
 import 'package:maigida_mobile/features/lettings/providers/lettings_providers.dart';
 import 'package:maigida_mobile/features/quotes/data/quote_models.dart';
 import 'package:maigida_mobile/features/quotes/providers/quotes_providers.dart';
+import 'package:maigida_mobile/features/states/states.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Screen 07 — Agent New Letting with the inline rule strip (MG-R2/R5), mock `s07`.
@@ -33,8 +34,6 @@ class AgentDraftScreen extends ConsumerStatefulWidget {
 }
 
 class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
-  static const _states = {'KD': 'Kaduna', 'FC': 'Abuja', 'LA': 'Lagos'};
-
   final _rent = TextEditingController();
   final _caution = ThousandsController();
   final _landlordPhone = TextEditingController();
@@ -90,7 +89,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
     return rent == null ? null : rent * _pct ~/ 100;
   }
 
-  String get _stateName => _states[_state]!;
+  String get _stateName => stateNameOf(ref, _state) ?? _state;
 
   /// The numbers as the one-line quote `/quotes/check` already understands.
   String get _quoteLine {
@@ -315,20 +314,13 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
       pill: 'Agent',
       gap: 12,
       body: [
-        TubaliPillRow(
-          perRow: 3,
-          children: [
-            for (final entry in _states.entries)
-              TubaliPillButton(
-                key: Key('agentDraft.state.${entry.key}'),
-                label: entry.value,
-                selected: _state == entry.key,
-                onTap: () {
-                  _state = entry.key;
-                  _changed();
-                },
-              ),
-          ],
+        StatePicker(
+          keyPrefix: 'agentDraft.state',
+          selected: _state,
+          onChanged: (code) {
+            _state = code;
+            _changed();
+          },
         ),
         TubaliCard(
           children: gap10([

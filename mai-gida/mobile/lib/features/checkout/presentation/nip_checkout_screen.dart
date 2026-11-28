@@ -88,6 +88,10 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
   }
 
   static String _clock(Duration d) {
+    // Accounts now last up to 24 hours: past an hour, mm:ss would read "1101:25".
+    if (d.inHours >= 1) {
+      return '${d.inHours}h ${(d.inMinutes % 60).toString().padLeft(2, '0')}m';
+    }
     final m = d.inMinutes.toString().padLeft(2, '0');
     final s = (d.inSeconds % 60).toString().padLeft(2, '0');
 
@@ -138,17 +142,10 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
             Expanded(
               child: account.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(TubaliTokens.s6),
-                    child: Text(
-                      e is ApiFailure
-                          ? e.message
-                          : 'Could not issue the account.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
+                error: (e, _) => _Refusal(
+                  failure: e,
+                  onRetry: () =>
+                      ref.invalidate(virtualAccountProvider(widget.ref)),
                 ),
                 data: (view) => TubaliMain(
                   gap: 12,
@@ -167,7 +164,23 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
                             first: true,
                             title: 'The last account expired',
                             detail:
-                                'Accounts last 30 minutes and no money was taken in. Send to this new account instead.',
+                                'If you sent money after this, it will be returned. Send the rest to this new account.',
+                          ),
+                        if (view.transfer.isPartial)
+                          PayRuleStrip(
+                            key: const Key('nip-partial'),
+                            first: !(_notice && !funded),
+                            title:
+                                '${view.transfer.pendingDisplay} received, send ${view.transfer.remainingDisplay} more',
+                            detail:
+                                'Send the rest to the same account. Your rent is held only when the full amount is in.',
+                          ),
+                        for (final refund in view.transfer.refunds)
+                          PayRuleStrip(
+                            key: Key('nip-refund-${refund.reason}'),
+                            brass: true,
+                            title: _refundLine(refund),
+                            detail: 'We told you in your inbox as well.',
                           ),
                         PayRuleStrip(
                           first: !(_notice && !funded),
@@ -201,10 +214,64 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
               ? '${view.expectedDisplay} confirmed in hold ✓'
               : _sent
               ? 'Check my transfer'
-              : 'I have sent ${view.expectedDisplay}',
+              : 'I have sent ${view.transfer.isPartial ? view.transfer.remainingDisplay : view.expectedDisplay}',
           onPressed: funded ? null : _iHaveSent,
         ),
         orElse: () => null,
+      ),
+    );
+  }
+}
+
+String _refundLine(TransferRefund r) => switch (r.reason) {
+  'overpaid' => '${r.amountDisplay} extra will be returned to you.',
+  'paid_late' =>
+    '${r.amountDisplay} arrived after the deed ended and will be returned to you.',
+  _ => '${r.amountDisplay} was not enough and will be returned to you.',
+};
+
+/// A refused checkout in the server's own words, with the next step. `no_caretaker` and `deed_expired` come as named
+/// violations (R-09, R-06); anything else shows the failure message.
+class _Refusal extends StatelessWidget {
+  const _Refusal({required this.failure, required this.onRetry});
+
+  final Object failure;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = failure is ApiFailure ? failure as ApiFailure : null;
+    final caretaker = f?.violationMessage('no_caretaker');
+    final expired = f?.violationMessage('deed_expired');
+    final text =
+        caretaker ?? expired ?? f?.message ?? 'Could not issue the account.';
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(TubaliTokens.s6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: TubaliTokens.s3,
+          children: [
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            if (caretaker != null)
+              Text(
+                'Ask the landlord to name a caretaker, then try again.',
+                key: const Key('nip-no-caretaker-next'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            if (expired == null)
+              OutlinedButton(
+                key: const Key('nip-retry'),
+                onPressed: onRetry,
+                child: const Text('Try again'),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -18,6 +18,7 @@ class AgentLinksCard extends ConsumerStatefulWidget {
 
 class _AgentLinksCardState extends ConsumerState<AgentLinksCard> {
   final _phone = TextEditingController();
+  bool _caretaker = false;
   bool _busy = false;
   String? _note;
 
@@ -80,12 +81,38 @@ class _AgentLinksCardState extends ConsumerState<AgentLinksCard> {
               style: text.bodySmall,
             ),
             const SizedBox(height: TubaliTokens.s3),
+            // A letting with no agent needs a caretaker; both are linked through the same invite.
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(
+                  value: false,
+                  label: Text('Agent', key: Key('agents-role-agent')),
+                ),
+                ButtonSegment(
+                  value: true,
+                  label: Text('Caretaker', key: Key('agents-role-caretaker')),
+                ),
+              ],
+              selected: {_caretaker},
+              onSelectionChanged: (v) => setState(() => _caretaker = v.first),
+            ),
+            if (_caretaker) ...[
+              const SizedBox(height: TubaliTokens.s2),
+              Text(
+                'A caretaker hands over the keys and enters the code, on a ₦0 fee. They need a verified bank account.',
+                key: const Key('agents-caretaker-note'),
+                style: text.bodySmall,
+              ),
+            ],
+            const SizedBox(height: TubaliTokens.s3),
             TextField(
               key: const Key('agents-phone'),
               controller: _phone,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
-                labelText: "Agent's phone number",
+              decoration: InputDecoration(
+                labelText: _caretaker
+                    ? "Caretaker's phone number"
+                    : "Agent's phone number",
                 border: OutlineInputBorder(),
               ),
             ),
@@ -101,9 +128,13 @@ class _AgentLinksCardState extends ConsumerState<AgentLinksCard> {
                         () => ref
                             .read(agentsRepositoryProvider)
                             .invite(_phone.text.trim()),
-                        'Invite sent. Your agent accepts it in their app.',
+                        _caretaker
+                            ? 'Invite sent. Your caretaker accepts it in their app.'
+                            : 'Invite sent. Your agent accepts it in their app.',
                       ),
-                child: const Text('Invite my agent'),
+                child: Text(
+                  _caretaker ? 'Invite my caretaker' : 'Invite my agent',
+                ),
               ),
             ),
             for (final invite in invites) ...[

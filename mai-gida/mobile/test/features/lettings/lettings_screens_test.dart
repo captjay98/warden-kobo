@@ -94,7 +94,7 @@ void main() {
       await tester.pump();
       expect(find.text('₦180,000'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('agentDraft.state.LA')));
+      await tester.tap(find.byKey(const Key('agentDraft.state.pill.LA')));
       await tester.pump();
       expect(find.text('Lagos · 10% cap (law)'), findsOneWidget);
     });
@@ -122,7 +122,7 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(find.byKey(const Key('agentDraft.state.LA')));
+      await tester.tap(find.byKey(const Key('agentDraft.state.pill.LA')));
       await tester.pump();
       r.quotes.audit = FakeQuotesRepository().audit;
       await tester.pump(const Duration(milliseconds: 700));

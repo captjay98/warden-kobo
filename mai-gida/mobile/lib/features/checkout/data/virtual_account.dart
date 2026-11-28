@@ -1,3 +1,44 @@
+/// A refund the server has queued for money it could not use: `underpaid`, `overpaid` or `paid_late`.
+class TransferRefund {
+  const TransferRefund({required this.reason, required this.amountDisplay});
+
+  final String reason;
+  final String amountDisplay;
+}
+
+/// What has come in so far (`transfer` on the checkout reply and on `GET /lettings/{ref}`): part payments are held
+/// as receipts and only the full total funds the hold.
+class TransferView {
+  const TransferView({
+    this.state = 'awaiting',
+    this.pendingDisplay,
+    this.remainingDisplay,
+    this.refunds = const [],
+  });
+
+  factory TransferView.fromJson(Map<String, dynamic> json) => TransferView(
+    state: (json['state'] ?? 'awaiting').toString(),
+    pendingDisplay: json['pending_display']?.toString(),
+    remainingDisplay: json['remaining_display']?.toString(),
+    refunds: [
+      for (final r in (json['refunds'] as List? ?? const []))
+        if (r is Map)
+          TransferRefund(
+            reason: (r['reason'] ?? '').toString(),
+            amountDisplay: (r['amount_display'] ?? '').toString(),
+          ),
+    ],
+  );
+
+  /// `awaiting`, `partial`, `underpaid` or `paid`.
+  final String state;
+  final String? pendingDisplay;
+  final String? remainingDisplay;
+  final List<TransferRefund> refunds;
+
+  bool get isPartial => state == 'partial';
+}
+
 /// One dedicated NIP virtual account issued for a letting (MG-R6, design §10).
 ///
 /// `POST /api/v1/lettings/{ref}/checkout` returns the bank, the exact amount and its ready Naira
@@ -11,6 +52,7 @@ class VirtualAccount {
     required this.expectedDisplay,
     required this.status,
     this.remaining,
+    this.transfer = const TransferView(),
   });
 
   final String bankName;
@@ -26,6 +68,9 @@ class VirtualAccount {
   /// null from a server that sends no `expires_at`.
   final Duration? remaining;
 
+  /// What has been received so far, and any refund queued.
+  final TransferView transfer;
+
   factory VirtualAccount.fromJson(Map<String, dynamic> json) {
     return VirtualAccount(
       bankName: (json['bank_name'] ?? 'Dedicated account').toString(),
@@ -36,6 +81,9 @@ class VirtualAccount {
           : 0,
       expectedDisplay: (json['expected_display'] ?? '₦0').toString(),
       status: (json['status'] ?? 'pending').toString(),
+      transfer: json['transfer'] is Map<String, dynamic>
+          ? TransferView.fromJson(json['transfer'] as Map<String, dynamic>)
+          : const TransferView(),
     );
   }
 
@@ -47,6 +95,7 @@ class VirtualAccount {
     expectedDisplay: expectedDisplay,
     status: status,
     remaining: left,
+    transfer: transfer,
   );
 
   bool get isFunded => status == 'funded';
