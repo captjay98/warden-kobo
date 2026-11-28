@@ -110,11 +110,13 @@ class _TubaliAppShellState extends ConsumerState<TubaliAppShell> {
     final unread =
         (ref.watch(inboxUnreadProvider).value ?? 0) > 0 &&
         navigationShell.currentIndex != 1;
+    // The bar slides under an open keyboard: pages must not keep its height as a gap above their dock.
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final page = Scaffold(
       // The bar floats over the page, so rows and the dark rent card scroll under its glass.
       extendBody: true,
       body: TubaliBottomInset(
-        inset: showTabs ? TubaliBottomNav.inset(context) : 0,
+        inset: showTabs && !keyboardOpen ? TubaliBottomNav.inset(context) : 0,
         child: navigationShell,
       ),
       bottomNavigationBar: !showTabs
