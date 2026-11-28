@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/core/layout/layout.dart';
+import 'package:maigida_mobile/features/web/presentation/explore_workspace.dart';
 import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/explore/data/listing_models.dart';
@@ -16,6 +18,18 @@ import 'package:material_ui/material_ui.dart';
 /// Two tiers in one feed: Verified Flats (Tier 1, from the server's ranked query) and External ·
 /// Unverified listings (Tier 2). Every row shows the honest all-in Year-1 total; mandatory fees are
 /// never hidden. The filters are sent to the server; the app never ranks or prices anything itself.
+/// The `/explore` route: the wide workspace at 600 dp and up (filters in the page link), the phone screen below.
+class ExploreRoute extends StatelessWidget {
+  const ExploreRoute({super.key, required this.query});
+
+  final Map<String, String> query;
+
+  @override
+  Widget build(BuildContext context) => LayoutClass.ofContext(context).isWide
+      ? ExploreWorkspace(filters: ExploreFilters.fromQuery(query))
+      : const ExploreScreen();
+}
+
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
 

@@ -32,6 +32,7 @@ class Listing {
     required this.totalYearOneDisplay,
     required this.sourceName,
     required this.sourceUrl,
+    this.allInDisplay = '',
     this.photos = const [],
     this.verified,
     this.listedBy,
@@ -63,6 +64,9 @@ class Listing {
     totalYearOneDisplay: (json['total_year_one_display'] ?? '').toString(),
     sourceName: (json['source_name'] ?? '').toString(),
     sourceUrl: (json['source_url'] ?? '').toString(),
+    allInDisplay:
+        (json['all_in_display'] ?? json['total_year_one_display'] ?? '')
+            .toString(),
     photos: (json['photos'] as List? ?? const [])
         .map((p) => p.toString())
         .toList(growable: false),
@@ -102,6 +106,9 @@ class Listing {
   final String totalYearOneDisplay;
   final String sourceName;
   final String sourceUrl;
+
+  /// The server's all-in figure (`all_in_display`): rent plus every mandatory fee.
+  final String allInDisplay;
 
   /// Photo references the poster attached (strings; the server stores them as sent).
   final List<String> photos;
@@ -164,26 +171,90 @@ const Map<String, String> exploreStates = {
   'LA': 'Lagos',
 };
 
+/// Sort choices on the wide Explore page: link value and label.
+const Map<String, String> exploreSorts = {
+  'verified': 'Verified first',
+  'total_asc': 'All-in total, lowest first',
+  'rent_asc': 'Rent, lowest first',
+};
+
 /// The Explore feed filters (`GET /api/v1/listings` query, MG-R3.1). Only set fields are sent.
 class ExploreFilters {
   const ExploreFilters({
     this.state,
     this.city,
     this.bedrooms,
+    this.minTotalYearOneMinor,
     this.maxTotalYearOneMinor,
     this.verifiedOnly = false,
+    this.sort = 'verified',
   });
+
+  /// The filters from a page link (`/explore?state=KD&beds=2&min=500000`). The link carries whole naira, the
+  /// server gets kobo. Anything that does not parse is left out.
+  factory ExploreFilters.fromQuery(Map<String, String> q) {
+    int? whole(String? v) {
+      final n = int.tryParse(v ?? '');
+      return n == null || n < 0 ? null : n;
+    }
+
+    final beds = whole(q['beds']);
+    final min = whole(q['min']);
+    final max = whole(q['max']);
+    final state = (q['state'] ?? '').trim();
+    final city = (q['city'] ?? '').trim();
+    return ExploreFilters(
+      state: state.isEmpty ? null : state.toUpperCase(),
+      city: city.isEmpty ? null : city,
+      bedrooms: beds == null || beds < 1 ? null : beds,
+      minTotalYearOneMinor: min == null ? null : min * 100,
+      maxTotalYearOneMinor: max == null ? null : max * 100,
+      verifiedOnly: q['verified'] == '1',
+      sort: exploreSorts.containsKey(q['sort']) ? q['sort']! : 'verified',
+    );
+  }
 
   final String? state;
   final String? city;
   final int? bedrooms;
+  final int? minTotalYearOneMinor;
   final int? maxTotalYearOneMinor;
   final bool verifiedOnly;
+
+  /// One of [exploreSorts]. Ordering only; the server sends verified flats first and this reorders the page.
+  final String sort;
+
+  /// The page link for these filters, so Back, Forward and a pasted link give the same list.
+  String toUri() {
+    final q = <String, String>{
+      if (state != null && state!.isNotEmpty) 'state': state!,
+      if (city != null && city!.isNotEmpty) 'city': city!,
+      if (bedrooms != null) 'beds': '$bedrooms',
+      if (minTotalYearOneMinor != null)
+        'min': '${minTotalYearOneMinor! ~/ 100}',
+      if (maxTotalYearOneMinor != null)
+        'max': '${maxTotalYearOneMinor! ~/ 100}',
+      if (verifiedOnly) 'verified': '1',
+      if (sort != 'verified') 'sort': sort,
+    };
+    return q.isEmpty
+        ? '/explore'
+        : Uri(path: '/explore', queryParameters: q).toString();
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ExploreFilters && other.toUri() == toUri();
+
+  @override
+  int get hashCode => toUri().hashCode;
 
   Map<String, dynamic> toQuery() => {
     if (state != null && state!.isNotEmpty) 'state': state,
     if (city != null && city!.isNotEmpty) 'city': city,
     if (bedrooms != null) 'bedrooms': bedrooms,
+    if (minTotalYearOneMinor != null)
+      'min_total_year_one_minor': minTotalYearOneMinor,
     if (maxTotalYearOneMinor != null)
       'max_total_year_one_minor': maxTotalYearOneMinor,
     if (verifiedOnly) 'verified_only': 1,
@@ -197,10 +268,16 @@ class ExploreFilters {
     bool clearCity = false,
     int? bedrooms,
     bool clearBedrooms = false,
+    int? minTotalYearOneMinor,
     int? maxTotalYearOneMinor,
     bool clearBudget = false,
     bool? verifiedOnly,
+    String? sort,
   }) => ExploreFilters(
+    sort: sort ?? this.sort,
+    minTotalYearOneMinor: clearBudget
+        ? null
+        : (minTotalYearOneMinor ?? this.minTotalYearOneMinor),
     state: clearState ? null : (state ?? this.state),
     city: clearCity ? null : (city ?? this.city),
     bedrooms: clearBedrooms ? null : (bedrooms ?? this.bedrooms),
@@ -215,7 +292,7 @@ class ExploreFilters {
   int get activeCount =>
       ((city ?? '').trim().isEmpty ? 0 : 1) +
       (bedrooms == null ? 0 : 1) +
-      (maxTotalYearOneMinor == null ? 0 : 1) +
+      (maxTotalYearOneMinor == null && minTotalYearOneMinor == null ? 0 : 1) +
       (verifiedOnly ? 1 : 0);
 
   /// The mock's `.active-line`: "Kaduna · any bedrooms · any budget".

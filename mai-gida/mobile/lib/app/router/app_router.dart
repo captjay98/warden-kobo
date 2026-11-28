@@ -167,7 +167,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
               GoRoute(
                 path: AppRoutes.explore,
-                builder: (context, state) => const ExploreScreen(),
+                builder: (context, state) =>
+                    ExploreRoute(query: state.uri.queryParameters),
               ),
               GoRoute(
                 path: AppRoutes.checkQuote,

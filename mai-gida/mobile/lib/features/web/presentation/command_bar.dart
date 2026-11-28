@@ -50,6 +50,37 @@ const _screens = [
     Icons.settings_outlined,
   ),
   CommandTarget('New letting', 'Draft a letting', '/lettings/new', Icons.add),
+  // Explore filter jumps: each is a plain link, the same one the page writes when you pick the filter.
+  CommandTarget(
+    'Explore flats in Kaduna',
+    'Filter by state',
+    '/explore?state=KD',
+    Icons.explore_outlined,
+  ),
+  CommandTarget(
+    'Explore flats in Abuja',
+    'Filter by state',
+    '/explore?state=FC',
+    Icons.explore_outlined,
+  ),
+  CommandTarget(
+    'Explore flats in Lagos',
+    'Filter by state',
+    '/explore?state=LA',
+    Icons.explore_outlined,
+  ),
+  CommandTarget(
+    'Explore verified flats',
+    'Only flats MaiGida has verified',
+    '/explore?verified=1',
+    Icons.verified_outlined,
+  ),
+  CommandTarget(
+    'Explore 2-bed flats',
+    'Filter by bedrooms',
+    '/explore?beds=2',
+    Icons.explore_outlined,
+  ),
 ];
 
 /// The "Where to?" panel (opened with `/` or Cmd/Ctrl+K). Arrow keys move, Enter opens, Escape closes.

@@ -2,6 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maigida_mobile/core/network/dio_client.dart';
 
+import 'package:maigida_mobile/features/explore/data/listing_models.dart';
+import 'package:maigida_mobile/features/explore/providers/explore_providers.dart';
+
+import '../data/phase2_repository.dart';
 import '../data/web_models.dart';
 import '../data/web_repository.dart';
 
@@ -60,3 +64,18 @@ final commandSearchProvider = FutureProvider.autoDispose
       final b = await ref.watch(webRepositoryProvider).board(BoardFilter(q: q));
       return b.rows.take(6).toList();
     });
+
+final phase2RepositoryProvider = Provider<Phase2Repository>(
+  (ref) => Phase2Repository(ref.watch(dioProvider)),
+);
+
+/// Flats available per state, for the Explore sidebar. Ignores the other filters (the server says so).
+final stateCountsProvider = FutureProvider<List<StateCount>>(
+  (ref) => ref.watch(phase2RepositoryProvider).stateCounts(),
+);
+
+/// The Explore list for one set of filters (keyed by the filters' link, so the same link is the same read).
+final exploreFeedProvider = FutureProvider.autoDispose
+    .family<List<Listing>, ExploreFilters>(
+      (ref, f) => ref.watch(exploreRepositoryProvider).explore(f),
+    );

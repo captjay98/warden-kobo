@@ -66,6 +66,7 @@ int dockIndexFor(String path) {
 /// Pages that use the whole width. Every other screen stays a single phone-width pane in the middle.
 bool usesFullWidth(String path) =>
     path == '/today' ||
+    path == '/explore' ||
     path == '/lettings' ||
     (path.startsWith('/lettings/') &&
         !path.substring(10).contains('/') &&
