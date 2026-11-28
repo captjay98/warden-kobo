@@ -42,7 +42,8 @@ void main() {
       await _paste(tester, '2-Bed Yaba: Rent 2.5M, agency 15%');
 
       expect(repo.checkCalls, hasLength(1));
-      expect(repo.checkCalls.single['state'], 'LA');
+      // No state chosen: the app sends none and the server guesses (never Lagos by default).
+      expect(repo.checkCalls.single['state'], isNull);
       expect(
         find.byKey(const Key('quote.violation.agency_over_cap')),
         findsOneWidget,
@@ -131,16 +132,97 @@ void main() {
       expect(repo.checkCalls, hasLength(1));
     });
 
-    testWidgets('names the pack the text mentions and sends its code', (
+    testWidgets('a chosen state is sent and named in the head', (tester) async {
+      final repo = await _open(tester);
+
+      await tester.tap(find.byKey(const Key('quote.state.pill.KD')));
+      await tester.pumpAndSettle();
+      await _paste(tester, '3-bed Barnawa. Agency 10%');
+
+      expect(repo.checkCalls.single['state'], 'KD');
+      expect(find.text('Kaduna'), findsWidgets); // the chip and the head pill
+    });
+
+    testWidgets('any of the states can be chosen from More states', (
       tester,
     ) async {
       final repo = await _open(tester);
 
-      await _paste(tester, '3-bed Barnawa, Kaduna. Agency 10%');
+      await tester.tap(find.byKey(const Key('quote.state.more')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('quote.state.row.KN')));
+      await tester.pumpAndSettle();
+      await _paste(tester, '3 bed, rent 600k, caution 100k');
 
-      expect(repo.checkCalls.single['state'], 'KD');
-      expect(find.text('Kaduna'), findsOneWidget); // the head pill
+      expect(repo.checkCalls.single['state'], 'KN');
     });
+
+    testWidgets('an unclear quote says it could not be read, never clean', (
+      tester,
+    ) async {
+      final repo = FakeQuotesRepository()
+        ..audit = const QuoteAudit(
+          id: 3,
+          verdict: 'unclear',
+          violations: [],
+          blockedFeesMinor: 0,
+          message:
+              'We could not read these lines. Check them by hand, or add the rent and each fee on its own line.',
+        );
+      await _open(tester, repo: repo);
+
+      await _paste(tester, 'abeg how much for the flat');
+
+      expect(find.byKey(const Key('quote.unclear')), findsOneWidget);
+      expect(
+        find.textContaining('We could not read these lines'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('quote.clean')), findsNothing);
+      expect(find.text('No illegal fees found'), findsNothing);
+    });
+
+    testWidgets(
+      'shows the rent period warning and the read rent line as the server sent them',
+      (tester) async {
+        final repo = FakeQuotesRepository()
+          ..audit = const QuoteAudit(
+            id: 4,
+            verdict: 'clean',
+            violations: [],
+            blockedFeesMinor: 0,
+            warnings: [
+              QuoteWarning(
+                code: 'rent_period_assumed',
+                message:
+                    'No rent period was stated, so the rent is read as a year.',
+              ),
+            ],
+            lines: [
+              QuoteLine(
+                key: 'rent',
+                label: 'Rent (₦80,000 × 12)',
+                display: '₦960,000',
+                status: 'ok',
+              ),
+            ],
+            rentPeriodAnnualDisplay: '₦960,000',
+            rentPeriod: 'monthly',
+          );
+        await _open(tester, repo: repo);
+
+        await _paste(tester, 'rent 80k per month');
+
+        expect(
+          find.text(
+            'No rent period was stated, so the rent is read as a year.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Rent (₦80,000 × 12)'), findsOneWidget);
+        expect(find.text('₦960,000'), findsWidgets);
+      },
+    );
 
     testWidgets('a clean quote says so and shows no violation row', (
       tester,
@@ -174,7 +256,7 @@ void main() {
       await tester.tap(find.byKey(const Key('quote.makeHold')));
       await tester.pumpAndSettle();
 
-      expect(repo.importCalls.single['state'], 'LA');
+      expect(repo.importCalls.single['state'], isNull);
       expect(find.text('INVITE_NEXT'), findsOneWidget);
     });
 

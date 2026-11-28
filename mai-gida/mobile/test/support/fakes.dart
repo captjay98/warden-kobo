@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/features/states/states.dart';
 import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/features/auth/data/auth_models.dart';
@@ -561,3 +562,18 @@ class FakeLettingsRepository implements LettingsRepository {
     return letting;
   }
 }
+
+/// A short, name-sorted slice of `GET /states`: three own packs and some default-rule states.
+const testStates = <NgState>[
+  NgState(code: 'AB', name: 'Abia'),
+  NgState(code: 'FC', name: 'Abuja', defaultRule: false, agencyCapPct: 10),
+  NgState(code: 'KD', name: 'Kaduna', defaultRule: false, agencyCapPct: 10),
+  NgState(code: 'KN', name: 'Kano'),
+  NgState(
+    code: 'LA',
+    name: 'Lagos',
+    defaultRule: false,
+    legalStatus: 'law',
+    agencyCapPct: 10,
+  ),
+];

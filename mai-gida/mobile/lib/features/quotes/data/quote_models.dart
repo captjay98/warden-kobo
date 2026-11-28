@@ -62,6 +62,19 @@ class QuoteLine {
   final String status;
 }
 
+/// A caution the server attaches to a check (`rent_period_assumed`, `rent_period_unsupported`, ...): its own words.
+class QuoteWarning {
+  const QuoteWarning({required this.code, required this.message});
+
+  factory QuoteWarning.fromJson(Map<String, dynamic> json) => QuoteWarning(
+    code: (json['code'] ?? '').toString(),
+    message: (json['message'] ?? '').toString(),
+  );
+
+  final String code;
+  final String message;
+}
+
 /// The audit result: a `clean` or `flagged` verdict and the exact blocked-fee total in kobo.
 class QuoteAudit {
   const QuoteAudit({
@@ -74,6 +87,12 @@ class QuoteAudit {
     this.savingsDisplay,
     this.savingsMinor,
     this.ruleLegalStatus,
+    this.message,
+    this.warnings = const [],
+    this.rentPeriod,
+    this.rentPeriodAnnualDisplay,
+    this.stateSource,
+    this.ruleName,
   });
 
   factory QuoteAudit.fromJson(Map<String, dynamic> json) => QuoteAudit(
@@ -92,7 +111,31 @@ class QuoteAudit {
     savingsDisplay: json['savings_display']?.toString(),
     savingsMinor: (json['savings_minor'] as num?)?.toInt(),
     ruleLegalStatus: (json['rule'] as Map?)?['legal_status']?.toString(),
+    message: json['message']?.toString(),
+    warnings: (json['warnings'] as List? ?? const [])
+        .whereType<Map<dynamic, dynamic>>()
+        .map((row) => QuoteWarning.fromJson(row.cast<String, dynamic>()))
+        .toList(growable: false),
+    rentPeriod: (json['rent_period'] as Map?)?['period']?.toString(),
+    rentPeriodAnnualDisplay: (json['rent_period'] as Map?)?['annual_display']
+        ?.toString(),
+    stateSource: json['state_source']?.toString(),
+    ruleName: (json['rule'] as Map?)?['name']?.toString(),
   );
+
+  /// Set when the verdict is `unclear`: the server's words for "we could not read this".
+  final String? message;
+  final List<QuoteWarning> warnings;
+
+  /// `annual`, `monthly`, `quarterly`, `half_year`, `assumed_annual` or `unsupported`; null when no rent was read.
+  final String? rentPeriod;
+  final String? rentPeriodAnnualDisplay;
+
+  /// `request`, `text` or `default`: where the state came from.
+  final String? stateSource;
+
+  /// The pack the check ran under ("Nigeria" for the default rule, "Lagos").
+  final String? ruleName;
 
   final int id;
   final List<QuoteLine> lines;
@@ -115,6 +158,9 @@ class QuoteAudit {
   final int blockedFeesMinor;
 
   bool get isClean => verdict == 'clean';
+
+  /// Fewer than two money lines were read: say so, never show it as clean.
+  bool get isUnclear => verdict == 'unclear';
 }
 
 /// A pasted external listing turned into a structured card (design §5).

@@ -12,6 +12,7 @@ import 'package:maigida_mobile/features/lettings/data/letting_models.dart';
 import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
 import 'package:maigida_mobile/features/quotes/data/quote_models.dart';
 import 'package:maigida_mobile/features/quotes/providers/quotes_providers.dart';
+import 'package:maigida_mobile/features/states/states.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Screen 06 — WhatsApp Quote Checker (MG-R2/R3.5/R8), mock `s06`, wired to
@@ -37,20 +38,8 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
   String? _error;
   QuoteAudit? _audit;
 
-  /// Which State Rule Pack the text names. shortcut: a keyword match on the pasted text, Lagos when
-  /// it names none (the mock's pill); upgrade to a picker or a server-side state guess if a fourth
-  /// pack ships.
-  static ({String code, String name}) _stateOf(String text) {
-    final t = text.toLowerCase();
-    if (t.contains('kaduna')) {
-      return (code: 'KD', name: 'Kaduna');
-    }
-    if (t.contains('abuja') || t.contains('fct')) {
-      return (code: 'FC', name: 'Abuja');
-    }
-
-    return (code: 'LA', name: 'Lagos');
-  }
+  /// The state the member chose; null lets the server guess from the text and fall back to the default rule.
+  String? _stateCode;
 
   @override
   void dispose() {
@@ -80,7 +69,7 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
     try {
       final audit = await ref
           .read(quotesRepositoryProvider)
-          .check(_text.text.trim(), state: _stateOf(_text.text).code);
+          .check(_text.text.trim(), state: _stateCode);
       if (mounted && run == _runs) {
         setState(() => _audit = audit);
       }
@@ -114,7 +103,7 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
     try {
       final result = await ref
           .read(quotesRepositoryProvider)
-          .importListing(_text.text.trim(), state: _stateOf(_text.text).code);
+          .importListing(_text.text.trim(), state: _stateCode);
       if (!mounted) {
         return;
       }
@@ -226,7 +215,7 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
   Widget? _results(QuoteAudit? audit) {
     if (_checking && audit == null) {
       return Text(
-        'Checking against ${_stateOf(_text.text).name} rules…',
+        'Checking the quote…',
         key: const Key('quote.checking'),
         style: AppTextStyles.caption,
       );
@@ -245,7 +234,36 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
       children: [
+        for (final w in audit.warnings)
+          TubaliRuleStrip(
+            key: Key('quote.warning.${w.code}'),
+            title: w.message,
+            detail: '',
+            tone: TubaliRuleTone.brass,
+          ),
+        if (audit.rentPeriod != null &&
+            audit.rentPeriod != 'annual' &&
+            audit.lines.any((l) => l.key == 'rent'))
+          MockKv(
+            key: const Key('quote.rentRead'),
+            left: Text(
+              audit.lines.firstWhere((l) => l.key == 'rent').label,
+              style: mockKvStyle,
+            ),
+            right: Text(
+              audit.lines.firstWhere((l) => l.key == 'rent').display,
+              style: AppTextStyles.monoAmount.copyWith(fontSize: 13),
+            ),
+          ),
+        if (audit.isUnclear)
+          TubaliRuleStrip(
+            key: const Key('quote.unclear'),
+            title: 'Could not read this quote',
+            detail: audit.message ?? '',
+            tone: TubaliRuleTone.stop,
+          ),
         if (audit.violations.isNotEmpty)
           Container(
             padding: const EdgeInsets.only(top: 10, bottom: 12),
@@ -287,6 +305,8 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
                 'Saves you ${audit.savingsDisplay ?? Naira.fromMinor(audit.blockedFeesMinor)} in blocked fees',
             detail: 'Same check runs via MaiGida WhatsApp Bot & MCP.',
           )
+        else if (audit.isUnclear)
+          const SizedBox.shrink()
         else if (audit.isClean)
           const TubaliRuleStrip(
             key: Key('quote.clean'),
@@ -310,11 +330,22 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
     return TubaliFormScaffold(
       kicker: 'Check Quote',
       subtitle: 'Paste any agent WhatsApp message',
-      pill: _stateOf(_text.text).name,
+      pill: stateNameOf(ref, _stateCode) ?? _audit?.ruleName,
       icon: Icons.chat_bubble_outline,
       body: [
         TubaliCard(
           children: gap10([
+            StatePicker(
+              keyPrefix: 'quote.state',
+              selected: _stateCode,
+              onChanged: (code) {
+                setState(() => _stateCode = _stateCode == code ? null : code);
+                if (_text.text.trim().isNotEmpty) {
+                  _debounce?.cancel();
+                  _check();
+                }
+              },
+            ),
             MockTextArea(
               key: const Key('quote.text'),
               label: 'Forwarded agent quote',

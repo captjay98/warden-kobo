@@ -8,6 +8,7 @@ import 'package:maigida_mobile/core/format/thousands_controller.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/explore/data/explore_repository.dart';
 import 'package:maigida_mobile/features/explore/data/listing_models.dart';
+import 'package:maigida_mobile/features/states/states.dart';
 import 'package:maigida_mobile/features/explore/data/listing_photo_picker.dart';
 import 'package:maigida_mobile/features/explore/presentation/widgets/browse_parts.dart';
 import 'package:maigida_mobile/features/explore/presentation/widgets/post_flat_photos.dart';
@@ -187,7 +188,7 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
       icon: Icons.add,
       kicker: 'Post a Flat',
       subtitle: '20 seconds, no KYC wall',
-      pill: exploreStates[_state],
+      pill: stateNameOf(ref, _state),
       alignTop: true,
       body: [
         _Section(
@@ -217,18 +218,10 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
             ),
           ),
         const SizedBox(height: 9),
-        TubaliPillRow(
-          perRow: 3,
-          children: [
-            for (final entry in exploreStates.entries)
-              TubaliPillButton(
-                key: Key('postFlat.state.${entry.key}'),
-                label: entry.value,
-                minHeight: 38,
-                selected: _state == entry.key,
-                onTap: () => setState(() => _state = entry.key),
-              ),
-          ],
+        StatePicker(
+          keyPrefix: 'postFlat',
+          selected: _state,
+          onChanged: (code) => setState(() => _state = code),
         ),
         const SizedBox(height: 9),
         TubaliTextField(

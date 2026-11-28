@@ -1,4 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
+import 'package:maigida_mobile/features/states/states.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_glass.dart';
 import 'package:maigida_mobile/features/explore/data/listing_models.dart';
@@ -34,17 +36,17 @@ const _budgets = <(String, int?)>[
   ('₦4m', 400000000),
 ];
 
-class _FiltersSheet extends StatefulWidget {
+class _FiltersSheet extends ConsumerStatefulWidget {
   const _FiltersSheet({required this.initial, required this.count});
 
   final ExploreFilters initial;
   final Future<int> Function(ExploreFilters) count;
 
   @override
-  State<_FiltersSheet> createState() => _FiltersSheetState();
+  ConsumerState<_FiltersSheet> createState() => _FiltersSheetState();
 }
 
-class _FiltersSheetState extends State<_FiltersSheet> {
+class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
   late ExploreFilters _draft = widget.initial;
   late final TextEditingController _city = TextEditingController(
     text: widget.initial.city ?? '',
@@ -158,22 +160,14 @@ class _FiltersSheetState extends State<_FiltersSheet> {
                 ),
                 _Group(
                   label: 'State',
-                  child: TubaliPillRow(
-                    perRow: 3,
-                    children: [
-                      for (final entry in exploreStates.entries)
-                        TubaliPillButton(
-                          key: Key('filters.state.${entry.key}'),
-                          label: entry.value,
-                          minHeight: 38,
-                          selected: _draft.state == entry.key,
-                          onTap: () => _change(
-                            _draft.state == entry.key
-                                ? _draft.copyWith(clearState: true)
-                                : _draft.copyWith(state: entry.key),
-                          ),
-                        ),
-                    ],
+                  child: StatePicker(
+                    keyPrefix: 'filters.state',
+                    selected: _draft.state,
+                    onChanged: (code) => _change(
+                      _draft.state == code
+                          ? _draft.copyWith(clearState: true)
+                          : _draft.copyWith(state: code),
+                    ),
                   ),
                 ),
                 TubaliTextField(

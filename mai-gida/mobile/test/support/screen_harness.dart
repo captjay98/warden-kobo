@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/app/theme/app_theme.dart';
+import 'package:maigida_mobile/features/states/states.dart';
+import 'fakes.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Pumps one screen under a real `GoRouter` so navigation calls resolve to stub destinations.
@@ -72,7 +74,11 @@ Future<void> pumpScreen(
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: overrides.cast(),
+      overrides: [
+        // No network in a widget test: the state list is a fixed one.
+        statesProvider.overrideWith((_) async => testStates),
+        ...overrides,
+      ].cast(),
       child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
     ),
   );

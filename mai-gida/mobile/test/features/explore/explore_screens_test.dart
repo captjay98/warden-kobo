@@ -598,7 +598,7 @@ void main() {
 
         expect(find.text('All-in ₦1,430,000'), findsOneWidget);
 
-        await tester.tap(find.byKey(const Key('postFlat.state.LA')));
+        await tester.tap(find.byKey(const Key('postFlat.pill.LA')));
         await tester.pumpAndSettle();
         expect(find.text('Lagos'), findsWidgets);
       },
@@ -638,6 +638,33 @@ void main() {
         expect(find.text('Pending verification'), findsOneWidget);
         expect(find.text('2 photos'), findsOneWidget);
         expect(find.text('Back to Explore'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'a state outside the three chips is chosen from More states and is what is published',
+      (tester) async {
+        final repo = FakeExploreRepository()
+          ..published = sampleListing(
+            id: 98,
+            verificationStatus: 'pending_verification',
+          );
+        await pumpPost(tester, repo);
+        await fillAll(tester);
+        expect(find.byKey(const Key('postFlat.pill.KN')), findsNothing);
+        await tester.tap(find.byKey(const Key('postFlat.more')));
+        await tester.pumpAndSettle();
+        // The sheet lists every state the server sent, and says which ones use the default rule.
+        expect(find.text('MaiGida default rule, not state law'), findsWidgets);
+        await tester.enterText(find.byKey(const Key('postFlat.search')), 'kan');
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('postFlat.row.AB')), findsNothing);
+        await tester.tap(find.byKey(const Key('postFlat.row.KN')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('postFlat.pill.KN')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('postFlat.submit')));
+        await tester.pumpAndSettle();
+        expect(repo.publishCalls.single.state, 'KN');
       },
     );
 
