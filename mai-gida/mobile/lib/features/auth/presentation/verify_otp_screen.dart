@@ -95,7 +95,7 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
             Text(
               'Enter 6-digit SMS code',
               // Mock: `.serif` at 18 px.
-              style: AppTextStyles.heading.copyWith(fontSize: 18),
+              style: context.type.heading.copyWith(fontSize: 18),
             ),
             const SizedBox(height: TubaliTokens.s3),
             // The mock's `.wells--6`: six wells are the input. A transparent field over them takes the
@@ -164,7 +164,9 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
               const SizedBox(height: TubaliTokens.s3),
               Text(
                 _error!,
-                style: AppTextStyles.body.copyWith(color: TubaliTokens.stop),
+                style: context.type.body.copyWith(
+                  color: context.tubali.stopInk,
+                ),
               ),
             ],
           ],
@@ -190,20 +192,20 @@ class _Well extends StatelessWidget {
     return Container(
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: TubaliTokens.paper,
+        color: context.tubali.paper,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: digit == null ? TubaliTokens.hair : TubaliTokens.brand,
+          color: digit == null ? context.tubali.hair : context.tubali.brandInk,
           width: 2,
         ),
       ),
       child: Text(
         digit ?? '·',
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'IBM Plex Mono',
           fontSize: 22,
           fontWeight: FontWeight.w700,
-          color: TubaliTokens.ink,
+          color: context.tubali.ink,
         ),
       ),
     );

@@ -8,7 +8,8 @@ import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/format/day_first.dart';
 import 'package:maigida_mobile/core/format/naira.dart';
-import 'package:maigida_mobile/features/checkout/providers/checkout_providers.dart' show nowProvider;
+import 'package:maigida_mobile/features/checkout/providers/checkout_providers.dart'
+    show nowProvider;
 import 'package:maigida_mobile/core/format/thousands_controller.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/explore/data/explore_repository.dart';
@@ -352,7 +353,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
                     children: [
                       Text(
                         'Annual rent',
-                        style: AppTextStyles.caption.copyWith(
+                        style: context.type.caption.copyWith(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -361,7 +362,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
                         children: [
                           Text(
                             '₦',
-                            style: AppTextStyles.monoAmount.copyWith(
+                            style: context.type.monoAmount.copyWith(
                               fontSize: 27,
                             ),
                           ),
@@ -372,7 +373,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
                               keyboardType: TextInputType.number,
                               inputFormatters: const [ThousandsFormatter()],
                               onChanged: (_) => _changed(),
-                              style: AppTextStyles.monoAmount.copyWith(
+                              style: context.type.monoAmount.copyWith(
                                 fontSize: 27,
                               ),
                               decoration: const InputDecoration(
@@ -396,7 +397,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
                   children: [
                     Text(
                       'Your fee',
-                      style: AppTextStyles.caption.copyWith(
+                      style: context.type.caption.copyWith(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -404,10 +405,10 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
                     Text(
                       fee == null ? '₦0' : Naira.fromMinor(fee),
                       key: const Key('agentDraft.fee'),
-                      style: AppTextStyles.monoAmount.copyWith(
+                      style: context.type.monoAmount.copyWith(
                         fontSize: 19,
                         fontWeight: FontWeight.w700,
-                        color: TubaliTokens.brand,
+                        color: context.tubali.brandInk,
                       ),
                     ),
                   ],
@@ -435,7 +436,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
               Text(
                 'Caretaker: no agency fee (₦0)',
                 key: const Key('agentDraft.caretakerNote'),
-                style: AppTextStyles.caption.copyWith(
+                style: context.type.caption.copyWith(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -508,7 +509,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
             ),
             Text(
               'Tenancy starts',
-              style: AppTextStyles.caption.copyWith(
+              style: context.type.caption.copyWith(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
@@ -526,11 +527,11 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
                   decoration: const InputDecoration(),
                   child: Text(
                     _start == null ? 'Pick the date' : _pretty(_start!),
-                    style: AppTextStyles.body.copyWith(
+                    style: context.type.body.copyWith(
                       fontSize: 14,
                       color: _start == null
-                          ? TubaliTokens.muted
-                          : TubaliTokens.ink,
+                          ? context.tubali.muted
+                          : context.tubali.ink,
                     ),
                   ),
                 ),
@@ -541,7 +542,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
                 padding: const EdgeInsets.only(top: TubaliTokens.s1),
                 child: Text(
                   'Runs one year, to ${_pretty(_end)}.',
-                  style: AppTextStyles.caption.copyWith(fontSize: 12),
+                  style: context.type.caption.copyWith(fontSize: 12),
                 ),
               ),
           ],

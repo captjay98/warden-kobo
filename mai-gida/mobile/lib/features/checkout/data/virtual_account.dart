@@ -46,7 +46,8 @@ class TransferView {
   bool get isUnderpaid => state == 'underpaid';
 
   /// Money is already in (or on its way back): the screen shows that, not a fresh account to pay into.
-  bool get hasMoney => const {'partial', 'refund_due', 'underpaid'}.contains(state);
+  bool get hasMoney =>
+      const {'partial', 'refund_due', 'underpaid'}.contains(state);
 
   /// The flat was taken before the money could fund it: the whole balance is queued to go back.
   bool get isRefundDue => state == 'refund_due';

@@ -219,13 +219,13 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
               child: const Text('Try again'),
             ),
           ] else
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(TubaliTokens.s6),
               child: Center(
                 child: Text(
                   'Loading…',
                   key: Key('flatDetail.loading'),
-                  style: TextStyle(fontSize: 13, color: TubaliTokens.muted),
+                  style: TextStyle(fontSize: 13, color: context.tubali.muted),
                 ),
               ),
             ),
@@ -290,19 +290,19 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
                     children: [
                       Text(
                         listing.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           height: 1.4,
-                          color: TubaliTokens.ink,
+                          color: context.tubali.ink,
                         ),
                       ),
                       Text(
                         _addressLine(listing),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           height: 1.4,
-                          color: TubaliTokens.muted,
+                          color: context.tubali.muted,
                         ),
                       ),
                     ],
@@ -321,8 +321,8 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
             _Kv('Caution deposit', listing.cautionDisplay),
             Container(
               padding: const EdgeInsets.only(top: 10),
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: TubaliTokens.hair)),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: context.tubali.hair)),
               ),
               child: _Kv(
                 'All-in, Year 1',
@@ -333,10 +333,10 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
             if (external && listing.sourceName.isNotEmpty)
               Text(
                 'Source: ${listing.sourceName}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 1.4,
-                  color: TubaliTokens.muted,
+                  color: context.tubali.muted,
                 ),
               ),
           ],
@@ -347,15 +347,16 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
             child: PayPersonStrip(
               avatar: Text(
                 _initials(listing.verified!.landlordName),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: TubaliTokens.ok,
+                  color: context.tubali.okInk,
                 ),
               ),
               title: _personTitle(listing),
               // Never call a member "Landlord" unless the server says so.
-              meta: '${_personMeta(listing)} · meter ${listing.verified!.meterMasked}',
+              meta:
+                  '${_personMeta(listing)} · meter ${listing.verified!.meterMasked}',
               monoMeta: true,
               chip: const BrowseChip('Verified'),
             ),
@@ -473,9 +474,9 @@ class _Kv extends StatelessWidget {
     return MockKv(
       left: Text(
         label,
-        style: mockKvStyle.copyWith(
+        style: context.mockKvStyle.copyWith(
           fontWeight: total ? FontWeight.w700 : FontWeight.w400,
-          color: TubaliTokens.ink,
+          color: context.tubali.ink,
           height: 1.4,
         ),
       ),
@@ -487,7 +488,7 @@ class _Kv extends StatelessWidget {
           fontSize: total ? 18 : 13.5,
           fontWeight: FontWeight.w700,
           height: 1.4,
-          color: TubaliTokens.ink,
+          color: context.tubali.ink,
         ),
       ),
     );
@@ -515,7 +516,9 @@ String _personMeta(Listing listing) {
       return 'Landlord';
     }
 
-    return landlord.linked ? 'Landlord ${landlord.name}' : 'Landlord not yet linked';
+    return landlord.linked
+        ? 'Landlord ${landlord.name}'
+        : 'Landlord not yet linked';
   }
 
   return v.isLandlord

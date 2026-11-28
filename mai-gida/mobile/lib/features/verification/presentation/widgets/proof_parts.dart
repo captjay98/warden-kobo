@@ -53,9 +53,9 @@ class TubaliPersonStrip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
       decoration: BoxDecoration(
-        color: TubaliTokens.paper,
+        color: context.tubali.paper,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: TubaliTokens.hair),
+        border: Border.all(color: context.tubali.hair),
       ),
       child: Row(
         spacing: 10,
@@ -65,10 +65,10 @@ class TubaliPersonStrip extends StatelessWidget {
             height: 36,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: ok ? TubaliTokens.okSoft : TubaliTokens.stopSoft,
+              color: ok ? context.tubali.okSoft : context.tubali.stopSoft,
               shape: BoxShape.circle,
               border: Border.all(
-                color: ok ? const Color(0xFF8CC7A6) : TubaliTokens.stop,
+                color: ok ? context.tubali.okLine : context.tubali.stopInk,
               ),
             ),
             child: Text(
@@ -76,7 +76,7 @@ class TubaliPersonStrip extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: ok ? TubaliTokens.ok : TubaliTokens.stop,
+                color: ok ? context.tubali.okInk : context.tubali.stopInk,
               ),
             ),
           ),
@@ -87,7 +87,7 @@ class TubaliPersonStrip extends StatelessWidget {
                 Text(
                   name,
                   // Mock `.person-meta strong`: 14 px bold.
-                  style: AppTextStyles.title.copyWith(
+                  style: context.type.title.copyWith(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
@@ -99,11 +99,14 @@ class TubaliPersonStrip extends StatelessWidget {
                   child: Text(
                     detail,
                     maxLines: 1,
-                    style: AppTextStyles.caption.copyWith(
+                    style: context.type.caption.copyWith(
                       fontSize: 12,
                       fontWeight: FontWeight.w400,
                       fontFamily: 'IBM Plex Mono',
-                      fontFamilyFallback: const ['Noto Sans Naira', 'monospace'],
+                      fontFamilyFallback: const [
+                        'Noto Sans Naira',
+                        'monospace',
+                      ],
                     ),
                   ),
                 ),
@@ -129,7 +132,7 @@ class TubaliStatusChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
-        color: ok ? TubaliTokens.okSoft : TubaliTokens.stopSoft,
+        color: ok ? context.tubali.okSoft : context.tubali.stopSoft,
         borderRadius: BorderRadius.circular(TubaliTokens.rPill),
       ),
       child: Text(
@@ -137,7 +140,7 @@ class TubaliStatusChip extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
-          color: ok ? TubaliTokens.ok : TubaliTokens.stop,
+          color: ok ? context.tubali.okInk : context.tubali.stopInk,
         ),
       ),
     );
@@ -155,8 +158,8 @@ class TubaliKvRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.only(top: 10),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: TubaliTokens.hair)),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: context.tubali.hair)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -164,7 +167,7 @@ class TubaliKvRow extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              style: AppTextStyles.body.copyWith(fontSize: 13.5),
+              style: context.type.body.copyWith(fontSize: 13.5),
             ),
           ),
           trailing,

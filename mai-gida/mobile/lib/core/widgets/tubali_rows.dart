@@ -34,14 +34,14 @@ class TubaliRowItem extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
 
-  Widget _sub() {
+  Widget _sub(BuildContext context) {
     final text = Text(
       subtitle!,
       maxLines: fitSubtitle ? 1 : null,
       softWrap: fitSubtitle ? false : null,
       style: TextStyle(
         fontSize: 12,
-        color: TubaliTokens.muted,
+        color: context.tubali.muted,
         height: 1.4,
         fontFamily: monoSubtitle ? _mono : null,
         fontFamilyFallback: const ['Noto Sans Naira'],
@@ -50,7 +50,8 @@ class TubaliRowItem extends StatelessWidget {
 
     return fitSubtitle
         ? SizedBox(
-            height: 16.8, // 12 px x 1.4: scaling the text down must not shorten the row
+            height:
+                16.8, // 12 px x 1.4: scaling the text down must not shorten the row
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -60,14 +61,13 @@ class TubaliRowItem extends StatelessWidget {
         : text;
   }
 
-  static const _titleStyle = TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w700,
-    color: TubaliTokens.ink,
-    height: 1.4,
-  );
-
-  Widget _titleBlock() {
+  Widget _titleBlock(BuildContext context) {
+    final titleStyle = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+      color: context.tubali.ink,
+      height: 1.4,
+    );
     final unit = titleUnit ?? '';
     Text line(String text) => Text(
       text,
@@ -75,7 +75,7 @@ class TubaliRowItem extends StatelessWidget {
       overflow: fitSubtitle ? TextOverflow.ellipsis : null,
       // Hug the text: a Wrap child that fills the line would push the unit down even when both fit.
       textWidthBasis: TextWidthBasis.longestLine,
-      style: _titleStyle,
+      style: titleStyle,
     );
     if (unit.isEmpty) {
       return line(title);
@@ -83,19 +83,16 @@ class TubaliRowItem extends StatelessWidget {
 
     // A Wrap, not a LayoutBuilder: the form scaffold asks for intrinsic sizes, which a LayoutBuilder refuses. The unit
     // keeps its separator ("· Flat B") and drops to its own line only when the place plus unit would not fit.
-    return Wrap(
-      spacing: 4,
-      children: [line(title), line('· $unit')],
-    );
+    return Wrap(spacing: 4, children: [line(title), line('· $unit')]);
   }
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: TubaliTokens.paper,
+      color: context.tubali.paper,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: TubaliTokens.hair),
+        side: BorderSide(color: context.tubali.hair),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -110,10 +107,10 @@ class TubaliRowItem extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _titleBlock(),
+                    _titleBlock(context),
                     // The mock's `.person-meta` grid gap.
                     if (subtitle != null) const SizedBox(height: 1),
-                    if (subtitle != null) _sub(),
+                    if (subtitle != null) _sub(context),
                   ],
                 ),
               ),
@@ -138,13 +135,15 @@ class TubaliHouseIcon extends StatelessWidget {
       width: 36,
       height: 36,
       decoration: BoxDecoration(
-        color: stop ? TubaliTokens.stopSoft : TubaliTokens.brandSoft,
+        color: stop ? context.tubali.stopSoft : context.tubali.brandSoft,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Center(
         child: CustomPaint(
           size: const Size.square(18),
-          painter: _ArchPainter(stop ? TubaliTokens.stop : TubaliTokens.brand),
+          painter: _ArchPainter(
+            stop ? context.tubali.stopInk : context.tubali.brandInk,
+          ),
         ),
       ),
     );

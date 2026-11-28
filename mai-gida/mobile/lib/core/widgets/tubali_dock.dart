@@ -37,6 +37,7 @@ class TubaliThumbDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return tubaliDockSurface(
+      context: context,
       glass: glass,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -52,7 +53,7 @@ class TubaliThumbDock extends StatelessWidget {
           ],
           FilledButton(
             key: primaryKey,
-            style: primaryDanger ? TubaliButtonStyles.danger : null,
+            style: primaryDanger ? TubaliButtonStyles.danger(context) : null,
             onPressed: onPrimaryPressed == null
                 ? null
                 : () {
@@ -80,24 +81,28 @@ class TubaliThumbDock extends StatelessWidget {
 
 /// The surface of a bottom dock: the solid paper bar with its hairline, or the mock's `.gdock`
 /// (86% paper over a blur, 24 px top corners) when [glass]. Used by every dock so they match.
-Widget tubaliDockSurface({required bool glass, required Widget child}) {
+Widget tubaliDockSurface({
+  required BuildContext context,
+  required bool glass,
+  required Widget child,
+}) {
   const pad = EdgeInsets.fromLTRB(16, 12, 16, 18);
   if (!glass) {
     return SafeArea(
       top: false,
       child: Container(
         padding: pad,
-        decoration: const BoxDecoration(
-          color: TubaliTokens.paper,
-          border: Border(top: BorderSide(color: TubaliTokens.hair)),
+        decoration: BoxDecoration(
+          color: context.tubali.paper,
+          border: Border(top: BorderSide(color: context.tubali.hair)),
         ),
         child: child,
       ),
     );
   }
   return TubaliGlass(
-    fill: const Color(0xDBFBF8F2),
-    solid: TubaliTokens.paper,
+    fill: context.tubali.glassFill,
+    solid: context.tubali.glassSolid,
     radius: const BorderRadius.vertical(top: Radius.circular(24)),
     child: SafeArea(
       top: false,

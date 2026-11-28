@@ -86,11 +86,11 @@ class _ShareableInviteScreenState extends ConsumerState<ShareableInviteScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               InvitePropArt(tag: tag),
-              const SizedBox(
+              SizedBox(
                 height: 10,
                 child: CustomPaint(
                   size: Size.infinite,
-                  painter: TubaliBandLatticePainter(),
+                  painter: TubaliBandLatticePainter(context.tubali),
                 ),
               ),
               Padding(
@@ -106,15 +106,18 @@ class _ShareableInviteScreenState extends ConsumerState<ShareableInviteScreen> {
                       key: const Key('invite.title'),
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.heading.copyWith(fontSize: 19),
+                      style: context.type.heading.copyWith(fontSize: 19),
                     ),
                     if (share?.amountDisplay?.isNotEmpty == true)
                       MockKv(
-                        left: Text(share!.amountLabel, style: mockKvStyle),
+                        left: Text(
+                          share!.amountLabel,
+                          style: context.mockKvStyle,
+                        ),
                         right: Text(
                           share.amountDisplay!,
                           key: const Key('invite.amount'),
-                          style: AppTextStyles.monoAmount.copyWith(
+                          style: context.type.monoAmount.copyWith(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -183,7 +186,24 @@ class InvitePropArt extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const CustomPaint(painter: _PropArtPainter()),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: const Alignment(-0.34, -0.94),
+                end: const Alignment(0.34, 0.94),
+                colors: [
+                  context.tubali.art1,
+                  context.tubali.art2,
+                  context.tubali.art3,
+                ],
+                stops: const [0, 0.65, 1],
+              ),
+            ),
+            child: tubaliArtDim(
+              context,
+              const CustomPaint(painter: _PropArtPainter()),
+            ),
+          ),
           if (tag != null)
             Positioned(
               top: 10,
@@ -203,11 +223,11 @@ class InvitePropArt extends StatelessWidget {
                   key: const Key('invite.tag'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.title.copyWith(
+                  style: context.type.title.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     height: 1.3,
-                    color: TubaliTokens.paper,
+                    color: context.tubali.paper,
                   ),
                 ),
               ),
@@ -223,16 +243,7 @@ class _PropArtPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // CSS `linear-gradient(160deg, #e9d6be 0%, #f6ede1 65%, #dfbfa1 100%)`.
-    final rect = Offset.zero & size;
-    final bg = const LinearGradient(
-      begin: Alignment(-0.34, -0.94),
-      end: Alignment(0.34, 0.94),
-      colors: [Color(0xFFE9D6BE), Color(0xFFF6EDE1), Color(0xFFDFBFA1)],
-      stops: [0, 0.65, 1],
-    ).createShader(rect);
-    canvas.drawRect(rect, Paint()..shader = bg);
-
+    // The sand gradient behind the drawing is a DecoratedBox (art tokens), so it follows the theme.
     // The SVG viewBox is 360x118 with `xMidYMid slice`: scale to cover, centre the overflow.
     final scale = size.width / 360 > size.height / 118
         ? size.width / 360
@@ -250,7 +261,7 @@ class _PropArtPainter extends CustomPainter {
       22,
       Paint()..color = const Color(0x8CE5C158),
     );
-    final red = Paint()..color = TubaliTokens.brand;
+    final red = Paint()..color = const Color(0xFF8D3314);
     canvas.drawRect(const Rect.fromLTRB(52, 48, 308, 118), red);
     for (final x in const [52.0, 171.0, 290.0]) {
       canvas.drawPath(
@@ -269,7 +280,7 @@ class _PropArtPainter extends CustomPainter {
         ..arcToPoint(const Offset(204, 76), radius: const Radius.circular(24))
         ..lineTo(204, 118)
         ..close(),
-      Paint()..color = TubaliTokens.ink,
+      Paint()..color = const Color(0xFF24160E),
     );
     canvas.restore();
   }

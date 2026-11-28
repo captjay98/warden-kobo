@@ -205,7 +205,7 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
           onRemove: (i) => setState(() => _photos.removeAt(i)),
         ),
         if (_photos.isNotEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8),
             child: Text(
               'Photo files are not uploaded yet. Only their names are saved with your flat.',
@@ -213,7 +213,7 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
               style: TextStyle(
                 fontSize: 12,
                 height: 1.4,
-                color: TubaliTokens.muted,
+                color: context.tubali.muted,
               ),
             ),
           ),
@@ -282,12 +282,12 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
               : Text(
                   'All-in ${Naira.fromMinor(allIn)}',
                   key: const Key('postFlat.allIn'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'IBM Plex Mono',
                     fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
                     fontSize: 13,
                     height: 1.4,
-                    color: TubaliTokens.ok,
+                    color: context.tubali.okInk,
                   ),
                 ),
         ),
@@ -369,25 +369,25 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'All-in, Year 1',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           height: 1.4,
-                          color: TubaliTokens.muted,
+                          color: context.tubali.muted,
                         ),
                       ),
                       Text(
                         listing.totalYearOneDisplay,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'IBM Plex Mono',
                           fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
                           fontSize: 27,
                           fontWeight: FontWeight.w600,
                           letterSpacing: -0.54,
                           height: 1,
-                          color: TubaliTokens.ink,
+                          color: context.tubali.ink,
                         ),
                       ),
                     ],
@@ -401,14 +401,14 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
               ],
             ),
             MockKv(
-              left: Text(listing.title, style: mockKvStyle),
+              left: Text(listing.title, style: context.mockKvStyle),
               right: Text(
                 count == 0
                     ? 'No photos'
                     : '$count photo${count == 1 ? '' : 's'}',
-                style: mockKvStyle.copyWith(
+                style: context.mockKvStyle.copyWith(
                   fontFamily: 'IBM Plex Mono',
-                  color: TubaliTokens.muted,
+                  color: context.tubali.muted,
                 ),
               ),
             ),
@@ -456,22 +456,22 @@ class _Section extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Besley',
                 fontFamilyFallback: ['Noto Sans Naira', 'Georgia'],
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 height: 1.4,
-                color: TubaliTokens.ink,
+                color: context.tubali.ink,
               ),
             ),
             Text(
               note,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 height: 1.4,
-                color: TubaliTokens.muted,
+                color: context.tubali.muted,
               ),
             ),
           ],

@@ -120,8 +120,11 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
             Expanded(
               child: letting.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) =>
-                    hLoadFailure(e, fallback: 'Could not load this dispute.'),
+                error: (e, _) => hLoadFailure(
+                  context,
+                  e,
+                  fallback: 'Could not load this dispute.',
+                ),
                 data: _form,
               ),
             ),
@@ -188,7 +191,7 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
               onChanged: () => setState(() {}),
             ),
             HRuleStrip(
-              dot: balanced ? TubaliTokens.ok : kBrassDot,
+              dot: balanced ? context.tubali.ok : context.tubali.brassDot,
               title: _done
                   ? 'Dispute settled'
                   : '${_money(left)} left to allocate',
@@ -249,15 +252,15 @@ class _AmountRow extends StatelessWidget {
             textAlign: TextAlign.right,
             inputFormatters: const [NairaInputFormatter()],
             onChanged: (_) => onChanged(),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'IBM Plex Mono',
               fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
               fontSize: 13.5,
               letterSpacing: 0,
               fontWeight: FontWeight.w700,
-              color: TubaliTokens.ink,
+              color: context.tubali.ink,
             ),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               hintText: '₦0',
               // The hint is the "₦0" the mock shows: same mono face as typed text.
               hintStyle: TextStyle(
@@ -266,7 +269,7 @@ class _AmountRow extends StatelessWidget {
                 fontSize: 13.5,
                 letterSpacing: 0,
                 fontWeight: FontWeight.w700,
-                color: TubaliTokens.ink,
+                color: context.tubali.ink,
               ),
               isCollapsed: true,
               filled: false,
@@ -301,7 +304,7 @@ class _SummaryRow extends ConsumerWidget {
         showModalBottomSheet<void>(
           context: context,
           showDragHandle: true,
-          backgroundColor: TubaliTokens.paper,
+          backgroundColor: context.tubali.paper,
           builder: (_) => _SummarySheet(detail: detail),
         );
       },
@@ -311,10 +314,10 @@ class _SummaryRow extends ConsumerWidget {
           detail.reasons.isEmpty
               ? 'View'
               : '${detail.reasons.length} reason${detail.reasons.length == 1 ? '' : 's'} ›',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13.5,
             fontWeight: FontWeight.w700,
-            color: TubaliTokens.ink,
+            color: context.tubali.ink,
           ),
         ),
       ),
@@ -329,7 +332,11 @@ class _SummarySheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const body = TextStyle(fontSize: 13, color: TubaliTokens.ink, height: 1.4);
+    final body = TextStyle(
+      fontSize: 13,
+      color: context.tubali.ink,
+      height: 1.4,
+    );
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),

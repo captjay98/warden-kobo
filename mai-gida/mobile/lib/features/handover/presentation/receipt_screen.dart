@@ -107,8 +107,11 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
             Expanded(
               child: letting.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) =>
-                    hLoadFailure(e, fallback: 'Could not load this receipt.'),
+                error: (e, _) => hLoadFailure(
+                  context,
+                  e,
+                  fallback: 'Could not load this receipt.',
+                ),
                 data: (data) => _Body(view: data, error: _error),
               ),
             ),
@@ -175,7 +178,7 @@ class _Body extends StatelessWidget {
                         rejected
                             ? 'Refunded to tenant'
                             : 'Paid to ${view.landlordName ?? 'the landlord'}',
-                        style: AppTextStyles.caption.copyWith(
+                        style: context.type.caption.copyWith(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           height: 1.4,
@@ -184,14 +187,14 @@ class _Body extends StatelessWidget {
                       Text(
                         rejected ? view.totalHoldDisplay : view.rentDisplay,
                         key: const Key('receipt-amount'),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'IBM Plex Mono',
                           fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
                           fontSize: 30,
                           fontWeight: FontWeight.w600,
                           letterSpacing: -0.6,
                           height: 1,
-                          color: TubaliTokens.ink,
+                          color: context.tubali.ink,
                         ),
                       ),
                     ],
@@ -213,7 +216,7 @@ class _Body extends StatelessWidget {
             // makes no sense, so it is drawn only for a completed tenancy.
             if (!rejected)
               HRuleStrip(
-                dot: TubaliTokens.ok,
+                dot: context.tubali.ok,
                 title: 'Year-2 renewal: ₦0 agent fee',
                 detail: remind == null
                     ? 'We remind you before the tenancy ends to renew direct.'

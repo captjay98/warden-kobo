@@ -6,13 +6,13 @@ import 'package:maigida_mobile/app/theme/design_tokens.dart';
 /// The mock's `.zankwaye`: a 12 px plaster strip with five small red roof peaks, drawn from the
 /// mock's SVG path (viewBox 390x12, stretched to the width: `preserveAspectRatio="none"`).
 class ZankwayeCrownPainter extends CustomPainter {
-  const ZankwayeCrownPainter({this.color = TubaliTokens.brand});
+  const ZankwayeCrownPainter(this.c);
 
-  final Color color;
+  final TubaliColors c;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = TubaliTokens.ground);
+    canvas.drawRect(Offset.zero & size, Paint()..color = c.ground);
     final sx = size.width / 390;
     final sy = size.height / 12;
     final path = Path()..moveTo(0, 12 * sy);
@@ -27,17 +27,17 @@ class ZankwayeCrownPainter extends CustomPainter {
       path.lineTo(x * sx, 12 * sy);
     }
     path.close();
-    canvas.drawPath(path, Paint()..color = color);
+    canvas.drawPath(path, Paint()..color = c.band);
   }
 
   @override
   bool shouldRepaint(covariant ZankwayeCrownPainter oldDelegate) =>
-      oldDelegate.color != color;
+      oldDelegate.c != c;
 }
 
 /// Carved Hausa clay diamond lattice frieze divider.
 class HausaLatticePainter extends CustomPainter {
-  const HausaLatticePainter({this.color = TubaliTokens.hair});
+  const HausaLatticePainter({required this.color});
 
   final Color color;
 
@@ -69,14 +69,16 @@ class HausaLatticePainter extends CustomPainter {
 /// The mock's `.lattice` band: solid Tubali red with a row of white diamonds (20x10 tile, a red
 /// inner diamond inside each white one), drawn edge to edge.
 class TubaliBandLatticePainter extends CustomPainter {
-  const TubaliBandLatticePainter();
+  const TubaliBandLatticePainter(this.c);
+
+  final TubaliColors c;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = TubaliTokens.brand);
+    canvas.drawRect(Offset.zero & size, Paint()..color = c.band);
     final sy = size.height / 10;
-    final white = Paint()..color = TubaliTokens.paper;
-    final red = Paint()..color = TubaliTokens.brand;
+    final white = Paint()..color = c.latticeDiamond;
+    final red = Paint()..color = c.latticeCentre;
     for (double x = 0; x < size.width; x += 20) {
       Path diamond(double l, double t, double r, double b) => Path()
         ..moveTo(x + (l + r) / 2, t * sy)
@@ -90,20 +92,23 @@ class TubaliBandLatticePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant TubaliBandLatticePainter oldDelegate) => false;
+  bool shouldRepaint(covariant TubaliBandLatticePainter oldDelegate) =>
+      oldDelegate.c != c;
 }
 
 /// The mock's `.phone` ground: plaster with a dotted texture, `radial-gradient(rgba(141,51,20,.085) 1px,
 /// transparent 1px)` on a 14 px grid (dot centred in each cell, 1 px radius).
 class PlasterDotsPainter extends CustomPainter {
-  const PlasterDotsPainter();
+  const PlasterDotsPainter(this.color);
+
+  final Color color;
 
   static const double cell = 14;
 
   @override
   void paint(Canvas canvas, Size size) {
     final dot = Paint()
-      ..color = const Color(0x168D3314)
+      ..color = color
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
     final points = <Offset>[
@@ -114,5 +119,23 @@ class PlasterDotsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant PlasterDotsPainter oldDelegate) => false;
+  bool shouldRepaint(covariant PlasterDotsPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
+
+/// The mock's `--art-filter` (`brightness(.62) saturate(.85)`): in dark, the drawn house on a placeholder
+/// picture is dimmed so it does not glare. Applied to the placeholder drawing only; a real photo is never
+/// wrapped in it (the app shows none yet; a future photo gets at most a light edge overlay, not this filter).
+Widget tubaliArtDim(BuildContext context, Widget child) {
+  if (!context.tubali.isDark) {
+    return child;
+  }
+  return ColorFiltered(colorFilter: _artDim, child: child);
+}
+
+const _artDim = ColorFilter.matrix(<double>[
+  0.3626, 0.4067, 0.0407, 0, 0, //
+  0.0643, 0.6957, 0.0407, 0, 0, //
+  0.0643, 0.4067, 0.6407, 0, 0, //
+  0, 0, 0, 1, 0,
+]);

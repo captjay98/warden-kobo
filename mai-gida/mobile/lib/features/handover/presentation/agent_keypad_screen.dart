@@ -154,7 +154,7 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
                           vertical: 14,
                         ),
                         child: HRuleStrip(
-                          dot: kBrassDot,
+                          dot: context.tubali.brassDot,
                           title: 'At the flat with the keys?',
                           detail:
                               _error ??
@@ -216,7 +216,7 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
       final rent = view?.rentDisplay ?? '';
       final hold = view?.totalHoldDisplay ?? '';
       return HRuleStrip(
-        dot: released ? TubaliTokens.ok : TubaliTokens.stop,
+        dot: released ? context.tubali.ok : context.tubali.stop,
         title: released ? 'Released · Both paid' : 'Rejected · Full refund',
         detail: released
             ? '$rent to Landlord · $fee to You'
@@ -226,14 +226,14 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
     }
     if (_error != null && view?.dealState != 'dispatched') {
       return HRuleStrip(
-        dot: TubaliTokens.stop,
+        dot: context.tubali.stop,
         title: 'Code not accepted',
         detail: _error!,
         rule: false,
       );
     }
     return HRuleStrip(
-      dot: kBrassDot,
+      dot: context.tubali.brassDot,
       title: 'Ask the tenant for a code',
       detail: 'Release pays $fee · Reject pays ₦0',
       rule: false,
@@ -258,23 +258,23 @@ class _Wells extends StatelessWidget {
               height: 50,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: TubaliTokens.paper,
+                color: context.tubali.paper,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: i < digits.length
-                      ? TubaliTokens.brand
-                      : TubaliTokens.hair,
+                      ? context.tubali.brandInk
+                      : context.tubali.hair,
                   width: 2,
                 ),
               ),
               child: Text(
                 i < digits.length ? digits[i] : '·',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'IBM Plex Mono',
                   fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
-                  color: TubaliTokens.ink,
+                  color: context.tubali.ink,
                 ),
               ),
             ),
@@ -304,15 +304,15 @@ class _Keypad extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          boxShadow: const [
-            BoxShadow(color: TubaliTokens.hair, offset: Offset(0, 2)),
+          boxShadow: [
+            BoxShadow(color: context.tubali.hair, offset: Offset(0, 2)),
           ],
         ),
         child: Material(
-          color: TubaliTokens.paper,
+          color: context.tubali.paper,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: TubaliTokens.hair),
+            side: BorderSide(color: context.tubali.hair),
           ),
           child: InkWell(
             key: Key('key-$value'),
@@ -329,7 +329,7 @@ class _Keypad extends StatelessWidget {
                   'del' => 'DEL',
                   _ => value,
                 },
-                style: AppTextStyles.monoAmount.copyWith(
+                style: context.type.monoAmount.copyWith(
                   fontSize: 19,
                   fontWeight: FontWeight.w700,
                 ),

@@ -16,7 +16,7 @@ Future<void> showDeedPlainWords(BuildContext context, LettingView view) {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: TubaliTokens.paper,
+    backgroundColor: context.tubali.paper,
     builder: (_) => _PlainWordsSheet(view: view),
   );
 }
@@ -30,7 +30,11 @@ class _PlainWordsSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(deedLocaleProvider);
     final lines = DeedHighlights.forLocale(view, locale);
-    const body = TextStyle(fontSize: 13, color: TubaliTokens.ink, height: 1.4);
+    final body = TextStyle(
+      fontSize: 13,
+      color: context.tubali.ink,
+      height: 1.4,
+    );
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -66,8 +70,8 @@ class _PlainWordsSheet extends ConsumerWidget {
                     margin: const EdgeInsets.only(top: 6),
                     width: 9,
                     height: 9,
-                    decoration: const BoxDecoration(
-                      color: TubaliTokens.ok,
+                    decoration: BoxDecoration(
+                      color: context.tubali.ok,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -80,7 +84,7 @@ class _PlainWordsSheet extends ConsumerWidget {
                   ),
                 ],
               ),
-            const Divider(height: 1, color: TubaliTokens.hair),
+            Divider(height: 1, color: context.tubali.hair),
             _Kv('Rent', view.rentDisplay),
             _Kv('Agent fee', view.agencyFeeDisplay),
             _Kv('Legal fee', view.legalFeeDisplay),

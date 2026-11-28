@@ -93,7 +93,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             Text(
               'Create your account',
               // Mock: `.serif` at 19 px.
-              style: AppTextStyles.heading.copyWith(fontSize: 19),
+              style: context.type.heading.copyWith(fontSize: 19),
             ),
             const SizedBox(height: TubaliTokens.s3),
             TubaliPillRow(
@@ -132,7 +132,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
               const SizedBox(height: TubaliTokens.s2),
               Text(
                 _error!,
-                style: AppTextStyles.body.copyWith(color: TubaliTokens.stop),
+                style: context.type.body.copyWith(
+                  color: context.tubali.stopInk,
+                ),
               ),
             ],
           ],

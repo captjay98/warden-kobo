@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:maigida_mobile/app/theme/design_tokens.dart';
 
 /// In-app "solid surfaces" switch. Flutter has no built-in reduce-transparency flag, so a glass
 /// surface turns solid when this is on, or when the system asks for reduced motion
@@ -66,7 +67,11 @@ class TubaliGlass extends StatelessWidget {
         final flat = tubaliGlassSolid(context);
         final border = borderless || clipper != null
             ? null
-            : Border.all(color: flat ? const Color(0x00000000) : _edge);
+            : Border.all(
+                color: flat
+                    ? const Color(0x00000000)
+                    : borderColor ?? context.tubali.glassEdge,
+              );
         final surface = DecoratedBox(
           decoration: BoxDecoration(
             color: flat ? solid : fill,
@@ -95,8 +100,6 @@ class TubaliGlass extends StatelessWidget {
       },
     );
   }
-
-  Color get _edge => borderColor ?? const Color(0x99FFFFFF);
 }
 
 /// The mock's `.glass--dark` tag over a picture: a pill (or rounded rectangle) of dark glass with

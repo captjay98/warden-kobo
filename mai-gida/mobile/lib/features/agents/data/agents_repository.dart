@@ -63,12 +63,13 @@ class AgentsRepository {
   });
 
   /// `POST /api/v1/agents/invite` — the landlord invites their agent or caretaker (`kind`) by phone.
-  Future<void> invite(String phone, {String kind = 'agent'}) => _guard(() async {
-    await _dio.post<Map<String, dynamic>>(
-      '/agents/invite',
-      data: {'phone': phone, 'kind': kind},
-    );
-  });
+  Future<void> invite(String phone, {String kind = 'agent'}) =>
+      _guard(() async {
+        await _dio.post<Map<String, dynamic>>(
+          '/agents/invite',
+          data: {'phone': phone, 'kind': kind},
+        );
+      });
 
   /// `POST /api/v1/agents/invites/{id}/accept` — the agent accepts a landlord's invite.
   Future<void> accept(int inviteId) => _guard(() async {

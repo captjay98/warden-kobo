@@ -202,7 +202,7 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
   }) {
     return MockKv(
       key: Key(key),
-      left: Text(text, style: mockKvStyle),
+      left: Text(text, style: context.mockKvStyle),
       right: MockChip(
         v.label ?? 'Refused here',
         tone: v.legalStatus == 'platform_rule'
@@ -217,7 +217,7 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
       return Text(
         'Checking the quote…',
         key: const Key('quote.checking'),
-        style: AppTextStyles.caption,
+        style: context.type.caption,
       );
     }
     if (_error != null) {
@@ -250,11 +250,11 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
             key: const Key('quote.rentRead'),
             left: Text(
               audit.lines.firstWhere((l) => l.key == 'rent').label,
-              style: mockKvStyle,
+              style: context.mockKvStyle,
             ),
             right: Text(
               audit.lines.firstWhere((l) => l.key == 'rent').display,
-              style: AppTextStyles.monoAmount.copyWith(fontSize: 13),
+              style: context.type.monoAmount.copyWith(fontSize: 13),
             ),
           ),
         if (audit.isUnclear)
@@ -267,8 +267,8 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
         if (audit.violations.isNotEmpty)
           Container(
             padding: const EdgeInsets.only(top: 10, bottom: 12),
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: TubaliTokens.hair)),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: context.tubali.hair)),
             ),
             child: Column(
               children: [
@@ -282,14 +282,16 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
                     key: const Key('quote.legalTotal'),
                     left: Text(
                       'Legal MaiGida total',
-                      style: mockKvStyle.copyWith(fontWeight: FontWeight.w700),
+                      style: context.mockKvStyle.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     right: Text(
                       audit.legalTotalDisplay!,
-                      style: AppTextStyles.monoAmount.copyWith(
+                      style: context.type.monoAmount.copyWith(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: TubaliTokens.ok,
+                        color: context.tubali.okInk,
                       ),
                     ),
                   ),

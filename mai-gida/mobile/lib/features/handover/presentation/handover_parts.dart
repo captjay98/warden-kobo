@@ -12,7 +12,6 @@ const _mono = 'IBM Plex Mono';
 const _monoFallback = ['Noto Sans Naira', 'monospace'];
 
 /// The mock's `.rule-dot--brass` (`#b47b09`), darker than the brass token.
-const Color kBrassDot = Color(0xFFB47B09);
 
 /// The mock's `.card-pad` grid: children 10 px apart.
 List<Widget> gap10(List<Widget> children) => [
@@ -42,7 +41,7 @@ class HKv extends StatelessWidget {
             fontSize: 13.5,
             fontWeight: FontWeight.w700,
             height: 1.4,
-            color: TubaliTokens.ink,
+            color: context.tubali.ink,
             fontFamily: mono ? _mono : null,
             fontFamilyFallback: mono ? _monoFallback : null,
           ),
@@ -66,10 +65,10 @@ class HKvRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13.5,
             height: 1.4,
-            color: TubaliTokens.ink,
+            color: context.tubali.ink,
           ),
         ),
         const SizedBox(width: 8),
@@ -100,8 +99,8 @@ class HRuleStrip extends StatelessWidget {
     return Container(
       padding: EdgeInsets.only(top: rule ? 12 : 0),
       decoration: rule
-          ? const BoxDecoration(
-              border: Border(top: BorderSide(color: TubaliTokens.hair)),
+          ? BoxDecoration(
+              border: Border(top: BorderSide(color: context.tubali.hair)),
             )
           : null,
       child: Row(
@@ -120,7 +119,7 @@ class HRuleStrip extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: AppTextStyles.title.copyWith(
+                  style: context.type.title.copyWith(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     height: 1.25,
@@ -128,7 +127,7 @@ class HRuleStrip extends StatelessWidget {
                 ),
                 Text(
                   detail,
-                  style: AppTextStyles.caption.copyWith(
+                  style: context.type.caption.copyWith(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w400,
                     // The mock's detail is an inline span in a 15 px / 1.4 line: each line is 21 px tall.
@@ -172,7 +171,7 @@ class HErrorCard extends StatelessWidget {
           spacing: 10,
           children: [
             HRuleStrip(
-              dot: TubaliTokens.stop,
+              dot: context.tubali.stop,
               title: title,
               detail: detail,
               rule: false,
@@ -202,9 +201,9 @@ class HDock extends StatelessWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
-        decoration: const BoxDecoration(
-          color: TubaliTokens.paper,
-          border: Border(top: BorderSide(color: TubaliTokens.hair)),
+        decoration: BoxDecoration(
+          color: context.tubali.paper,
+          border: Border(top: BorderSide(color: context.tubali.hair)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -240,11 +239,11 @@ class HCheckTile extends StatelessWidget {
       button: true,
       checked: ticked,
       child: Material(
-        color: ticked ? TubaliTokens.okSoft : TubaliTokens.paper,
+        color: ticked ? context.tubali.okSoft : context.tubali.paper,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(
-            color: ticked ? TubaliTokens.ok : TubaliTokens.hair,
+            color: ticked ? context.tubali.ok : context.tubali.hair,
             width: 1.5,
           ),
         ),
@@ -263,10 +262,10 @@ class HCheckTile extends StatelessWidget {
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
-                    color: ticked ? TubaliTokens.ok : Colors.white,
+                    color: ticked ? context.tubali.ok : context.tubali.raised,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: ticked ? TubaliTokens.ok : TubaliTokens.hair,
+                      color: ticked ? context.tubali.ok : context.tubali.hair,
                       width: 2,
                     ),
                   ),
@@ -280,7 +279,7 @@ class HCheckTile extends StatelessWidget {
                 Expanded(
                   child: Text(
                     label,
-                    style: AppTextStyles.title.copyWith(
+                    style: context.type.title.copyWith(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       height: 1.3,
@@ -309,9 +308,9 @@ class HChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (fill, ink) = switch (tone) {
-      HChipTone.ok => (TubaliTokens.okSoft, TubaliTokens.ok),
-      HChipTone.brass => (TubaliTokens.brassSoft, const Color(0xFF4A3206)),
-      HChipTone.stop => (TubaliTokens.stopSoft, TubaliTokens.stop),
+      HChipTone.ok => (context.tubali.okSoft, context.tubali.okInk),
+      HChipTone.brass => (context.tubali.brassSoft, context.tubali.brassInk),
+      HChipTone.stop => (context.tubali.stopSoft, context.tubali.stopInk),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
@@ -321,7 +320,7 @@ class HChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: AppTextStyles.title.copyWith(
+        style: context.type.title.copyWith(
           fontSize: 12,
           fontWeight: FontWeight.w700,
           height: 1.4,
@@ -345,11 +344,11 @@ class HSoftButton extends StatelessWidget {
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(44),
-        backgroundColor: TubaliTokens.ground,
-        foregroundColor: TubaliTokens.ink,
-        side: const BorderSide(color: TubaliTokens.hair),
+        backgroundColor: context.tubali.ground,
+        foregroundColor: context.tubali.ink,
+        side: BorderSide(color: context.tubali.hair),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: AppTextStyles.title.copyWith(
+        textStyle: context.type.title.copyWith(
           fontSize: 14,
           fontWeight: FontWeight.w700,
         ),
@@ -361,6 +360,7 @@ class HSoftButton extends StatelessWidget {
 
 /// A loading or failed-to-load body for the screens that read `GET /lettings/{ref}`.
 Widget hLoadFailure(
+  BuildContext context,
   Object error, {
   String fallback = 'Could not load this letting.',
 }) => Center(
@@ -369,7 +369,7 @@ Widget hLoadFailure(
     child: Text(
       error is ApiFailure ? error.message : fallback,
       textAlign: TextAlign.center,
-      style: AppTextStyles.body,
+      style: context.type.body,
     ),
   ),
 );

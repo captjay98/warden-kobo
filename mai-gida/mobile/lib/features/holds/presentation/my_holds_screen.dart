@@ -53,8 +53,7 @@ class MyHoldsScreen extends ConsumerWidget {
             ]
           : [
               _ProtectedTotal(lettings: lettings),
-              for (final letting in lettings)
-                _HoldRow(letting: letting),
+              for (final letting in lettings) _HoldRow(letting: letting),
             ],
     );
 
@@ -98,10 +97,14 @@ class _ProtectedTotal extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF24160E), Color(0xFF3C2518), Color(0xFF5A2B17)],
+          colors: [
+            context.tubali.bankA,
+            context.tubali.bankB,
+            context.tubali.bankC,
+          ],
           stops: [0, .65, 1],
         ),
         borderRadius: BorderRadius.circular(18),
@@ -123,13 +126,13 @@ class _ProtectedTotal extends StatelessWidget {
           ),
           Text(
             _money(minor),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'IBM Plex Mono',
               fontFamilyFallback: ['Noto Sans Naira'],
               fontSize: 28,
               fontWeight: FontWeight.w700,
               height: 1.4,
-              color: TubaliTokens.onBrand,
+              color: context.tubali.onBrand,
             ),
           ),
           const Text(

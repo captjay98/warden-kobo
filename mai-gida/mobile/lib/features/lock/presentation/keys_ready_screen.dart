@@ -77,7 +77,7 @@ class _KeysReadyScreenState extends ConsumerState<KeysReadyScreen> {
             Expanded(
               child: letting.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => hLoadFailure(e),
+                error: (e, _) => hLoadFailure(context, e),
                 data: (data) => TubaliMain(
                   gap: 12,
                   children: [
@@ -126,12 +126,12 @@ class _Terms extends StatelessWidget {
         Text(
           'Confirm keys are ready for inspection',
           // The mock's heading inherits the 1.4 body line height (26.6 px lines at 19 px).
-          style: AppTextStyles.heading.copyWith(fontSize: 19, height: 1.4),
+          style: context.type.heading.copyWith(fontSize: 19, height: 1.4),
         ),
         HKv('Tenant', view.tenantName ?? 'Your tenant'),
         HKv('Flat', view.flatTitle),
         HRuleStrip(
-          dot: alreadyReady ? TubaliTokens.ok : kBrassDot,
+          dot: alreadyReady ? context.tubali.ok : context.tubali.brassDot,
           title: alreadyReady
               ? 'Keys marked ready'
               : "Issues tenant's single-use handover codes",

@@ -142,11 +142,11 @@ class TubaliCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(
+          SizedBox(
             height: 10,
             child: CustomPaint(
               size: Size.infinite,
-              painter: TubaliBandLatticePainter(),
+              painter: TubaliBandLatticePainter(context.tubali),
             ),
           ),
           Padding(
@@ -177,10 +177,10 @@ class TubaliRuleStrip extends StatelessWidget {
   final String detail;
   final TubaliRuleTone tone;
 
-  Color get _dot => switch (tone) {
-    TubaliRuleTone.ok => TubaliTokens.ok,
-    TubaliRuleTone.stop => TubaliTokens.stop,
-    TubaliRuleTone.brass => TubaliTokens.brass,
+  Color _dot(BuildContext context) => switch (tone) {
+    TubaliRuleTone.ok => context.tubali.ok,
+    TubaliRuleTone.stop => context.tubali.stop,
+    TubaliRuleTone.brass => context.tubali.brass,
   };
 
   @override
@@ -188,8 +188,8 @@ class TubaliRuleStrip extends StatelessWidget {
     return Container(
       // Mock `.rule-strip`: no box, only a hairline above it.
       padding: const EdgeInsets.only(top: 12),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: TubaliTokens.hair)),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: context.tubali.hair)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,7 +198,10 @@ class TubaliRuleStrip extends StatelessWidget {
             margin: const EdgeInsets.only(top: 5),
             width: 9,
             height: 9,
-            decoration: BoxDecoration(color: _dot, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: _dot(context),
+              shape: BoxShape.circle,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -208,7 +211,7 @@ class TubaliRuleStrip extends StatelessWidget {
                 // Mock `.rule-strip strong` (14 px bold, line 1.25) and `span` (12.5 px, inherited line 1.4).
                 Text(
                   title,
-                  style: AppTextStyles.title.copyWith(
+                  style: context.type.title.copyWith(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     height: 1.25,
@@ -216,7 +219,7 @@ class TubaliRuleStrip extends StatelessWidget {
                 ),
                 Text(
                   detail,
-                  style: AppTextStyles.caption.copyWith(
+                  style: context.type.caption.copyWith(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w400,
                     // The mock's detail is an inline span in a 15 px / 1.4 line: each line is 21 px tall.
@@ -279,7 +282,7 @@ class TubaliTextField extends StatelessWidget {
           children: [
             Text(
               label,
-              style: AppTextStyles.caption.copyWith(
+              style: context.type.caption.copyWith(
                 fontSize: 12,
                 height: 1.26,
                 fontWeight: FontWeight.w700,
@@ -294,7 +297,7 @@ class TubaliTextField extends StatelessWidget {
               onChanged: onChanged,
               // Numbers (phone, amount, code) are set in IBM Plex Mono like the mock's figures.
               style: _numeric
-                  ? AppTextStyles.body.copyWith(
+                  ? context.type.body.copyWith(
                       fontFamily: 'IBM Plex Mono',
                       fontFamilyFallback: const [
                         'Noto Sans Naira',
@@ -303,7 +306,7 @@ class TubaliTextField extends StatelessWidget {
                       fontSize: 14,
                       letterSpacing: 0,
                     )
-                  : AppTextStyles.body.copyWith(fontSize: 14, letterSpacing: 0),
+                  : context.type.body.copyWith(fontSize: 14, letterSpacing: 0),
               decoration: InputDecoration(
                 hintText: hintText,
                 counterText: '',
@@ -340,10 +343,10 @@ class TubaliSelectPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? TubaliTokens.ink : TubaliTokens.paper,
+      color: selected ? context.tubali.ink : context.tubali.paper,
       shape: StadiumBorder(
         side: BorderSide(
-          color: selected ? TubaliTokens.ink : TubaliTokens.hair,
+          color: selected ? context.tubali.ink : context.tubali.hair,
         ),
       ),
       child: InkWell(
@@ -355,10 +358,10 @@ class TubaliSelectPill extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
           child: Text(
             label,
-            style: AppTextStyles.title.copyWith(
+            style: context.type.title.copyWith(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: selected ? TubaliTokens.ground : TubaliTokens.ink,
+              color: selected ? context.tubali.ground : context.tubali.ink,
             ),
           ),
         ),
@@ -390,16 +393,16 @@ class TubaliPillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final on = tubali ? TubaliTokens.brand : TubaliTokens.ink;
+    final on = tubali ? context.tubali.brand : context.tubali.ink;
     return Semantics(
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? on : TubaliTokens.paper,
+        color: selected ? on : context.tubali.paper,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(11),
           side: BorderSide(
-            color: selected ? on : TubaliTokens.hair,
+            color: selected ? on : context.tubali.hair,
             width: 1.5,
           ),
         ),
@@ -415,10 +418,12 @@ class TubaliPillButton extends StatelessWidget {
             child: Text(
               label,
               textAlign: TextAlign.center,
-              style: AppTextStyles.title.copyWith(
+              style: context.type.title.copyWith(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: selected ? Colors.white : TubaliTokens.ink,
+                color: selected
+                    ? (tubali ? Colors.white : context.tubali.onInk)
+                    : context.tubali.ink,
               ),
             ),
           ),

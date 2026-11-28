@@ -1,7 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
+import 'package:maigida_mobile/app/theme/theme_mode.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
 import 'package:maigida_mobile/core/widgets/tubali_buttons.dart';
@@ -72,7 +74,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       // On the root navigator the sheet sits above the tab bar, which belongs to the shell around the tab's navigator.
       useRootNavigator: true,
       isScrollControlled: true,
-      backgroundColor: TubaliTokens.ground,
+      backgroundColor: context.tubali.ground,
       builder: (sheet) => UncontrolledProviderScope(
         container: container,
         child: Padding(
@@ -116,7 +118,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       footer: OutlinedButton(
         key: const Key('settings-sign-out'),
         onPressed: _signOut,
-        style: TubaliButtonStyles.dangerSoft,
+        style: TubaliButtonStyles.dangerSoft(context),
         child: const Text('Sign out of MaiGida'),
       ),
     );
@@ -160,13 +162,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           onChanged: (v) => _flip(renewal: false, value: v),
         ),
       ),
+      const _AppearanceCard(),
       // Not in the mock: R23.9 agent links, opened as a sheet so the screen itself stays as drawn. Profile
       // edit has no requirement on this screen, so it hangs off the same sheet instead of a row.
       TubaliRowItem(
         key: const Key('settings-agent-row'),
         title: 'Your letting agent',
         subtitle: 'Invite or accept an agent by phone',
-        trailing: const Icon(Icons.chevron_right, color: TubaliTokens.muted),
+        trailing: Icon(Icons.chevron_right, color: context.tubali.muted),
         onTap: () => _sheet(
           Column(
             mainAxisSize: MainAxisSize.min,
@@ -187,6 +190,97 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       ),
     ];
+  }
+}
+
+/// Appearance (dark mock phones 20b/20c): Follow my phone / Light / Dark, stored on this device.
+class _AppearanceCard extends ConsumerWidget {
+  const _AppearanceCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.tubali;
+    final mode = ref.watch(themeModeProvider);
+    final help = switch (mode) {
+      ThemeMode.system =>
+        "Follow my phone uses your phone's day or night setting.",
+      ThemeMode.light =>
+        'Light is stored on this phone. Pick Follow my phone to go back.',
+      ThemeMode.dark =>
+        'Dark is stored on this phone. Pick Follow my phone to go back.',
+    };
+    Widget seg(String label, ThemeMode m, Key key) {
+      final on = mode == m;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: on,
+          child: GestureDetector(
+            key: key,
+            behavior: HitTestBehavior.opaque,
+            onTap: () => ref.read(themeModeProvider.notifier).choose(m),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 44),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: on ? c.raised : Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                label,
+                style: context.type.title.copyWith(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: on ? c.ink : c.muted,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      key: const Key('settings-appearance'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: c.paper,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: c.hair),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        children: [
+          Text('Appearance', style: context.type.title.copyWith(fontSize: 14)),
+          Text(
+            help,
+            key: const Key('settings-appearance-help'),
+            style: context.type.caption.copyWith(fontSize: 12),
+          ),
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: c.plasterDeep,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: c.hair),
+            ),
+            child: Row(
+              children: [
+                seg(
+                  'Follow my phone',
+                  ThemeMode.system,
+                  const Key('appearance-system'),
+                ),
+                seg('Light', ThemeMode.light, const Key('appearance-light')),
+                seg('Dark', ThemeMode.dark, const Key('appearance-dark')),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -219,7 +313,7 @@ class _MockSwitch extends StatelessWidget {
               padding: const EdgeInsets.all(3),
               alignment: on ? Alignment.centerRight : Alignment.centerLeft,
               decoration: BoxDecoration(
-                color: on ? TubaliTokens.ok : TubaliTokens.hair,
+                color: on ? context.tubali.ok : context.tubali.hair,
                 borderRadius: BorderRadius.circular(99),
               ),
               child: Container(
@@ -298,7 +392,7 @@ class _DetailsSheetState extends ConsumerState<_DetailsSheet> {
           style: Theme.of(context).textTheme.bodySmall,
         ),
         if (_error != null)
-          Text(_error!, style: const TextStyle(color: TubaliTokens.stop)),
+          Text(_error!, style: TextStyle(color: context.tubali.stopInk)),
         TextFormField(
           key: const Key('settings-name'),
           initialValue: widget.profile.name,

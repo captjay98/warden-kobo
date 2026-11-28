@@ -124,7 +124,8 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
     }
     // A closed account or a refund has nothing to count down to.
     final closed =
-        current != null && (current.transfer.isRefundDue || !current.hasAccount);
+        current != null &&
+        (current.transfer.isRefundDue || !current.hasAccount);
     final left = funded || closed ? null : _left;
 
     return Scaffold(
@@ -240,7 +241,8 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
               : _sent
               ? 'Check my transfer'
               : 'I have sent ${view.transfer.isPartial ? view.transfer.remainingDisplay : view.expectedDisplay}',
-          onPressed: funded || view.transfer.isRefundDue || view.transfer.isUnderpaid
+          onPressed:
+              funded || view.transfer.isRefundDue || view.transfer.isUnderpaid
               ? null
               : _iHaveSent,
         ),
@@ -381,11 +383,11 @@ class _BankCard extends StatelessWidget {
                         : account.expectedDisplay,
                   ),
                   key: const Key('nip-amount'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'IBM Plex Mono',
                     fontFamilyFallback: ['Noto Sans Naira'],
                     fontSize: 15,
-                    color: TubaliTokens.brass,
+                    color: context.tubali.brass,
                   ),
                 ),
                 if (partial)

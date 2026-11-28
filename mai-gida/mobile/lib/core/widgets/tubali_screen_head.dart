@@ -26,13 +26,13 @@ class TubaliScreenHead extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(
+        SizedBox(
           height: 12,
           width: double.infinity,
-          child: CustomPaint(painter: ZankwayeCrownPainter()),
+          child: CustomPaint(painter: ZankwayeCrownPainter(context.tubali)),
         ),
         Container(
-          color: TubaliTokens.brand,
+          color: context.tubali.band,
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 13),
           child: Row(
             children: [
@@ -40,13 +40,16 @@ class TubaliScreenHead extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: TubaliTokens.paper,
+                  color: context.tubali.paper,
                   borderRadius: BorderRadius.circular(9),
                 ),
                 child: Center(
                   child: glyph == null
-                      ? Icon(icon, size: 18, color: TubaliTokens.brand)
-                      : TubaliGlyph(paths: glyph, color: TubaliTokens.brand),
+                      ? Icon(icon, size: 18, color: context.tubali.brandInk)
+                      : TubaliGlyph(
+                          paths: glyph,
+                          color: context.tubali.brandInk,
+                        ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -59,11 +62,11 @@ class TubaliScreenHead extends StatelessWidget {
                       offset: const Offset(0, 2),
                       child: Text(
                         title,
-                        style: AppTextStyles.heading.copyWith(
+                        style: context.type.heading.copyWith(
                           fontSize: 18,
                           height: 1.1,
                           letterSpacing: -0.15,
-                          color: TubaliTokens.paper,
+                          color: context.tubali.onBand,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -71,9 +74,9 @@ class TubaliScreenHead extends StatelessWidget {
                     ),
                     Text(
                       subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFFF4D8CB),
+                        color: context.tubali.onBandSoft,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -93,10 +96,10 @@ class TubaliScreenHead extends StatelessWidget {
                   ),
                   child: Text(
                     pill!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: TubaliTokens.paper,
+                      color: context.tubali.onBand,
                     ),
                   ),
                 ),

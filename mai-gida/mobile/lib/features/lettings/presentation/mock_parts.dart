@@ -36,9 +36,9 @@ class MockChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (fill, ink) = switch (tone) {
-      MockChipTone.ok => (TubaliTokens.okSoft, TubaliTokens.ok),
-      MockChipTone.brass => (TubaliTokens.brassSoft, const Color(0xFF4A3206)),
-      MockChipTone.stop => (TubaliTokens.stopSoft, TubaliTokens.stop),
+      MockChipTone.ok => (context.tubali.okSoft, context.tubali.okInk),
+      MockChipTone.brass => (context.tubali.brassSoft, context.tubali.brassInk),
+      MockChipTone.stop => (context.tubali.stopSoft, context.tubali.stopInk),
     };
     final wrap = maxWidth != null;
 
@@ -54,7 +54,7 @@ class MockChip extends StatelessWidget {
         maxLines: wrap ? 2 : null,
         overflow: wrap ? TextOverflow.ellipsis : null,
         textAlign: wrap ? TextAlign.center : null,
-        style: AppTextStyles.title.copyWith(
+        style: context.type.title.copyWith(
           fontSize: 12,
           fontWeight: FontWeight.w700,
           height: wrap ? 1.2 : 1.3,
@@ -86,7 +86,9 @@ class MockKv extends StatelessWidget {
 }
 
 /// 13.5 px body text used by [MockKv].
-TextStyle get mockKvStyle => AppTextStyles.body.copyWith(fontSize: 13.5);
+extension MockKvContext on BuildContext {
+  TextStyle get mockKvStyle => type.body.copyWith(fontSize: 13.5);
+}
 
 /// The mock's `.p-dock`: the red CTA with a centred 12 px muted caption under it.
 class MockDock extends StatelessWidget {
@@ -113,9 +115,9 @@ class MockDock extends StatelessWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
-        decoration: const BoxDecoration(
-          color: TubaliTokens.paper,
-          border: Border(top: BorderSide(color: TubaliTokens.hair)),
+        decoration: BoxDecoration(
+          color: context.tubali.paper,
+          border: Border(top: BorderSide(color: context.tubali.hair)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -130,7 +132,7 @@ class MockDock extends StatelessWidget {
             Text(
               caption,
               textAlign: TextAlign.center,
-              style: AppTextStyles.caption.copyWith(fontSize: 12, height: 1.4),
+              style: context.type.caption.copyWith(fontSize: 12, height: 1.4),
             ),
             ?extra,
           ],
@@ -163,7 +165,7 @@ class MockTextArea extends StatelessWidget {
         children: [
           Text(
             label,
-            style: AppTextStyles.caption.copyWith(
+            style: context.type.caption.copyWith(
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
@@ -176,7 +178,7 @@ class MockTextArea extends StatelessWidget {
             maxLines: 6,
             keyboardType: TextInputType.multiline,
             // letterSpacing 0: a TextField merges its style over the theme's, which tracks +0.5 px.
-            style: AppTextStyles.body.copyWith(
+            style: context.type.body.copyWith(
               fontSize: 14,
               height: 1.4,
               letterSpacing: 0,
@@ -185,7 +187,7 @@ class MockTextArea extends StatelessWidget {
             decoration: InputDecoration(
               hintText: hintText,
               filled: true,
-              fillColor: Colors.white,
+              fillColor: context.tubali.raised,
               constraints: const BoxConstraints(minHeight: 84),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 13,

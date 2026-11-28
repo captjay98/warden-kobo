@@ -121,13 +121,13 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
   }
 
   Widget _bankPicker(AsyncValue<BankList> banks) => banks.when(
-    loading: () => Text('Loading banks…', style: AppTextStyles.caption),
+    loading: () => Text('Loading banks…', style: context.type.caption),
     error: (e, _) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           e is ApiFailure ? e.message : 'Could not load the banks.',
-          style: AppTextStyles.body.copyWith(color: TubaliTokens.stop),
+          style: context.type.body.copyWith(color: context.tubali.stopInk),
         ),
         TextButton(
           key: const Key('bank.retry'),
@@ -165,7 +165,7 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
             child: Text(
               'The live bank list is not available right now. Showing the usual banks.',
               key: const Key('bank.fallbackNote'),
-              style: AppTextStyles.caption,
+              style: context.type.caption,
             ),
           ),
       ],
@@ -202,12 +202,12 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
               onChanged: (_) => _resolve(),
             ),
             if (_bank == null && _accountNumber.text.length == 10)
-              Text('Choose your bank first.', style: AppTextStyles.caption),
+              Text('Choose your bank first.', style: context.type.caption),
             if (_resolving)
               Text(
                 'Looking up the account…',
                 key: const Key('bank.resolving'),
-                style: AppTextStyles.caption,
+                style: context.type.caption,
               ),
             if (_resolved != null)
               Padding(
@@ -232,7 +232,9 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
                 child: Text(
                   'Name check: ${_resolved!.nameMatch}',
                   key: const Key('bank.nameReason'),
-                  style: AppTextStyles.body.copyWith(color: TubaliTokens.stop),
+                  style: context.type.body.copyWith(
+                    color: context.tubali.stopInk,
+                  ),
                 ),
               ),
             if (_resolved != null &&
@@ -241,13 +243,13 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
               Text(
                 _resolved!.nextStep!,
                 key: const Key('bank.nextStep'),
-                style: AppTextStyles.body,
+                style: context.type.body,
               ),
             if (identity != null && (identity.label ?? '').isNotEmpty)
               Text(
                 identity.label!,
                 key: const Key('bank.label'),
-                style: AppTextStyles.caption,
+                style: context.type.caption,
               ),
             if (_resolved != null && _identity == null)
               TubaliTextField(
@@ -261,7 +263,9 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
             if (_error != null)
               Text(
                 _error!,
-                style: AppTextStyles.body.copyWith(color: TubaliTokens.stop),
+                style: context.type.body.copyWith(
+                  color: context.tubali.stopInk,
+                ),
               ),
           ],
         ),

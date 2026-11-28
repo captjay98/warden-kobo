@@ -166,10 +166,10 @@ class _Body extends StatelessWidget {
         PayPersonStrip(
           avatar: Text(
             _initials(view.landlordName),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: TubaliTokens.ok,
+              color: context.tubali.okInk,
             ),
           ),
           title: view.landlordName ?? 'Landlord’s locked account',
@@ -186,7 +186,7 @@ class _Body extends StatelessWidget {
           title: 'In plain words',
           subtitle: 'English, Hausa or Pidgin · what you pay',
           leading: const TubaliHouseIcon(),
-          trailing: const Icon(Icons.chevron_right, color: TubaliTokens.muted),
+          trailing: Icon(Icons.chevron_right, color: context.tubali.muted),
           onTap: () => showDeedPlainWords(context, view),
         ),
       ],
@@ -229,7 +229,7 @@ class _SplitToggle extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: on ? TubaliTokens.ink : TubaliTokens.muted,
+                color: on ? context.tubali.ink : context.tubali.muted,
               ),
             ),
           ),
@@ -240,9 +240,9 @@ class _SplitToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: TubaliTokens.ground,
+        color: context.tubali.ground,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: TubaliTokens.hair),
+        border: Border.all(color: context.tubali.hair),
       ),
       child: Row(
         spacing: 4,
@@ -278,17 +278,17 @@ class _SplitBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(TubaliTokens.rPill),
           child: Container(
             height: 11,
-            color: TubaliTokens.plasterDeep,
+            color: context.tubali.plasterDeep,
             child: Row(
               // Stretch: the fills have no child, so a centred Row gave them 0 px of height and left only the track.
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
                   flex: a,
-                  child: const DecoratedBox(
+                  child: DecoratedBox(
                     key: Key('deed-split-landlord'),
                     decoration: BoxDecoration(
-                      color: TubaliTokens.ok,
+                      color: context.tubali.segOk,
                       borderRadius: BorderRadius.all(
                         Radius.circular(TubaliTokens.rPill),
                       ),
@@ -299,10 +299,10 @@ class _SplitBar extends StatelessWidget {
                   const SizedBox(width: 3),
                   Expanded(
                     flex: b,
-                    child: const DecoratedBox(
+                    child: DecoratedBox(
                       key: Key('deed-split-agent'),
                       decoration: BoxDecoration(
-                        color: TubaliTokens.brand,
+                        color: context.tubali.segBrand,
                         borderRadius: BorderRadius.all(
                           Radius.circular(TubaliTokens.rPill),
                         ),
@@ -340,18 +340,21 @@ class _SplitLegend extends StatelessWidget {
               Text(
                 'Back to you ${view.totalHoldDisplay}',
                 key: const Key('deed-legend-all'),
-                style: base.copyWith(color: TubaliTokens.ok),
+                style: base.copyWith(color: context.tubali.okInk),
               ),
-              Text('Agent ₦0', style: base.copyWith(color: TubaliTokens.stop)),
+              Text(
+                'Agent ₦0',
+                style: base.copyWith(color: context.tubali.stopInk),
+              ),
             ]
           : [
               Text(
                 'Landlord ${view.rentDisplay}',
-                style: base.copyWith(color: TubaliTokens.ok),
+                style: base.copyWith(color: context.tubali.okInk),
               ),
               Text(
                 'Agent ${view.agencyFeeDisplay}',
-                style: base.copyWith(color: TubaliTokens.brand),
+                style: base.copyWith(color: context.tubali.brandInk),
               ),
             ],
     );

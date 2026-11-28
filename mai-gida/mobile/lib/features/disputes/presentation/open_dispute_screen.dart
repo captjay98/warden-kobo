@@ -140,7 +140,7 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
             Expanded(
               child: letting.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => hLoadFailure(e),
+                error: (e, _) => hLoadFailure(context, e),
                 data: (data) => TubaliMain(
                   gap: 12,
                   children: [
@@ -179,7 +179,7 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
                 children: [
                   FilledButton(
                     key: const Key('open-dispute'),
-                    style: TubaliButtonStyles.danger,
+                    style: TubaliButtonStyles.danger(context),
                     onPressed: (_opened || _busy)
                         ? null
                         : () {
@@ -195,7 +195,7 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
                   Text(
                     'A human resolver reviews all evidence; no AI decides',
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.caption.copyWith(
+                    style: context.type.caption.copyWith(
                       fontSize: 12,
                       fontWeight: FontWeight.w400,
                     ),
@@ -234,9 +234,9 @@ class _EvidenceRow extends StatelessWidget {
       key: const Key('attach-evidence'),
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
       decoration: BoxDecoration(
-        color: TubaliTokens.paper,
+        color: context.tubali.paper,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: TubaliTokens.hair),
+        border: Border.all(color: context.tubali.hair),
       ),
       child: Row(
         children: [
@@ -250,7 +250,7 @@ class _EvidenceRow extends StatelessWidget {
                             ? 'Evidence photo attached'
                             : '${evidence.length} evidence photos attached')
                       : 'No evidence attached',
-                  style: AppTextStyles.title.copyWith(
+                  style: context.type.title.copyWith(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     height: 1.4,
@@ -259,7 +259,7 @@ class _EvidenceRow extends StatelessWidget {
                 const SizedBox(height: 1), // the mock's .person-meta gap
                 Text(
                   file ?? 'Add a photo so the resolver can see the flat',
-                  style: AppTextStyles.caption.copyWith(
+                  style: context.type.caption.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w400,
                     height: 1.4,

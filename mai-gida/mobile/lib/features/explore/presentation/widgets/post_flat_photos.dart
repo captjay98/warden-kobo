@@ -75,8 +75,8 @@ class _PhotoTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: TubaliTokens.hair),
-        color: TubaliTokens.paperWarm,
+        border: Border.all(color: context.tubali.hair),
+        color: context.tubali.paperWarm,
       ),
       child: Stack(
         fit: StackFit.expand,
@@ -158,7 +158,7 @@ class _AddTile extends StatelessWidget {
               'M8 5l1.5-2h5L16 5',
             ]
           : TubaliGlyphs.plus,
-      color: TubaliTokens.brand,
+      color: context.tubali.brandInk,
       size: wide ? 22 : 20,
     );
     final label = Text(
@@ -167,7 +167,7 @@ class _AddTile extends StatelessWidget {
         fontSize: wide ? 13 : 11,
         fontWeight: FontWeight.w700,
         height: 1.4,
-        color: TubaliTokens.brand,
+        color: context.tubali.brand,
       ),
     );
     return Semantics(
@@ -178,12 +178,12 @@ class _AddTile extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: CustomPaint(
-          painter: const _DashedTilePainter(),
+          painter: _DashedTilePainter(context.tubali.brandLine),
           child: Container(
             width: wide ? null : 64,
             height: 64,
             decoration: BoxDecoration(
-              color: TubaliTokens.brandSoft,
+              color: context.tubali.brandSoft,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Center(
@@ -207,7 +207,9 @@ class _AddTile extends StatelessWidget {
 }
 
 class _DashedTilePainter extends CustomPainter {
-  const _DashedTilePainter();
+  const _DashedTilePainter(this.color);
+
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -221,7 +223,7 @@ class _DashedTilePainter extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
-      ..color = const Color(0xFFE0B29E);
+      ..color = color;
     for (final metric in path.computeMetrics()) {
       for (var d = 0.0; d < metric.length; d += 7) {
         canvas.drawPath(
@@ -233,5 +235,5 @@ class _DashedTilePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _DashedTilePainter old) => old.color != color;
 }

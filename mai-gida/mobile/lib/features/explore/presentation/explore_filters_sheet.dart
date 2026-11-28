@@ -22,7 +22,7 @@ Future<ExploreFilters?> showExploreFilters(
     useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: const Color(0x8524160E),
+    barrierColor: context.tubali.scrim,
     builder: (_) => _FiltersSheet(initial: initial, count: count),
   );
 }
@@ -96,8 +96,8 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
     // The glass mock's `.sheet`: 90% paper over a blur, 26 px top corners, over the dimmed list.
     // The chips, the ₦ budget fields and the buttons inside stay solid.
     return TubaliGlass(
-      fill: const Color(0xE6FBF8F2),
-      solid: TubaliTokens.paper,
+      fill: context.tubali.glassFillStrong,
+      solid: context.tubali.glassSolid,
       radius: const BorderRadius.vertical(top: Radius.circular(26)),
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -120,7 +120,7 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                     height: 5,
                     margin: const EdgeInsets.only(bottom: 2),
                     decoration: BoxDecoration(
-                      color: TubaliTokens.hair,
+                      color: context.tubali.hair,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -130,28 +130,28 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                   textBaseline: TextBaseline.alphabetic,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Filter flats',
                       style: TextStyle(
                         fontFamily: 'Besley',
                         fontFamilyFallback: ['Noto Sans Naira', 'Georgia'],
                         fontSize: 19,
                         fontWeight: FontWeight.w700,
-                        color: TubaliTokens.ink,
+                        color: context.tubali.ink,
                       ),
                     ),
                     GestureDetector(
                       key: const Key('filters.clearAll'),
                       onTap: _clearAll,
                       behavior: HitTestBehavior.opaque,
-                      child: const Padding(
+                      child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 8),
                         child: Text(
                           'Clear all',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: TubaliTokens.brand,
+                            color: context.tubali.brandInk,
                           ),
                         ),
                       ),
@@ -232,14 +232,14 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.tubali.raised,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: TubaliTokens.hair),
+                    border: Border.all(color: context.tubali.hair),
                   ),
                   child: Row(
                     spacing: 10,
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: 1,
@@ -250,7 +250,7 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 height: 1.4,
-                                color: TubaliTokens.ink,
+                                color: context.tubali.ink,
                               ),
                             ),
                             Text(
@@ -258,7 +258,7 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                               style: TextStyle(
                                 fontSize: 12,
                                 height: 1.4,
-                                color: TubaliTokens.muted,
+                                color: context.tubali.muted,
                               ),
                             ),
                           ],
@@ -307,11 +307,11 @@ class _Group extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 5),
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               height: 1.4,
-              color: TubaliTokens.muted,
+              color: context.tubali.muted,
             ),
           ),
         ),

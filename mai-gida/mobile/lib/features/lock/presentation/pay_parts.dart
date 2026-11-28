@@ -28,7 +28,7 @@ class PayChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
-        color: ok ? TubaliTokens.okSoft : TubaliTokens.brassSoft,
+        color: ok ? context.tubali.okSoft : context.tubali.brassSoft,
         borderRadius: BorderRadius.circular(TubaliTokens.rPill),
       ),
       child: Text(
@@ -37,7 +37,7 @@ class PayChip extends StatelessWidget {
           fontSize: 12,
           fontWeight: FontWeight.w700,
           height: 1.4,
-          color: ok ? TubaliTokens.ok : const Color(0xFF4A3206),
+          color: ok ? context.tubali.okInk : context.tubali.brassInk,
         ),
       ),
     );
@@ -71,10 +71,10 @@ class PayMoneyHero extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: TubaliTokens.muted,
+                  color: context.tubali.muted,
                   height: 1.4,
                 ),
               ),
@@ -82,14 +82,14 @@ class PayMoneyHero extends StatelessWidget {
                 amount,
                 key: amountKey,
                 maxLines: 1,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: _mono,
                   fontFamilyFallback: _naira,
                   fontSize: 30,
                   fontWeight: FontWeight.w600,
                   letterSpacing: -0.6,
                   height: 1,
-                  color: TubaliTokens.ink,
+                  color: context.tubali.ink,
                 ),
               ),
             ],
@@ -122,9 +122,9 @@ class PayCard extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: TubaliTokens.paper,
+        color: context.tubali.paper,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: TubaliTokens.hair),
+        border: Border.all(color: context.tubali.hair),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0D24160E),
@@ -138,9 +138,11 @@ class PayCard extends StatelessWidget {
         children: [
           ?top,
           if (lattice)
-            const SizedBox(
+            SizedBox(
               height: 10,
-              child: CustomPaint(painter: TubaliBandLatticePainter()),
+              child: CustomPaint(
+                painter: TubaliBandLatticePainter(context.tubali),
+              ),
             ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -188,10 +190,14 @@ class PayBankCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment(-0.7, -1),
           end: Alignment(0.7, 1),
-          colors: [Color(0xFF24160E), Color(0xFF3C2518), Color(0xFF5A2B17)],
+          colors: [
+            context.tubali.bankA,
+            context.tubali.bankB,
+            context.tubali.bankC,
+          ],
           stops: [0, 0.65, 1],
         ),
         boxShadow: const [
@@ -219,9 +225,9 @@ class PayBankCard extends StatelessWidget {
                 ),
                 _CardNumber(number, key: numberKey),
                 DefaultTextStyle.merge(
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: TubaliTokens.paper,
+                    color: context.tubali.paper,
                     height: 1.4,
                   ),
                   child: footer,
@@ -287,12 +293,12 @@ class _CardNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
       fontFamily: _mono,
       fontSize: 21,
       fontWeight: FontWeight.w600,
       letterSpacing: 1.68,
-      color: TubaliTokens.paper,
+      color: context.tubali.paper,
       height: 1.4,
     );
     if (!number.contains('•')) {
@@ -305,13 +311,13 @@ class _CardNumber extends StatelessWidget {
         children: [
           for (final c in number.characters)
             c == '•'
-                ? const SizedBox(
+                ? SizedBox(
                     width: 14.28,
                     height: 29,
                     child: Center(
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: TubaliTokens.paper,
+                          color: context.tubali.paper,
                           shape: BoxShape.circle,
                         ),
                         child: SizedBox(width: 5, height: 5),
@@ -370,20 +376,23 @@ class PayPropArt extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const DecoratedBox(
+          DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                begin: Alignment(-0.34, -0.94),
-                end: Alignment(0.34, 0.94),
+                begin: const Alignment(-0.34, -0.94),
+                end: const Alignment(0.34, 0.94),
                 colors: [
-                  Color(0xFFE9D6BE),
-                  Color(0xFFF6EDE1),
-                  Color(0xFFDFBFA1),
+                  context.tubali.art1,
+                  context.tubali.art2,
+                  context.tubali.art3,
                 ],
-                stops: [0, 0.65, 1],
+                stops: const [0, 0.65, 1],
               ),
             ),
-            child: CustomPaint(painter: _HousePainter()),
+            child: tubaliArtDim(
+              context,
+              const CustomPaint(painter: _HousePainter()),
+            ),
           ),
           Positioned(top: 10, left: 12, child: TubaliPhotoTag(tag)),
           if (count != null)
@@ -450,7 +459,9 @@ class _HousePainter extends CustomPainter {
     Paint fill(Color c) => Paint()..color = c;
 
     canvas.drawCircle(const Offset(300, 28), 22, fill(const Color(0x8CE5C158)));
-    final red = fill(TubaliTokens.brand);
+    final red = fill(
+      const Color(0xFF8D3314),
+    ); // the drawn house keeps its own colours in both themes
     canvas.drawRect(const Rect.fromLTRB(52, 48, 308, 118), red);
     for (final x in [52.0, 171.0, 290.0]) {
       canvas.drawPath(
@@ -474,7 +485,7 @@ class _HousePainter extends CustomPainter {
         )
         ..lineTo(204, 118)
         ..close(),
-      fill(TubaliTokens.ink),
+      fill(const Color(0xFF24160E)),
     );
     final window = fill(const Color(0xE0FBF8F2));
     for (final x in [82.0, 254.0]) {
@@ -516,9 +527,9 @@ class PayPersonStrip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
       decoration: BoxDecoration(
-        color: TubaliTokens.paper,
+        color: context.tubali.paper,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: TubaliTokens.hair),
+        border: Border.all(color: context.tubali.hair),
       ),
       child: Row(
         spacing: 10,
@@ -528,7 +539,7 @@ class PayPersonStrip extends StatelessWidget {
             height: 36,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: TubaliTokens.okSoft,
+              color: context.tubali.okSoft,
               shape: BoxShape.circle,
               border: Border.all(color: const Color(0xFF8CC7A6)),
             ),
@@ -541,10 +552,10 @@ class PayPersonStrip extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: TubaliTokens.ink,
+                    color: context.tubali.ink,
                     height: 1.4,
                   ),
                 ),
@@ -553,7 +564,7 @@ class PayPersonStrip extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: monoMeta ? _mono : null,
                     fontSize: 12,
-                    color: TubaliTokens.muted,
+                    color: context.tubali.muted,
                     height: 1.4,
                   ),
                 ),
@@ -568,12 +579,12 @@ class PayPersonStrip extends StatelessWidget {
 }
 
 /// The mock's `.cta.is-done`: the primary button in the green of `--ok`.
-final ButtonStyle payDoneButtonStyle = FilledButton.styleFrom(
-  backgroundColor: TubaliTokens.ok,
+ButtonStyle payDoneButtonStyle(BuildContext context) => FilledButton.styleFrom(
+  backgroundColor: context.tubali.ok,
   foregroundColor: Colors.white,
-  disabledBackgroundColor: TubaliTokens.ok,
+  disabledBackgroundColor: context.tubali.ok,
   disabledForegroundColor: Colors.white,
-  shadowColor: const Color(0x3D15623A),
+  shadowColor: context.tubali.ok.withValues(alpha: 0.24),
 );
 
 /// The mock's `.p-dock` for phones 09-11: a paper bar with one `.cta` (green once [done]) and an
@@ -603,9 +614,9 @@ class PayDock extends StatelessWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
-        decoration: const BoxDecoration(
-          color: TubaliTokens.paper,
-          border: Border(top: BorderSide(color: TubaliTokens.hair)),
+        decoration: BoxDecoration(
+          color: context.tubali.paper,
+          border: Border(top: BorderSide(color: context.tubali.hair)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -614,7 +625,7 @@ class PayDock extends StatelessWidget {
           children: [
             FilledButton(
               key: primaryKey,
-              style: done ? payDoneButtonStyle : null,
+              style: done ? payDoneButtonStyle(context) : null,
               onPressed: onPressed == null
                   ? null
                   : () {
@@ -660,8 +671,8 @@ class PayRuleStrip extends StatelessWidget {
       padding: EdgeInsets.only(top: first ? 0 : 12),
       decoration: first
           ? null
-          : const BoxDecoration(
-              border: Border(top: BorderSide(color: TubaliTokens.hair)),
+          : BoxDecoration(
+              border: Border(top: BorderSide(color: context.tubali.hair)),
             ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -672,7 +683,7 @@ class PayRuleStrip extends StatelessWidget {
             width: 9,
             height: 9,
             decoration: BoxDecoration(
-              color: brass ? const Color(0xFFB47B09) : TubaliTokens.ok,
+              color: brass ? context.tubali.brassDot : context.tubali.ok,
               shape: BoxShape.circle,
             ),
           ),
@@ -682,18 +693,18 @@ class PayRuleStrip extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     height: 1.25,
-                    color: TubaliTokens.ink,
+                    color: context.tubali.ink,
                   ),
                 ),
                 Text(
                   detail,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
-                    color: TubaliTokens.muted,
+                    color: context.tubali.muted,
                     height: 1.4,
                   ),
                 ),

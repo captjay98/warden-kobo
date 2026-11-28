@@ -330,7 +330,9 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
                 padding: const EdgeInsets.only(bottom: TubaliTokens.s2),
                 child: Text(
                   _error!,
-                  style: AppTextStyles.body.copyWith(color: TubaliTokens.stop),
+                  style: context.type.body.copyWith(
+                    color: context.tubali.stopInk,
+                  ),
                 ),
               ),
             TubaliKvRow(
@@ -458,7 +460,7 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
           padding: const EdgeInsets.only(bottom: 10),
           child: Text(
             'A live video has to be recorded in the MaiGida phone app. A browser cannot show that a video came straight from the camera, so this page sends none. Use a prepaid meter or a utility bill here.',
-            style: AppTextStyles.body,
+            style: context.type.body,
           ),
         ),
       ];
@@ -473,14 +475,14 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
         child: Text(
           'The tenant and the resolver can see this video and where you recorded it.',
           key: const Key('proof.live.explain'),
-          style: AppTextStyles.body,
+          style: context.type.body,
         ),
       ),
       Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: Text(
           'MaiGida records up to $liveVideoMaxSeconds seconds with your camera and reads your place when you stop. Your phone reports the camera and place itself, so MaiGida treats them as your own claim, not as proof. Your phone may ask to use the camera and your place.',
-          style: AppTextStyles.caption,
+          style: context.type.caption,
         ),
       ),
       Padding(
@@ -509,7 +511,7 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
           padding: const EdgeInsets.only(bottom: 10),
           child: Text(
             '${clip.name} sent · place ${clip.lat.toStringAsFixed(4)}, ${clip.lng.toStringAsFixed(4)}',
-            style: AppTextStyles.body,
+            style: context.type.body,
           ),
         ),
       if (failedUpload)
@@ -524,7 +526,7 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
       if (_liveNote != null)
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Text(_liveNote!, style: AppTextStyles.body),
+          child: Text(_liveNote!, style: context.type.body),
         ),
       if (problem != null) ...[
         Padding(
@@ -532,7 +534,7 @@ class _PropertyProofScreenState extends ConsumerState<PropertyProofScreen> {
           padding: const EdgeInsets.only(bottom: 10),
           child: Text(
             problem,
-            style: AppTextStyles.body.copyWith(color: TubaliTokens.stop),
+            style: context.type.body.copyWith(color: context.tubali.stopInk),
           ),
         ),
         if (_liveProblem != LiveCaptureProblem.locationUnavailable)
@@ -614,9 +616,9 @@ class _ProofDock extends StatelessWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
-        decoration: const BoxDecoration(
-          color: TubaliTokens.paper,
-          border: Border(top: BorderSide(color: TubaliTokens.hair)),
+        decoration: BoxDecoration(
+          color: context.tubali.paper,
+          border: Border(top: BorderSide(color: context.tubali.hair)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -637,10 +639,7 @@ class _ProofDock extends StatelessWidget {
               Text(
                 helper!,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.caption.copyWith(
-                  fontSize: 12,
-                  height: 1.4,
-                ),
+                style: context.type.caption.copyWith(fontSize: 12, height: 1.4),
               ),
             ],
           ],

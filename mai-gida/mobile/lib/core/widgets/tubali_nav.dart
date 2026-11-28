@@ -56,15 +56,19 @@ class TubaliBottomNav extends StatelessWidget {
                   Positioned.fill(
                     child: TubaliGlass(
                       clipper: _PeakClipper(selectedIndex),
-                      fill: const Color(0xDBFBF8F2),
-                      solid: TubaliTokens.paper,
+                      fill: context.tubali.glassFill,
+                      solid: context.tubali.glassSolid,
                       child: const SizedBox.expand(),
                     ),
                   ),
                   Positioned.fill(
                     child: IgnorePointer(
                       child: CustomPaint(
-                        painter: _NavArtPainter(selectedIndex, flat),
+                        painter: _NavArtPainter(
+                          selectedIndex,
+                          flat,
+                          context.tubali,
+                        ),
                       ),
                     ),
                   ),
@@ -121,7 +125,7 @@ class _NavTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // #4a382b is the inactive label colour the mock's contrast table was computed with (7.8:1).
-    final color = selected ? TubaliTokens.brand : const Color(0xFF4A382B);
+    final color = selected ? context.tubali.brandInk : context.tubali.navInk;
     return Semantics(
       button: true,
       selected: selected,
@@ -155,10 +159,10 @@ class _NavTab extends StatelessWidget {
                         width: 9,
                         height: 9,
                         decoration: BoxDecoration(
-                          color: TubaliTokens.brand,
+                          color: context.tubali.brandInk,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: TubaliTokens.paper,
+                            color: context.tubali.paper,
                             width: 2,
                             strokeAlign: BorderSide.strokeAlignOutside,
                           ),
@@ -171,9 +175,9 @@ class _NavTab extends StatelessWidget {
                 padding: EdgeInsets.only(bottom: selected ? 1 : 0),
                 decoration: BoxDecoration(
                   border: selected
-                      ? const Border(
+                      ? Border(
                           bottom: BorderSide(
-                            color: TubaliTokens.brand,
+                            color: context.tubali.brandInk,
                             width: 2,
                           ),
                         )
@@ -254,8 +258,9 @@ class _PeakClipper extends CustomClipper<Path> {
 /// The hairline along the peaks, the dashed stitch line, the cross-stitches and the filled active
 /// peak.
 class _NavArtPainter extends CustomPainter {
-  _NavArtPainter(this.active, this.flat);
+  _NavArtPainter(this.active, this.flat, this.c);
 
+  final TubaliColors c;
   final int active;
   final bool flat;
 
@@ -267,21 +272,21 @@ class _NavArtPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2
-        ..color = flat ? TubaliTokens.hair : const Color(0x738D3314),
+        ..color = flat ? c.hair : c.navEdge,
     );
 
     final stitch = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4
       ..strokeCap = StrokeCap.round
-      ..color = TubaliTokens.brand.withValues(alpha: 0.85);
+      ..color = c.navStitch;
     _dashed(canvas, _poly(g.edge(drop: 6, stitch: true)), stitch, 5, 3.5);
 
     final cross = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.3
       ..strokeCap = StrokeCap.round
-      ..color = TubaliTokens.brand;
+      ..color = c.brandInk;
     for (var k = 1; k < 4; k++) {
       final x = 8 + g.tab * k - 2.5;
       canvas
@@ -295,14 +300,14 @@ class _NavArtPainter extends CustomPainter {
       ..lineTo(cx, 0)
       ..lineTo(cx + 12, 14);
     canvas
-      ..drawPath(peak, Paint()..color = TubaliTokens.brand)
+      ..drawPath(peak, Paint()..color = c.brandInk)
       ..drawPath(
         peak,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
           ..strokeJoin = StrokeJoin.round
-          ..color = TubaliTokens.brand,
+          ..color = c.brandInk,
       );
   }
 
@@ -322,5 +327,5 @@ class _NavArtPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_NavArtPainter old) =>
-      old.active != active || old.flat != flat;
+      old.active != active || old.flat != flat || old.c != c;
 }

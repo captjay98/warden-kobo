@@ -60,7 +60,7 @@ class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
             Expanded(
               child: letting.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => hLoadFailure(e),
+                error: (e, _) => hLoadFailure(context, e),
                 data: (data) => TubaliMain(
                   gap: 12,
                   children: !data.isArrived
@@ -124,14 +124,15 @@ class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
   }
 
   /// No answer from the server at all (no signal), as against a refusal it sent.
-  static bool _offline(Object e) => e is! ApiFailure || e.code == 'NETWORK_ERROR';
+  static bool _offline(Object e) =>
+      e is! ApiFailure || e.code == 'NETWORK_ERROR';
 
   /// Before the keys are confirmed on site there are no codes to show (the mock has no such state).
   Widget _notYet() => Card(
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: HRuleStrip(
-        dot: kBrassDot,
+        dot: context.tubali.brassDot,
         title: 'No code is needed now',
         detail:
             'The codes appear once the landlord marks the flat and keys ready and the keys '
@@ -199,10 +200,10 @@ class _CodeTile extends StatelessWidget {
       key: keyValue,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: ok ? TubaliTokens.okSoft : TubaliTokens.stopSoft,
+        color: ok ? context.tubali.okSoft : context.tubali.stopSoft,
         borderRadius: BorderRadius.circular(15),
         border: Border.all(
-          color: ok ? TubaliTokens.ok : TubaliTokens.stop,
+          color: ok ? context.tubali.okInk : context.tubali.stopInk,
           width: 2,
         ),
       ),
@@ -212,21 +213,21 @@ class _CodeTile extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             digits,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'IBM Plex Mono',
               fontFamilyFallback: ['Noto Sans Naira', 'monospace'],
               fontSize: 28,
               fontWeight: FontWeight.w700,
               letterSpacing: 2.8,
               height: 1.4,
-              color: TubaliTokens.ink,
+              color: context.tubali.ink,
             ),
           ),
           const SizedBox(height: 3),
           Text(
             caption,
             textAlign: TextAlign.center,
-            style: AppTextStyles.caption.copyWith(
+            style: context.type.caption.copyWith(
               fontSize: 12,
               fontWeight: FontWeight.w400,
             ),

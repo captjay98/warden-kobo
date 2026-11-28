@@ -13,26 +13,33 @@ const _ctaLabel = TextStyle(
 );
 
 abstract final class AppTheme {
-  static ThemeData light() {
-    const scheme = ColorScheme.light(
-      primary: TubaliTokens.brand,
-      onPrimary: TubaliTokens.onBrand,
-      primaryContainer: TubaliTokens.brandSoft,
-      onPrimaryContainer: TubaliTokens.brandDeep,
-      secondary: TubaliTokens.ok,
-      onSecondary: TubaliTokens.onOk,
-      secondaryContainer: TubaliTokens.okSoft,
-      onSecondaryContainer: TubaliTokens.ok,
-      error: TubaliTokens.stop,
-      onError: TubaliTokens.onStop,
-      errorContainer: TubaliTokens.stopSoft,
-      onErrorContainer: TubaliTokens.stop,
-      surface: TubaliTokens.paper,
-      onSurface: TubaliTokens.ink,
-      onSurfaceVariant: TubaliTokens.muted,
-      outline: TubaliTokens.hair,
-      outlineVariant: TubaliTokens.edge,
-    );
+  static ThemeData light() => _build(TubaliColors.light);
+
+  static ThemeData dark() => _build(TubaliColors.dark);
+
+  static ThemeData _build(TubaliColors c) {
+    final type = AppTextStyles(c);
+    final scheme =
+        (c.isDark ? const ColorScheme.dark() : const ColorScheme.light())
+            .copyWith(
+              primary: c.brand,
+              onPrimary: c.onBrand,
+              primaryContainer: c.brandSoft,
+              onPrimaryContainer: c.isDark ? c.brandInk : c.brandDeep,
+              secondary: c.ok,
+              onSecondary: c.onOk,
+              secondaryContainer: c.okSoft,
+              onSecondaryContainer: c.okInk,
+              error: c.stop,
+              onError: c.onStop,
+              errorContainer: c.stopSoft,
+              onErrorContainer: c.stopInk,
+              surface: c.paper,
+              onSurface: c.ink,
+              onSurfaceVariant: c.muted,
+              outline: c.hair,
+              outlineVariant: c.edge,
+            );
 
     return ThemeData(
       useMaterial3: true,
@@ -40,43 +47,45 @@ abstract final class AppTheme {
       // was 42 px, the mock's 50). The mock has one density, so pin it.
       visualDensity: VisualDensity.standard,
       colorScheme: scheme,
+      extensions: [c],
+      brightness: scheme.brightness,
       // Transparent: the app builder paints the plaster ground with its dotted texture.
       scaffoldBackgroundColor: Colors.transparent,
       fontFamily: 'Hanken Grotesk',
-      textTheme: const TextTheme(
-        displaySmall: AppTextStyles.display,
-        headlineSmall: AppTextStyles.heading,
-        titleMedium: AppTextStyles.title,
-        bodyMedium: AppTextStyles.body,
-        bodySmall: AppTextStyles.caption,
+      textTheme: TextTheme(
+        displaySmall: type.display,
+        headlineSmall: type.heading,
+        titleMedium: type.title,
+        bodyMedium: type.body,
+        bodySmall: type.caption,
       ).apply(fontFamilyFallback: const ['Noto Sans Naira']),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: TubaliTokens.ground,
-        foregroundColor: TubaliTokens.ink,
+      appBarTheme: AppBarTheme(
+        backgroundColor: c.ground,
+        foregroundColor: c.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
       ),
       cardTheme: CardThemeData(
-        color: TubaliTokens.paper,
+        color: c.paper,
         elevation: 3,
         shadowColor: const Color(0x1224160E),
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(TubaliTokens.rLg),
-          side: const BorderSide(color: TubaliTokens.hair),
+          side: BorderSide(color: c.hair),
         ),
       ),
       // Mock `.cta`: 50px, 14px radius, 15/700, red with a soft red drop shadow.
       filledButtonTheme: FilledButtonThemeData(
         style:
             TubaliButtonStyles.cta(
-                  fill: TubaliTokens.brand,
-                  shadow: const Color(0x3D8D3314),
+                  fill: c.brand,
+                  shadow: c.brand.withValues(alpha: 0.24),
                 )
                 .merge(
                   FilledButton.styleFrom(
-                    foregroundColor: TubaliTokens.onBrand,
+                    foregroundColor: c.onBrand,
                     minimumSize: const Size.fromHeight(50),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     shape: RoundedRectangleBorder(
@@ -90,9 +99,9 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style:
             OutlinedButton.styleFrom(
-              foregroundColor: TubaliTokens.ink,
-              backgroundColor: TubaliTokens.ground,
-              side: const BorderSide(color: TubaliTokens.hair),
+              foregroundColor: c.ink,
+              backgroundColor: c.ground,
+              side: BorderSide(color: c.hair),
               minimumSize: const Size.fromHeight(44),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               shape: RoundedRectangleBorder(
@@ -114,26 +123,24 @@ abstract final class AppTheme {
       switchTheme: SwitchThemeData(
         thumbColor: const WidgetStatePropertyAll(Colors.white),
         trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected)
-              ? TubaliTokens.ok
-              : TubaliTokens.hair,
+          (s) => s.contains(WidgetState.selected) ? c.ok : c.hair,
         ),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? TubaliTokens.ok : null,
+          (s) => s.contains(WidgetState.selected) ? c.ok : null,
         ),
       ),
       radioTheme: RadioThemeData(
         fillColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? TubaliTokens.ok : null,
+          (s) => s.contains(WidgetState.selected) ? c.ok : null,
         ),
       ),
       // Mock `.field input`: white fill, 1.5px hairline, 12px radius, Tubali red when focused.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: c.raised,
         constraints: const BoxConstraints(minHeight: 46),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 13,
@@ -141,15 +148,15 @@ abstract final class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: TubaliTokens.hair, width: 1.5),
+          borderSide: BorderSide(color: c.hair, width: 1.5),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: TubaliTokens.hair, width: 1.5),
+          borderSide: BorderSide(color: c.hair, width: 1.5),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: TubaliTokens.brand, width: 1.5),
+          borderSide: BorderSide(color: c.brand, width: 1.5),
         ),
       ),
     );

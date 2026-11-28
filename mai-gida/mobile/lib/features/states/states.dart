@@ -100,7 +100,7 @@ class StatePicker extends ConsumerWidget {
             onPressed: () => ref.invalidate(statesProvider),
             child: Text(
               'Other states did not load. Try again',
-              style: AppTextStyles.caption,
+              style: context.type.caption,
             ),
           ),
       ],

@@ -243,7 +243,9 @@ class LettingView {
       tenancyStartDate,
       tenancyEndDate,
     ].whereType<String>().where((d) => d.isNotEmpty).toList();
-    return parts.isEmpty ? 'On this letting' : parts.map((d) => dayFirstIso(d) ?? d).join(' – ');
+    return parts.isEmpty
+        ? 'On this letting'
+        : parts.map((d) => dayFirstIso(d) ?? d).join(' – ');
   }
 
   /// The landlord's slice of the hold vs the agent's, for the split bar (bar only, not money math).

@@ -52,7 +52,7 @@ class TubaliChipPicker extends StatelessWidget {
     final picked = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: TubaliTokens.paper,
+      backgroundColor: context.tubali.paper,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
@@ -145,7 +145,7 @@ class _SearchSheetState extends State<_SearchSheet> {
                 width: 44,
                 height: 5,
                 decoration: BoxDecoration(
-                  color: TubaliTokens.hair,
+                  color: context.tubali.hair,
                   borderRadius: BorderRadius.circular(99),
                 ),
               ),
@@ -160,7 +160,7 @@ class _SearchSheetState extends State<_SearchSheet> {
               // The mock's `.sheet__head h3`: serif, 19 px.
               child: Text(
                 widget.title,
-                style: AppTextStyles.heading.copyWith(fontSize: 19),
+                style: context.type.heading.copyWith(fontSize: 19),
               ),
             ),
             Padding(
@@ -172,8 +172,8 @@ class _SearchSheetState extends State<_SearchSheet> {
                   hintText: widget.hint,
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(
-                      color: TubaliTokens.brand,
+                    borderSide: BorderSide(
+                      color: context.tubali.brandInk,
                       width: 1.5,
                     ),
                   ),
@@ -188,7 +188,7 @@ class _SearchSheetState extends State<_SearchSheet> {
                       padding: const EdgeInsets.all(TubaliTokens.s4),
                       child: Text(
                         'No match. Check the spelling.',
-                        style: AppTextStyles.caption,
+                        style: context.type.caption,
                       ),
                     )
                   : ListView(
@@ -209,7 +209,7 @@ class _SearchSheetState extends State<_SearchSheet> {
                               ),
                               child: Text(
                                 g.key!.toUpperCase(),
-                                style: AppTextStyles.caption.copyWith(
+                                style: context.type.caption.copyWith(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.9,
@@ -224,9 +224,9 @@ class _SearchSheetState extends State<_SearchSheet> {
                                 title: o.label,
                                 subtitle: o.hint,
                                 trailing: widget.selected == o.code
-                                    ? const TubaliGlyph(
+                                    ? TubaliGlyph(
                                         paths: TubaliGlyphs.check,
-                                        color: TubaliTokens.ok,
+                                        color: context.tubali.okInk,
                                         size: 18,
                                       )
                                     : null,

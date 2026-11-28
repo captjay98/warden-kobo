@@ -15,8 +15,6 @@ import 'package:material_ui/material_ui.dart';
 
 const _mono = 'IBM Plex Mono';
 const _naira = ['Noto Sans Naira', 'monospace'];
-const _brassInk = Color(0xFF4A3206);
-const _okLine = Color(0xFF8CC7A6);
 
 enum BrowseChipTone { ok, brass, plain }
 
@@ -30,9 +28,12 @@ class BrowseChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (fill, ink) = switch (tone) {
-      BrowseChipTone.ok => (TubaliTokens.okSoft, TubaliTokens.ok),
-      BrowseChipTone.brass => (TubaliTokens.brassSoft, _brassInk),
-      BrowseChipTone.plain => (TubaliTokens.ground, TubaliTokens.muted),
+      BrowseChipTone.ok => (context.tubali.okSoft, context.tubali.okInk),
+      BrowseChipTone.brass => (
+        context.tubali.brassSoft,
+        context.tubali.brassInk,
+      ),
+      BrowseChipTone.plain => (context.tubali.ground, context.tubali.muted),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
@@ -40,7 +41,7 @@ class BrowseChip extends StatelessWidget {
         color: fill,
         borderRadius: BorderRadius.circular(TubaliTokens.rPill),
         border: tone == BrowseChipTone.plain
-            ? Border.all(color: TubaliTokens.hair)
+            ? Border.all(color: context.tubali.hair)
             : null,
       ),
       child: Text(
@@ -77,14 +78,14 @@ class BrowseFilterButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fill = filters
-        ? TubaliTokens.brandSoft
-        : (on ? TubaliTokens.ink : TubaliTokens.paper);
+        ? context.tubali.brandSoft
+        : (on ? context.tubali.ink : context.tubali.paper);
     final ink = filters
-        ? TubaliTokens.brand
-        : (on ? Colors.white : TubaliTokens.ink);
+        ? context.tubali.brand
+        : (on ? context.tubali.onInk : context.tubali.ink);
     final line = filters
-        ? TubaliTokens.brand
-        : (on ? TubaliTokens.ink : TubaliTokens.hair);
+        ? context.tubali.brandInk
+        : (on ? context.tubali.ink : context.tubali.hair);
     return Semantics(
       button: true,
       selected: on,
@@ -123,8 +124,8 @@ class BrowseFilterButton extends StatelessWidget {
                     height: 18,
                     padding: const EdgeInsets.symmetric(horizontal: 5),
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(
-                      color: TubaliTokens.brand,
+                    decoration: BoxDecoration(
+                      color: context.tubali.brand,
                       borderRadius: BorderRadius.all(
                         Radius.circular(TubaliTokens.rPill),
                       ),
@@ -184,10 +185,10 @@ class BrowseListingRow extends StatelessWidget {
         ],
       ),
       child: Material(
-        color: TubaliTokens.paper,
+        color: context.tubali.paper,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: TubaliTokens.hair),
+          side: BorderSide(color: context.tubali.hair),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -213,19 +214,19 @@ class BrowseListingRow extends StatelessWidget {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
                               height: 1.25,
-                              color: TubaliTokens.ink,
+                              color: context.tubali.ink,
                             ),
                           ),
                           Text(
                             location,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12.5,
                               height: 1.4,
-                              color: TubaliTokens.muted,
+                              color: context.tubali.muted,
                             ),
                           ),
                         ],
@@ -236,8 +237,8 @@ class BrowseListingRow extends StatelessWidget {
                 ),
                 Container(
                   padding: const EdgeInsets.only(top: 8),
-                  decoration: const BoxDecoration(
-                    border: Border(top: BorderSide(color: TubaliTokens.hair)),
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: context.tubali.hair)),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -246,37 +247,37 @@ class BrowseListingRow extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'All-in, Year 1',
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
                               height: 1.4,
-                              color: TubaliTokens.muted,
+                              color: context.tubali.muted,
                             ),
                           ),
                           Text(
                             allIn,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: _mono,
                               fontFamilyFallback: _naira,
                               fontSize: 19,
                               fontWeight: FontWeight.w600,
                               letterSpacing: -0.19,
                               height: 1.4,
-                              color: TubaliTokens.ink,
+                              color: context.tubali.ink,
                             ),
                           ),
                         ],
                       ),
                       Text(
                         'Rent $rent',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: _mono,
                           fontFamilyFallback: _naira,
                           fontSize: 12,
                           height: 1.4,
-                          color: TubaliTokens.muted,
+                          color: context.tubali.muted,
                         ),
                       ),
                     ],
@@ -301,14 +302,14 @@ class _ExternalHouseTile extends StatelessWidget {
       width: 36,
       height: 36,
       decoration: BoxDecoration(
-        color: TubaliTokens.ground,
+        color: context.tubali.ground,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: TubaliTokens.hair),
+        border: Border.all(color: context.tubali.hair),
       ),
-      child: const Center(
+      child: Center(
         child: TubaliGlyph(
           paths: TubaliGlyphs.house,
-          color: TubaliTokens.muted,
+          color: context.tubali.muted,
         ),
       ),
     );
@@ -336,16 +337,18 @@ class BrowseRuleBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dot = switch (tone) {
-      TubaliRuleTone.ok => TubaliTokens.ok,
-      TubaliRuleTone.stop => TubaliTokens.stop,
-      TubaliRuleTone.brass => const Color(0xFFB47B09),
+      TubaliRuleTone.ok => context.tubali.ok,
+      TubaliRuleTone.stop => context.tubali.stop,
+      TubaliRuleTone.brass => context.tubali.brassDot,
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: filled ? TubaliTokens.okSoft : TubaliTokens.paper,
+        color: filled ? context.tubali.okSoft : context.tubali.paper,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: filled ? _okLine : TubaliTokens.hair),
+        border: Border.all(
+          color: filled ? context.tubali.okLine : context.tubali.hair,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -363,19 +366,19 @@ class BrowseRuleBox extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     height: 1.25,
-                    color: TubaliTokens.ink,
+                    color: context.tubali.ink,
                   ),
                 ),
                 Text(
                   detail,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     height: 1.4,
-                    color: TubaliTokens.muted,
+                    color: context.tubali.muted,
                   ),
                 ),
               ],
@@ -403,11 +406,11 @@ class BrowseEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: const _DashedBorderPainter(),
+      painter: _DashedBorderPainter(context.tubali.brandLine),
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
         decoration: BoxDecoration(
-          color: TubaliTokens.paper,
+          color: context.tubali.paper,
           borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
@@ -417,13 +420,13 @@ class BrowseEmpty extends StatelessWidget {
               width: 84,
               height: 84,
               decoration: BoxDecoration(
-                color: TubaliTokens.brandSoft,
+                color: context.tubali.brandSoft,
                 borderRadius: BorderRadius.circular(24),
               ),
-              child: const Center(
+              child: Center(
                 child: TubaliGlyph(
                   paths: TubaliGlyphs.houseDoor,
-                  color: TubaliTokens.brand,
+                  color: context.tubali.brandInk,
                   size: 42,
                 ),
               ),
@@ -431,13 +434,13 @@ class BrowseEmpty extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Besley',
                 fontFamilyFallback: _naira,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 height: 1.4,
-                color: TubaliTokens.ink,
+                color: context.tubali.ink,
               ),
             ),
             ConstrainedBox(
@@ -445,10 +448,10 @@ class BrowseEmpty extends StatelessWidget {
               child: Text(
                 detail,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   height: 1.4,
-                  color: TubaliTokens.muted,
+                  color: context.tubali.muted,
                 ),
               ),
             ),
@@ -466,7 +469,9 @@ class BrowseEmpty extends StatelessWidget {
 
 /// A 1.5 px dashed rounded border in `--tubali-line` (Flutter has no dashed border).
 class _DashedBorderPainter extends CustomPainter {
-  const _DashedBorderPainter();
+  const _DashedBorderPainter(this.brandLine);
+
+  final Color brandLine;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -480,7 +485,7 @@ class _DashedBorderPainter extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
-      ..color = const Color(0xFFE0B29E);
+      ..color = brandLine;
     for (final metric in path.computeMetrics()) {
       for (var d = 0.0; d < metric.length; d += 8) {
         canvas.drawPath(
@@ -492,7 +497,8 @@ class _DashedBorderPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _DashedBorderPainter old) =>
+      old.brandLine != brandLine;
 }
 
 /// The mock's `.toggle-switch`: 46x26 pill, green when on, a 20 px white knob.
@@ -524,7 +530,7 @@ class BrowseSwitch extends StatelessWidget {
               padding: const EdgeInsets.all(3),
               alignment: on ? Alignment.centerRight : Alignment.centerLeft,
               decoration: BoxDecoration(
-                color: on ? TubaliTokens.ok : TubaliTokens.hair,
+                color: on ? context.tubali.ok : context.tubali.hair,
                 borderRadius: BorderRadius.circular(99),
               ),
               child: Container(
@@ -559,7 +565,7 @@ class BrowseLockedStamp extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xF015623A),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: _okLine, width: 2),
+          border: Border.all(color: context.tubali.okLine, width: 2),
         ),
         child: const Row(
           mainAxisSize: MainAxisSize.min,
@@ -625,7 +631,7 @@ class BrowseDock extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget primary = FilledButton(
       key: primaryKey,
-      style: done ? payDoneButtonStyle : null,
+      style: done ? payDoneButtonStyle(context) : null,
       onPressed: onPressed == null
           ? null
           : () {
@@ -638,6 +644,7 @@ class BrowseDock extends StatelessWidget {
       primary = Opacity(opacity: 0.55, child: primary);
     }
     return tubaliDockSurface(
+      context: context,
       glass: glass,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -658,10 +665,10 @@ class BrowseDock extends StatelessWidget {
             Text(
               helper!,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 height: 1.4,
-                color: TubaliTokens.muted,
+                color: context.tubali.muted,
               ),
             ),
         ],

@@ -129,7 +129,7 @@ class _WindowCardState extends ConsumerState<WindowCard> {
             _error!,
             style: Theme.of(
               context,
-            ).textTheme.bodySmall?.copyWith(color: TubaliTokens.stop),
+            ).textTheme.bodySmall?.copyWith(color: context.tubali.stopInk),
           ),
       ]),
     );

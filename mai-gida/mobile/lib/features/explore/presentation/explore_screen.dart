@@ -127,13 +127,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             trailing: showing && count == 0 ? 'No flats' : 'Verified first',
           ),
         if (_loading)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(TubaliTokens.s4),
             child: Center(
               child: Text(
                 'Loading flats…',
                 key: Key('explore.loading'),
-                style: TextStyle(fontSize: 13, color: TubaliTokens.muted),
+                style: TextStyle(fontSize: 13, color: context.tubali.muted),
               ),
             ),
           )
@@ -209,10 +209,10 @@ class _ActiveLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
       fontSize: 12,
       height: 1.4,
-      color: TubaliTokens.muted,
+      color: context.tubali.muted,
     );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,

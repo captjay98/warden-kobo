@@ -17,7 +17,7 @@ abstract final class TubaliButtonStyles {
         final enabled = !states.contains(WidgetState.disabled);
         return DecoratedBox(
           decoration: BoxDecoration(
-            color: enabled ? fill : TubaliTokens.ink.withValues(alpha: 0.12),
+            color: enabled ? fill : context.tubali.ink.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(14),
             boxShadow: enabled
                 ? [
@@ -36,14 +36,15 @@ abstract final class TubaliButtonStyles {
   }
 
   /// `.cta` with `background:var(--stop)` (dispute): the primary button in the stop red.
-  static final ButtonStyle danger = cta(
-    fill: TubaliTokens.stop,
+  static ButtonStyle danger(BuildContext context) => cta(
+    fill: context.tubali.stop,
     shadow: const Color(0x3DB42318),
   ).merge(FilledButton.styleFrom(foregroundColor: Colors.white));
 
   /// `.btn-soft` with `color:var(--stop);border-color:var(--stop-line)` (sign out).
-  static final ButtonStyle dangerSoft = OutlinedButton.styleFrom(
-    foregroundColor: TubaliTokens.stop,
-    side: const BorderSide(color: TubaliTokens.stopLine),
-  );
+  static ButtonStyle dangerSoft(BuildContext context) =>
+      OutlinedButton.styleFrom(
+        foregroundColor: context.tubali.stopInk,
+        side: BorderSide(color: context.tubali.stopLine),
+      );
 }

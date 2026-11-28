@@ -97,7 +97,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               const SizedBox(height: TubaliTokens.s3),
               Text(
                 _error!,
-                style: AppTextStyles.body.copyWith(color: TubaliTokens.stop),
+                style: context.type.body.copyWith(
+                  color: context.tubali.stopInk,
+                ),
               ),
             ],
           ],

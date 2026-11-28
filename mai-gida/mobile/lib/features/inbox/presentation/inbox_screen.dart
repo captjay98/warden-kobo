@@ -40,9 +40,9 @@ class InboxScreen extends ConsumerWidget {
               // The mock's `.inbox-list`: one paper card, rows split by hairlines.
               Container(
                 decoration: BoxDecoration(
-                  color: TubaliTokens.paper,
+                  color: context.tubali.paper,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: TubaliTokens.hair),
+                  border: Border.all(color: context.tubali.hair),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Column(
@@ -99,7 +99,7 @@ class _MessageRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: last
             ? null
-            : const Border(bottom: BorderSide(color: TubaliTokens.hair)),
+            : Border(bottom: BorderSide(color: context.tubali.hair)),
       ),
       child: Column(
         spacing: 4,
@@ -112,8 +112,8 @@ class _MessageRow extends StatelessWidget {
                   key: const Key('unread-dot'),
                   width: 8,
                   height: 8,
-                  decoration: const BoxDecoration(
-                    color: TubaliTokens.brand,
+                  decoration: BoxDecoration(
+                    color: context.tubali.brandInk,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -128,8 +128,8 @@ class _MessageRow extends StatelessWidget {
                         ? FontWeight.w700
                         : FontWeight.w600,
                     color: message.unread
-                        ? TubaliTokens.ink
-                        : TubaliTokens.muted,
+                        ? context.tubali.ink
+                        : context.tubali.muted,
                     height: 1.4,
                   ),
                 ),
@@ -137,19 +137,19 @@ class _MessageRow extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 message.timeLabel,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'IBM Plex Mono',
                   fontSize: 11,
-                  color: TubaliTokens.muted,
+                  color: context.tubali.muted,
                 ),
               ),
             ],
           ),
           Text(
             message.body,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
-              color: TubaliTokens.muted,
+              color: context.tubali.muted,
               height: 1.4,
             ),
           ),
