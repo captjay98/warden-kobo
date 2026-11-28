@@ -45,6 +45,9 @@ final class ListingResource extends JsonResource
             'legal_fee_display' => NairaFormatter::format(Money::kobo($this->legal_fee_minor)),
             'caution_display' => NairaFormatter::format(Money::kobo($this->caution_minor)),
             'total_year_one_display' => NairaFormatter::format(Money::kobo($this->total_year_one_minor)),
+            // The same figure under the name the web cards use: rent plus every mandatory fee.
+            'all_in_minor' => $this->total_year_one_minor,
+            'all_in_display' => NairaFormatter::format(Money::kobo($this->total_year_one_minor)),
             'photos' => $this->photos_json ?? [],
             'source_name' => $this->source_name,
             'source_url' => $this->source_url,
@@ -53,6 +56,19 @@ final class ListingResource extends JsonResource
                 ? app(VerifiedLandlordSummary::class)->for((int) $this->workspace_id, (int) $this->owner_user_id, $this->property_verification_id === null ? null : (int) $this->property_verification_id, app(VerifiedLandlordSummary::class)->listerRole($this->resource))
                 : null,
             // Who listed the flat, apart from the landlord who owns it (the flat detail names both).
-        ] + ($single ? (app(VerifiedLandlordSummary::class)->listedBy($this->resource) ?? []) : []);
+        ] + $this->lister();
+    }
+
+    /**
+     * Who listed the flat and who owns it, on every card. An external feed listing has no owner: its source is the lister
+     * and there is no landlord to link.
+     *
+     * @return array{listed_by: array{name: string, role: string}, landlord: array{name: string, linked: bool}|null}
+     */
+    private function lister(): array
+    {
+        // shortcut: two small queries per owned card; batch them if the feed ever returns hundreds of cards a page.
+        return app(VerifiedLandlordSummary::class)->listedBy($this->resource)
+            ?? ['listed_by' => ['name' => (string) ($this->source_name ?? 'External listing'), 'role' => 'external'], 'landlord' => null];
     }
 }

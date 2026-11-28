@@ -8,9 +8,11 @@ use App\Contracts\ListingFeedInterface;
 use App\Http\Requests\Api\CreateListingRequest;
 use App\Http\Requests\Api\ExploreListingsRequest;
 use App\Http\Requests\Api\ImportListingRequest;
+use App\Http\Requests\Api\ListingCheckRequest;
 use App\Http\Resources\ListingResource;
 use App\Services\Listings\ListingImportService;
 use App\Services\Listings\ListingService;
+use App\Services\Quotes\QuoteCheckService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 
@@ -20,6 +22,7 @@ final class ListingController extends Controller
     public function __construct(
         private readonly ListingService $listings,
         private readonly ListingImportService $imports,
+        private readonly QuoteCheckService $checks,
     ) {}
 
     public function store(CreateListingRequest $request): JsonResponse
@@ -34,9 +37,18 @@ final class ListingController extends Controller
         // Tier 2 rides along: sync the external feed before the ranked query (MG-R3.1, MG-R3.5).
         $this->listings->syncExternalFeed(app(ListingFeedInterface::class)->fetch($request->validated('city')));
 
+        $found = $this->listings->explore($request->validated());
+
         return $this->envelope([
-            'listings' => ListingResource::collection($this->listings->explore($request->validated()))->resolve(),
+            'listings' => ListingResource::collection($found)->resolve(),
+            'total' => $found->count(),
         ]);
+    }
+
+    /** Live rule check for a listing form: values not saved yet, nothing written (the quote audit with `persist: false`). */
+    public function check(ListingCheckRequest $request): JsonResponse
+    {
+        return $this->envelope($this->checks->checkListing($request->user(), $request->validated()));
     }
 
     public function import(ImportListingRequest $request): JsonResponse

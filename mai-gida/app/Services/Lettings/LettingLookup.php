@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use WardenKobo\Accounts\PhoneNumber;
 use WardenKobo\Auth\WkUser;
+use WardenKobo\Escrow\DealState;
 use WardenKobo\Invites\CarrierLinks;
 use WardenKobo\Parties\Grants;
 
@@ -74,6 +75,22 @@ final class LettingLookup
             ->orderByDesc('id')
             ->get()
             ->all();
+    }
+
+    /**
+     * False once the letting is done, refunded, cancelled or expired: My lettings counts and totals only the open ones.
+     * A letting with no deal yet is closed when its draft was cancelled or ran out.
+     */
+    public function isOpen(Letting $letting, ?string $dealState, string $transferState): bool
+    {
+        if ($dealState !== null) {
+            return ! (DealState::tryFrom($dealState)?->isTerminal() ?? false);
+        }
+        if ($transferState === 'refund_due') {
+            return false;
+        }
+
+        return $letting->draft_id === null || ! DB::table('warden_drafts')->where('id', $letting->draft_id)->whereNotNull('cancelled_at')->exists();
     }
 
     public function isDisputed(Letting $letting): bool

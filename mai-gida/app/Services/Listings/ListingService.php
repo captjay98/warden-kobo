@@ -108,6 +108,10 @@ final class ListingService
             $query->where('bedrooms', (int) $filters['bedrooms']);
         }
 
+        if (isset($filters['min_total_year_one_minor']) && $filters['min_total_year_one_minor'] !== null) {
+            $query->where('total_year_one_minor', '>=', (int) $filters['min_total_year_one_minor']);
+        }
+
         if (isset($filters['max_total_year_one_minor']) && $filters['max_total_year_one_minor'] !== null) {
             $query->where('total_year_one_minor', '<=', (int) $filters['max_total_year_one_minor']);
         }

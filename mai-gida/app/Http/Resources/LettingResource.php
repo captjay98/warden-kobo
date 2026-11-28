@@ -7,8 +7,10 @@ namespace App\Http\Resources;
 use App\Models\Letting;
 use App\Policies\LettingPolicy;
 use App\Services\Banks\BankDirectory;
+use App\Services\Disputes\DisputeEvidence;
 use App\Services\Disputes\DisputeService;
 use App\Services\Handover\RentWindowService;
+use App\Services\Lettings\LettingDetail;
 use App\Services\Lettings\LettingLookup;
 use App\Services\Lettings\LettingNextAction;
 use App\Services\Payments\VirtualAccountService;
@@ -17,7 +19,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\DB;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\Clocks;
-use WardenKobo\Escrow\DealState;
 use WardenKobo\Kobo\Kobo;
 use WardenKobo\Money\Money;
 use WardenKobo\Money\NairaFormatter;
@@ -34,13 +35,14 @@ final class LettingResource extends JsonResource
     {
         $transfer = app(VirtualAccountService::class)->transferStatus($this->resource);
         $dealState = app(LettingLookup::class)->dealState($this->resource);
+        $listing = DB::table('listings')->where('id', (int) $this->listing_id)->first(['unit_label', 'neighborhood']);
 
         return [
             'ref' => $this->ref,
             'state' => $this->state,
             'deal_state' => $dealState,
             // False once the letting is done, refunded, cancelled or expired: My lettings counts and totals only the open ones.
-            'is_open' => $this->isOpen($dealState, (string) $transfer['state']),
+            'is_open' => app(LettingLookup::class)->isOpen($this->resource, $dealState, (string) $transfer['state']),
             'listing_id' => (int) $this->listing_id,
             'tenant_user_id' => (int) $this->tenant_user_id,
             'landlord_user_id' => (int) $this->landlord_user_id,
@@ -58,7 +60,10 @@ final class LettingResource extends JsonResource
             'legal_fee_display' => NairaFormatter::format(Money::kobo((int) $this->legal_fee_minor)),
             'caution_display' => NairaFormatter::format(Money::kobo((int) $this->caution_minor)),
             'total_hold_display' => NairaFormatter::format(Money::kobo((int) $this->total_hold_minor)),
-            'unit_label' => DB::table('listings')->where('id', (int) $this->listing_id)->value('unit_label'),
+            'unit_label' => $listing?->unit_label,
+            // The listing's neighbourhood (or null), for the web list's estate filter; my_role is the caller's part on this letting.
+            'estate' => $listing === null || $listing->neighborhood === '' ? null : $listing->neighborhood,
+            'my_role' => $request->user() instanceof WkUser ? app(LettingNextAction::class)->roleOf($request->user(), $this->resource) : null,
             'next_action' => app(LettingNextAction::class)->for($request->user() instanceof WkUser ? $request->user() : null, $this->resource, app(LettingLookup::class)->dealState($this->resource)),
             'tenancy_start_date' => $this->tenancy_start_date?->toDateString(),
             'tenancy_end_date' => $this->tenancy_end_date?->toDateString(),
@@ -66,20 +71,27 @@ final class LettingResource extends JsonResource
             'receipt_ready' => $this->receipt_pdf_key !== null,
             'transfer' => $transfer,
             'window' => app(RentWindowService::class)->status($this->resource),
-        ] + $this->landlordPayoutBlock($request) + $this->disputeBlock($request);
+        ] + $this->landlordPayoutBlock($request) + $this->disputeBlock($request) + $this->detailBlock($request);
     }
 
-    private function isOpen(?string $dealState, string $transferState): bool
+    /**
+     * The extras only the single-letting read carries (timeline, part payments, evidence): the list stays light.
+     *
+     * @return array<string, mixed>
+     */
+    private function detailBlock(Request $request): array
     {
-        if ($dealState !== null) {
-            return ! (DealState::tryFrom($dealState)?->isTerminal() ?? false);
+        $user = $request->user();
+        if (! $user instanceof WkUser || ! $request->isMethod('GET') || $request->route('ref') === null) {
+            return [];
         }
-        if ($transferState === 'refund_due') {
-            return false;
-        }
+        $detail = app(LettingDetail::class);
 
-        // No deal yet: closed when its draft was cancelled or ran out.
-        return $this->draft_id === null || ! DB::table('warden_drafts')->where('id', $this->draft_id)->whereNotNull('cancelled_at')->exists();
+        return [
+            'timeline' => $detail->timeline($this->resource),
+            'part_payments' => $detail->partPayments($this->resource, $user),
+            'evidence' => $detail->evidence($this->resource, app(DisputeEvidence::class)),
+        ];
     }
 
     /**

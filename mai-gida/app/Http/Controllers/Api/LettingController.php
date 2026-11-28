@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\Api\CreateLettingRequest;
+use App\Http\Requests\Api\LettingsIndexRequest;
+use App\Services\Lettings\LettingBoard;
 use App\Http\Resources\LettingResource;
 use App\Services\Lettings\DoubleLettingException;
 use App\Services\Lettings\LettingLookup;
@@ -27,13 +29,19 @@ final class LettingController extends ApiController
         private readonly LettingService $lettings,
         private readonly LettingLookup $lookup,
         private readonly VirtualAccountService $accounts,
+        private readonly LettingBoard $board,
     ) {}
 
     /** The member's own lettings — the Holds list (Screen 21). */
-    public function index(Request $request): JsonResponse
+    public function index(LettingsIndexRequest $request): JsonResponse
     {
+        $result = $this->board->index($request->user(), $request->validated());
+
         return $this->envelope([
-            'lettings' => LettingResource::collection($this->lookup->forUser($request->user()))->resolve(),
+            'lettings' => LettingResource::collection($result['lettings'])->resolve(),
+            'counts' => $result['counts'],
+            'estates' => $result['estates'],
+            'page' => $result['page'],
         ]);
     }
 

@@ -242,6 +242,7 @@ final class VirtualAccountService
             $receipt = fn (string $outcome): TransferReceipt => TransferReceipt::query()->create([
                 'workspace_id' => $va->workspace_id, 'letting_id' => $letting->id, 'virtual_account_id' => $va->id,
                 'provider_event_id' => $eventId, 'amount_minor' => $amount, 'outcome' => $outcome,
+                'source_bank_last4' => $this->senderLast4($data),
             ]);
             $fmt = fn (int $minor): string => NairaFormatter::format(Money::kobo($minor));
 
@@ -295,6 +296,14 @@ final class VirtualAccountService
 
             return ['credited' => true, 'letting_ref' => (string) $letting->ref] + ($excess > 0 ? ['refund_minor' => $excess] : []);
         });
+    }
+
+    /** The last four digits of the sender's account when the provider's notice names it, else null. Nothing longer is kept. @param array<string, mixed> $data */
+    private function senderLast4(array $data): ?string
+    {
+        $account = is_array($data['authorization'] ?? null) ? (string) ($data['authorization']['sender_bank_account_number'] ?? '') : '';
+
+        return preg_match('/(\d{4})$/', $account, $m) === 1 ? $m[1] : null;
     }
 
     private function refund(Letting $letting, int $amount, string $reason, string $notice): void

@@ -66,7 +66,7 @@ test('verified.role is null on an invite for a paste, where nobody listed a flat
 
 test('every next_action label fits a 390 px chip (24 characters or fewer)', function (): void {
     $source = (string) file_get_contents(app_path('Services/Lettings/LettingNextAction.php'));
-    preg_match_all("/=> '((?:[^'\\\\]|\\\\.)*)'/", $source, $m);
+    preg_match_all("/\\['((?:[^'\\\\]|\\\\.)*)', (?:'[a-z_]+'|null)\\]/", $source, $m);
     $labels = array_map(fn (string $s) => stripslashes($s), $m[1]);
 
     expect(count($labels))->toBeGreaterThan(18);

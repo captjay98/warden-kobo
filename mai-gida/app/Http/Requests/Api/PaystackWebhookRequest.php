@@ -30,6 +30,9 @@ final class PaystackWebhookRequest extends FormRequest
             'data.id' => ['required'],
             'data.reference' => ['required', 'string'],
             'data.amount' => ['required', 'integer'],
+            // The sender's account (when the provider names it): only its last four digits are ever kept.
+            'data.authorization' => ['nullable', 'array'],
+            'data.authorization.sender_bank_account_number' => ['nullable', 'string', 'max:32'],
         ];
     }
 }

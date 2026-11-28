@@ -78,7 +78,7 @@ final class RentWindowService
      *
      * `label_en` is the end in one sentence ("Pick up by Sun 29 Nov, 8:13 pm (Lagos time)"; the year only when it is not this year).
      *
-     * @return array{kind: string, starts_at: string, ends_at: string, label_en: string, can_extend: bool, extended: bool}|null
+     * @return array{kind: string, starts_at: string, ends_at: string, label_en: string, can_extend: bool, extended: bool, extended_once: bool}|null
      */
     public function status(Letting $letting): ?array
     {
@@ -98,6 +98,8 @@ final class RentWindowService
             'ends_at' => CarbonImmutable::parse((string) $deal->deadline_at)->setTimezone($tz)->toIso8601String(),
             'can_extend' => $isPickup && $letting->pickup_extended_at === null,
             'extended' => $isPickup && $letting->pickup_extended_at !== null,
+            // Same fact as `extended`, named for the web detail ("you have used your extra 48 hours").
+            'extended_once' => $isPickup && $letting->pickup_extended_at !== null,
         ];
     }
 

@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\QuoteController;
 use App\Http\Controllers\Api\ReceiptController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\StateController;
+use App\Http\Controllers\Api\TodayController;
 use App\Http\Controllers\Api\VerificationController;
 use App\Http\Controllers\Api\WhatsAppVerifyController;
 use App\Http\Controllers\Api\WhatsAppWebhookController;
@@ -45,6 +46,7 @@ Route::prefix('v1')->group(function (): void {
 
         // Publishing + importing (MG-R3.2, MG-R3.5).
         Route::post('/listings', [ListingController::class, 'store']);
+        Route::post('/listings/check', [ListingController::class, 'check'])->middleware('throttle:60,1');
         Route::post('/listings/import', [ListingController::class, 'import']);
 
         // Verification: NUBAN+NIN bank identity and the 3-path property proof (MG-R4).
@@ -65,6 +67,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/quotes/check', [QuoteController::class, 'check']);
 
         // Lettings (all mutations through PartyGate/DraftGateway — MG-R5, design §8).
+        Route::get('/today', TodayController::class);
         Route::get('/lettings', [LettingController::class, 'index']);
         Route::post('/lettings', [LettingController::class, 'store']);
         Route::get('/lettings/{ref}', [LettingController::class, 'show']);

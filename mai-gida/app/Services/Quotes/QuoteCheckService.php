@@ -26,9 +26,10 @@ final class QuoteCheckService
      * Audit a parsed quote and append the `quote_checks` row.
      *
      * @param  array<string, mixed>  $parsed  fields from `QuoteParserInterface`
+     * @param  bool  $persist  false audits without writing the `quote_checks` row (the live listing check); `id` is then null
      * @return array<string, mixed> id, verdict, violations (code, message, label, legal_status), blocked_fees_minor, rule, lines, legal_total_minor, legal_total_display
      */
-    public function check(?int $userId, ?int $workspaceId, string $channel, ?string $state, array $parsed, string $rawText): array
+    public function check(?int $userId, ?int $workspaceId, string $channel, ?string $state, array $parsed, string $rawText, bool $persist = true): array
     {
         // The state is what the request names, else what the quote's own words name, else the default rule: never Lagos by habit (R-04).
         $source = 'request';
@@ -116,7 +117,7 @@ final class QuoteCheckService
         $verdict = $violations !== [] ? 'flagged' : ($read < 2 ? 'unclear' : 'clean');
         $warnings = $this->warnings($parsed);
 
-        $id = (int) DB::table('quote_checks')->insertGetId([
+        $id = $persist ? (int) DB::table('quote_checks')->insertGetId([
             'workspace_id' => $workspaceId,
             'user_id' => $userId,
             'channel' => $channel,
@@ -127,7 +128,7 @@ final class QuoteCheckService
             'blocked_fees_minor' => $blocked->minor(),
             'violations_json' => json_encode($violations, JSON_THROW_ON_ERROR),
             'created_at' => ($workspaceId === null ? Clocks::base() : Clocks::forWorkspace($workspaceId))->now(),
-        ]);
+        ]) : null;
 
         [$lines, $legalTotal] = $this->lines($pack, $parsed);
         $savings = Money::zero();
@@ -317,6 +318,30 @@ final class QuoteCheckService
         $parsed = $this->parser->parse($rawText);
 
         return $this->check((int) $user->id, (int) $user->workspace_id, 'api', $state, $parsed, $rawText);
+    }
+
+    /**
+     * The live rule check for a listing form: the same audit as a pasted quote, over values not saved yet, writing nothing.
+     * Whole-naira kobo in. A fee sent as an amount is read as the smallest percent of the rent that covers it, so the cap
+     * comparison is exactly the commit-time one (fee × 10 000 against rent × cap).
+     *
+     * @param  array{state: string, rent_minor: int, agency_fee_minor?: int|null, agency_fee_bps?: int|null, legal_fee_minor?: int|null, caution_minor?: int|null}  $input
+     * @return array<string, mixed>
+     */
+    public function checkListing(WkUser $user, array $input): array
+    {
+        $rent = (int) $input['rent_minor'];
+        $bps = fn (int $fee): int => intdiv($fee * 10_000 + $rent - 1, $rent);
+        $agency = isset($input['agency_fee_bps']) ? intdiv($rent * (int) $input['agency_fee_bps'], 10_000) : (int) ($input['agency_fee_minor'] ?? 0);
+        $legal = (int) ($input['legal_fee_minor'] ?? 0);
+        $parsed = [
+            'rent_naira' => intdiv($rent, 100),
+            'agency_naira' => intdiv($agency, 100), 'agency_pct' => (isset($input['agency_fee_bps']) ? (int) $input['agency_fee_bps'] : $bps($agency)) / 100,
+            'legal_naira' => intdiv($legal, 100), 'legal_pct' => $bps($legal) / 100,
+            'caution_naira' => intdiv((int) ($input['caution_minor'] ?? 0), 100),
+        ];
+
+        return $this->check((int) $user->id, (int) $user->workspace_id, 'api', (string) $input['state'], $parsed, '', persist: false);
     }
 
     /** @param array{verdict: string, violations: list<array{code: string, message: string}>, blocked_fees_minor: int} $audit */
