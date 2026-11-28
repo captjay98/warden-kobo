@@ -47,8 +47,11 @@ const _refused = {
 };
 
 class _Adapter implements HttpClientAdapter {
-  _Adapter(this.letting);
+  _Adapter(this.letting, {this.checkout});
   final Map<String, dynamic> letting;
+
+  /// When set, checkout answers 200 with this (the server's reply for a tenant whose money is already in).
+  final Map<String, dynamic>? checkout;
 
   @override
   Future<ResponseBody> fetch(
@@ -57,11 +60,14 @@ class _Adapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     final post = options.method == 'POST';
-    final body = post ? _refused : {'ok': true, 'data': letting};
+    final refused = post && checkout == null;
+    final body = refused
+        ? _refused
+        : {'ok': true, 'data': post ? checkout : letting};
 
     return ResponseBody.fromString(
       jsonEncode(body),
-      post ? 422 : 200,
+      refused ? 422 : 200,
       headers: {
         Headers.contentTypeHeader: ['application/json'],
       },
@@ -72,7 +78,11 @@ class _Adapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-Future<void> _open(WidgetTester tester, Map<String, dynamic> transfer) async {
+Future<void> _open(
+  WidgetTester tester,
+  Map<String, dynamic> transfer, {
+  bool closedAccount = false,
+}) async {
   final dio = Dio(BaseOptions(baseUrl: 'http://x/api/v1'))
     ..interceptors.add(ApiErrorInterceptor())
     ..httpClientAdapter = _Adapter({
@@ -80,7 +90,18 @@ Future<void> _open(WidgetTester tester, Map<String, dynamic> transfer) async {
       'total_hold_minor': 132000000,
       'total_hold_display': '₦1,320,000',
       'transfer': transfer,
-    });
+    }, checkout: closedAccount
+        ? {
+            'bank_name': 'Wema Bank',
+            'account_number': '9000263240',
+            'account_name': 'MAIGIDA HOLDS FBO',
+            'expected_minor': 132000000,
+            'expected_display': '₦1,320,000',
+            'status': 'closed',
+            'expires_at': null,
+            'transfer': transfer,
+          }
+        : null);
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
@@ -135,6 +156,20 @@ void main() {
     expect(find.textContaining('overlapping tenancy'), findsNothing);
     expect(find.textContaining('I have sent'), findsNothing);
     expect(find.text('Refund on its way'), findsOneWidget);
+  });
+
+  testWidgets('checkout answers 200 with a closed account: money state, no account to pay into', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      _transfer('partial', [], pending: 52800000, remaining: 79200000),
+      closedAccount: true,
+    );
+
+    expect(find.text('STILL TO SEND'), findsOneWidget);
+    expect(find.byKey(const Key('nip-account-number')), findsNothing);
+    expect(find.byKey(const Key('nip-copy')), findsNothing);
   });
 
   testWidgets('refused checkout with nothing sent still shows the refusal', (

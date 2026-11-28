@@ -108,8 +108,10 @@ class VirtualAccount {
 
   bool get isFunded => status == 'funded';
 
-  /// False for the money-state view built from `GET /lettings/{ref}`: no account number to pay into.
-  bool get hasAccount => accountNumber.isNotEmpty;
+  /// False for the money-state view built from `GET /lettings/{ref}`, or an account the server has closed: nothing to
+  /// pay into. shortcut: only `pending` and `funded` count as open, upgrade when the server names its statuses.
+  bool get hasAccount =>
+      accountNumber.isNotEmpty && (status == 'pending' || status == 'funded');
 
   /// The money state of a letting whose checkout was refused (`GET /lettings/{ref}`: `transfer` + the hold total).
   factory VirtualAccount.fromLetting(Map<String, dynamic> letting) =>
