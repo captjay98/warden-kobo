@@ -47,11 +47,14 @@ final class AgentLinkService
         });
     }
 
-    /** @return list<array{id: int, name: string, is_default: bool}> the landlord's linked agents (no phone numbers) */
+    /** @return list<array{id: int, name: string, is_default: bool, kind: string, landlord_name: string}> the landlord's linked carriers (no phone numbers); a link with no stored kind reads agent */
     public function agentsOf(WkUser $landlord): array
     {
         return array_map(
-            fn (object $a): array => ['id' => (int) $a->id, 'name' => (string) $a->name, 'is_default' => (bool) $a->is_default],
+            fn (object $a): array => [
+                'id' => (int) $a->id, 'name' => (string) $a->name, 'is_default' => (bool) $a->is_default,
+                'kind' => $this->kinds->of((int) $landlord->id, (int) $a->id), 'landlord_name' => (string) $landlord->name,
+            ],
             $this->links->acceptedFor((int) $landlord->id),
         );
     }
