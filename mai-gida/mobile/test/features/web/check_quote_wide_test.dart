@@ -103,6 +103,19 @@ void main() {
     expect(find.byKey(const Key('quote.line.rent')), findsNothing);
   });
 
+  testWidgets(
+    'a reading with no lines shows no totals (the server read nothing)',
+    (tester) async {
+      await open(
+        tester,
+        1440,
+        _audit({'lines': <dynamic>[], 'legal_total_display': '₦0'}),
+      );
+      expect(find.byKey(const Key('quote.legalTotal')), findsNothing);
+      expect(find.byKey(const Key('quote.blocked')), findsNothing);
+    },
+  );
+
   testWidgets('390 keeps the phone screen', (tester) async {
     await pumpAt(tester, width: 390, path: '/check');
     expect(find.byKey(const Key('quote.checkAgain')), findsNothing);

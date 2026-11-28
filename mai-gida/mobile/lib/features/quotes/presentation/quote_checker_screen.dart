@@ -536,7 +536,7 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
             ],
           ),
         ),
-        if (audit != null && !audit.isUnclear) ...[
+        if (audit != null && !audit.isUnclear && audit.lines.isNotEmpty) ...[
           const SizedBox(height: Space.s4),
           Row(
             children: [
@@ -597,7 +597,12 @@ class _QuoteCheckerScreenState extends ConsumerState<QuoteCheckerScreen> {
     );
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.s5, 0, Space.s5, Space.dockSafe),
+      padding: const EdgeInsets.fromLTRB(
+        Space.s5,
+        Space.s4,
+        Space.s5,
+        Space.dockSafe,
+      ),
       child: workspace
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,

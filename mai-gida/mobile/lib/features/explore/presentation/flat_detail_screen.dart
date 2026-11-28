@@ -746,7 +746,12 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
       ],
     ];
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.s5, 0, Space.s5, Space.dockSafe),
+      padding: const EdgeInsets.fromLTRB(
+        Space.s5,
+        Space.s4,
+        Space.s5,
+        Space.dockSafe,
+      ),
       child: workspace
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,
