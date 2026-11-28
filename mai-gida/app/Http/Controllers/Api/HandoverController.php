@@ -55,7 +55,7 @@ final class HandoverController extends ApiController
     {
         $letting = $this->lookup->forParty($request->user(), $ref);
 
-        return $this->envelope($this->handover->revealCodes($request->user(), $letting));
+        return $this->envelope($this->handover->revealCodes($request->user(), $letting, $request->boolean('confirm_replace')));
     }
 
     /** Row 8 (`release`) or Row 18 (`reject`), by the code kind the client enters (MG-R7.2/7.3). */

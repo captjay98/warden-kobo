@@ -70,6 +70,8 @@ final class LettingResource extends JsonResource
             'tenancy_start_date' => $this->tenancy_start_date?->toDateString(),
             'tenancy_end_date' => $this->tenancy_end_date?->toDateString(),
             'keys_ready_at' => $this->keys_ready_at?->toISOString(),
+            // Null until the tenant first opens the codes. The app asks before a second open, which replaces the pair.
+            'codes_revealed_at' => $this->codes_revealed_at?->toISOString(),
             'receipt_ready' => $this->receipt_pdf_key !== null,
             'transfer' => $transfer,
             'window' => app(RentWindowService::class)->status($this->resource),

@@ -27,6 +27,7 @@ final class Letting extends Model
             'tenancy_start_date' => 'date',
             'tenancy_end_date' => 'date',
             'keys_ready_at' => 'datetime',
+            'codes_revealed_at' => 'datetime',
         ];
     }
 }

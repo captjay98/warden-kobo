@@ -274,3 +274,48 @@ test('a banned fee says it is banned, and a capped fee says it is capped', funct
     $kd = array_column($this->postJson('/api/v1/quotes/check', ['text' => 'Rent ₦1,200,000. Agency 20%.', 'state' => 'KD'])->assertOk()->json('data.violations'), null, 'code');
     expect($kd['agency_over_cap']['detail'])->toContain('platform rule')->not->toContain('law caps');
 });
+
+// Fix round 9b · N3 -----------------------------------------------------------------------------------------------------
+// The package stores only an HMAC of each code, so a second reveal can only issue a new pair and revoke the old one.
+// The app therefore asks the tenant to confirm before the second open, and says when the first open happened.
+
+/** A funded letting taken to `arrived`. Returns [landlord, tenant, caretaker, ref]. */
+function f9Arrived(): array
+{
+    [$landlord, $tenant, $caretaker, $ref] = f5Locked();
+    f5PayAll($tenant, $ref, 901)->assertOk();
+    Sanctum::actingAs($landlord);
+    test()->postJson("/api/v1/lettings/{$ref}/flat-ready", [])->assertOk();
+    Sanctum::actingAs($caretaker);
+    test()->postJson("/api/v1/lettings/{$ref}/keys-ready", [])->assertOk();
+
+    return [$landlord, $tenant, $caretaker, $ref];
+}
+
+test('a second reveal of the codes is refused unless the tenant confirms, and the old codes stop working', function (): void {
+    [, $tenant, $caretaker, $ref] = f9Arrived();
+    Sanctum::actingAs($tenant);
+    expect($this->getJson("/api/v1/lettings/{$ref}")->assertOk()->json('data.codes_revealed_at'))->toBeNull();
+
+    $first = $this->postJson("/api/v1/lettings/{$ref}/codes/reveal", [])->assertOk()->json('data');
+    expect($this->getJson("/api/v1/lettings/{$ref}")->json('data.codes_revealed_at'))->not->toBeNull();
+
+    $res = $this->postJson("/api/v1/lettings/{$ref}/codes/reveal", [])->assertStatus(422);
+    expect($res->json('error.fields.violations.0.code'))->toBe('codes_already_revealed')
+        ->and($res->json('error.fields.violations.0.message'))->toBe('You already opened your codes. Opening them again makes a new pair and the old pair stops working.')
+        ->and(json_encode($res->json(), JSON_THROW_ON_ERROR))->not->toContain($first['release'])->not->toContain($first['reject']);
+
+    // The refused call changed nothing: the first pair still works until a confirmed re-open.
+    $this->postJson("/api/v1/lettings/{$ref}/codes/reveal", ['confirm_replace' => false])->assertStatus(422);
+    $second = $this->postJson("/api/v1/lettings/{$ref}/codes/reveal", ['confirm_replace' => true])->assertOk()->json('data');
+
+    while ($second['release'] === $first['release']) { // a 1 in 10,000 chance the new pair repeats the old one
+        $second = $this->postJson("/api/v1/lettings/{$ref}/codes/reveal", ['confirm_replace' => true])->assertOk()->json('data');
+    }
+
+    Sanctum::actingAs($caretaker);
+    $old = $this->postJson("/api/v1/lettings/{$ref}/codes/submit", ['kind' => 'release', 'code' => $first['release'], 'key' => 'f9-old']);
+    $old->assertStatus(422)->assertJsonPath('error.message', 'That code is not right.');
+    $this->postJson("/api/v1/lettings/{$ref}/codes/submit", ['kind' => 'release', 'code' => $second['release'], 'key' => 'f9-new'])
+        ->assertOk()->assertJsonPath('data.to', 'completed_released');
+});

@@ -69,9 +69,24 @@ final class HandoverService
      *
      * @return array{release: string, reject: string}
      */
-    public function revealCodes(WkUser $tenant, Letting $letting): array
+    public function revealCodes(WkUser $tenant, Letting $letting, bool $confirmReplace = false): array
     {
-        return $this->gate()->issueCodes($tenant, $this->deal($letting));
+        // The package keeps only a salted hash of each code, so a second open can only issue a new pair and revoke the
+        // old one. The tenant must say so first, or a reload would silently break the code already read to the agent.
+        return DB::transaction(function () use ($tenant, $letting, $confirmReplace): array {
+            $locked = Letting::query()->whereKey($letting->id)->lockForUpdate()->firstOrFail();
+            if ($locked->codes_revealed_at !== null && ! $confirmReplace && (int) $tenant->id === (int) $locked->tenant_user_id) {
+                throw new LettingRefusedException('codes_already_revealed', [['code' => 'codes_already_revealed', 'message' => 'You already opened your codes. Opening them again makes a new pair and the old pair stops working.']]);
+            }
+
+            $codes = $this->gate()->issueCodes($tenant, $this->deal($letting));
+            if ($locked->codes_revealed_at === null) {
+                $locked->forceFill(['codes_revealed_at' => Clocks::forWorkspace((int) $locked->workspace_id)->now()])->save();
+            }
+            $letting->codes_revealed_at = $locked->codes_revealed_at;
+
+            return $codes;
+        });
     }
 
     /**
