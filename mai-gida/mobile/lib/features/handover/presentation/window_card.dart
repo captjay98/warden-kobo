@@ -109,7 +109,14 @@ class _WindowCardState extends ConsumerState<WindowCard> {
               const HChip('Extended once', tone: HChipTone.brass),
           ],
         ),
-        HKv('Ends', '${lagosTime(ends)} (Lagos time)'),
+        if ((window.labelEn ?? '').isNotEmpty)
+          Text(
+            window.labelEn!,
+            key: const Key('window-label'),
+            style: Theme.of(context).textTheme.bodyMedium,
+          )
+        else
+          HKv('Ends', '${lagosTime(ends)} (Lagos time)'),
         HKv('Time left', timeLeft(left)),
         if (window.canExtend && !window.extended && isTenant)
           FilledButton(

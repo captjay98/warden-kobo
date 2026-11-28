@@ -158,7 +158,7 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
                           title: 'At the flat with the keys?',
                           detail:
                               _error ??
-                              'Confirm the keys are here. The tenant then has 48 hours to check the flat and read you a code.',
+                              'Confirm the keys are here. The tenant then checks the flat and reads you a code before the pickup window ends.',
                           rule: false,
                         ),
                       ),

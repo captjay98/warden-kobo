@@ -137,7 +137,7 @@ class _Terms extends StatelessWidget {
               : "Issues tenant's single-use handover codes",
           detail: alreadyReady
               ? 'Your tenant is told the flat is ready. The ${view.totalHoldDisplay} stays in the hold until the tenant tests the keys.'
-              : 'Tenant gets 48h after arrival to test keys and release.',
+              : 'The tenant tests the keys and releases within the pickup window.',
         ),
       ]),
     );

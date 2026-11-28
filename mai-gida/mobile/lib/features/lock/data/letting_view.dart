@@ -7,6 +7,7 @@ class LettingWindow {
     required this.endsAt,
     required this.canExtend,
     required this.extended,
+    this.labelEn,
   });
 
   factory LettingWindow.fromJson(Map<String, dynamic> json) => LettingWindow(
@@ -14,6 +15,7 @@ class LettingWindow {
     endsAt: DateTime.tryParse((json['ends_at'] ?? '').toString()),
     canExtend: json['can_extend'] == true,
     extended: json['extended'] == true,
+    labelEn: json['label_en']?.toString(),
   );
 
   /// `dispatch` (the landlord has until then to mark the flat ready) or `pickup` (the tenant tests the keys).
@@ -23,6 +25,9 @@ class LettingWindow {
   /// True only for the tenant, once, while a pickup window runs.
   final bool canExtend;
   final bool extended;
+
+  /// The end in one sentence, in the server's words (`label_en`); null from an older server.
+  final String? labelEn;
 
   bool get isPickup => kind == 'pickup';
 }
