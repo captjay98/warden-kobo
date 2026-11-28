@@ -48,12 +48,13 @@ void main() {
     expect(find.byType(BackdropFilter), findsNWidgets(3));
   });
 
-  testWidgets('Flat detail: the house picture is the mock\'s 118 px, not stretched', (
-    tester,
-  ) async {
-    await _pump(tester);
-    expect(tester.getSize(find.byType(PayPropArt)).height, 118);
-  });
+  testWidgets(
+    'Flat detail: the house picture is the mock\'s 118 px, not stretched',
+    (tester) async {
+      await _pump(tester);
+      expect(tester.getSize(find.byType(PayPropArt)).height, 118);
+    },
+  );
 
   testWidgets('Flat detail: money and the button are never inside a blur', (
     tester,

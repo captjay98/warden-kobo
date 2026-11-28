@@ -1,15 +1,25 @@
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
+import 'package:maigida_mobile/core/widgets/tubali_glyphs.dart';
+import 'package:maigida_mobile/core/widgets/tubali_rows.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One choice in a [TubaliChipPicker]: the value sent to the server, its name, an optional second line.
 class PickOption {
-  const PickOption({required this.code, required this.label, this.hint});
+  const PickOption({
+    required this.code,
+    required this.label,
+    this.hint,
+    this.group,
+  });
 
   final String code;
   final String label;
   final String? hint;
+
+  /// A small-caps label the sheet puts above the rows of this group (null: no label).
+  final String? group;
 }
 
 /// The "top choices as chips plus a More chip that opens a searchable sheet" pattern (R-01 banks, R-11 states).
@@ -44,7 +54,7 @@ class TubaliChipPicker extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: TubaliTokens.paper,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       builder: (_) => _SearchSheet(
         keyPrefix: keyPrefix,
@@ -75,13 +85,14 @@ class TubaliChipPicker extends StatelessWidget {
             selected: selected == o.code,
             onTap: () => onChanged(o.code),
           ),
-        TubaliPillButton(
-          tubali: true,
-          key: Key('$keyPrefix.more'),
-          label: moreLabel,
-          selected: false,
-          onTap: () => _openSheet(context),
-        ),
+        if (options.length > top.length)
+          TubaliPillButton(
+            tubali: true,
+            key: Key('$keyPrefix.more'),
+            label: moreLabel,
+            selected: false,
+            onTap: () => _openSheet(context),
+          ),
       ],
     );
   }
@@ -112,10 +123,13 @@ class _SearchSheetState extends State<_SearchSheet> {
   @override
   Widget build(BuildContext context) {
     final q = _q.trim().toLowerCase();
-    final shown = [
-      for (final o in widget.options)
-        if (q.isEmpty || o.label.toLowerCase().contains(q)) o,
-    ];
+    // Keep the server's order inside each group; groups appear in the order they first occur.
+    final groups = <String?, List<PickOption>>{};
+    for (final o in widget.options) {
+      if (q.isEmpty || o.label.toLowerCase().contains(q)) {
+        groups.putIfAbsent(o.group, () => []).add(o);
+      }
+    }
     final height = MediaQuery.sizeOf(context).height * .85;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -124,27 +138,52 @@ class _SearchSheetState extends State<_SearchSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // The browse mock's `.sheet__grab`.
+            const SizedBox(height: 10),
+            Center(
+              child: Container(
+                width: 44,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: TubaliTokens.hair,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 TubaliTokens.s4,
-                TubaliTokens.s4,
+                TubaliTokens.s3,
                 TubaliTokens.s4,
                 TubaliTokens.s2,
               ),
-              child: Text(widget.title, style: AppTextStyles.body),
+              // The mock's `.sheet__head h3`: serif, 19 px.
+              child: Text(
+                widget.title,
+                style: AppTextStyles.heading.copyWith(fontSize: 19),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: TubaliTokens.s4),
               child: TextField(
                 key: Key('${widget.keyPrefix}.search'),
                 autofocus: true,
-                decoration: InputDecoration(hintText: widget.hint),
+                decoration: InputDecoration(
+                  hintText: widget.hint,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: TubaliTokens.brand,
+                      width: 1.5,
+                    ),
+                  ),
+                ),
                 onChanged: (v) => setState(() => _q = v),
               ),
             ),
             const SizedBox(height: TubaliTokens.s2),
             Expanded(
-              child: shown.isEmpty
+              child: groups.isEmpty
                   ? Padding(
                       padding: const EdgeInsets.all(TubaliTokens.s4),
                       child: Text(
@@ -152,21 +191,50 @@ class _SearchSheetState extends State<_SearchSheet> {
                         style: AppTextStyles.caption,
                       ),
                     )
-                  : ListView.builder(
-                      itemCount: shown.length,
-                      itemBuilder: (context, i) {
-                        final o = shown[i];
-                        return ListTile(
-                          key: Key('${widget.keyPrefix}.row.${o.code}'),
-                          minTileHeight: TubaliTokens.minTap,
-                          title: Text(o.label),
-                          subtitle: o.hint == null ? null : Text(o.hint!),
-                          trailing: widget.selected == o.code
-                              ? const Icon(Icons.check, color: TubaliTokens.ok)
-                              : null,
-                          onTap: () => Navigator.of(context).pop(o.code),
-                        );
-                      },
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(
+                        TubaliTokens.s4,
+                        0,
+                        TubaliTokens.s4,
+                        TubaliTokens.s4,
+                      ),
+                      children: [
+                        for (final g in groups.entries) ...[
+                          if (g.key != null)
+                            Padding(
+                              key: Key('${widget.keyPrefix}.group.${g.key}'),
+                              padding: const EdgeInsets.only(
+                                top: 10,
+                                bottom: 6,
+                              ),
+                              child: Text(
+                                g.key!.toUpperCase(),
+                                style: AppTextStyles.caption.copyWith(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.9,
+                                ),
+                              ),
+                            ),
+                          for (final o in g.value)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: TubaliRowItem(
+                                key: Key('${widget.keyPrefix}.row.${o.code}'),
+                                title: o.label,
+                                subtitle: o.hint,
+                                trailing: widget.selected == o.code
+                                    ? const TubaliGlyph(
+                                        paths: TubaliGlyphs.check,
+                                        color: TubaliTokens.ok,
+                                        size: 18,
+                                      )
+                                    : null,
+                                onTap: () => Navigator.of(context).pop(o.code),
+                              ),
+                            ),
+                        ],
+                      ],
                     ),
             ),
           ],

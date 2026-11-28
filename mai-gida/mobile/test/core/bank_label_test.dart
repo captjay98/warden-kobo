@@ -5,7 +5,15 @@ import 'package:maigida_mobile/features/settings/data/member_profile.dart';
 
 void main() {
   test('the settings payout line and the lock card use the helper', () {
-    const p = MemberProfile(id: 1, name: 'A', phone: '0', phoneVerified: true, kind: 'member', workspaceId: 1, payoutLabel: 'Zenith Bank ••••5678');
+    const p = MemberProfile(
+      id: 1,
+      name: 'A',
+      phone: '0',
+      phoneVerified: true,
+      kind: 'member',
+      workspaceId: 1,
+      payoutLabel: 'Zenith Bank ••••5678',
+    );
     expect(p.payoutDisplay, 'Zenith Bank ••••5678');
   });
 

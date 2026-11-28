@@ -143,7 +143,11 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
           keyPrefix: 'bank',
           options: [
             for (final b in list.banks)
-              PickOption(code: b.code, label: b.name, hint: _typeHint(b.type)),
+              PickOption(
+                code: b.code,
+                label: b.name,
+                group: _typeGroup(b.type),
+              ),
           ],
           top: [
             for (final b in list.popular)
@@ -168,11 +172,11 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
     ),
   );
 
-  static String? _typeHint(String type) => switch (type) {
+  static String _typeGroup(String type) => switch (type) {
     'fintech' => 'Fintech',
-    'microfinance' => 'Microfinance bank',
-    'non_interest' => 'Non-interest bank',
-    _ => null,
+    'microfinance' => 'Microfinance banks',
+    'non_interest' => 'Non-interest banks',
+    _ => 'Banks',
   };
 
   @override
