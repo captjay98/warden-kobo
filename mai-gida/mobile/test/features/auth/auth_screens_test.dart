@@ -1,4 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:maigida_mobile/app/router/app_router.dart';
+import 'package:maigida_mobile/app/theme/app_theme.dart';
+import 'package:maigida_mobile/features/auth/data/auth_models.dart';
 import 'package:dio/dio.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/features/inbox/data/inbox_message.dart';
@@ -51,6 +56,57 @@ void main() {
           'password': 'correct-horse',
         });
         expect(find.text('OTP_NEXT'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'moves on with the number the server stored, not the typed slip',
+      (tester) async {
+        final repo = FakeAuthRepository()
+          ..user = const AuthUser(
+            id: 7,
+            name: 'Hajiya Amina Sani',
+            phone: '+2348034421908',
+            phoneVerified: false,
+            kind: 'member',
+            workspaceId: 1,
+          );
+        final router = GoRouter(
+          routes: [
+            GoRoute(path: '/', builder: (_, _) => const SignUpScreen()),
+            GoRoute(
+              path: AppRoutes.otp,
+              builder: (_, state) => Scaffold(body: Text('OTP:${state.extra}')),
+            ),
+          ],
+        );
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [authRepositoryProvider.overrideWithValue(repo)],
+            child: MaterialApp.router(
+              theme: AppTheme.light(),
+              routerConfig: router,
+            ),
+          ),
+        );
+        await tester.enterText(
+          find.byKey(const Key('signUp.name')),
+          'Hajiya Amina Sani',
+        );
+        await tester.enterText(
+          find.byKey(const Key('signUp.phone')),
+          '+234 0803 442 1908',
+        );
+        await tester.enterText(
+          find.byKey(const Key('signUp.password')),
+          'correct-horse',
+        );
+        await tester.tap(find.byKey(const Key('signUp.submit')));
+        await tester.pumpAndSettle();
+
+        // The server cleans the number; the app sends what was typed and carries the stored one on.
+        expect(repo.registerCalls.single['phone'], '+234 0803 442 1908');
+        expect(find.text('OTP:+2348034421908'), findsOneWidget);
       },
     );
 

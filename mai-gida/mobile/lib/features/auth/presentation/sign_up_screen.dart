@@ -53,7 +53,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       _error = null;
     });
     try {
-      await ref
+      final user = await ref
           .read(authSessionProvider.notifier)
           .register(
             name: _name.text.trim(),
@@ -63,7 +63,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       if (!mounted) {
         return;
       }
-      context.push(AppRoutes.otp, extra: _phone.text.trim());
+      // The server cleans the number (+234, spaces, a leading 0); show the one it stored.
+      context.push(
+        AppRoutes.otp,
+        extra: user.phone.isEmpty ? _phone.text.trim() : user.phone,
+      );
     } on ApiFailure catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
