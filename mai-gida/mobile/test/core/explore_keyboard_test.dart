@@ -6,6 +6,7 @@ import 'package:maigida_mobile/app/app.dart';
 import 'package:maigida_mobile/app/app_container.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
+import 'package:maigida_mobile/core/widgets/tubali_nav.dart';
 import 'package:maigida_mobile/features/checkout/providers/checkout_providers.dart';
 import 'package:maigida_mobile/features/explore/providers/explore_providers.dart';
 import 'package:maigida_mobile/features/holds/providers/holds_providers.dart';
@@ -16,6 +17,7 @@ import 'package:maigida_mobile/features/settings/data/member_profile.dart';
 import 'package:maigida_mobile/features/settings/providers/settings_providers.dart';
 import 'package:maigida_mobile/features/verification/providers/verification_providers.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../features/m3_5_handover_dispute_hub_screens_test.dart'
     show
@@ -98,5 +100,20 @@ void main() {
 
     // 844 - 280 = the keyboard's top; the button sits above its own 18 px dock padding.
     expect(dock.bottom, closeTo(844 - 280 - 18, 4));
+  });
+
+  testWidgets('a sheet opened on a tab sits above the bottom nav', (
+    tester,
+  ) async {
+    await open(tester);
+    router.go(AppRoutes.settings);
+    await tester.pumpAndSettle();
+    expect(find.byType(TubaliBottomNav).hitTestable(), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('settings-agent-row')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TubaliBottomNav).hitTestable(), findsNothing);
+    expect(tester.getRect(find.byType(BottomSheet)).bottom, 844);
   });
 }

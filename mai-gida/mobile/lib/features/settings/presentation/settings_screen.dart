@@ -69,6 +69,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final container = ProviderScope.containerOf(context);
     showModalBottomSheet<void>(
       context: context,
+      // On the root navigator the sheet sits above the tab bar, which belongs to the shell around the tab's navigator.
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: TubaliTokens.ground,
       builder: (sheet) => UncontrolledProviderScope(
@@ -175,7 +177,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               OutlinedButton(
                 key: const Key('settings-details-row'),
                 onPressed: () {
-                  Navigator.of(context).pop();
+                  Navigator.of(context, rootNavigator: true).pop();
                   _sheet(_DetailsSheet(profile: profile));
                 },
                 child: const Text('Your details'),
