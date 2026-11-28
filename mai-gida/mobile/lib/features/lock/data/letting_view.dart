@@ -1,3 +1,30 @@
+/// The running dispatch or pickup window (`window` on `GET /lettings/{ref}`), or absent when none runs.
+class LettingWindow {
+  const LettingWindow({
+    required this.kind,
+    required this.endsAt,
+    required this.canExtend,
+    required this.extended,
+  });
+
+  factory LettingWindow.fromJson(Map<String, dynamic> json) => LettingWindow(
+    kind: (json['kind'] ?? '').toString(),
+    endsAt: DateTime.tryParse((json['ends_at'] ?? '').toString()),
+    canExtend: json['can_extend'] == true,
+    extended: json['extended'] == true,
+  );
+
+  /// `dispatch` (the landlord has until then to mark the flat ready) or `pickup` (the tenant tests the keys).
+  final String kind;
+  final DateTime? endsAt;
+
+  /// True only for the tenant, once, while a pickup window runs.
+  final bool canExtend;
+  final bool extended;
+
+  bool get isPickup => kind == 'pickup';
+}
+
 /// The terms of one letting the Lock / Deed / Keys-ready screens render (MG-R6, MG-R7, MG-R11).
 ///
 /// Every figure is the server's own: `/api/v1` sends integer kobo **and** a ready Naira display
@@ -31,6 +58,7 @@ class LettingView {
     this.receiptReady = false,
     this.landlordPayout,
     this.landlordVerified = false,
+    this.window,
   });
 
   final String ref;
@@ -74,6 +102,9 @@ class LettingView {
   /// True once the landlord has signed the deed and the payout account is locked.
   final bool landlordVerified;
 
+  /// The running dispatch or pickup window; null when none runs.
+  final LettingWindow? window;
+
   factory LettingView.fromJson(
     Map<String, dynamic> json, {
     Map<String, dynamic>? listing,
@@ -112,6 +143,9 @@ class LettingView {
       receiptReady: json['receipt_ready'] == true,
       landlordPayout: json['landlord_payout'] as String?,
       landlordVerified: json['landlord_verified'] == true,
+      window: json['window'] is Map<String, dynamic>
+          ? LettingWindow.fromJson(json['window'] as Map<String, dynamic>)
+          : null,
     );
   }
 

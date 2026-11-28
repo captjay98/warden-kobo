@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/features/handover/presentation/window_card.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -85,6 +86,7 @@ class _KeysReadyScreenState extends ConsumerState<KeysReadyScreen> {
                         title: 'Could not mark the keys ready',
                         detail: _error!,
                       ),
+                    WindowCard(lettingRef: widget.ref, view: data),
                     _Terms(view: data, alreadyReady: alreadyReady),
                   ],
                 ),

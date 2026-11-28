@@ -46,6 +46,11 @@ class LockRepository {
     await _dio.post<Map<String, dynamic>>('/lettings/$ref/flat-ready');
   });
 
+  /// `POST /api/v1/lettings/{ref}/extend` — the tenant adds 48 hours to the pickup window, once.
+  Future<void> extend(String ref) => _guard(() async {
+    await _dio.post<Map<String, dynamic>>('/lettings/$ref/extend');
+  });
+
   /// Turn a transport/HTTP failure into the typed [ApiFailure] the screens already render.
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {

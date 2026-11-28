@@ -12,6 +12,7 @@ import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
 import '../data/code_pair.dart';
 import '../providers/handover_providers.dart';
 import 'handover_parts.dart';
+import 'window_card.dart';
 
 /// Phone 13 · Tenant Key Handover & Single-Use Codes (MG-R7.1, MG-R11, design §10).
 ///
@@ -65,6 +66,7 @@ class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
                   children: !data.isArrived
                       ? [_notYet()]
                       : [
+                          WindowCard(lettingRef: widget.ref, view: data),
                           for (final (i, label) in _checks.indexed)
                             HCheckTile(
                               label: label,
