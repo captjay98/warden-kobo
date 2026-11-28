@@ -112,7 +112,7 @@ void main() {
   );
 
   testWidgets(
-    'a slow letting shows a skeleton on the first frame, then the data stays through a refresh',
+    'a slow letting shows a skeleton on the first frame, not a spinner',
     (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(900, 900);
