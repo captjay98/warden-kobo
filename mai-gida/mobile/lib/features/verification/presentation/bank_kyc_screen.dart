@@ -217,6 +217,7 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
                   name: _resolved!.accountName,
                   detail:
                       '${_resolved!.bankName ?? banks.value?.nameOf(_resolved!.bank) ?? _resolved!.bank} · ${_accountNumber.text}',
+                  ok: _resolved!.nameMatchesProfile,
                   chip: _resolved!.nameMatchesProfile
                       ? 'Matched'
                       : 'Not your name',
@@ -226,10 +227,21 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
                 !_resolved!.nameMatchesProfile &&
                 (_resolved!.nameMatch ?? '').isNotEmpty &&
                 _resolved!.nameMatch != 'matched')
+              Padding(
+                padding: const EdgeInsets.only(top: TubaliTokens.s2),
+                child: Text(
+                  'Name check: ${_resolved!.nameMatch}',
+                  key: const Key('bank.nameReason'),
+                  style: AppTextStyles.body.copyWith(color: TubaliTokens.stop),
+                ),
+              ),
+            if (_resolved != null &&
+                !_resolved!.nameMatchesProfile &&
+                (_resolved!.nextStep ?? '').isNotEmpty)
               Text(
-                'Name check: ${_resolved!.nameMatch}',
-                key: const Key('bank.nameReason'),
-                style: AppTextStyles.body.copyWith(color: TubaliTokens.stop),
+                _resolved!.nextStep!,
+                key: const Key('bank.nextStep'),
+                style: AppTextStyles.body,
               ),
             if (identity != null && (identity.label ?? '').isNotEmpty)
               Text(

@@ -107,6 +107,7 @@ class FakeVerificationRepository implements VerificationRepository {
   );
   int bankListCalls = 0;
   String? resolvedNameMatch;
+  String? resolvedNextStep;
   String? identityLabel;
 
   @override
@@ -137,6 +138,7 @@ class FakeVerificationRepository implements VerificationRepository {
           '••••••${accountNumber.substring(accountNumber.length - 4)}',
       nameMatchesProfile: resolvedMatchesProfile,
       nameMatch: resolvedNameMatch,
+      nextStep: resolvedNextStep,
     );
   }
 

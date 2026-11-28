@@ -54,12 +54,14 @@ class ResolvedAccount {
     required this.nameMatchesProfile,
     this.bankName,
     this.nameMatch,
+    this.nextStep,
   });
 
   factory ResolvedAccount.fromJson(Map<String, dynamic> json) =>
       ResolvedAccount(
         bankName: json['bank_name']?.toString(),
         nameMatch: json['name_match']?.toString(),
+        nextStep: json['next_step']?.toString(),
         accountName: (json['account_name'] ?? '').toString(),
         bank: (json['bank'] ?? '').toString(),
         accountNumberMasked: (json['account_number_masked'] ?? '').toString(),
@@ -78,6 +80,9 @@ class ResolvedAccount {
 
   /// `matched` or the server's reason the name did not match (R-02).
   final String? nameMatch;
+
+  /// What to do about a name that is not the member's (`next_step`), in the server's words; null when it sends none.
+  final String? nextStep;
 }
 
 /// One bank from `GET /api/v1/banks` (R-01). `popular` banks come first and are shown as chips.

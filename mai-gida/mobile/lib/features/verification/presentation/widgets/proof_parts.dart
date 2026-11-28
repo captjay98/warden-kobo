@@ -9,11 +9,15 @@ class TubaliPersonStrip extends StatelessWidget {
     required this.name,
     required this.detail,
     required this.chip,
+    this.ok = true,
   });
 
   final String name;
   final String detail;
   final String chip;
+
+  /// False for a name check that failed: the chip and the circle turn red.
+  final bool ok;
 
   static const _titles = {
     'alhaji',
@@ -61,16 +65,18 @@ class TubaliPersonStrip extends StatelessWidget {
             height: 36,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: TubaliTokens.okSoft,
+              color: ok ? TubaliTokens.okSoft : TubaliTokens.stopSoft,
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF8CC7A6)),
+              border: Border.all(
+                color: ok ? const Color(0xFF8CC7A6) : TubaliTokens.stop,
+              ),
             ),
             child: Text(
               initials(name),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: TubaliTokens.ok,
+                color: ok ? TubaliTokens.ok : TubaliTokens.stop,
               ),
             ),
           ),
@@ -86,20 +92,25 @@ class TubaliPersonStrip extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                Text(
-                  detail,
-                  // Mock `.person-meta span`: 12 px, so the bank line stays on one row.
-                  style: AppTextStyles.caption.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w400,
-                    fontFamily: 'IBM Plex Mono',
-                    fontFamilyFallback: const ['Noto Sans Naira', 'monospace'],
+                // Mock `.person-meta span`: 12 px, one row; a wider chip shrinks it instead of wrapping.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    detail,
+                    maxLines: 1,
+                    style: AppTextStyles.caption.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      fontFamily: 'IBM Plex Mono',
+                      fontFamilyFallback: const ['Noto Sans Naira', 'monospace'],
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          TubaliStatusChip(label: chip),
+          TubaliStatusChip(label: chip, ok: ok),
         ],
       ),
     );

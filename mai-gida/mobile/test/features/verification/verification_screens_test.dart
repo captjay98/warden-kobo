@@ -189,6 +189,34 @@ void main() {
         },
       );
 
+      testWidgets('the mismatch is red, spaced, on one line, with the next step', (
+        tester,
+      ) async {
+        final repo = await pump(tester);
+        repo
+          ..resolvedMatchesProfile = false
+          ..resolvedNameMatch = 'mismatch'
+          ..resolvedNextStep = 'Use an account in your own name.';
+        await tester.tap(find.byKey(const Key('bank.pill.058')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('bank.accountNumber')),
+          '0123456789',
+        );
+        await tester.pumpAndSettle();
+
+        final chip = tester.widget<TubaliStatusChip>(
+          find.widgetWithText(TubaliStatusChip, 'Not your name'),
+        );
+        expect(chip.ok, isFalse);
+        expect(find.text('Use an account in your own name.'), findsOneWidget);
+        final reason = tester.getTopLeft(find.byKey(const Key('bank.nameReason')));
+        final strip = tester.getBottomLeft(find.byKey(const Key('bank.matched')));
+        expect(reason.dy - strip.dy, greaterThanOrEqualTo(8));
+        final detail = tester.renderObject<RenderBox>(find.textContaining('· 0123456789'));
+        expect(detail.size.height, lessThan(20)); // one line
+      });
+
       testWidgets('shows the server reason when the name does not match', (
         tester,
       ) async {
