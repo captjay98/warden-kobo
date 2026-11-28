@@ -399,11 +399,16 @@ test('one meter can feed two flats, but the same unit cannot be held twice', fun
 
     [$refA] = rbLetUnit($phoneA, 'Flat A', ['2027-01-01', '2027-12-31']);
     [$refB] = rbLetUnit($phoneB, 'Flat B', ['2027-01-01', '2027-12-31']);
-    [$refB2] = rbLetUnit($phoneC, 'flat b', ['2027-06-01', '2028-05-31']);
 
     rbPay($tenantA, $refA, 71)->assertOk()->assertJsonPath('data.credited', true);
     rbPay($tenantB, $refB, 72)->assertOk()->assertJsonPath('data.credited', true);
-    rbPay($tenantC, $refB2, 73)->assertStatus(422); // Flat B is already held for those dates
+    // Flat B is held for those dates: the landlord cannot lock a second deed for it (fix 5), and no account is issued.
+    Sanctum::actingAs($landlord);
+    $this->postJson('/api/v1/verifications/property/meter', ['disco' => 'kaduna-electric', 'meter_number' => '041122334455', 'unit_label' => 'flat b'])->assertOk();
+    $listing = $this->postJson('/api/v1/listings', ['title' => '2-bed flat, flat b', 'state' => 'KD', 'city' => 'Kaduna', 'neighborhood' => 'Barnawa GRA', 'street_address' => '12 Kachia Road', 'unit_label' => 'flat b', 'bedrooms' => 2, 'rent_minor' => 120_000_000, 'agency_fee_minor' => 0, 'legal_fee_minor' => 0, 'caution_minor' => 0])->assertCreated()->json('data.id');
+    $refB2 = $this->postJson('/api/v1/lettings', ['listing_id' => $listing, 'tenant_phone' => $phoneC, 'tenancy_start_date' => '2027-06-01', 'tenancy_end_date' => '2028-05-31'])->assertCreated()->json('data.ref');
+    $this->postJson("/api/v1/lettings/{$refB2}/landlord-lock", [])->assertStatus(422)->assertJsonPath('error.code', 'DOUBLE_LETTING');
+    expect(VirtualAccount::query()->count())->toBe(2);
 });
 
 test('a released tenancy keeps the flat until its end date', function (): void {
@@ -415,8 +420,9 @@ test('a released tenancy keeps the flat until its end date', function (): void {
 
     [$tenant2, $phone2] = rbMember('Tenant 2');
     Sanctum::actingAs($landlord);
-    [$overlap] = rbLetUnit($phone2, 'Flat B', ['2027-06-01', '2028-05-31']);
-    rbPay($tenant2, $overlap, 82)->assertStatus(422);
+    $listing = $this->postJson('/api/v1/listings', ['title' => '2-bed flat, Flat B', 'state' => 'KD', 'city' => 'Kaduna', 'neighborhood' => 'Barnawa GRA', 'street_address' => '12 Kachia Road', 'unit_label' => 'Flat B', 'bedrooms' => 2, 'rent_minor' => 120_000_000, 'agency_fee_minor' => 0, 'legal_fee_minor' => 0, 'caution_minor' => 0])->assertCreated()->json('data.id');
+    $overlap = $this->postJson('/api/v1/lettings', ['listing_id' => $listing, 'tenant_phone' => $phone2, 'tenancy_start_date' => '2027-06-01', 'tenancy_end_date' => '2028-05-31'])->assertCreated()->json('data.ref');
+    $this->postJson("/api/v1/lettings/{$overlap}/landlord-lock", [])->assertStatus(422)->assertJsonPath('error.code', 'DOUBLE_LETTING'); // fix 5
     Sanctum::actingAs($landlord);
     [$after] = rbLetUnit($phone2, 'Flat B', ['2028-01-01', '2028-12-31']);
     rbPay($tenant2, $after, 83)->assertOk()->assertJsonPath('data.credited', true);

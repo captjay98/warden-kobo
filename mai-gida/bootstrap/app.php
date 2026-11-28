@@ -23,6 +23,7 @@ use WardenKobo\Accounts\InvalidPhoneException;
 use WardenKobo\Accounts\VerificationFailedException;
 use WardenKobo\Escrow\AllocationMismatchException;
 use WardenKobo\Escrow\CodesNotOpenException;
+use WardenKobo\Escrow\IllegalTransitionException;
 use WardenKobo\Escrow\InvalidCodeException;
 use WardenKobo\Escrow\PayoutPlanException;
 use WardenKobo\Escrow\UnauthorizedActorException;
@@ -90,6 +91,16 @@ return Application::configure(basePath: dirname(__DIR__))
                 TooManyAttemptsException::class => ['VALIDATION_ERROR', 429],
                 AccountCapReachedException::class => ['VALIDATION_ERROR', 422],
             ];
+
+            // A step the deal's state does not allow (a stale screen, a double tap): a plain 422, never a 500.
+            if ($e instanceof IllegalTransitionException) {
+                $message = 'That step is not available at this point of the letting. Refresh the screen and try again.';
+
+                return ApiEnvelope::error('STATE_RULE_VIOLATION', 422, [
+                    'reason' => 'wrong_step', 'state' => $e->from->value,
+                    'violations' => [['code' => 'wrong_step', 'message' => $message]],
+                ], $message);
+            }
 
             foreach ($domain as $class => [$code, $status]) {
                 if (! $e instanceof $class) {

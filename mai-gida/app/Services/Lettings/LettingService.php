@@ -146,9 +146,14 @@ final class LettingService
             throw new AccessDeniedHttpException('Only the landlord can lock this deed.');
         }
 
+        if ($letting->deal_id !== null) {
+            throw LettingRefusedException::alreadyFunded();
+        }
+
         $kyc = $this->lockedKyc($letting);
         $proof = $this->assertPropertyProof($letting);
         $this->linkProof($letting, $proof);
+        $this->assertFlatFree($letting); // refused here, not at the second transfer
         $draft = $this->openDraft($letting);
 
         DB::table('landlord_approvals')->insert([
@@ -177,10 +182,7 @@ final class LettingService
         return DB::transaction(function () use ($tenant, $letting): Deal {
             $this->assertLandlordLocked($letting);
             // The flat must be free before the tenant's money is held, not only when it is paid out (MG-R5.2, MGP3).
-            app(PropertyDoubleLettingGuard::class)->assertAvailable(
-                (int) $letting->workspace_id, (string) $letting->property_fingerprint,
-                (string) $letting->tenancy_start_date, (string) $letting->tenancy_end_date, (int) $letting->id,
-            );
+            $this->assertFlatFree($letting);
 
             $draft = $this->openDraft($letting);
             $deal = app(PartyGate::class)->approve($tenant, $draft, $draft->payloadHash);
@@ -191,6 +193,20 @@ final class LettingService
 
             return $deal;
         });
+    }
+
+    /**
+     * The one overlap rule (MG-R5.2): no other letting holds this flat for these dates. Asked at the landlord's lock, at the
+     * checkout (before an account is issued) and when the hold is placed.
+     *
+     * @throws DoubleLettingException
+     */
+    public function assertFlatFree(LettingModel $letting): void
+    {
+        app(PropertyDoubleLettingGuard::class)->assertAvailable(
+            (int) $letting->workspace_id, (string) $letting->property_fingerprint,
+            (string) $letting->tenancy_start_date, (string) $letting->tenancy_end_date, (int) $letting->id,
+        );
     }
 
     /** Re-read the letting's stored package draft. */

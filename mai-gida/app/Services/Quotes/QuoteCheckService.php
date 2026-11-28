@@ -104,6 +104,8 @@ final class QuoteCheckService
             ];
         }
 
+        $violations = array_map(fn (array $v): array => $v + ['detail' => $this->detail($pack, $v)], $violations);
+
         // A quote we could not read is not a clean quote: need the rent and at least one fee read, or something was flagged (R-04).
         $read = count(array_filter(
             [$parsed['rent_naira'] ?? null, $parsed['agency_pct'] ?? null, $parsed['agency_naira'] ?? null, $parsed['legal_pct'] ?? null,
@@ -149,6 +151,27 @@ final class QuoteCheckService
             'savings_minor' => $savings->minor(),
             'savings_display' => NairaFormatter::format($savings),
         ];
+    }
+
+    /**
+     * The sentence under a flagged fee. A banned or refused fee says it is banned; a fee over a cap says it is capped; a
+     * platform rule is never called law.
+     *
+     * @param  array{code: string, legal_status: string}  $violation
+     */
+    private function detail(StateRulePack $pack, array $violation): string
+    {
+        $name = $pack->shortName();
+        $banned = in_array($violation['code'], ['caution_deposit_refused', 'inspection_fee_refused'], true);
+        $law = $violation['legal_status'] === 'law';
+        $tail = 'The fee check ran when you opened this listing.';
+
+        return match (true) {
+            $law && $banned => "{$name} law bans this fee. {$tail}",
+            $law => "{$name} law caps this fee. {$tail}",
+            $banned => "{$name} is a platform rule, not state law, and it refuses this fee. {$tail}",
+            default => "{$name} is a platform rule, not state law. {$tail}",
+        };
     }
 
     /**

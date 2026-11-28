@@ -186,10 +186,10 @@ it('MGP3 a second hold on the same property and overlapping dates is refused wit
 
         $second = mgpListing('KD', $rent, 0);
         $letting = mgpDraft($second, sprintf('2027-%02d-01', $this->gen->int(2, 11)), '2028-03-31');
-        mgpLock($letting, $meter);
         $before = mgpLedger();
 
         try {
+            mgpLock($letting, $meter); // the landlord's lock already refuses an overlapping tenancy
             app(LettingService::class)->fund($this->tenant, $letting);
             $this->fail("the second hold was accepted. {$msg}");
         } catch (WardenTamperException|DoubleLettingException $e) {

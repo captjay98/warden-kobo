@@ -9,6 +9,7 @@ use App\Models\Letting;
 use App\Models\RefundTask;
 use App\Models\TransferReceipt;
 use App\Models\VirtualAccount;
+use App\Services\Lettings\DoubleLettingException;
 use App\Services\Lettings\LettingRefusedException;
 use App\Services\Lettings\LettingService;
 use Carbon\CarbonImmutable;
@@ -48,9 +49,15 @@ final class VirtualAccountService
      */
     public function issueFor(Letting $letting): VirtualAccount
     {
+        // Nothing to pay once it is paid, and no account for a flat another letting already holds (refused before any money moves).
+        if ($letting->deal_id !== null) {
+            throw LettingRefusedException::alreadyFunded();
+        }
+        $this->lettings->assertFlatFree($letting);
+
         // R-09: someone must confirm the keys on site. With no agent that is a named caretaker (a linked carrier on a
         // ₦0 fee); the landlord cannot hold that role. Refused before any money is asked for.
-        if ($letting->agent_user_id === null && $letting->deal_id === null) {
+        if ($letting->agent_user_id === null) {
             throw new LettingRefusedException('no_caretaker', [[
                 'code' => 'no_caretaker',
                 'message' => 'Name a caretaker before payment: the person who hands over the keys and enters the code. The landlord links them in Settings, Your letting agent, with a ₦0 fee.',
@@ -62,7 +69,7 @@ final class VirtualAccountService
         // The account never outlives the deed it pays (the deed lasts config `warden-kobo.draft_ttl_hours` from drafting,
         // 336 in MaiGida), so money after that is paid_late, not a failed fund.
         $deedEnds = $this->lettings->openDraft($letting)->expiresAt;
-        if ($letting->deal_id === null && ! $now->lessThan($deedEnds)) {
+        if (! $now->lessThan($deedEnds)) {
             throw new LettingRefusedException('deed_expired', [[
                 'code' => 'deed_expired',
                 'message' => 'This deed has expired, so it can no longer be paid. Ask the landlord or agent to send the letting again.',
@@ -142,7 +149,7 @@ final class VirtualAccountService
     }
 
     /**
-     * What the transfer screen shows (R-06): `state` is awaiting | partial | paid | underpaid, the pending and remaining
+     * What the transfer screen shows (R-06): `state` is awaiting | partial | paid | underpaid | refund_due, the pending and remaining
      * kobo, when the account closes, and every open refund with its amount.
      *
      * @return array<string, mixed>
@@ -157,6 +164,7 @@ final class VirtualAccountService
         $state = match (true) {
             $letting->deal_id !== null => 'paid',
             $pending > 0 => 'partial',
+            $refunds->contains(fn (RefundTask $r): bool => $r->reason === 'cannot_fund' && $r->status === 'open') => 'refund_due',
             $refunds->contains(fn (RefundTask $r): bool => $r->reason === 'underpaid' && $r->status === 'open') => 'underpaid',
             default => 'awaiting',
         };
@@ -246,10 +254,22 @@ final class VirtualAccountService
                 return ['credited' => false, 'reason' => 'partial', 'pending_minor' => $balance, 'remaining_minor' => $expected - $balance, 'letting_ref' => (string) $letting->ref];
             }
 
+            // The exact total is in. If the flat can no longer be held (another tenancy took it while this one waited), the
+            // bank still has the money: every part of it is returned, and the bank is answered 200 so it stops retrying.
+            try {
+                $this->lettings->fund(WkUser::query()->findOrFail($letting->tenant_user_id), $letting);
+            } catch (DoubleLettingException|LettingRefusedException $e) {
+                $receipt('refund_due');
+                TransferReceipt::query()->where('letting_id', $letting->id)->where('outcome', 'pending')->update(['outcome' => 'refund_due']);
+                $va->update(['status' => 'expired']);
+                $this->refund($letting, $balance, 'cannot_fund', 'transfer_unfundable');
+
+                return ['credited' => false, 'reason' => $e instanceof DoubleLettingException ? 'double_letting' : $e->reason, 'refund_minor' => $balance, 'message' => "This letting can no longer be paid. The {$fmt($balance)} you sent will be returned to you."];
+            }
+
             $receipt('applied');
             TransferReceipt::query()->where('letting_id', $letting->id)->where('outcome', 'pending')->update(['outcome' => 'applied']);
             $va->forceFill(['provider_event_id' => $eventId, 'status' => 'funded', 'funded_at' => $now->toIso8601String()])->save();
-            $this->lettings->fund(WkUser::query()->findOrFail($letting->tenant_user_id), $letting);
 
             $excess = $balance - $expected;
             if ($excess > 0) {

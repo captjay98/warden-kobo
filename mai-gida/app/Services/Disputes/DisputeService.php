@@ -7,6 +7,7 @@ namespace App\Services\Disputes;
 use App\Models\Letting;
 use App\Services\Ai\DisputeSummarizerInterface;
 use App\Services\Handover\ReceiptService;
+use App\Services\Lettings\LettingRefusedException;
 use RuntimeException;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Escrow\Deal;
@@ -85,7 +86,7 @@ final class DisputeService
     private function deal(Letting $letting): Deal
     {
         if ($letting->deal_id === null) {
-            throw new RuntimeException("letting {$letting->ref} has no funded deal");
+            throw LettingRefusedException::notFunded();
         }
 
         return Deal::find((int) $letting->workspace_id, (int) $letting->deal_id)

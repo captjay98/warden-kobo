@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Handover;
 
 use App\Models\Letting;
+use App\Services\Lettings\LettingRefusedException;
 use App\Services\Listings\ListingHoldService;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -119,7 +120,7 @@ final class HandoverService
     private function deal(Letting $letting): Deal
     {
         if ($letting->deal_id === null) {
-            throw new RuntimeException("letting {$letting->ref} has no funded deal");
+            throw LettingRefusedException::notFunded();
         }
 
         return Deal::find((int) $letting->workspace_id, (int) $letting->deal_id)

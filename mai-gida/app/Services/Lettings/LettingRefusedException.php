@@ -18,7 +18,7 @@ final class LettingRefusedException extends RuntimeException
         public readonly string $reason,
         public readonly array $violations = [],
     ) {
-        parent::__construct("letting refused: {$reason}");
+        parent::__construct($violations[0]['message'] ?? "letting refused: {$reason}");
     }
 
     /** @param list<array{code: string, message: string}> $violations */
@@ -40,5 +40,17 @@ final class LettingRefusedException extends RuntimeException
     public static function deedNotSigned(): self
     {
         return new self('deed_not_signed');
+    }
+
+    /** The step needs a paid letting and nobody has paid for this one yet. */
+    public static function notFunded(): self
+    {
+        return new self('not_funded', [['code' => 'not_funded', 'message' => 'This letting has not been paid for yet, so this step is not available.']]);
+    }
+
+    /** The letting is already paid for: it cannot be locked again or take a second account. */
+    public static function alreadyFunded(): self
+    {
+        return new self('already_funded', [['code' => 'already_funded', 'message' => 'This letting has already been paid for.']]);
     }
 }

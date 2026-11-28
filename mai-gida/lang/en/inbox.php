@@ -11,6 +11,7 @@ return [
     'transfer_partial' => 'We received :amount for :place. That makes :received so far. Send :remaining more to the same account to finish.',
     'transfer_underpaid' => 'The account for :place closed with only part of the rent paid. The :amount you sent will be returned to you.',
     'transfer_overpaid' => 'You sent more than :place needed. The extra :amount will be returned to you.',
+    'transfer_unfundable' => 'Your payment of :amount for :place could not be used, because another tenancy now holds the flat. All :amount will be returned to you.',
     'transfer_late' => 'Your transfer of :amount for :place arrived after the account closed. It will be returned to you.',
     'window_dispatch' => 'Mark the flat ready for :place by :ends. If it is not ready by then, the tenant\'s :amount goes back to them. Simulated SMS: no real message is sent.',
     'window_pickup' => 'Test the keys for :place by :ends, then read out a code. If you do nothing by then, the rent is paid to the landlord. Need more time? You can ask for 48 more hours once. Simulated SMS: no real message is sent.',
