@@ -126,6 +126,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (wide.value && resolve != null) {
         return '/resolver?ref=${resolve.group(1)}';
       }
+      // Wide windows do a step beside the letting, not on a screen of its own.
+      final step = RegExp(
+        r'^/lettings/([^/]+)/(lock|checkout|codes|keypad|receipt)$',
+      ).firstMatch(path);
+      if (wide.value && step != null) {
+        return '/lettings/${step.group(1)}?pane=${step.group(2)}';
+      }
       final flat = RegExp(r'^/explore/(\d+)$').firstMatch(path);
       if (wide.value && flat != null) {
         return '/flat/${flat.group(1)}';
@@ -197,6 +204,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   key: const ValueKey('lettings-workspace'),
                   child: LettingsWorkspace(
                     lettingRef: state.pathParameters['ref'],
+                    pane: state.uri.queryParameters['pane'],
                   ),
                 ),
               ),

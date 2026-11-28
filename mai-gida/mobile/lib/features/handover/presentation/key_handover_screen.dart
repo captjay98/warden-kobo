@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/core/layout/layout.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
@@ -143,13 +145,68 @@ class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
   );
 }
 
-class _CodesPair extends StatelessWidget {
+/// How long the codes stay on a wide screen (the web mock hides them after 30 seconds). The phone keeps them up.
+const codesVisibleFor = Duration(seconds: 30);
+
+class _CodesPair extends StatefulWidget {
   const _CodesPair({required this.pair});
 
   final CodePair pair;
 
   @override
+  State<_CodesPair> createState() => _CodesPairState();
+}
+
+class _CodesPairState extends State<_CodesPair> {
+  Timer? _hide;
+  bool _hidden = false;
+  bool _started = false;
+
+  void _arm() {
+    _hide?.cancel();
+    _hide = Timer(codesVisibleFor, () {
+      if (mounted) {
+        setState(() => _hidden = true);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _hide?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final pair = widget.pair;
+    if (LayoutClass.ofContext(context).isWide) {
+      if (!_started) {
+        _started = true;
+        _arm();
+      }
+      if (_hidden) {
+        return Column(
+          key: const Key('codes-hidden'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            Text(
+              'Codes hidden. They show for 30 seconds so nobody reads them over your shoulder.',
+              style: context.type.caption,
+            ),
+            OutlinedButton(
+              key: const Key('codes-show'),
+              onPressed: () {
+                setState(() => _hidden = false);
+                _arm();
+              },
+              child: const Text('Show the codes'),
+            ),
+          ],
+        );
+      }
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

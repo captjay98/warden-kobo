@@ -39,9 +39,12 @@ String _stateWord(String s) => switch (s) {
 /// My lettings. 960 dp and wider: the list on the left and the selected letting on the right. Narrower: one pane,
 /// the list or (with `/lettings/:ref`) the letting. The selected letting is the URL.
 class LettingsWorkspace extends ConsumerWidget {
-  const LettingsWorkspace({super.key, this.lettingRef});
+  const LettingsWorkspace({super.key, this.lettingRef, this.pane});
 
   final String? lettingRef;
+
+  /// A step open beside the letting (`?pane=lock` and so on).
+  final String? pane;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,6 +61,7 @@ class LettingsWorkspace extends ConsumerWidget {
                 : LettingDetailPane(
                     key: ValueKey(lettingRef),
                     lettingRef: lettingRef!,
+                    pane: pane,
                   ),
           ),
         ],
@@ -79,6 +83,7 @@ class LettingsWorkspace extends ConsumerWidget {
             child: LettingDetailPane(
               key: ValueKey(lettingRef),
               lettingRef: lettingRef!,
+              pane: pane,
             ),
           ),
         ],

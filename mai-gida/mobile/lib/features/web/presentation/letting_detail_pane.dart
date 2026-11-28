@@ -3,6 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/layout/layout.dart';
+import 'package:maigida_mobile/features/checkout/presentation/nip_checkout_screen.dart';
+import 'package:maigida_mobile/features/handover/presentation/agent_keypad_screen.dart';
+import 'package:maigida_mobile/features/handover/presentation/key_handover_screen.dart';
+import 'package:maigida_mobile/features/handover/presentation/receipt_screen.dart';
+import 'package:maigida_mobile/features/lock/presentation/landlord_lock_screen.dart';
 import 'package:maigida_mobile/features/handover/presentation/window_card.dart';
 import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
@@ -25,9 +30,12 @@ String? routeForNext(String ref, String? label) => switch (label) {
 
 /// The right pane: one letting in three headed sections (what happens next, the money, the record).
 class LettingDetailPane extends ConsumerWidget {
-  const LettingDetailPane({super.key, required this.lettingRef});
+  const LettingDetailPane({super.key, required this.lettingRef, this.pane});
 
   final String lettingRef;
+
+  /// The step open beside the letting (`lock`, `checkout`, `codes`, `keypad`, `receipt`), from `?pane=` in the link.
+  final String? pane;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,7 +63,8 @@ class LettingDetailPane extends ConsumerWidget {
           ],
         ),
       ),
-      data: (x) => _Body(detail: x),
+      data: (x) =>
+          pane == null ? _Body(detail: x) : _WithPane(detail: x, pane: pane!),
     );
   }
 }
@@ -529,5 +538,86 @@ class _Evidence extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// The screens that do a step, by the name in `?pane=`. They are the phone's own screens, shown beside the letting.
+Widget? paneScreen(String pane, String ref) => switch (pane) {
+  'lock' => LandlordLockScreen(ref: ref),
+  'checkout' => NipCheckoutScreen(ref: ref),
+  'codes' => KeyHandoverScreen(ref: ref),
+  'keypad' => AgentKeypadScreen(ref: ref),
+  'receipt' => ReceiptScreen(ref: ref),
+  _ => null,
+};
+
+const _paneTitles = {
+  'lock': 'Lock the account',
+  'checkout': 'Pay by transfer',
+  'codes': 'Test the keys',
+  'keypad': "Enter the tenant's code",
+  'receipt': 'Receipt',
+};
+
+/// The letting with one step open beside it (960 dp and up), or the step alone on a tablet.
+class _WithPane extends StatelessWidget {
+  const _WithPane({required this.detail, required this.pane});
+
+  final LettingDetail detail;
+  final String pane;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tubali;
+    final ref = detail.view.ref;
+    final screen = paneScreen(pane, ref);
+    final host = Column(
+      key: Key('pane-$pane'),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Space.s4,
+            Space.s3,
+            Space.s3,
+            Space.s2,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _paneTitles[pane] ?? 'Next step',
+                  style: TextStyle(
+                    fontFamily: 'Besley',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: c.ink,
+                  ),
+                ),
+              ),
+              IconButton(
+                key: const Key('pane-close'),
+                tooltip: 'Close',
+                onPressed: () => context.go('/lettings/$ref'),
+                icon: const Icon(Icons.close),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: screen ?? const Center(child: Text('Nothing to do here')),
+        ),
+      ],
+    );
+    // The list takes 430 and the step 460: below 1280 dp the letting would be squeezed, so the step stands alone.
+    if (MediaQuery.sizeOf(context).width >= 1280) {
+      return Row(
+        children: [
+          Expanded(child: _Body(detail: detail)),
+          VerticalDivider(width: 1, color: c.hair),
+          SizedBox(width: 460, child: host),
+        ],
+      );
+    }
+    return host;
   }
 }

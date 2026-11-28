@@ -183,6 +183,7 @@ class _Ctx {
   final ProviderContainer container;
   GoRouter get router => container.read(appRouterProvider);
   String get path => router.routerDelegate.currentConfiguration.uri.path;
+  String get full => router.routerDelegate.currentConfiguration.uri.toString();
 }
 
 Future<_Ctx> pumpApp(
@@ -330,7 +331,16 @@ void main() {
         expect(find.text(e.value.$1), findsOneWidget);
         await tester.tap(find.text(e.value.$2));
         await settle(tester);
-        expect(ctx.path, endsWith(e.value.$3));
+        // A step on a wide window opens beside the letting, named in the link.
+        const panes = {'/checkout', '/lock', '/keypad', '/codes'};
+        expect(
+          panes.contains(e.value.$3) ? ctx.full : ctx.path,
+          endsWith(
+            panes.contains(e.value.$3)
+                ? '?pane=${e.value.$3.substring(1)}'
+                : e.value.$3,
+          ),
+        );
       });
     }
 
@@ -649,7 +659,7 @@ void main() {
         // The server's next step opens the screen that does it.
         await tester.tap(find.byKey(const Key('next-action')));
         await settle(tester);
-        expect(ctx.path, '/lettings/MG-KD-0001/checkout');
+        expect(ctx.full, '/lettings/MG-KD-0001?pane=checkout');
       },
     );
 
