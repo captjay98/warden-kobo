@@ -69,7 +69,10 @@ void main() {
       expect(find.byKey(const Key('rc-audit')), findsOneWidget);
       expect(find.byKey(const Key('rc-settle')), findsOneWidget);
       if (w >= 960) {
-        expect(find.byKey(const Key('resolver-queue-MG-KD-0002')), findsOneWidget);
+        expect(
+          find.byKey(const Key('resolver-queue-MG-KD-0002')),
+          findsOneWidget,
+        );
       }
     });
   }
@@ -135,10 +138,12 @@ void main() {
   testWidgets('1440 dark: card paper is the dark paper', (tester) async {
     await open(tester, 1440, dark: true);
     final box = tester.widget<Container>(
-      find.ancestor(
-        of: find.byKey(const Key('rc-audit')),
-        matching: find.byType(Container),
-      ).first,
+      find
+          .ancestor(
+            of: find.byKey(const Key('rc-audit')),
+            matching: find.byType(Container),
+          )
+          .first,
     );
     expect((box.decoration! as BoxDecoration).color, TubaliColors.dark.paper);
   });

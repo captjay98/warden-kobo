@@ -28,6 +28,7 @@ import 'package:maigida_mobile/features/lettings/presentation/shareable_invite_s
 import 'package:maigida_mobile/features/quotes/presentation/quote_checker_screen.dart';
 import 'package:maigida_mobile/features/web/presentation/inbox_workspace.dart';
 import 'package:maigida_mobile/features/web/presentation/lettings_workspace.dart';
+import 'package:maigida_mobile/features/web/presentation/post_flat_wide.dart';
 import 'package:maigida_mobile/features/web/presentation/resolver_console.dart';
 import 'package:maigida_mobile/features/web/presentation/today_board.dart';
 import 'package:maigida_mobile/features/web/providers/web_providers.dart';
@@ -83,6 +84,7 @@ bool isShellPath(String p) {
       p == '/verify/bank' ||
       p == '/settings' ||
       p == '/resolver' ||
+      p == '/post-flat' ||
       p == '/lettings') {
     return true;
   }
@@ -120,6 +122,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final resolve = RegExp(r'^/lettings/([^/]+)/resolve$').firstMatch(path);
       if (wide.value && resolve != null) {
         return '/resolver?ref=${resolve.group(1)}';
+      }
+      if (wide.value && path == AppRoutes.postFlat) {
+        return '/post-flat';
+      }
+      if (!wide.value && path == '/post-flat') {
+        return AppRoutes.postFlat;
       }
       if (!wide.value && path == '/resolver') {
         final ref = state.uri.queryParameters['ref'];
@@ -175,6 +183,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     lettingRef: state.pathParameters['ref'],
                   ),
                 ),
+              ),
+              GoRoute(
+                path: '/post-flat',
+                builder: (context, state) => const PostFlatWide(),
               ),
               GoRoute(
                 path: '/resolver',

@@ -24,7 +24,10 @@ import 'package:material_ui/material_ui.dart';
 /// immediately; the server works out the all-in Year-1 total from integer kobo. The "All-in" figure
 /// shown while typing is only a preview of the same four amounts added up.
 class PostFlatScreen extends ConsumerStatefulWidget {
-  const PostFlatScreen({super.key});
+  const PostFlatScreen({super.key, this.onDraft});
+
+  /// The wide page's live rule check listens here: the body for `POST /listings/check`, or null while incomplete.
+  final ValueChanged<Map<String, Object>?>? onDraft;
 
   @override
   ConsumerState<PostFlatScreen> createState() => _PostFlatScreenState();
@@ -70,6 +73,36 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
   }
 
   void _refresh([String? _]) => setState(() {});
+
+  Object? _lastDraft;
+
+  /// Whole naira in kobo, as the check endpoint wants. Null until the rent is a number.
+  Map<String, Object>? get _draftBody {
+    final rent = _rentMinor;
+    if (rent == null || rent <= 0) {
+      return null;
+    }
+    return {
+      'state': _state,
+      'rent_minor': rent,
+      'agency_fee_minor': _agencyMinor ?? 0,
+      'legal_fee_minor': _legalMinor ?? 0,
+      'caution_minor': _cautionMinor ?? 0,
+    };
+  }
+
+  void _emitDraft() {
+    final body = _draftBody;
+    if ('$body' == '$_lastDraft') {
+      return;
+    }
+    _lastDraft = body;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.onDraft?.call(body);
+      }
+    });
+  }
 
   int? get _rentMinor => Naira.minorFromNairaInput(_rent.text);
   int? get _agencyMinor => Naira.minorFromNairaInput(_agency.text);
@@ -178,6 +211,9 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.onDraft != null) {
+      _emitDraft();
+    }
     final published = _published;
     if (published != null) {
       return _posted(published);
