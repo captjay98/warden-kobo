@@ -38,6 +38,11 @@ class TransferView {
 
   bool get isPartial => state == 'partial';
 
+  bool get isUnderpaid => state == 'underpaid';
+
+  /// Money is already in (or on its way back): the screen shows that, not a fresh account to pay into.
+  bool get hasMoney => const {'partial', 'refund_due', 'underpaid'}.contains(state);
+
   /// The flat was taken before the money could fund it: the whole balance is queued to go back.
   bool get isRefundDue => state == 'refund_due';
 }
@@ -102,6 +107,25 @@ class VirtualAccount {
   );
 
   bool get isFunded => status == 'funded';
+
+  /// False for the money-state view built from `GET /lettings/{ref}`: no account number to pay into.
+  bool get hasAccount => accountNumber.isNotEmpty;
+
+  /// The money state of a letting whose checkout was refused (`GET /lettings/{ref}`: `transfer` + the hold total).
+  factory VirtualAccount.fromLetting(Map<String, dynamic> letting) =>
+      VirtualAccount(
+        bankName: '',
+        accountNumber: '',
+        accountName: '',
+        expectedMinor: letting['total_hold_minor'] is int
+            ? letting['total_hold_minor'] as int
+            : 0,
+        expectedDisplay: (letting['total_hold_display'] ?? '₦0').toString(),
+        status: 'pending',
+        transfer: letting['transfer'] is Map<String, dynamic>
+            ? TransferView.fromJson(letting['transfer'] as Map<String, dynamic>)
+            : const TransferView(),
+      );
 
   /// "9910 283 741" — a 10-digit NUBAN as the mock groups it: four digits, then threes.
   String get accountNumberSpaced {

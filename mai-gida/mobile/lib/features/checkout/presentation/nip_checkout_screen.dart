@@ -150,11 +150,14 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
                 data: (view) => TubaliMain(
                   gap: 12,
                   children: [
-                    _BankCard(
-                      account: view,
-                      copied: _copied,
-                      onCopy: () => _copy(view),
-                    ),
+                    if (view.hasAccount && !view.transfer.isRefundDue)
+                      _BankCard(
+                        account: view,
+                        copied: _copied,
+                        onCopy: () => _copy(view),
+                      )
+                    else
+                      _MoneyCard(account: view),
                     PayCard(
                       lattice: false,
                       children: [
@@ -220,12 +223,14 @@ class _NipCheckoutScreenState extends ConsumerState<NipCheckoutScreen> {
           done: funded,
           label: funded
               ? '${view.expectedDisplay} confirmed in hold'
-              : view.transfer.isRefundDue
+              : view.transfer.isRefundDue || view.transfer.isUnderpaid
               ? 'Refund on its way'
               : _sent
               ? 'Check my transfer'
               : 'I have sent ${view.transfer.isPartial ? view.transfer.remainingDisplay : view.expectedDisplay}',
-          onPressed: funded || view.transfer.isRefundDue ? null : _iHaveSent,
+          onPressed: funded || view.transfer.isRefundDue || view.transfer.isUnderpaid
+              ? null
+              : _iHaveSent,
         ),
         orElse: () => null,
       ),
@@ -293,6 +298,37 @@ class _Refusal extends StatelessWidget {
 /// kobo part. Only adds the missing ".00" to a whole-naira string, so a figure that already has kobo is left alone.
 String withKobo(String display) =>
     display.contains('.') ? display : '$display.00';
+
+/// The tenant's money when there is no account to pay into (checkout refused, or the flat was taken): what is still
+/// to send, or what is coming back, from `GET /lettings/{ref}` `transfer`.
+class _MoneyCard extends StatelessWidget {
+  const _MoneyCard({required this.account});
+
+  final VirtualAccount account;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = account.transfer;
+    final back = t.isRefundDue || t.isUnderpaid;
+    final single = t.refunds.length == 1 ? t.refunds.first.amountDisplay : null;
+    final amount = back
+        ? (single ?? t.pendingDisplay ?? account.expectedDisplay)
+        : (t.remainingDisplay ?? account.expectedDisplay);
+
+    return PayBankCard(
+      left: back ? 'MONEY COMING BACK' : 'YOUR TRANSFER',
+      right: back ? 'REFUND' : 'STILL TO SEND',
+      number: withKobo(amount),
+      numberKey: const Key('nip-money-amount'),
+      footer: Text(
+        back
+            ? 'Nothing more to send.'
+            : 'Total ${withKobo(account.expectedDisplay)}',
+        key: const Key('nip-money-note'),
+      ),
+    );
+  }
+}
 
 class _BankCard extends StatelessWidget {
   const _BankCard({

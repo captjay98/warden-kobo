@@ -12,6 +12,38 @@ class CheckoutRepository {
 
   /// `POST /api/v1/lettings/{ref}/checkout` — issue (or re-read) the dedicated NIP account.
   Future<VirtualAccount> issue(String ref) => _guard(() async {
+    try {
+      return await _issue(ref);
+    } on DioException catch (e) {
+      // A tenant who already sent money must see it, never the refusal (the flat may now be taken).
+      final failure = e.error;
+      if (failure is ApiFailure && failure.statusCode == 422) {
+        final held = await _moneyState(ref);
+        if (held != null) {
+          return held;
+        }
+      }
+      rethrow;
+    }
+  });
+
+  /// `GET /api/v1/lettings/{ref}`, read only when checkout is refused: the transfer if money is in or coming back.
+  Future<VirtualAccount?> _moneyState(String ref) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>('/lettings/$ref');
+      final data = res.data?['data'];
+      if (data is! Map<String, dynamic>) {
+        return null;
+      }
+      final view = VirtualAccount.fromLetting(data);
+
+      return view.transfer.hasMoney ? view : null;
+    } on DioException {
+      return null; // the refusal is the better thing to say than a second failure
+    }
+  }
+
+  Future<VirtualAccount> _issue(String ref) async {
     final res = await _dio.post<Map<String, dynamic>>(
       '/lettings/$ref/checkout',
     );
@@ -31,7 +63,7 @@ class CheckoutRepository {
         message: 'MaiGida sent an unexpected response. Please try again.',
       ),
     );
-  });
+  }
 
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {
