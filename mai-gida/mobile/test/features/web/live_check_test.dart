@@ -10,12 +10,13 @@ void main() {
     WidgetTester tester,
     double w, {
     bool dark = false,
+    int step = 0,
   }) async {
     final p = FakePhase2();
     await pumpAt(
       tester,
       width: w,
-      path: '/explore/post',
+      path: step == 0 ? '/explore/post' : '/post-flat?step=$step',
       phase2: p,
       dark: dark,
     );
@@ -46,7 +47,7 @@ void main() {
   testWidgets(
     'the check waits 400 ms, sends whole naira in kobo, saves nothing',
     (tester) async {
-      final p = await open(tester, 1440);
+      final p = await open(tester, 1440, step: 1);
       await type(tester, 'postFlat.rent', '2500000');
       await type(tester, 'postFlat.agency', '500000');
       await tester.pump(); // the draft reaches the strip on this frame
@@ -79,7 +80,7 @@ void main() {
   testWidgets('typing again inside the wait sends one check, not two', (
     tester,
   ) async {
-    final p = await open(tester, 1440);
+    final p = await open(tester, 1440, step: 1);
     await type(tester, 'postFlat.rent', '2000000');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));

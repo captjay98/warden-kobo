@@ -214,7 +214,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
               GoRoute(
                 path: '/post-flat',
-                builder: (context, state) => const PostFlatWide(),
+                builder: (context, state) => PostFlatWide(
+                  step:
+                      (int.tryParse(state.uri.queryParameters['step'] ?? '') ??
+                              0)
+                          .clamp(0, 2),
+                ),
               ),
               GoRoute(
                 path: '/resolver',
