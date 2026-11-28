@@ -600,6 +600,21 @@ void main() {
         ]) {
           expect(find.byKey(Key(k)), findsOneWidget, reason: k);
         }
+        // The bar must have height: empty colour blocks collapse to nothing inside a centred Row.
+        expect(tester.getSize(find.byKey(const Key('split-bar'))).height, 12);
+        expect(
+          tester
+              .getSize(
+                find
+                    .descendant(
+                      of: find.byKey(const Key('split-bar')),
+                      matching: find.byType(ColoredBox),
+                    )
+                    .first,
+              )
+              .height,
+          12,
+        );
         expect(find.text('Rent paid into the hold'), findsOneWidget);
         expect(find.text('₦400,000'), findsOneWidget);
         expect(find.textContaining('••1180'), findsOneWidget);
@@ -625,6 +640,22 @@ void main() {
       await tester.tap(find.byKey(const Key('back-to-list')));
       await settle(tester);
       expect(ctx.path, '/lettings');
+    });
+
+    testWidgets('a row\'s status chip sits at the right edge, by the amount', (
+      tester,
+    ) async {
+      final ctx = await pumpApp(tester, width: 720);
+      ctx.router.go('/lettings');
+      await settle(tester);
+      final row = tester.getRect(find.byKey(const Key('row-MG-KD-0001')));
+      final chip = tester.getRect(
+        find.descendant(
+          of: find.byKey(const Key('row-MG-KD-0001')),
+          matching: find.text('Send rest by transfer'),
+        ),
+      );
+      expect(row.right - chip.right, lessThan(40));
     });
 
     testWidgets('arrow keys move, Enter opens', (tester) async {

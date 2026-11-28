@@ -440,6 +440,7 @@ class _Row extends StatelessWidget {
                         ),
                       ),
                     ),
+                    const SizedBox(width: Space.s2),
                     Text(
                       row.view.totalHoldDisplay.replaceFirst(
                         RegExp(r'\.00$'),
@@ -464,7 +465,11 @@ class _Row extends StatelessWidget {
                         style: TextStyle(fontSize: 12, color: c.muted),
                       ),
                     ),
-                    Flexible(child: MockChip(label, tone: tone)),
+                    const SizedBox(width: Space.s2),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 220),
+                      child: MockChip(label, tone: tone),
+                    ),
                   ],
                 ),
               ],

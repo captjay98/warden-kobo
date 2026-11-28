@@ -96,7 +96,17 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
   bool _chord = false;
 
   @override
+  void initState() {
+    super.initState();
+    // Shortcuts work wherever the focus is (after a route change nothing may hold it), except while typing.
+    HardwareKeyboard.instance.addHandler(_global);
+  }
+
+  bool _global(KeyEvent e) => _onKey(e) == KeyEventResult.handled;
+
+  @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_global);
     _dock.dispose();
     super.dispose();
   }
@@ -115,7 +125,7 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
     context.go(path);
   }
 
-  KeyEventResult _onKey(FocusNode node, KeyEvent e) {
+  KeyEventResult _onKey(KeyEvent e) {
     if (e is! KeyDownEvent) {
       return KeyEventResult.ignored;
     }
@@ -192,8 +202,6 @@ class _AdaptiveScaffoldState extends ConsumerState<AdaptiveScaffold> {
       title: '$title · MaiGida',
       color: c.brand,
       child: Focus(
-        autofocus: true,
-        onKeyEvent: _onKey,
         child: FocusTraversalGroup(
           policy: ReadingOrderTraversalPolicy(),
           child: SelectionArea(

@@ -309,6 +309,8 @@ class _SplitCard extends StatelessWidget {
               height: 12,
               child: Row(
                 spacing: 2,
+                // Without this the empty colour blocks have no height and the bar does not show.
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final p in parts)
                     Expanded(
