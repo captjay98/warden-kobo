@@ -386,6 +386,44 @@ void main() {
       );
     });
 
+    testWidgets('a banned fee says banned, in the server own sentence', (
+      tester,
+    ) async {
+      final explore = FakeExploreRepository()
+        ..found = sampleExternalListing(id: 44);
+      final quotes = FakeQuotesRepository()
+        ..audit = const QuoteAudit(
+          id: 3,
+          verdict: 'flagged',
+          violations: [
+            QuoteViolation(
+              code: 'caution_deposit_refused',
+              message: 'Caution deposits are banned in Kaduna.',
+              label: 'Banned in Kaduna',
+              legalStatus: 'law',
+              detail: 'Kaduna law bans this fee. The fee check ran.',
+            ),
+            QuoteViolation(
+              code: 'inspection_fee_refused',
+              message: 'Inspection fees are banned in Kaduna.',
+              legalStatus: 'law',
+            ),
+          ],
+          blockedFeesMinor: 12500000,
+          ruleLegalStatus: 'law',
+        );
+      await pumpDetail(tester, explore: explore, quotes: quotes, id: 44);
+
+      // The server's own sentence is shown as written.
+      expect(
+        find.text('Kaduna law bans this fee. The fee check ran.'),
+        findsOneWidget,
+      );
+      // An older server sends no sentence: a refused fee is still called banned, never capped.
+      expect(find.textContaining('law bans this fee'), findsNWidgets(2));
+      expect(find.textContaining('caps this fee'), findsNothing);
+    });
+
     testWidgets('a failed fee check never blocks the page', (tester) async {
       final explore = FakeExploreRepository()..found = sampleListing();
       final quotes = FakeQuotesRepository()

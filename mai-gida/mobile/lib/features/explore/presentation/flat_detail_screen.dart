@@ -359,13 +359,12 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
               chip: const BrowseChip('Verified'),
             ),
           ),
-        for (final violation in violations)
+        for (final (i, violation) in violations.indexed)
           BrowseRuleBox(
-            key: const Key('flatDetail.feeFlag'),
+            // Several flags can show at once (Lagos bans two fees): each key is unique.
+            key: Key(i == 0 ? 'flatDetail.feeFlag' : 'flatDetail.feeFlag.$i'),
             title: violation.message,
-            detail: violation.isLaw
-                ? '${listing.stateName} law caps this fee. The fee check ran when you opened this listing.'
-                : '${listing.stateName} is a platform rule, not state law. The fee check ran when you opened this listing.',
+            detail: violation.stripDetail(listing.stateName),
             tone: TubaliRuleTone.stop,
           ),
         if (external)

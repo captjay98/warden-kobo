@@ -9,6 +9,7 @@ class QuoteViolation {
     required this.message,
     this.label,
     this.legalStatus,
+    this.detail,
   });
 
   factory QuoteViolation.fromJson(Map<String, dynamic> json) => QuoteViolation(
@@ -16,6 +17,7 @@ class QuoteViolation {
     message: (json['message'] ?? '').toString(),
     label: json['label']?.toString(),
     legalStatus: json['legal_status']?.toString(),
+    detail: json['detail']?.toString(),
   );
 
   final String code;
@@ -28,6 +30,25 @@ class QuoteViolation {
   final String? legalStatus;
 
   bool get isLaw => legalStatus == 'law';
+
+  /// The server's sentence under the flagged fee ("Lagos law bans this fee. ..."); null from an older server.
+  final String? detail;
+
+  bool get isRefused =>
+      code == 'caution_deposit_refused' || code == 'inspection_fee_refused';
+
+  /// [detail] as the server wrote it; the same wording rules when an older server sent none.
+  String stripDetail(String state) {
+    final d = detail;
+    if (d != null && d.isNotEmpty) {
+      return d;
+    }
+    const tail = 'The fee check ran when you opened this listing.';
+    if (isLaw) {
+      return '$state law ${isRefused ? 'bans' : 'caps'} this fee. $tail';
+    }
+    return '$state is a platform rule, not state law${isRefused ? ', and it refuses this fee' : ''}. $tail';
+  }
 }
 
 /// One parsed line of a quote: what it says, and whether it may stand ("ok", "over_cap", "refused").
