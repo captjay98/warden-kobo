@@ -307,9 +307,11 @@ class VerifiedBy {
     required this.landlordName,
     required this.meterMasked,
     required this.otherTenants,
+    this.role,
   });
 
   factory VerifiedBy.fromJson(Map<String, dynamic> json) => VerifiedBy(
+    role: json['role']?.toString(),
     landlordName: (json['landlord_name'] ?? '').toString(),
     meterMasked: (json['meter_masked'] ?? '').toString(),
     otherTenants: (json['other_tenants'] as num?)?.toInt() ?? 0,
@@ -318,6 +320,13 @@ class VerifiedBy {
   final String landlordName;
   final String meterMasked;
   final int otherTenants;
+
+  /// What the verified member is on this listing: `landlord`, `agent` or `caretaker`. Null when the server does not
+  /// say; the app then claims no role. shortcut: the server sends no `role` yet, so today every listing reads neutral.
+  final String? role;
+
+  bool get isLandlord => role == 'landlord';
+  bool get isAgentSide => role == 'agent' || role == 'caretaker';
 
   /// "Meter •••••••4455 verified · 0 other tenants".
   String get detail =>

@@ -310,6 +310,7 @@ void main() {
               landlordName: 'Alhaji Musa Bello',
               meterMasked: '•••••••310',
               otherTenants: 0,
+              role: 'landlord',
             ),
           );
         await pumpDetail(tester, explore: explore);
@@ -331,6 +332,34 @@ void main() {
         expect(find.text('Back to Explore'), findsOneWidget);
       },
     );
+
+    testWidgets('an agent is never labelled Landlord', (tester) async {
+      for (final role in ['agent', null]) {
+        final explore = FakeExploreRepository()
+          ..found = sampleListing(
+            verified: VerifiedBy(
+              landlordName: 'Agent Bala',
+              meterMasked: '•••••5889',
+              otherTenants: 0,
+              role: role,
+            ),
+          );
+        await pumpDetail(tester, explore: explore);
+
+        expect(find.textContaining('Landlord ·'), findsNothing);
+        expect(
+          find.text(
+            role == 'agent'
+                ? 'Landlord not yet linked · meter •••••5889'
+                : 'Listed by this member · meter •••••5889',
+          ),
+          findsOneWidget,
+        );
+        if (role == 'agent') {
+          expect(find.text('Listed by Agent Bala'), findsOneWidget);
+        }
+      }
+    });
 
     testWidgets(
       'no verified meter, no person strip (the app never claims one)',

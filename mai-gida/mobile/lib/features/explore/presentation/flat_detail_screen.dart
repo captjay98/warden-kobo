@@ -353,8 +353,16 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
                   color: TubaliTokens.ok,
                 ),
               ),
-              title: listing.verified!.landlordName,
-              meta: 'Landlord · meter ${listing.verified!.meterMasked}',
+              title: listing.verified!.isAgentSide
+                  ? 'Listed by ${listing.verified!.landlordName}'
+                  : listing.verified!.landlordName,
+              // Never call a member "Landlord" unless the server says so.
+              meta:
+                  '${listing.verified!.isLandlord
+                      ? 'Landlord'
+                      : listing.verified!.isAgentSide
+                      ? 'Landlord not yet linked'
+                      : 'Listed by this member'} · meter ${listing.verified!.meterMasked}',
               monoMeta: true,
               chip: const BrowseChip('Verified'),
             ),
