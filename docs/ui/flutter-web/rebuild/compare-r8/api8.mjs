@@ -1,0 +1,5 @@
+export const API='http://127.0.0.1:8210/api/v1';
+export const call=async(m,p,t,b)=>{const r=await fetch(API+p,{method:m,headers:{Accept:'application/json','Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:b?JSON.stringify(b):undefined});return {s:r.status,j:await r.json().catch(()=>null)};};
+export const login=async p=>(await call('POST','/auth/login',null,{phone:p,password:'maigida-local-1'})).j.data.token;
+export const base={state:'KD',city:'Kaduna',neighborhood:'Barnawa GRA',bedrooms:2,rent_minor:120000000,legal_fee_minor:0,caution_minor:0};
+export const mk=async(label,tok,extra)=>{const r=await call('POST','/listings',tok,{...base,title:'R8 '+label,street_address:(Date.now()%900+100)+' R8 Road',agency_fee_minor:0,...extra});const g=r.j?.data?.id?await call('GET','/listings/'+r.j.data.id,tok):null;console.log(label,r.s,r.j?.data?.id,JSON.stringify(g?.j?.data?.verified),JSON.stringify(g?.j?.data?.listed_by),r.j?.error?.code??'',r.j?.error?.message??'');return r;};

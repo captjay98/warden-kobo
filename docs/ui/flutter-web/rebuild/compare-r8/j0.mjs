@@ -1,0 +1,17 @@
+import { sess, kb, go, shot, browser } from './ui6.mjs';
+const tap = async (p, text, w = 2500) => { await p.getByText(text).last().click({ timeout: 8000 }); await p.waitForTimeout(w); };
+const txt = (p) => p.evaluate(() => [...new Set([...document.querySelectorAll('flt-semantics')].map((e) => e.getAttribute('aria-label') || e.textContent).filter(Boolean))].join(' | ').slice(0, 900));
+const p = await sess('08030000004'); await go(p, '#/settings', 3000);
+await p.getByText('Your letting agent').first().click(); await p.waitForTimeout(2000);
+await shot(p, 'n0-landlord-sheet-agent-tab');
+console.log('TXT agent tab:', await txt(p));
+await p.getByText('Caretaker', { exact: true }).first().click(); await p.waitForTimeout(1000);
+await shot(p, 'n0-landlord-sheet-caretaker-tab');
+console.log('TXT caretaker tab:', await txt(p));
+await kb(p, 0, '08030000002'); await tap(p, 'Invite my caretaker', 3000); await shot(p, 'n0a-invited');
+console.log('TXT after invite:', await txt(p));
+const q = await sess('08030000002'); await go(q, '#/settings', 3500);
+await q.getByText('Your letting agent').first().click(); await q.waitForTimeout(2500);
+await shot(q, 'n0b-hauwa-sheet-before');
+console.log('TXT hauwa before:', await txt(q));
+await browser.close();

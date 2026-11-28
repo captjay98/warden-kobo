@@ -1,0 +1,11 @@
+import { sess, kb, go, shot, browser } from './ui6.mjs';
+const text = (p) => p.evaluate(() => [...document.querySelectorAll('flt-semantics')].map((e) => e.getAttribute('aria-label') || e.textContent).filter(Boolean).join(' | ').slice(0, 2500));
+const p = await sess('08030000002'); await go(p, '#/settings', 3000);
+await p.getByText('Your letting agent').first().click(); await p.waitForTimeout(2000); await shot(p, 'cj-0-sheet');
+console.log((await text(p)).slice(0, 600));
+await p.getByText('Caretaker', { exact: true }).first().click(); await p.waitForTimeout(1000);
+await kb(p, 0, '08030000004'); await shot(p, 'cj-0-typed');
+await p.getByText('Invite my caretaker').last().click(); await p.waitForTimeout(3000); await shot(p, 'cj-0-invited');
+const q = await sess('08030000004'); await go(q, '#/settings', 3500); await shot(q, 'cj-0b-ngozi');
+console.log('NGOZI', (await text(q)).slice(0, 1200));
+await browser.close();

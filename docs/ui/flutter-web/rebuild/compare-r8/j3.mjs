@@ -1,0 +1,14 @@
+import { sess, kb, go, shot, browser } from './ui6.mjs';
+const txt = (p) => p.evaluate(() => [...new Set([...document.querySelectorAll('flt-semantics')].map((e) => e.getAttribute('aria-label') || e.textContent).filter(Boolean))].join(' | ').slice(0, 1500));
+const p = await sess('08030000005'); 
+p.on('response', async (r) => { if (r.url().includes('/api/v1/') && r.request().method() !== 'GET') console.log('API', r.request().method(), r.url().split('/api/v1')[1], r.status(), (await r.text()).slice(0, 300)); });
+await go(p, '#/lettings/new', 3500);
+await kb(p, 0, '1200000'); await kb(p, 1, '08030000004'); await kb(p, 2, 'Kaduna'); await kb(p, 3, '77 Journey Close'); await kb(p, 4, '08030000001');
+await p.mouse.move(200, 500); await p.mouse.wheel(0, 700); await p.waitForTimeout(1200);
+await p.mouse.click(195, 656); await p.waitForTimeout(1500);
+await p.mouse.click(342, 210); await p.waitForTimeout(1000);
+await p.keyboard.press('Meta+A'); await p.keyboard.type('01/02/2027', { delay: 30 });
+await p.getByText('OK').last().click(); await p.waitForTimeout(1500);
+await p.getByText('Send to landlord to lock').last().click(); await p.waitForTimeout(4000);
+await shot(p, 'm1-sent'); console.log('TXT', await txt(p));
+await browser.close();

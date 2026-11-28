@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MaiGida · Glass surfaces and Arewa bottom nav (mock)</title>
+<style>
+  @font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:400;font-display:swap;src:url(../../../mai-gida/public/fonts/hanken-grotesk-latin-400.woff2) format("woff2")}
+  @font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:600;font-display:swap;src:url(../../../mai-gida/public/fonts/hanken-grotesk-latin-600.woff2) format("woff2")}
+  @font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:700;font-display:swap;src:url(../../../mai-gida/public/fonts/hanken-grotesk-latin-700.woff2) format("woff2")}
+  @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(../../../mai-gida/public/fonts/ibm-plex-mono-latin-400.woff2) format("woff2")}
+  @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(../../../mai-gida/public/fonts/ibm-plex-mono-latin-600.woff2) format("woff2")}
+
+  :root{
+    --plaster:#f4ece0;
+    --plaster-deep:#e8dcc8;
+    --paper:#fbf8f2;
+    --white:#ffffff;
+    --kohl:#24160e;
+    --kohl-soft:#382419;
+    --muted:#655346;
+    --line:#dfd3c2;
+
+    --tubali:#8d3314;
+    --tubali-deep:#6e260d;
+    --tubali-soft:#f8e8e0;
+    --tubali-line:#e0b29e;
+
+    --indigo:#1e3a52;
+    --indigo-soft:#e8eff5;
+
+    --brass:#e5c158;
+    --brass-soft:#fbf3d9;
+    --brass-ink:#4a3206;
+
+    --ok:#15623a;
+    --ok-soft:#e4f3ea;
+    --ok-line:#8cc7a6;
+
+    --stop:#b42318;
+    --stop-soft:#fdecec;
+    --stop-line:#f2a8a3;
+
+    --f-serif:"Besley",Georgia,serif;
+    --f-sans:"Hanken Grotesk",system-ui,sans-serif;
+    --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+
+    --spring-snappy: linear(0, 0.22 6%, 0.78 18%, 1.08 32%, 1.05 44%, 0.99 62%, 1.01 80%, 1);
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--plaster-deep);color:var(--kohl);font-family:var(--f-sans);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+  button,input,textarea{font:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+  .mono{font-family:var(--f-mono)}
+  .serif{font-family:var(--f-serif)}
+
+  /* Workbench Header */
+  .wb-bar{position:sticky;top:0;z-index:50;background:var(--kohl);color:var(--plaster);padding:10px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid var(--tubali)}
+  .wb-bar__left{display:flex;align-items:center;gap:10px}
+  .wb-bar__left strong{font-family:var(--f-serif);font-size:17px}
+  .wb-bar__left span{font-size:12px;color:#cbbba8}
+  .wb-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .wb-btn{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #4c3629;background:var(--kohl-soft);color:var(--plaster);font-size:13px;font-weight:600}
+  .wb-btn.is-on{background:var(--tubali);border-color:var(--tubali);color:#fff}
+  .haptic-pill{min-height:34px;padding:0 11px;border-radius:99px;background:#2f2017;border:1px solid #593e2e;color:#e5c158;font-family:var(--f-mono);font-size:12px;display:inline-flex;align-items:center;gap:6px}
+  .haptic-dot{width:8px;height:8px;border-radius:99px;background:#e5c158;opacity:.35}
+  .haptic-pill.is-buzz .haptic-dot{opacity:1}
+
+  .stage{max-width:1420px;margin:0 auto;padding:18px 18px 80px}
+  .filter-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+  .fpill{min-height:40px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--kohl);font-size:13px;font-weight:600}
+  .fpill.is-on{background:var(--kohl);color:var(--plaster);border-color:var(--kohl)}
+
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,390px));justify-content:center;gap:30px}
+  html[data-layout="single"] .gallery{display:flex;flex-direction:column;align-items:center}
+  html[data-layout="single"] .screen-wrap:not(.is-current){display:none}
+  html[data-layout="gallery"][data-cat="onboard"] .screen-wrap:not([data-cat="onboard"]),
+  html[data-layout="gallery"][data-cat="quote"] .screen-wrap:not([data-cat="quote"]),
+  html[data-layout="gallery"][data-cat="pay"] .screen-wrap:not([data-cat="pay"]),
+  html[data-layout="gallery"][data-cat="handover"] .screen-wrap:not([data-cat="handover"]),
+  html[data-layout="gallery"][data-cat="hub"] .screen-wrap:not([data-cat="hub"]){display:none}
+
+  .single-nav{display:none;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:18px}
+  html[data-layout="single"] .single-nav{display:flex}
+  .snav-btn{min-height:38px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--kohl);font-size:12px;font-weight:600}
+  .snav-btn.is-on{background:var(--tubali);color:#fff;border-color:var(--tubali)}
+
+  /* Phone Frame (390x812 Thumb-Zone Layout) */
+  .screen-wrap{display:grid;gap:8px;justify-items:center}
+  .screen-tag{font-family:var(--f-mono);font-size:12px;color:var(--muted);letter-spacing:.03em;text-transform:uppercase}
+  .phone{
+    width:390px;max-width:100%;height:812px;
+    background-color:var(--plaster);
+    background-image:radial-gradient(rgba(141,51,20,.085) 1px, transparent 1px);
+    background-size:14px 14px;
+    border-radius:38px;overflow:hidden;border:1px solid var(--line);
+    box-shadow:0 0 0 8px var(--kohl), 0 22px 44px rgba(36,22,14,.2);
+    display:flex;flex-direction:column;
+  }
+
+  .zankwaye{display:block;width:100%;height:12px;background:var(--plaster);color:var(--tubali);flex:none}
+  .app-head{background:var(--tubali);color:#fbf8f2;padding:10px 18px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+  .app-head__brand{display:flex;align-items:center;gap:10px}
+  .zaure-badge{width:32px;height:32px;border-radius:9px;background:var(--paper);color:var(--tubali);display:grid;place-items:center;flex:none}
+  .app-head__name{font-family:var(--f-serif);font-size:18px;font-weight:700;line-height:1.1}
+  .app-head__sub{font-size:12px;color:#f4d8cb}
+  .app-head__pill{padding:4px 10px;border-radius:99px;background:rgba(36,22,14,.28);font-size:12px;font-weight:600;color:#fbf8f2}
+
+  .lattice{
+    height:10px;width:100%;flex:none;
+    background-color:var(--tubali);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10' viewBox='0 0 20 10'%3E%3Cpolygon points='10,1 18,5 10,9 2,5' fill='%23fbf8f2'/%3E%3Cpolygon points='10,3.2 13.8,5 10,6.8 6.2,5' fill='%238d3314'/%3E%3C/svg%3E");
+    background-repeat:repeat-x;background-size:20px 10px;
+  }
+
+  .p-main{flex:1;padding:14px 16px 12px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;overflow-y:auto}
+  .p-main--top{justify-content:flex-start}
+  .spacer{flex:1}
+  .p-dock{padding:12px 16px 18px;background:var(--paper);border-top:1px solid var(--line);display:grid;gap:8px;flex:none}
+  .p-tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-top:1px solid var(--line);padding:6px 8px 14px;flex:none}
+  .ptab{min-height:48px;border:0;background:transparent;color:var(--muted);display:grid;justify-items:center;align-content:center;gap:2px;font-size:11px;font-weight:700;border-radius:10px;position:relative}
+  .ptab.is-on{color:var(--tubali);background:var(--tubali-soft)}
+  .ptab .badge-dot{position:absolute;top:6px;right:22px;width:7px;height:7px;border-radius:99px;background:var(--tubali)}
+
+  /* Clean Native Cards (ZERO left color stripes, ZERO AI alert boxes) */
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(36,22,14,.05)}
+  .card-pad{padding:14px 16px;display:grid;gap:10px}
+  .prop-art{position:relative;height:118px;background:linear-gradient(160deg,#e9d6be 0%,#f6ede1 65%,#dfbfa1 100%);overflow:hidden}
+  .prop-art svg{width:100%;height:100%;display:block}
+  .prop-tag{position:absolute;top:10px;left:12px;padding:4px 10px;border-radius:99px;background:rgba(36,22,14,.86);color:#fbf8f2;font-size:12px;font-weight:600}
+
+  /* Native Inline Rule Strip (replaces AI shield box) */
+  .rule-strip{display:flex;align-items:flex-start;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+  .rule-dot{width:9px;height:9px;border-radius:99px;margin-top:5px;flex:none}
+  .rule-dot--ok{background:var(--ok)}
+  .rule-dot--brass{background:#b47b09}
+  .rule-dot--stop{background:var(--stop)}
+  .rule-strip strong{display:block;font-size:14px;line-height:1.25}
+  .rule-strip span{font-size:12.5px;color:var(--muted)}
+
+  /* Clean Inbox List (Zero Left Stripes!) */
+  .inbox-list{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .inbox-row{padding:14px 16px;display:grid;gap:4px;border-bottom:1px solid var(--line)}
+  .inbox-row:last-child{border-bottom:0}
+  .inbox-row__top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .inbox-row__title{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--kohl)}
+  .unread-dot{width:8px;height:8px;border-radius:99px;background:var(--tubali);flex:none}
+  .inbox-row__time{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+  .inbox-row__body{font-size:13px;color:var(--muted)}
+
+  .money-hero{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .money-hero__num{font-family:var(--f-mono);font-size:30px;font-weight:600;letter-spacing:-.02em;color:var(--kohl);line-height:1}
+  .money-hero__lbl{font-size:12px;color:var(--muted);font-weight:600}
+
+  .split-toggle{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--plaster);padding:4px;border-radius:12px;border:1px solid var(--line)}
+  .split-toggle button{min-height:38px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:13px;font-weight:600}
+  .split-toggle button.is-on{background:var(--white);color:var(--kohl);box-shadow:0 2px 6px rgba(36,22,14,.08)}
+  .split-bar{height:11px;border-radius:99px;background:var(--plaster-deep);overflow:hidden;display:flex;gap:3px}
+  .split-bar__a{background:var(--ok);border-radius:99px;transition:width .38s ease-out}
+  .split-bar__b{background:var(--tubali);border-radius:99px;transition:width .38s ease-out,opacity .22s ease-out}
+  .split-legend{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
+
+  .field{display:grid;gap:4px}
+  .field label{font-size:12px;font-weight:700;color:var(--muted)}
+  .field input,.field textarea{min-height:46px;padding:10px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--white);color:var(--kohl);font-size:14px;width:100%}
+  .field textarea{min-height:84px;resize:none;line-height:1.4}
+  .field input:focus,.field textarea:focus{border-color:var(--tubali);outline:none}
+
+  .pill-row{display:flex;gap:6px}
+  .pill-btn{flex:1;min-height:42px;border-radius:11px;border:1.5px solid var(--line);background:var(--paper);color:var(--kohl);font-size:13px;font-weight:700}
+  .pill-btn.is-on{background:var(--kohl);color:#fff;border-color:var(--kohl)}
+  .pill-btn--tubali.is-on{background:var(--tubali);border-color:var(--tubali)}
+
+  .person-strip{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;background:var(--paper);border:1px solid var(--line)}
+  .avatar{width:36px;height:36px;border-radius:99px;background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok-line);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+  .person-meta{display:grid;gap:1px;min-width:0}
+  .person-meta strong{font-size:14px;color:var(--kohl)}
+  .person-meta span{font-size:12px;color:var(--muted)}
+  .chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;flex:none}
+  .chip--ok{background:var(--ok-soft);color:var(--ok)}
+  .chip--brass{background:var(--brass-soft);color:var(--brass-ink)}
+  .chip--stop{background:var(--stop-soft);color:var(--stop)}
+  .chip--indigo{background:var(--indigo-soft);color:var(--indigo)}
+
+  .cta{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--tubali);color:#fff;font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 16px rgba(141,51,20,.24)}
+  .cta:hover{background:var(--tubali-deep)}
+  .cta.is-done{background:var(--ok);box-shadow:0 6px 16px rgba(21,98,58,.24)}
+  .btn-soft{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--plaster);color:var(--kohl);font-size:14px;font-weight:700}
+
+  .bank-card{position:relative;border-radius:18px;padding:16px 18px;background:linear-gradient(135deg,#24160e 0%,#3c2518 65%,#5a2b17 100%);color:#fbf8f2;display:grid;gap:12px;overflow:hidden;box-shadow:0 12px 24px rgba(36,22,14,.2)}
+  .bank-card__top{display:flex;justify-content:space-between;font-size:11px;color:#e5d2c0;letter-spacing:.04em}
+  .bank-card__num{font-family:var(--f-mono);font-size:21px;font-weight:600;letter-spacing:.08em}
+  .dagi-stamp{position:absolute;top:14px;right:14px;padding:4px 9px;border-radius:8px;border:2px solid #8cc7a6;background:rgba(21,98,58,.94);color:#fff;font-family:var(--f-mono);font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:4px;opacity:0;transform:scale(1.8) rotate(-10deg);pointer-events:none}
+  .bank-card.is-locked .dagi-stamp{opacity:1;transform:scale(1) rotate(-4deg)}
+
+  .check-tile{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:14px;background:var(--paper);border:1.5px solid var(--line);width:100%;text-align:left}
+  .check-tile.is-ticked{border-color:var(--ok);background:var(--ok-soft)}
+  .tick-ring{width:24px;height:24px;border-radius:99px;border:2px solid var(--line);display:grid;place-items:center;flex:none;background:var(--white);color:transparent}
+  .check-tile.is-ticked .tick-ring{background:var(--ok);border-color:var(--ok);color:#fff}
+
+  .codes-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .code-tile{border-radius:15px;padding:12px 10px;background:var(--paper);border:2px solid var(--line);display:grid;gap:3px;text-align:center}
+  .code-tile--ok{border-color:var(--ok);background:var(--ok-soft)}
+  .code-tile--stop{border-color:var(--stop);background:var(--stop-soft)}
+  .code-tile__num{font-family:var(--f-mono);font-size:28px;font-weight:700;letter-spacing:.1em}
+
+  .wells{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .wells--6{grid-template-columns:repeat(6,1fr);gap:6px}
+  .well{height:50px;border-radius:12px;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center;font-family:var(--f-mono);font-size:22px;font-weight:700}
+  .well.is-filled{border-color:var(--tubali)}
+  .kpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .kkey{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--kohl);font-family:var(--f-mono);font-size:19px;font-weight:700;box-shadow:0 2px 0 var(--line)}
+
+  .row-item{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:14px;background:var(--paper);border:1px solid var(--line)}
+  .house-ico{width:36px;height:36px;border-radius:10px;background:var(--tubali-soft);color:var(--tubali);display:grid;place-items:center;flex:none}
+  .kv{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
+  .toggle-switch{margin-left:auto;width:46px;height:26px;border-radius:99px;border:0;background:var(--line);padding:3px;display:flex;align-items:center;transition:background-color .2s ease-out}
+  .toggle-switch.is-on{background:var(--ok);justify-content:flex-end}
+  .toggle-knob{width:20px;height:20px;border-radius:99px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cta:active,.kkey:active,.pill-btn:active,.check-tile:active,.btn-soft:active{transform:scale(0.95);transition-timing-function:var(--spring-snappy)}
+    .bank-card .dagi-stamp{transition:transform .55s var(--spring-snappy),opacity .2s ease-out}
+    .check-tile.is-ticked .tick-ring,.well.is-pop{animation:pop-in .35s var(--spring-snappy)}
+    .rule-strip.is-shake{animation:refuse-shake .34s ease-out}
+    .screen-wrap.is-entering{animation:slide-in .32s var(--spring-snappy)}
+  }
+  @keyframes pop-in{0%{transform:scale(.76)}100%{transform:scale(1)}}
+  @keyframes refuse-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}60%{transform:translateX(5px)}85%{transform:translateX(-2px)}}
+  
+@font-face{font-family:"Besley";font-style:normal;font-weight:400 900;font-display:swap;src:url(../../../mai-gida/public/fonts/besley-latin-var.woff2) format("woff2")}
+.phone{position:relative}
+.p-main>*{flex-shrink:0}.p-main{scrollbar-width:none}.p-main::-webkit-scrollbar{display:none}
+.wb-bar{position:static}.wb-bar strong{font-family:var(--f-serif)}
+.stage{max-width:1260px}
+h2.group{font-family:var(--f-mono);font-size:12px;color:var(--tubali);letter-spacing:.06em;text-transform:uppercase;margin:44px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3.dir{font-family:var(--f-serif);font-size:22px;margin:30px 0 4px}
+.lede,.cap,.note p,td,li{font-size:13.5px;line-height:1.5;color:var(--muted)}
+.lede{max-width:760px;margin:4px 0 14px}.cap{max-width:390px;margin:2px 0 0;text-align:left}
+.lede b,.cap b,td b,li b{color:var(--kohl)}
+.gallery{display:grid;grid-template-columns:repeat(3,390px);justify-content:center;gap:30px;margin-top:14px}
+@media (max-width:1300px){.gallery{grid-template-columns:repeat(auto-fit,minmax(360px,390px))}}
+.screen-wrap{align-content:start}
+table{border-collapse:collapse;width:100%;margin:8px 0 6px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th{font-family:var(--f-mono);font-size:11px;text-align:left;letter-spacing:.05em;text-transform:uppercase;color:var(--tubali);padding:8px 10px;border-bottom:1px solid var(--line);background:var(--plaster)}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.tick{color:var(--ok);font-weight:700}.cross{color:var(--stop);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media (max-width:900px){.two{grid-template-columns:1fr}}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box h4{margin:0 0 6px;font-size:14px}.box ul{margin:0;padding-left:18px}
+.glyphs{display:flex;gap:26px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 20px;width:max-content;max-width:100%}
+.glyphs div{display:grid;justify-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.glyphs .gl{width:40px;height:40px;color:var(--kohl)}
+
+/* glyphs */
+.gl{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+/* ---------- glass core ---------- */
+.glass{--fill:rgba(251,248,242,.86);--solid:#fbf8f2;
+  background:var(--fill);
+  -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 28px rgba(36,22,14,.18)}
+.glass--dark{border-color:rgba(255,255,255,.26);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+@media (prefers-reduced-transparency:reduce){.glass{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+html.rt .glass,.rt-force .glass{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.glass{background:var(--solid)}}
+
+.ptag{position:absolute;top:12px;left:12px;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:600}
+.prop-art--tall{height:190px}
+.pcount{position:absolute;top:12px;right:12px;padding:5px 10px;border-radius:99px;font-family:var(--f-mono);font-size:12px}
+.pfacts{position:absolute;left:10px;right:10px;bottom:10px;display:flex;justify-content:space-between;padding:8px 14px;border-radius:14px;font-size:12.5px;font-weight:600}
+.xloc{position:absolute;left:10px;bottom:10px;padding:5px 11px;border-radius:12px;font-size:12px;font-weight:600}
+.xcard .xbody{padding:12px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.xprice{font-weight:600;font-size:14px}
+.gdock{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 20px;display:grid;gap:8px;border-radius:24px 24px 0 0;border-bottom:0}
+.gdock__cap{font-size:12px;color:#4a382b;text-align:center}
+.scrim{position:absolute;inset:0;background:rgba(36,22,14,.42)}
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 22px;display:grid;gap:12px;border-radius:26px 26px 0 0;border-bottom:0}
+.sheet .grab{width:40px;height:4px;border-radius:9px;background:rgba(36,22,14,.35);justify-self:center}
+.sheet__t{font-family:var(--f-serif);font-size:19px;font-weight:700;color:#24160e}
+.sheet .field label{color:#4a382b}
+.sheet .pill-btn{background:#fff}.sheet .pill-btn.is-on{background:var(--kohl);color:#fff}
+.sheet input{flex:1;min-height:46px;padding:10px 13px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--kohl);font-size:14px;width:100%}
+
+/* ---------- navs ---------- */
+.nav{position:absolute;display:grid;grid-template-columns:repeat(4,1fr)}
+.nt{position:relative;min-height:52px;min-width:44px;border:0;background:transparent;display:grid;justify-items:center;align-content:center;gap:2px;font-size:11px;font-weight:700;color:#4a382b;border-radius:14px}
+.nt .nt-ic{position:relative;display:grid;place-items:center}
+.nt-l{line-height:1.1}
+.udot{position:absolute;top:-2px;right:-4px;width:9px;height:9px;border-radius:99px;background:var(--tubali);box-shadow:0 0 0 2px #fbf8f2}
+
+/* A */
+.nav--a{left:14px;right:14px;bottom:16px;height:66px;border-radius:30px;padding:0 6px}
+.nav--a .nt.is-on{color:var(--tubali)}
+.knot{position:absolute;top:-13px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:99px;background:var(--paper);color:var(--tubali);display:grid;place-items:center;box-shadow:0 0 0 1px var(--tubali-line),0 3px 8px rgba(141,51,20,.25)}
+.knot svg{width:15px;height:15px}
+.nav--a .nt.is-on .nt-ic{margin-top:4px}
+
+/* B */
+.nav--b{left:0;right:0;bottom:0;height:92px;padding:20px 8px 14px;border:0;box-shadow:none;align-items:center}
+.nb-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.nb-art .hair{fill:none;stroke:rgba(141,51,20,.45);stroke-width:1.2}
+.nb-art .stitch{fill:none;stroke:var(--tubali);stroke-width:1.4;stroke-dasharray:5 3.5;stroke-linecap:round;opacity:.85}
+.nb-art .xs path{fill:none;stroke:var(--tubali);stroke-width:1.3;stroke-linecap:round}
+.nb-art .pk-act{fill:var(--tubali);stroke:var(--tubali);stroke-width:1.5;stroke-linejoin:round}
+.nav--b .nt{margin-top:6px}
+.nav--b .nt.is-on{color:var(--tubali)}
+.nav--b .nt.is-on .nt-l{border-bottom:2px solid var(--tubali);padding-bottom:1px}
+html.rt .nb-art .hair,.rt-force .nb-art .hair{stroke:var(--line)}
+
+/* C */
+.nav--c{left:0;right:0;bottom:0;height:80px;padding:8px 8px 14px;border:0;border-top:2px solid var(--brass);border-radius:0;overflow:hidden;
+  --fill:radial-gradient(70px 44px at 10% 20%,rgba(38,76,104,.7),transparent 72%),radial-gradient(90px 50px at 58% 90%,rgba(12,30,48,.85),transparent 72%),radial-gradient(70px 40px at 92% 15%,rgba(38,76,104,.6),transparent 72%),linear-gradient(rgba(30,58,82,.96),rgba(30,58,82,.96));
+  --solid:#1e3a52;box-shadow:0 -6px 22px rgba(30,58,82,.28)}
+.nav--c::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 7 7 0 14 7 7 14ZM14 7 21 0 28 7 21 14Z' fill='none' stroke='%23e5c158' stroke-opacity='.28' stroke-width='1'/%3E%3Cpath d='M7 4.5 9.5 7 7 9.5 4.5 7ZM21 4.5 23.5 7 21 9.5 18.5 7Z' fill='%23e5c158' fill-opacity='.3'/%3E%3C/svg%3E") repeat}
+.c-edge{position:absolute;left:0;right:0;top:0;height:7px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='7' viewBox='0 0 16 7'%3E%3Cpath d='M0 7 8 0 16 7Z' fill='%23e5c158' fill-opacity='.9'/%3E%3C/svg%3E") repeat-x}
+.nav--c .nt{color:#d3deea;position:relative}
+.nav--c .nt.is-on{color:#e5c158}
+.nav--c .nt-ic{width:36px;height:30px}
+.loz{position:absolute;width:30px;height:30px;transform:rotate(45deg) scale(.82);border:1.5px solid #e5c158;border-radius:5px;background:rgba(229,193,88,.14)}
+.nav--c .gl{position:relative}
+.nav--c .udot{background:#e5c158;box-shadow:0 0 0 2px #1e3a52;right:-1px}
+html.rt .nav--c::before,.rt-force .nav--c::before{opacity:.4}
+.p-tabs .badge-dot{box-shadow:none}
+.phone--nav .p-main{padding-bottom:112px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="g-lettings" viewBox="0 0 24 24"><path d="M4 20V10l1.5-3L7 10h10l1.5-3L20 10v10M10 20v-3.5a2 2 0 0 1 4 0V20M3 20h18"/></symbol>
+<symbol id="g-inbox" viewBox="0 0 24 24"><path d="M4 7h16v11H4zM4.6 7.6 12 13.4l7.4-5.8"/></symbol>
+<symbol id="g-bank" viewBox="0 0 24 24"><path d="M3.5 9.5 12 4l8.5 5.5M6 11v6M12 11v6M18 11v6M4 20h16M4.5 17.5h15"/></symbol>
+<symbol id="g-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3.5v2.4M12 18.1v2.4M3.5 12h2.4M18.1 12h2.4M6 6l1.7 1.7M16.3 16.3 18 18M18 6l-1.7 1.7M7.7 16.3 6 18"/></symbol>
+<symbol id="dagi" viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.2 16.8 12 12 16.8 7.2 12Z" fill="currentColor"/></symbol>
+</defs></svg>
+<header class="wb-bar"><div class="wb-bar__left"><strong>MaiGida · glass and nav exploration</strong><span>390 px phones · same system as mai-gida.html · fonts self-hosted · no remote assets</span></div>
+<div class="wb-controls"><button class="wb-btn" id="rt" type="button" aria-pressed="false">Simulate reduced transparency</button></div></header>
+<main class="stage">
+
+<h2 class="group">1 · Where glass goes, and where it does not</h2>
+<p class="lede">Glass is <b>frosted blur + tinted translucent fill + hairline border</b>, used only where a surface floats over content or a picture. The tint is deliberately strong (86 to 90 percent for light glass, 62 to 66 percent for dark glass) so text keeps contrast over the worst background. Everything a person must read exactly or press precisely stays solid.</p>
+<table><thead><tr><th>Surface</th><th>Glass?</th><th>Why</th></tr></thead><tbody>
+<tr><td>Bottom nav (floating over a scrolled list)</td><td class="tick">Glass</td><td>It sits over rows and the dark rent card. Blur keeps the page visible behind it, so the bar feels lighter than a solid slab.</td></tr>
+<tr><td>Bottom sheet (Filters)</td><td class="tick">Glass</td><td>It covers part of the list; blur shows where the person is without hiding the context. The fields inside are solid.</td></tr>
+<tr><td>Picture tag, photo count, facts strip (screens 08 / 10, Flat detail)</td><td class="tick">Glass, dark</td><td>They sit on a photo of unknown brightness. Dark glass with white text holds contrast on a bright sky or a dark door.</td></tr>
+<tr><td>Sticky dock over scrolled content</td><td class="tick">Glass</td><td>Content passes under it. The button inside is solid tubali, only the dock behind it is glass.</td></tr>
+<tr><td>Explore cards over photos</td><td class="tick">Glass on the photo only</td><td>The town tag and the beds/baths label sit on the photo. The card body below the photo is solid.</td></tr>
+<tr><td>Money figures (₦ amounts, split bar, all-in total)</td><td class="cross">Solid</td><td>A blurred background moves with scroll and changes behind a number. Money must never be read against a shifting backdrop.</td></tr>
+<tr><td>Release and Reject codes, keypad, code wells</td><td class="cross">Solid</td><td>Codes are typed and read digit by digit. The keypad needs a fixed, high-contrast target. Also keeps codes out of any blur snapshot.</td></tr>
+<tr><td>Inputs and fields</td><td class="cross">Solid white</td><td>Typed text and the caret need a flat background. Fields inside the glass sheet are solid white.</td></tr>
+<tr><td>Rule strips, status chips, receipts</td><td class="cross">Solid</td><td>Legal and status wording is read, not decorated. It uses the existing ok / brass / stop colours that already carry meaning.</td></tr>
+</tbody></table>
+
+<h2 class="group">2 · Bottom nav: current next to three Arewa directions</h2>
+<p class="lede">Tabs stay Lettings, Inbox, Bank, Settings. Each has a custom thin-outline glyph (1.6 px stroke, same family as the mock's icons): Lettings is a flat-roof house with corner horns, Inbox a letter, Bank a columned hall, Settings a sun-ray wheel. Every tab button is at least 44 px wide and 52 px tall. The left phone in each row is today's nav for comparison. The Inbox tab shows the unread dot in all three.</p>
+<div class="glyphs" id="glyphs" data-shot="nav-glyphs"><div><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-lettings"/></svg>Lettings</div><div><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-inbox"/></svg>Inbox</div><div><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-bank"/></svg>Bank</div><div><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-settings"/></svg>Settings</div><div><svg class="gl" viewBox="0 0 24 24" style="color:var(--tubali);stroke-width:0"><use href="#dagi"/></svg>Dagi knot</div></div>
+
+
+<h3 class="dir">A · Floating frosted pill, Dagi knot</h3>
+<p class="lede"><b>A</b> floats 14 px in from the edges as a rounded glass pill. The active tab is marked by a <b>Dagi knot</b> (the diamond-within-diamond used for the LOCKED stamp) riding on the pill's top edge, with the tubali glyph and label under it. Most obviously glass; least Arewa on its own, because the character lives in one small mark.</p>
+<div class="gallery">
+<section class="screen-wrap" data-shot="nav-current-lettings"><span class="screen-tag">Current · My lettings</span><div class="phone "><svg class="zankwaye" viewBox="0 0 390 12" preserveAspectRatio="none"><path d="M0 12h22l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h26H0z" fill="currentColor"/></svg><div class="app-head"><div class="app-head__brand"><span class="zaure-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 21V9l8-6 8 6v12"/><path d="M9.5 21v-6.5a2.5 2.5 0 0 1 5 0V21"/></svg></span><div><div class="app-head__name">My Lettings</div><div class="app-head__sub">Hajiya Amina Sani</div></div></div><span class="app-head__pill">Kaduna</span></div><div class="p-main p-main--top">
+<div class="bank-card" style="padding:15px"><span style="font-size:12px;color:#e5d2c0">Protected rent in hold</span><div class="mono" style="font-size:28px;font-weight:700">₦4,070,000</div><span style="font-size:12px;color:#8cc7a6">Meters &amp; landlord accounts locked</span></div>
+<div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Barnawa GRA, Kaduna</strong><span class="mono">₦1,320,000 · Tenant</span></div><span class="chip chip--ok" style="margin-left:auto">Keys ready</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Wuse II, Abuja</strong><span class="mono">₦2,750,000 · Landlord</span></div><span class="chip chip--brass" style="margin-left:auto">Lock bank</span></div><div class="row-item"><div class="house-ico" style="background:var(--stop-soft);color:var(--stop)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Surulere, Lagos</strong><span class="mono">₦0 agent · Refunded</span></div><span class="chip chip--stop" style="margin-left:auto">Refunded</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Ungwan Rimi, Kaduna</strong><span class="mono">₦960,000 · Tenant</span></div><span class="chip chip--indigo" style="margin-left:auto">Awaiting transfer</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Nassarawa GRA, Kano</strong><span class="mono">₦1,800,000 · Landlord</span></div><span class="chip chip--ok" style="margin-left:auto">Keys ready</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Sabon Gari, Zaria</strong><span class="mono">₦700,000 · Tenant</span></div><span class="chip chip--indigo" style="margin-left:auto">Held</span></div>
+<button class="cta" type="button">+ New letting or check quote</button></div><nav class="p-tabs" aria-label="Main (current)"><button class="ptab is-on" type="button">Lettings</button><button class="ptab" type="button"><span class="badge-dot"></span>Inbox</button><button class="ptab" type="button">Bank</button><button class="ptab" type="button">Settings</button></nav></div><p class="cap">Today: plain text tabs, solid paper bar, tubali-soft wash on the active tab.</p></section>
+<section class="screen-wrap" data-shot="nav-a-lettings"><span class="screen-tag">A · My lettings</span><div class="phone phone--nav"><svg class="zankwaye" viewBox="0 0 390 12" preserveAspectRatio="none"><path d="M0 12h22l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h26H0z" fill="currentColor"/></svg><div class="app-head"><div class="app-head__brand"><span class="zaure-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 21V9l8-6 8 6v12"/><path d="M9.5 21v-6.5a2.5 2.5 0 0 1 5 0V21"/></svg></span><div><div class="app-head__name">My Lettings</div><div class="app-head__sub">Hajiya Amina Sani</div></div></div><span class="app-head__pill">Kaduna</span></div><div class="p-main p-main--top">
+<div class="bank-card" style="padding:15px"><span style="font-size:12px;color:#e5d2c0">Protected rent in hold</span><div class="mono" style="font-size:28px;font-weight:700">₦4,070,000</div><span style="font-size:12px;color:#8cc7a6">Meters &amp; landlord accounts locked</span></div>
+<div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Barnawa GRA, Kaduna</strong><span class="mono">₦1,320,000 · Tenant</span></div><span class="chip chip--ok" style="margin-left:auto">Keys ready</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Wuse II, Abuja</strong><span class="mono">₦2,750,000 · Landlord</span></div><span class="chip chip--brass" style="margin-left:auto">Lock bank</span></div><div class="row-item"><div class="house-ico" style="background:var(--stop-soft);color:var(--stop)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Surulere, Lagos</strong><span class="mono">₦0 agent · Refunded</span></div><span class="chip chip--stop" style="margin-left:auto">Refunded</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Ungwan Rimi, Kaduna</strong><span class="mono">₦960,000 · Tenant</span></div><span class="chip chip--indigo" style="margin-left:auto">Awaiting transfer</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Nassarawa GRA, Kano</strong><span class="mono">₦1,800,000 · Landlord</span></div><span class="chip chip--ok" style="margin-left:auto">Keys ready</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Sabon Gari, Zaria</strong><span class="mono">₦700,000 · Tenant</span></div><span class="chip chip--indigo" style="margin-left:auto">Held</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Bompai, Kano</strong><span class="mono">₦1,150,000 · Tenant</span></div><span class="chip chip--ok" style="margin-left:auto">Keys ready</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Gwarinpa, Abuja</strong><span class="mono">₦3,200,000 · Landlord</span></div><span class="chip chip--brass" style="margin-left:auto">Lock bank</span></div>
+<button class="cta" type="button">+ New letting or check quote</button></div><nav class="nav nav--a glass" aria-label="Main"><button class="nt is-on" type="button"><span class="knot"><svg viewBox="0 0 24 24"><use href="#dagi"/></svg></span><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-lettings"/></svg></span><span class="nt-l">Lettings</span></button><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-inbox"/></svg><i class="udot"></i></span><span class="nt-l">Inbox</span></button><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-bank"/></svg></span><span class="nt-l">Bank</span></button><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-settings"/></svg></span><span class="nt-l">Settings</span></button></nav></div><p class="cap">Rows and the dark protected-rent card scroll under the bar. That is the only reason this bar is glass.</p></section>
+<section class="screen-wrap" data-shot="nav-a-inbox"><span class="screen-tag">A · Inbox, unread dot</span><div class="phone phone--nav"><svg class="zankwaye" viewBox="0 0 390 12" preserveAspectRatio="none"><path d="M0 12h22l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h26H0z" fill="currentColor"/></svg><div class="app-head"><div class="app-head__brand"><span class="zaure-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16v12H7l-3 3V4z"/></svg></span><div><div class="app-head__name">Inbox</div><div class="app-head__sub">Alerts &amp; SMS notices</div></div></div><span class="app-head__pill">2 Unread</span></div><div class="p-main p-main--top"><div class="inbox-list">
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title"><span class="unread-dot"></span>Keys ready at Barnawa GRA</span><span class="inbox-row__time">14:05</span></div><div class="inbox-row__body">Inspect the flat first. Give 4829 to release or 7314 for full refund.</div></div>
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title"><span class="unread-dot"></span>Landlord locked ••••8821</span><span class="inbox-row__time">Yesterday</span></div><div class="inbox-row__body">Alhaji Musa Bello verified meter 4501-8829-310 and locked his bank.</div></div>
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title" style="font-weight:600;color:var(--muted)">Surulere letting refunded</span><span class="inbox-row__time">21 Nov</span></div><div class="inbox-row__body">All ₦1,980,000 returned to your account. Agent paid ₦0.</div></div>
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title" style="font-weight:600;color:var(--muted)">Quote checked, Ungwan Rimi</span><span class="inbox-row__time">19 Nov</span></div><div class="inbox-row__body">Agency fee is within the Kaduna 10% platform cap.</div></div>
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title" style="font-weight:600;color:var(--muted)">Receipt stamped, Zaria</span><span class="inbox-row__time">12 Nov</span></div><div class="inbox-row__body">Rent receipt for ₦700,000 is in your Bank tab.</div></div>
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title" style="font-weight:600;color:var(--muted)">Welcome to MaiGida</span><span class="inbox-row__time">2 Nov</span></div><div class="inbox-row__body">Your phone is checked. Add a bank account to start a letting.</div></div>
+</div><button class="btn-soft" type="button">Mark all alerts read</button></div><nav class="nav nav--a glass" aria-label="Main"><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-lettings"/></svg></span><span class="nt-l">Lettings</span></button><button class="nt is-on" type="button"><span class="knot"><svg viewBox="0 0 24 24"><use href="#dagi"/></svg></span><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-inbox"/></svg><i class="udot"></i></span><span class="nt-l">Inbox</span></button><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-bank"/></svg></span><span class="nt-l">Bank</span></button><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-settings"/></svg></span><span class="nt-l">Settings</span></button></nav></div><p class="cap">Inbox tab active, unread dot on the glyph.</p></section>
+</div>
+<div class="two" style="grid-template-columns:repeat(3,1fr)"><div class="box"><h4>Flutter cost</h4><p><b>One BackdropFilter</b> over about 360 × 66 px, inside a ClipRRect with a RepaintBoundary. The smallest blur region of the three, so the cheapest way to get real glass.</p></div><div class="box"><h4>Motif drawing</h4><p>The knot is a tiny <b>CustomPainter</b> (two diamond paths), or a 24 px SVG asset. Sliding it between tabs is an AnimatedPositioned, no per-frame painting work.</p></div><div class="box"><h4>Low-end Android</h4><p>The blur re-runs whenever the list behind scrolls. At sigma 12 to 16 over this small area it is usually fine, but untested on a real low-end phone. Gate it behind a quality switch with a solid fill as the fallback.</p></div></div>
+
+
+<h3 class="dir">B · Zanko roof-horn peaks and babbar-riga stitch</h3>
+<p class="lede"><b>B</b> repeats the header's zanko horns on the nav's top edge: one peak over each tab, the active tab's peak taller and filled tubali. Inside the edge runs a dashed <b>babbar-riga stitch line</b> with small cross-stitches between tabs. The glass is cut to the peak outline, so the bar and the header read as one family. The most distinctive of the three.</p>
+<div class="gallery">
+<section class="screen-wrap" data-shot="nav-current-lettings"><span class="screen-tag">Current · My lettings</span><div class="phone "><svg class="zankwaye" viewBox="0 0 390 12" preserveAspectRatio="none"><path d="M0 12h22l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h26H0z" fill="currentColor"/></svg><div class="app-head"><div class="app-head__brand"><span class="zaure-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 21V9l8-6 8 6v12"/><path d="M9.5 21v-6.5a2.5 2.5 0 0 1 5 0V21"/></svg></span><div><div class="app-head__name">My Lettings</div><div class="app-head__sub">Hajiya Amina Sani</div></div></div><span class="app-head__pill">Kaduna</span></div><div class="p-main p-main--top">
+<div class="bank-card" style="padding:15px"><span style="font-size:12px;color:#e5d2c0">Protected rent in hold</span><div class="mono" style="font-size:28px;font-weight:700">₦4,070,000</div><span style="font-size:12px;color:#8cc7a6">Meters &amp; landlord accounts locked</span></div>
+<div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Barnawa GRA, Kaduna</strong><span class="mono">₦1,320,000 · Tenant</span></div><span class="chip chip--ok" style="margin-left:auto">Keys ready</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Wuse II, Abuja</strong><span class="mono">₦2,750,000 · Landlord</span></div><span class="chip chip--brass" style="margin-left:auto">Lock bank</span></div><div class="row-item"><div class="house-ico" style="background:var(--stop-soft);color:var(--stop)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Surulere, Lagos</strong><span class="mono">₦0 agent · Refunded</span></div><span class="chip chip--stop" style="margin-left:auto">Refunded</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Ungwan Rimi, Kaduna</strong><span class="mono">₦960,000 · Tenant</span></div><span class="chip chip--indigo" style="margin-left:auto">Awaiting transfer</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Nassarawa GRA, Kano</strong><span class="mono">₦1,800,000 · Landlord</span></div><span class="chip chip--ok" style="margin-left:auto">Keys ready</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Sabon Gari, Zaria</strong><span class="mono">₦700,000 · Tenant</span></div><span class="chip chip--indigo" style="margin-left:auto">Held</span></div>
+<button class="cta" type="button">+ New letting or check quote</button></div><nav class="p-tabs" aria-label="Main (current)"><button class="ptab is-on" type="button">Lettings</button><button class="ptab" type="button"><span class="badge-dot"></span>Inbox</button><button class="ptab" type="button">Bank</button><button class="ptab" type="button">Settings</button></nav></div><p class="cap">Today: plain text tabs, solid paper bar, tubali-soft wash on the active tab.</p></section>
+<section class="screen-wrap" data-shot="nav-b-lettings"><span class="screen-tag">B · My lettings</span><div class="phone phone--nav"><svg class="zankwaye" viewBox="0 0 390 12" preserveAspectRatio="none"><path d="M0 12h22l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h26H0z" fill="currentColor"/></svg><div class="app-head"><div class="app-head__brand"><span class="zaure-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 21V9l8-6 8 6v12"/><path d="M9.5 21v-6.5a2.5 2.5 0 0 1 5 0V21"/></svg></span><div><div class="app-head__name">My Lettings</div><div class="app-head__sub">Hajiya Amina Sani</div></div></div><span class="app-head__pill">Kaduna</span></div><div class="p-main p-main--top">
+<div class="bank-card" style="padding:15px"><span style="font-size:12px;color:#e5d2c0">Protected rent in hold</span><div class="mono" style="font-size:28px;font-weight:700">₦4,070,000</div><span style="font-size:12px;color:#8cc7a6">Meters &amp; landlord accounts locked</span></div>
+<div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Barnawa GRA, Kaduna</strong><span class="mono">₦1,320,000 · Tenant</span></div><span class="chip chip--ok" style="margin-left:auto">Keys ready</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Wuse II, Abuja</strong><span class="mono">₦2,750,000 · Landlord</span></div><span class="chip chip--brass" style="margin-left:auto">Lock bank</span></div><div class="row-item"><div class="house-ico" style="background:var(--stop-soft);color:var(--stop)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Surulere, Lagos</strong><span class="mono">₦0 agent · Refunded</span></div><span class="chip chip--stop" style="margin-left:auto">Refunded</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Ungwan Rimi, Kaduna</strong><span class="mono">₦960,000 · Tenant</span></div><span class="chip chip--indigo" style="margin-left:auto">Awaiting transfer</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Nassarawa GRA, Kano</strong><span class="mono">₦1,800,000 · Landlord</span></div><span class="chip chip--ok" style="margin-left:auto">Keys ready</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Sabon Gari, Zaria</strong><span class="mono">₦700,000 · Tenant</span></div><span class="chip chip--indigo" style="margin-left:auto">Held</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Bompai, Kano</strong><span class="mono">₦1,150,000 · Tenant</span></div><span class="chip chip--ok" style="margin-left:auto">Keys ready</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Gwarinpa, Abuja</strong><span class="mono">₦3,200,000 · Landlord</span></div><span class="chip chip--brass" style="margin-left:auto">Lock bank</span></div>
+<button class="cta" type="button">+ New letting or check quote</button></div><nav class="nav nav--b glass" style="clip-path:polygon(0px 14px,42.8px 14px,54.8px 0px,66.8px 14px,138.3px 14px,148.3px 6px,158.3px 14px,231.8px 14px,241.8px 6px,251.8px 14px,325.3px 14px,335.3px 6px,345.3px 14px,390px 14px,390px 92px,0px 92px);-webkit-clip-path:polygon(0px 14px,42.8px 14px,54.8px 0px,66.8px 14px,138.3px 14px,148.3px 6px,158.3px 14px,231.8px 14px,241.8px 6px,251.8px 14px,325.3px 14px,335.3px 6px,345.3px 14px,390px 14px,390px 92px,0px 92px)" aria-label="Main">
+<svg class="nb-art" viewBox="0 0 390 92" aria-hidden="true"><path class="hair" d="M0 14 L42.8 14 L54.8 0 L66.8 14 L138.3 14 L148.3 6 L158.3 14 L231.8 14 L241.8 6 L251.8 14 L325.3 14 L335.3 6 L345.3 14 L390 14"/><path class="stitch" d="M0 20 L45.8 20 L54.8 8 L63.8 20 L141.3 20 L148.3 14 L155.3 20 L234.8 20 L241.8 14 L248.8 20 L328.3 20 L335.3 14 L342.3 20 L390 20"/><g class="xs"><path d="M99 17.5l5 5m0-5l-5 5" /><path d="M192.5 17.5l5 5m0-5l-5 5" /><path d="M286 17.5l5 5m0-5l-5 5" /></g><path class="pk-act" d="M42.8 14 L54.8 0 L66.8 14"/></svg>
+<button class="nt is-on" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-lettings"/></svg></span><span class="nt-l">Lettings</span></button><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-inbox"/></svg><i class="udot"></i></span><span class="nt-l">Inbox</span></button><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-bank"/></svg></span><span class="nt-l">Bank</span></button><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-settings"/></svg></span><span class="nt-l">Settings</span></button></nav></div><p class="cap">Rows and the dark protected-rent card scroll under the bar. That is the only reason this bar is glass.</p></section>
+<section class="screen-wrap" data-shot="nav-b-inbox"><span class="screen-tag">B · Inbox, unread dot</span><div class="phone phone--nav"><svg class="zankwaye" viewBox="0 0 390 12" preserveAspectRatio="none"><path d="M0 12h22l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h26H0z" fill="currentColor"/></svg><div class="app-head"><div class="app-head__brand"><span class="zaure-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16v12H7l-3 3V4z"/></svg></span><div><div class="app-head__name">Inbox</div><div class="app-head__sub">Alerts &amp; SMS notices</div></div></div><span class="app-head__pill">2 Unread</span></div><div class="p-main p-main--top"><div class="inbox-list">
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title"><span class="unread-dot"></span>Keys ready at Barnawa GRA</span><span class="inbox-row__time">14:05</span></div><div class="inbox-row__body">Inspect the flat first. Give 4829 to release or 7314 for full refund.</div></div>
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title"><span class="unread-dot"></span>Landlord locked ••••8821</span><span class="inbox-row__time">Yesterday</span></div><div class="inbox-row__body">Alhaji Musa Bello verified meter 4501-8829-310 and locked his bank.</div></div>
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title" style="font-weight:600;color:var(--muted)">Surulere letting refunded</span><span class="inbox-row__time">21 Nov</span></div><div class="inbox-row__body">All ₦1,980,000 returned to your account. Agent paid ₦0.</div></div>
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title" style="font-weight:600;color:var(--muted)">Quote checked, Ungwan Rimi</span><span class="inbox-row__time">19 Nov</span></div><div class="inbox-row__body">Agency fee is within the Kaduna 10% platform cap.</div></div>
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title" style="font-weight:600;color:var(--muted)">Receipt stamped, Zaria</span><span class="inbox-row__time">12 Nov</span></div><div class="inbox-row__body">Rent receipt for ₦700,000 is in your Bank tab.</div></div>
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title" style="font-weight:600;color:var(--muted)">Welcome to MaiGida</span><span class="inbox-row__time">2 Nov</span></div><div class="inbox-row__body">Your phone is checked. Add a bank account to start a letting.</div></div>
+</div><button class="btn-soft" type="button">Mark all alerts read</button></div><nav class="nav nav--b glass" style="clip-path:polygon(0px 14px,44.8px 14px,54.8px 6px,64.8px 14px,136.3px 14px,148.3px 0px,160.3px 14px,231.8px 14px,241.8px 6px,251.8px 14px,325.3px 14px,335.3px 6px,345.3px 14px,390px 14px,390px 92px,0px 92px);-webkit-clip-path:polygon(0px 14px,44.8px 14px,54.8px 6px,64.8px 14px,136.3px 14px,148.3px 0px,160.3px 14px,231.8px 14px,241.8px 6px,251.8px 14px,325.3px 14px,335.3px 6px,345.3px 14px,390px 14px,390px 92px,0px 92px)" aria-label="Main">
+<svg class="nb-art" viewBox="0 0 390 92" aria-hidden="true"><path class="hair" d="M0 14 L44.8 14 L54.8 6 L64.8 14 L136.3 14 L148.3 0 L160.3 14 L231.8 14 L241.8 6 L251.8 14 L325.3 14 L335.3 6 L345.3 14 L390 14"/><path class="stitch" d="M0 20 L47.8 20 L54.8 14 L61.8 20 L139.3 20 L148.3 8 L157.3 20 L234.8 20 L241.8 14 L248.8 20 L328.3 20 L335.3 14 L342.3 20 L390 20"/><g class="xs"><path d="M99 17.5l5 5m0-5l-5 5" /><path d="M192.5 17.5l5 5m0-5l-5 5" /><path d="M286 17.5l5 5m0-5l-5 5" /></g><path class="pk-act" d="M136.3 14 L148.3 0 L160.3 14"/></svg>
+<button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-lettings"/></svg></span><span class="nt-l">Lettings</span></button><button class="nt is-on" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-inbox"/></svg><i class="udot"></i></span><span class="nt-l">Inbox</span></button><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-bank"/></svg></span><span class="nt-l">Bank</span></button><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-settings"/></svg></span><span class="nt-l">Settings</span></button></nav></div><p class="cap">Inbox tab active, unread dot on the glyph.</p></section>
+</div>
+<div class="two" style="grid-template-columns:repeat(3,1fr)"><div class="box"><h4>Flutter cost</h4><p>Same <b>one BackdropFilter</b>, but over a full-width area of about 390 × 92 px, and it must sit <b>under</b> a ClipPath (a custom CustomClipper of the peak polygon). Roughly 1.4 times the blurred area of A.</p></div><div class="box"><h4>Motif drawing</h4><p>Two CustomPainters: the stitch line (a dashed Path, dash lengths from PathMetric) and the cross-stitches. Both are static, wrapped in a RepaintBoundary, and only repaint when the active tab changes.</p></div><div class="box"><h4>Low-end Android</h4><p>Animating the active peak changes the clip every frame, which makes the blur re-run each frame. Keep the tab change to a 120 to 150 ms snap, or swap the peak without animation. A solid fill with the same peaks costs almost nothing.</p></div></div>
+
+
+<h3 class="dir">C · Kano indigo dye-pit with lattice</h3>
+<p class="lede"><b>C</b> drops the paper look for a deep <b>indigo dye-pit</b> bar: uneven indigo blotches (like adire cloth), a repeating brass diamond lattice at low strength, and a row of brass triangles along the top edge. The active tab sits in a brass-outlined lozenge. It is nearly opaque (96 percent), so it reads as cloth more than glass.</p>
+<div class="gallery">
+<section class="screen-wrap" data-shot="nav-current-lettings"><span class="screen-tag">Current · My lettings</span><div class="phone "><svg class="zankwaye" viewBox="0 0 390 12" preserveAspectRatio="none"><path d="M0 12h22l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h26H0z" fill="currentColor"/></svg><div class="app-head"><div class="app-head__brand"><span class="zaure-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 21V9l8-6 8 6v12"/><path d="M9.5 21v-6.5a2.5 2.5 0 0 1 5 0V21"/></svg></span><div><div class="app-head__name">My Lettings</div><div class="app-head__sub">Hajiya Amina Sani</div></div></div><span class="app-head__pill">Kaduna</span></div><div class="p-main p-main--top">
+<div class="bank-card" style="padding:15px"><span style="font-size:12px;color:#e5d2c0">Protected rent in hold</span><div class="mono" style="font-size:28px;font-weight:700">₦4,070,000</div><span style="font-size:12px;color:#8cc7a6">Meters &amp; landlord accounts locked</span></div>
+<div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Barnawa GRA, Kaduna</strong><span class="mono">₦1,320,000 · Tenant</span></div><span class="chip chip--ok" style="margin-left:auto">Keys ready</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Wuse II, Abuja</strong><span class="mono">₦2,750,000 · Landlord</span></div><span class="chip chip--brass" style="margin-left:auto">Lock bank</span></div><div class="row-item"><div class="house-ico" style="background:var(--stop-soft);color:var(--stop)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Surulere, Lagos</strong><span class="mono">₦0 agent · Refunded</span></div><span class="chip chip--stop" style="margin-left:auto">Refunded</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Ungwan Rimi, Kaduna</strong><span class="mono">₦960,000 · Tenant</span></div><span class="chip chip--indigo" style="margin-left:auto">Awaiting transfer</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Nassarawa GRA, Kano</strong><span class="mono">₦1,800,000 · Landlord</span></div><span class="chip chip--ok" style="margin-left:auto">Keys ready</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Sabon Gari, Zaria</strong><span class="mono">₦700,000 · Tenant</span></div><span class="chip chip--indigo" style="margin-left:auto">Held</span></div>
+<button class="cta" type="button">+ New letting or check quote</button></div><nav class="p-tabs" aria-label="Main (current)"><button class="ptab is-on" type="button">Lettings</button><button class="ptab" type="button"><span class="badge-dot"></span>Inbox</button><button class="ptab" type="button">Bank</button><button class="ptab" type="button">Settings</button></nav></div><p class="cap">Today: plain text tabs, solid paper bar, tubali-soft wash on the active tab.</p></section>
+<section class="screen-wrap" data-shot="nav-c-lettings"><span class="screen-tag">C · My lettings</span><div class="phone phone--nav"><svg class="zankwaye" viewBox="0 0 390 12" preserveAspectRatio="none"><path d="M0 12h22l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h26H0z" fill="currentColor"/></svg><div class="app-head"><div class="app-head__brand"><span class="zaure-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 21V9l8-6 8 6v12"/><path d="M9.5 21v-6.5a2.5 2.5 0 0 1 5 0V21"/></svg></span><div><div class="app-head__name">My Lettings</div><div class="app-head__sub">Hajiya Amina Sani</div></div></div><span class="app-head__pill">Kaduna</span></div><div class="p-main p-main--top">
+<div class="bank-card" style="padding:15px"><span style="font-size:12px;color:#e5d2c0">Protected rent in hold</span><div class="mono" style="font-size:28px;font-weight:700">₦4,070,000</div><span style="font-size:12px;color:#8cc7a6">Meters &amp; landlord accounts locked</span></div>
+<div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Barnawa GRA, Kaduna</strong><span class="mono">₦1,320,000 · Tenant</span></div><span class="chip chip--ok" style="margin-left:auto">Keys ready</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Wuse II, Abuja</strong><span class="mono">₦2,750,000 · Landlord</span></div><span class="chip chip--brass" style="margin-left:auto">Lock bank</span></div><div class="row-item"><div class="house-ico" style="background:var(--stop-soft);color:var(--stop)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Surulere, Lagos</strong><span class="mono">₦0 agent · Refunded</span></div><span class="chip chip--stop" style="margin-left:auto">Refunded</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Ungwan Rimi, Kaduna</strong><span class="mono">₦960,000 · Tenant</span></div><span class="chip chip--indigo" style="margin-left:auto">Awaiting transfer</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Nassarawa GRA, Kano</strong><span class="mono">₦1,800,000 · Landlord</span></div><span class="chip chip--ok" style="margin-left:auto">Keys ready</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Sabon Gari, Zaria</strong><span class="mono">₦700,000 · Tenant</span></div><span class="chip chip--indigo" style="margin-left:auto">Held</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Bompai, Kano</strong><span class="mono">₦1,150,000 · Tenant</span></div><span class="chip chip--ok" style="margin-left:auto">Keys ready</span></div><div class="row-item"><div class="house-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/></svg></div><div class="person-meta"><strong>Gwarinpa, Abuja</strong><span class="mono">₦3,200,000 · Landlord</span></div><span class="chip chip--brass" style="margin-left:auto">Lock bank</span></div>
+<button class="cta" type="button">+ New letting or check quote</button></div><nav class="nav nav--c glass" aria-label="Main"><span class="c-edge" aria-hidden="true"></span><button class="nt is-on" type="button"><span class="nt-ic"><span class="loz" aria-hidden="true"></span><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-lettings"/></svg></span><span class="nt-l">Lettings</span></button><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-inbox"/></svg><i class="udot"></i></span><span class="nt-l">Inbox</span></button><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-bank"/></svg></span><span class="nt-l">Bank</span></button><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-settings"/></svg></span><span class="nt-l">Settings</span></button></nav></div><p class="cap">Rows and the dark protected-rent card scroll under the bar. That is the only reason this bar is glass.</p></section>
+<section class="screen-wrap" data-shot="nav-c-inbox"><span class="screen-tag">C · Inbox, unread dot</span><div class="phone phone--nav"><svg class="zankwaye" viewBox="0 0 390 12" preserveAspectRatio="none"><path d="M0 12h22l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h26H0z" fill="currentColor"/></svg><div class="app-head"><div class="app-head__brand"><span class="zaure-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16v12H7l-3 3V4z"/></svg></span><div><div class="app-head__name">Inbox</div><div class="app-head__sub">Alerts &amp; SMS notices</div></div></div><span class="app-head__pill">2 Unread</span></div><div class="p-main p-main--top"><div class="inbox-list">
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title"><span class="unread-dot"></span>Keys ready at Barnawa GRA</span><span class="inbox-row__time">14:05</span></div><div class="inbox-row__body">Inspect the flat first. Give 4829 to release or 7314 for full refund.</div></div>
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title"><span class="unread-dot"></span>Landlord locked ••••8821</span><span class="inbox-row__time">Yesterday</span></div><div class="inbox-row__body">Alhaji Musa Bello verified meter 4501-8829-310 and locked his bank.</div></div>
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title" style="font-weight:600;color:var(--muted)">Surulere letting refunded</span><span class="inbox-row__time">21 Nov</span></div><div class="inbox-row__body">All ₦1,980,000 returned to your account. Agent paid ₦0.</div></div>
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title" style="font-weight:600;color:var(--muted)">Quote checked, Ungwan Rimi</span><span class="inbox-row__time">19 Nov</span></div><div class="inbox-row__body">Agency fee is within the Kaduna 10% platform cap.</div></div>
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title" style="font-weight:600;color:var(--muted)">Receipt stamped, Zaria</span><span class="inbox-row__time">12 Nov</span></div><div class="inbox-row__body">Rent receipt for ₦700,000 is in your Bank tab.</div></div>
+<div class="inbox-row"><div class="inbox-row__top"><span class="inbox-row__title" style="font-weight:600;color:var(--muted)">Welcome to MaiGida</span><span class="inbox-row__time">2 Nov</span></div><div class="inbox-row__body">Your phone is checked. Add a bank account to start a letting.</div></div>
+</div><button class="btn-soft" type="button">Mark all alerts read</button></div><nav class="nav nav--c glass" aria-label="Main"><span class="c-edge" aria-hidden="true"></span><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-lettings"/></svg></span><span class="nt-l">Lettings</span></button><button class="nt is-on" type="button"><span class="nt-ic"><span class="loz" aria-hidden="true"></span><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-inbox"/></svg><i class="udot"></i></span><span class="nt-l">Inbox</span></button><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-bank"/></svg></span><span class="nt-l">Bank</span></button><button class="nt" type="button"><span class="nt-ic"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-settings"/></svg></span><span class="nt-l">Settings</span></button></nav></div><p class="cap">Inbox tab active, unread dot on the glyph.</p></section>
+</div>
+<div class="two" style="grid-template-columns:repeat(3,1fr)"><div class="box"><h4>Flutter cost</h4><p><b>No BackdropFilter needed.</b> At 96 percent opacity the blur is invisible, so the bar can be solid indigo with the dye tones painted in. The cheapest option. If you still want blur, it is a full-width 390 × 80 px region.</p></div><div class="box"><h4>Motif drawing</h4><p>The blotches and lattice are best baked once: a <b>tiled ImageShader</b> from a small PNG, or a CustomPainter drawn once into a picture and cached. The top triangles are a repeating Path. Lozenge is a rotated rounded box.</p></div><div class="box"><h4>Low-end Android</h4><p>Safest on weak phones. The cost is design, not performance: a dark indigo bar on a warm plaster app is a hard contrast change. The other MaiGida screens do not use indigo as a surface.</p></div></div>
+
+<h2 class="group">3 · Glass screens</h2>
+<p class="lede">Four screens, using the recommended bar (B) where a bar is shown. A fifth phone shows the same Flat detail with <b>reduced transparency</b> on: every glass surface becomes solid. Use the button at the top to flip the whole page.</p>
+<div class="gallery">
+<section class="screen-wrap" data-shot="glass-10-tenant-pay"><span class="screen-tag">10 · Tenant pay and hold, glass tag + dock</span><div class="phone phone--g "><svg class="zankwaye" viewBox="0 0 390 12" preserveAspectRatio="none"><path d="M0 12h22l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h26H0z" fill="currentColor"/></svg><div class="app-head"><div class="app-head__brand"><span class="zaure-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 21V9l8-6 8 6v12"/><path d="M9.5 21v-6.5a2.5 2.5 0 0 1 5 0V21"/></svg></span><div><div class="app-head__name">MaiGida</div><div class="app-head__sub">Your rent reaches the real landlord</div></div></div><span class="app-head__pill">Kaduna</span></div><div class="p-main p-main--top" style="padding-bottom:128px">
+<div class="card"><div class="prop-art prop-art--tall" aria-hidden="true"><svg viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice"><circle cx="300" cy="64" r="22" fill="#e5c158" opacity=".6"/><g transform="translate(0 72)"><path d="M52 118V48h256v70H52z" fill="#8d3314"/><path d="M52 48l9-13 9 13M171 48l9-13 9 13M290 48l9-13 9 13" fill="#8d3314"/><path d="M156 118V76a24 24 0 0 1 48 0v42h-48z" fill="#24160e"/><rect x="82" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/><rect x="254" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/></g></svg><span class="ptag glass glass--dark" style="--fill:rgba(36,22,14,.66);--solid:#382419">2-Bed Flat · Barnawa GRA</span></div><div class="lattice"></div>
+<div class="card-pad"><div class="money-hero"><div><div class="money-hero__lbl">Held safely until keys fit</div><div class="money-hero__num">₦1,320,000</div></div><span class="chip chip--ok">12 months</span></div>
+<div class="split-toggle"><button type="button" class="is-on">If keys work</button><button type="button">If you reject</button></div>
+<div class="split-bar"><div class="split-bar__a" style="width:91%"></div><div class="split-bar__b" style="width:9%"></div></div>
+<div class="split-legend"><span style="color:var(--ok)">Landlord ₦1,200,000</span><span style="color:var(--tubali)">Agent ₦120,000</span></div></div></div>
+<div class="person-strip"><div class="avatar">MB</div><div class="person-meta"><strong>Alhaji Musa Bello</strong><span class="mono">Access Bank · ••••8821</span></div><span class="chip chip--ok" style="margin-left:auto">Verified</span></div>
+<div class="rule-strip"><span class="rule-dot rule-dot--ok"></span><div><strong>Kaduna · 10% agency cap</strong><span>Rent stays held until you test the keys at handover.</span></div></div><button class="check-tile is-ticked" type="button"><span class="tick-ring">✓</span><span>Landlord bank locked</span></button><button class="check-tile" type="button"><span class="tick-ring">✓</span><span>Inspect the flat before you give a code</span></button></div>
+<div class="gdock glass" style="--fill:rgba(251,248,242,.86);--solid:#fbf8f2"><button class="cta" type="button">Continue to bank transfer</button><div class="gdock__cap">Held by MaiGida. Nothing moves until you say so.</div></div></div><p class="cap"><b>Glass:</b> picture tag on the photo, dock over scrolled content. <b>Solid:</b> the whole rent card with the money figure and split bar, the rule strip, the button.</p></section>
+<section class="screen-wrap" data-shot="glass-flat-detail"><span class="screen-tag">Flat detail, glass over the photo + dock</span><div class="phone phone--g "><svg class="zankwaye" viewBox="0 0 390 12" preserveAspectRatio="none"><path d="M0 12h22l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h26H0z" fill="currentColor"/></svg><div class="app-head"><div class="app-head__brand"><span class="zaure-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 21V9l8-6 8 6v12"/><path d="M9.5 21v-6.5a2.5 2.5 0 0 1 5 0V21"/></svg></span><div><div class="app-head__name">Flat Detail</div><div class="app-head__sub">Barnawa GRA, Kaduna</div></div></div><span class="app-head__pill">Verified Flat</span></div><div class="p-main p-main--top" style="padding-bottom:140px">
+<div class="card"><div class="prop-art prop-art--tall" aria-hidden="true"><svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice"><circle cx="300" cy="74" r="22" fill="#e5c158" opacity=".6"/><g transform="translate(0 92)"><path d="M52 118V48h256v70H52z" fill="#8d3314"/><path d="M52 48l9-13 9 13M171 48l9-13 9 13M290 48l9-13 9 13" fill="#8d3314"/><path d="M156 118V76a24 24 0 0 1 48 0v42h-48z" fill="#24160e"/><rect x="82" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/><rect x="254" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/></g></svg><span class="ptag glass glass--dark" style="--fill:rgba(36,22,14,.66);--solid:#382419">2-Bed Flat · Barnawa GRA</span><span class="pcount glass glass--dark" style="--fill:rgba(36,22,14,.66);--solid:#382419">1 / 5</span><div class="pfacts glass glass--dark" style="--fill:rgba(36,22,14,.62);--solid:#382419"><span>2 beds</span><span>2 baths</span><span>96 m²</span><span>Gated</span></div></div><div class="lattice"></div>
+<div class="card-pad"><div><div style="font-weight:700;font-size:16px">2-bed flat, Barnawa GRA</div><div style="font-size:12.5px;color:var(--muted)">12 Kachia Road, Flat 2B</div></div>
+<div class="kv"><span>Annual rent</span><strong class="mono">₦1,200,000</strong></div><div class="kv"><span>Agency fee <span style="font-size:11.5px;color:var(--muted)">(10% cap)</span></span><strong class="mono">₦120,000</strong></div><div class="kv"><span>Legal fee</span><strong class="mono">₦60,000</strong></div><div class="kv"><span>Caution deposit</span><strong class="mono">₦50,000</strong></div><div class="kv" style="border-top:1px solid var(--line);padding-top:8px"><span>All-in, Year 1</span><strong class="mono" style="font-size:18px">₦1,430,000</strong></div></div></div>
+<div class="person-strip"><div class="avatar">MB</div><div class="person-meta"><strong>Alhaji Musa Bello</strong><span class="mono">Landlord · meter ••••310</span></div><span class="chip chip--ok" style="margin-left:auto">Verified</span></div>
+<div class="rule-strip"><span class="rule-dot rule-dot--ok"></span><div><strong>One-tap lock, held by MaiGida</strong><span>Your rent stays held until you test the keys.</span></div></div></div>
+<div class="gdock glass" style="--fill:rgba(251,248,242,.86);--solid:#fbf8f2"><button class="cta" type="button">One-tap lock this flat</button><button class="btn-soft" type="button">Back to Explore</button></div></div><p class="cap"><b>Glass:</b> tag, photo count, facts strip (no money in it), dock. <b>Solid:</b> every ₦ line including the all-in total.</p></section>
+<section class="screen-wrap" data-shot="glass-explore"><span class="screen-tag">Explore, tags over photos</span><div class="phone phone--g"><svg class="zankwaye" viewBox="0 0 390 12" preserveAspectRatio="none"><path d="M0 12h22l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h26H0z" fill="currentColor"/></svg><div class="app-head"><div class="app-head__brand"><span class="zaure-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><div><div class="app-head__name">Explore Flats</div><div class="app-head__sub">Verified holds &amp; external listings</div></div></div><span class="app-head__pill">24 flats</span></div><div class="p-main p-main--top"><div class="pill-row"><button class="pill-btn" type="button">Filters</button><button class="pill-btn is-on" type="button">Kaduna</button><button class="pill-btn" type="button">Abuja</button><button class="pill-btn" type="button">Lagos</button></div>
+<div class="card xcard"><div class="prop-art" style="height:150px" aria-hidden="true"><svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice"><circle cx="300" cy="44" r="22" fill="#e5c158" opacity=".6"/><g transform="translate(0 32)"><path d="M52 118V48h256v70H52z" fill="#8d3314"/><path d="M52 48l9-13 9 13M171 48l9-13 9 13M290 48l9-13 9 13" fill="#8d3314"/><path d="M156 118V76a24 24 0 0 1 48 0v42h-48z" fill="#24160e"/><rect x="82" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/><rect x="254" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/></g></svg><span class="ptag glass glass--dark" style="--fill:rgba(36,22,14,.66);--solid:#382419">Verified</span><div class="xloc glass glass--dark" style="--fill:rgba(36,22,14,.62);--solid:#382419">2 beds · 2 baths</div></div><div class="xbody"><strong>2-bed flat, Barnawa GRA</strong><span class="mono xprice">₦1,200,000 / yr</span></div></div><div class="card xcard"><div class="prop-art" style="height:150px" aria-hidden="true"><svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice"><circle cx="300" cy="44" r="22" fill="#f0d98a" opacity=".6"/><g transform="translate(0 32)"><path d="M52 118V48h256v70H52z" fill="#1e3a52"/><path d="M52 48l9-13 9 13M171 48l9-13 9 13M290 48l9-13 9 13" fill="#1e3a52"/><path d="M156 118V76a24 24 0 0 1 48 0v42h-48z" fill="#24160e"/><rect x="82" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/><rect x="254" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/></g></svg><span class="ptag glass glass--dark" style="--fill:rgba(36,22,14,.66);--solid:#382419">Verified</span><div class="xloc glass glass--dark" style="--fill:rgba(36,22,14,.62);--solid:#382419">1 bed · 1 bath</div></div><div class="xbody"><strong>1-bed, Ungwan Rimi</strong><span class="mono xprice">₦700,000 / yr</span></div></div><div class="card xcard"><div class="prop-art" style="height:150px" aria-hidden="true"><svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice"><circle cx="300" cy="44" r="22" fill="#fbf3d9" opacity=".6"/><g transform="translate(0 32)"><path d="M52 118V48h256v70H52z" fill="#b47b09"/><path d="M52 48l9-13 9 13M171 48l9-13 9 13M290 48l9-13 9 13" fill="#b47b09"/><path d="M156 118V76a24 24 0 0 1 48 0v42h-48z" fill="#24160e"/><rect x="82" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/><rect x="254" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/></g></svg><span class="ptag glass glass--dark" style="--fill:rgba(36,22,14,.66);--solid:#382419">External</span><div class="xloc glass glass--dark" style="--fill:rgba(36,22,14,.62);--solid:#382419">3 beds · 2 baths</div></div><div class="xbody"><strong>3-bed, Sabon Gari</strong><span class="mono xprice">₦1,800,000 / yr</span></div></div></div></div><p class="cap"><b>Glass:</b> the Verified / External tag and the beds-baths label on each photo. <b>Solid:</b> card body with the yearly price.</p></section>
+<section class="screen-wrap" data-shot="glass-filters-sheet"><span class="screen-tag">Explore · Filters bottom sheet</span><div class="phone phone--g"><svg class="zankwaye" viewBox="0 0 390 12" preserveAspectRatio="none"><path d="M0 12h22l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h26H0z" fill="currentColor"/></svg><div class="app-head"><div class="app-head__brand"><span class="zaure-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><div><div class="app-head__name">Explore Flats</div><div class="app-head__sub">Verified holds &amp; external listings</div></div></div><span class="app-head__pill">24 flats</span></div><div class="p-main p-main--top"><div class="pill-row"><button class="pill-btn" type="button">Filters</button><button class="pill-btn is-on" type="button">Kaduna</button><button class="pill-btn" type="button">Abuja</button><button class="pill-btn" type="button">Lagos</button></div>
+<div class="card xcard"><div class="prop-art" style="height:150px" aria-hidden="true"><svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice"><circle cx="300" cy="44" r="22" fill="#e5c158" opacity=".6"/><g transform="translate(0 32)"><path d="M52 118V48h256v70H52z" fill="#8d3314"/><path d="M52 48l9-13 9 13M171 48l9-13 9 13M290 48l9-13 9 13" fill="#8d3314"/><path d="M156 118V76a24 24 0 0 1 48 0v42h-48z" fill="#24160e"/><rect x="82" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/><rect x="254" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/></g></svg><span class="ptag glass glass--dark" style="--fill:rgba(36,22,14,.66);--solid:#382419">Verified</span><div class="xloc glass glass--dark" style="--fill:rgba(36,22,14,.62);--solid:#382419">2 beds · 2 baths</div></div><div class="xbody"><strong>2-bed flat, Barnawa GRA</strong><span class="mono xprice">₦1,200,000 / yr</span></div></div><div class="card xcard"><div class="prop-art" style="height:150px" aria-hidden="true"><svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice"><circle cx="300" cy="44" r="22" fill="#f0d98a" opacity=".6"/><g transform="translate(0 32)"><path d="M52 118V48h256v70H52z" fill="#1e3a52"/><path d="M52 48l9-13 9 13M171 48l9-13 9 13M290 48l9-13 9 13" fill="#1e3a52"/><path d="M156 118V76a24 24 0 0 1 48 0v42h-48z" fill="#24160e"/><rect x="82" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/><rect x="254" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/></g></svg><span class="ptag glass glass--dark" style="--fill:rgba(36,22,14,.66);--solid:#382419">Verified</span><div class="xloc glass glass--dark" style="--fill:rgba(36,22,14,.62);--solid:#382419">1 bed · 1 bath</div></div><div class="xbody"><strong>1-bed, Ungwan Rimi</strong><span class="mono xprice">₦700,000 / yr</span></div></div><div class="card xcard"><div class="prop-art" style="height:150px" aria-hidden="true"><svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice"><circle cx="300" cy="44" r="22" fill="#fbf3d9" opacity=".6"/><g transform="translate(0 32)"><path d="M52 118V48h256v70H52z" fill="#b47b09"/><path d="M52 48l9-13 9 13M171 48l9-13 9 13M290 48l9-13 9 13" fill="#b47b09"/><path d="M156 118V76a24 24 0 0 1 48 0v42h-48z" fill="#24160e"/><rect x="82" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/><rect x="254" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/></g></svg><span class="ptag glass glass--dark" style="--fill:rgba(36,22,14,.66);--solid:#382419">External</span><div class="xloc glass glass--dark" style="--fill:rgba(36,22,14,.62);--solid:#382419">3 beds · 2 baths</div></div><div class="xbody"><strong>3-bed, Sabon Gari</strong><span class="mono xprice">₦1,800,000 / yr</span></div></div></div><div class="scrim"></div><div class="sheet glass" style="--fill:rgba(251,248,242,.9);--solid:#fbf8f2"><span class="grab"></span><div class="sheet__t">Filters</div>
+<div class="field"><label>Town</label><div class="pill-row"><button class="pill-btn is-on" type="button">Kaduna</button><button class="pill-btn" type="button">Abuja</button><button class="pill-btn" type="button">Kano</button></div></div>
+<div class="field"><label>Bedrooms</label><div class="pill-row"><button class="pill-btn" type="button">Any</button><button class="pill-btn is-on" type="button">1</button><button class="pill-btn" type="button">2</button><button class="pill-btn" type="button">3+</button></div></div>
+<div class="field"><label>Yearly budget (₦)</label><div class="pill-row"><input class="mono" value="500,000" aria-label="Minimum"><input class="mono" value="1,500,000" aria-label="Maximum"></div></div>
+<button class="cta" type="button">Show 14 flats</button><button class="btn-soft" type="button">Clear filters</button></div></div><p class="cap"><b>Glass:</b> the sheet, over a dimmed list. <b>Solid:</b> chips, the ₦ budget fields, the buttons.</p></section>
+<section class="screen-wrap" data-shot="glass-flat-detail-reduced-transparency"><span class="screen-tag">Flat detail · reduced transparency</span><div class="phone phone--g rt-force"><svg class="zankwaye" viewBox="0 0 390 12" preserveAspectRatio="none"><path d="M0 12h22l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h58l8-9 8 9h26H0z" fill="currentColor"/></svg><div class="app-head"><div class="app-head__brand"><span class="zaure-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 21V9l8-6 8 6v12"/><path d="M9.5 21v-6.5a2.5 2.5 0 0 1 5 0V21"/></svg></span><div><div class="app-head__name">Flat Detail</div><div class="app-head__sub">Barnawa GRA, Kaduna</div></div></div><span class="app-head__pill">Verified Flat</span></div><div class="p-main p-main--top" style="padding-bottom:140px">
+<div class="card"><div class="prop-art prop-art--tall" aria-hidden="true"><svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice"><circle cx="300" cy="74" r="22" fill="#e5c158" opacity=".6"/><g transform="translate(0 92)"><path d="M52 118V48h256v70H52z" fill="#8d3314"/><path d="M52 48l9-13 9 13M171 48l9-13 9 13M290 48l9-13 9 13" fill="#8d3314"/><path d="M156 118V76a24 24 0 0 1 48 0v42h-48z" fill="#24160e"/><rect x="82" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/><rect x="254" y="72" width="24" height="22" rx="4" fill="#fbf8f2" opacity=".88"/></g></svg><span class="ptag glass glass--dark" style="--fill:rgba(36,22,14,.66);--solid:#382419">2-Bed Flat · Barnawa GRA</span><span class="pcount glass glass--dark" style="--fill:rgba(36,22,14,.66);--solid:#382419">1 / 5</span><div class="pfacts glass glass--dark" style="--fill:rgba(36,22,14,.62);--solid:#382419"><span>2 beds</span><span>2 baths</span><span>96 m²</span><span>Gated</span></div></div><div class="lattice"></div>
+<div class="card-pad"><div><div style="font-weight:700;font-size:16px">2-bed flat, Barnawa GRA</div><div style="font-size:12.5px;color:var(--muted)">12 Kachia Road, Flat 2B</div></div>
+<div class="kv"><span>Annual rent</span><strong class="mono">₦1,200,000</strong></div><div class="kv"><span>Agency fee <span style="font-size:11.5px;color:var(--muted)">(10% cap)</span></span><strong class="mono">₦120,000</strong></div><div class="kv"><span>Legal fee</span><strong class="mono">₦60,000</strong></div><div class="kv"><span>Caution deposit</span><strong class="mono">₦50,000</strong></div><div class="kv" style="border-top:1px solid var(--line);padding-top:8px"><span>All-in, Year 1</span><strong class="mono" style="font-size:18px">₦1,430,000</strong></div></div></div>
+<div class="person-strip"><div class="avatar">MB</div><div class="person-meta"><strong>Alhaji Musa Bello</strong><span class="mono">Landlord · meter ••••310</span></div><span class="chip chip--ok" style="margin-left:auto">Verified</span></div>
+<div class="rule-strip"><span class="rule-dot rule-dot--ok"></span><div><strong>One-tap lock, held by MaiGida</strong><span>Your rent stays held until you test the keys.</span></div></div></div>
+<div class="gdock glass" style="--fill:rgba(251,248,242,.86);--solid:#fbf8f2"><button class="cta" type="button">One-tap lock this flat</button><button class="btn-soft" type="button">Back to Explore</button></div></div><p class="cap">Fallback: solid paper dock, solid dark tags. Same layout, nothing hidden or moved. Also applied by <span class="mono">@supports</span> when backdrop-filter is missing.</p></section>
+</div>
+
+<h2 class="group">4 · Contrast (worst case over the darkest, brightest, tubali and brass backdrops)</h2>
+<p class="lede">Each number below is the lowest ratio over all four worst backdrops (kohl <span class="mono">#24160e</span>, white, tubali <span class="mono">#8d3314</span>, brass <span class="mono">#e5c158</span>) after blending the fill over it. Computed by script from the real fill values used on this page; the generator refuses to build if any figure is under 4.5 : 1. Blur is ignored, since it only averages the same colours.</p>
+<table><thead><tr><th>Surface</th><th>Text</th><th>Fill</th><th>Worst backdrop</th><th>Ratio</th></tr></thead><tbody><tr><td>Nav A, floating pill</td><td>inactive label <span class="mono">#4a382b</span></td><td class="mono">rgba(251,248,242,0.86)</td><td>kohl</td><td class="mono"><b>7.8 : 1</b></td></tr><tr><td>Nav A, floating pill</td><td>active label <span class="mono">#8d3314</span></td><td class="mono">rgba(251,248,242,0.86)</td><td>kohl</td><td class="mono"><b>5.7 : 1</b></td></tr><tr><td>Nav B, zanko peaks</td><td>inactive label <span class="mono">#4a382b</span></td><td class="mono">rgba(251,248,242,0.86)</td><td>kohl</td><td class="mono"><b>7.8 : 1</b></td></tr><tr><td>Nav B, zanko peaks</td><td>active label <span class="mono">#8d3314</span></td><td class="mono">rgba(251,248,242,0.86)</td><td>kohl</td><td class="mono"><b>5.7 : 1</b></td></tr><tr><td>Nav C, indigo dye-pit</td><td>inactive label <span class="mono">#d3deea</span></td><td class="mono">rgba(38,76,104,0.96)</td><td>white</td><td class="mono"><b>6.0 : 1</b></td></tr><tr><td>Nav C, indigo dye-pit</td><td>active label <span class="mono">#e5c158</span></td><td class="mono">rgba(38,76,104,0.96)</td><td>white</td><td class="mono"><b>4.7 : 1</b></td></tr><tr><td>Nav C, indigo dye-pit</td><td>active label (plaster) <span class="mono">#fbf8f2</span></td><td class="mono">rgba(38,76,104,0.96)</td><td>white</td><td class="mono"><b>7.7 : 1</b></td></tr><tr><td>Picture tag (dark glass)</td><td>tag text <span class="mono">#ffffff</span></td><td class="mono">rgba(36,22,14,0.66)</td><td>white</td><td class="mono"><b>5.7 : 1</b></td></tr><tr><td>Sticky dock (light glass)</td><td>dock caption <span class="mono">#4a382b</span></td><td class="mono">rgba(251,248,242,0.86)</td><td>kohl</td><td class="mono"><b>7.8 : 1</b></td></tr><tr><td>Bottom sheet (light glass)</td><td>sheet title <span class="mono">#24160e</span></td><td class="mono">rgba(251,248,242,0.9)</td><td>kohl</td><td class="mono"><b>13.5 : 1</b></td></tr><tr><td>Bottom sheet (light glass)</td><td>sheet label <span class="mono">#4a382b</span></td><td class="mono">rgba(251,248,242,0.9)</td><td>kohl</td><td class="mono"><b>8.5 : 1</b></td></tr></tbody></table>
+<p class="lede"><b>Reduced transparency:</b> <span class="mono">@media (prefers-reduced-transparency: reduce)</span>, the <span class="mono">.rt</span> switch and an <span class="mono">@supports</span> check all swap the fill for a solid colour and remove the blur. The solid colours are paper <span class="mono">#fbf8f2</span> and dark <span class="mono">#382419</span>, which are the same colours the current app already uses. In Flutter there is no built-in reduce-transparency flag that I could confirm, so it needs a platform channel (iOS has one) plus an in-app switch, and the same switch can serve low-end devices.</p>
+
+<h2 class="group">5 · Recommendation</h2>
+<div class="two">
+<div class="box"><h4>Nav: build B, with a solid fallback</h4><ul>
+<li><b>B</b> is the only one that visibly belongs to this app: its peaks echo the header's, so the bar and header read as one object.</li>
+<li>Ship it with the fill switchable between glass and solid. The peaks, stitch line and unread dot look right either way, so low-end phones lose only the blur.</li>
+<li><b>A</b> is the safest glass-first option. If you want one thing to take from it, take the Dagi knot as a marker on B's active tab instead of the filled peak.</li>
+<li><b>C</b> is the cheapest to run and the most striking, but indigo as a surface clashes with the warm plaster app. Better kept for a special surface, such as the Bank tab, than the whole bar.</li></ul></div>
+<div class="box"><h4>Glass: keep it to five surfaces</h4><ul>
+<li>Nav, sheets, dock, photo tags, Explore photo overlays. Nothing else.</li>
+<li>One shared glass widget with <b>sigma 12 to 16</b>, one tint rule, and a solid fallback it reads from a single quality flag.</li>
+<li>Cap simultaneous blurs: a screen with the nav, the dock and a sheet open should not run three live blurs. Dock and nav are never shown together here: deep screens hide the tabs.</li>
+<li>Measure on a real low-end Android before committing. Nothing on this page has been profiled; the cost notes above are expectations from how BackdropFilter works.</li></ul></div>
+</div>
+</main>
+<script>
+document.querySelectorAll('.phone--nav .p-main').forEach(function(m){m.scrollTop=0});
+document.getElementById('rt').addEventListener('click',function(){var on=document.documentElement.classList.toggle('rt');this.setAttribute('aria-pressed',on);this.classList.toggle('is-on',on)});
+</script>
+</body>
+</html>
