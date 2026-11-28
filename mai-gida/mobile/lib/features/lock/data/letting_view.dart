@@ -64,6 +64,7 @@ class LettingView {
     this.listingNeighborhood,
     this.listingCity,
     this.receiptReady = false,
+    this.codesRevealedAt,
     this.landlordPayout,
     this.landlordVerified = false,
     this.window,
@@ -107,6 +108,9 @@ class LettingView {
 
   /// `receipt_ready` — true once the stamped PDF receipt exists for a terminal letting.
   final bool receiptReady;
+
+  /// `codes_revealed_at`: when the tenant first opened the codes; null until then. Opening them again replaces the pair.
+  final DateTime? codesRevealedAt;
 
   /// "Access Bank ••••8821": the landlord's locked payout account, last four digits only. Sent to the letting's
   /// own parties once the landlord has signed; null before that.
@@ -168,6 +172,9 @@ class LettingView {
       listingNeighborhood: listing?['neighborhood'] as String?,
       listingCity: listing?['city'] as String?,
       receiptReady: json['receipt_ready'] == true,
+      codesRevealedAt: DateTime.tryParse(
+        json['codes_revealed_at']?.toString() ?? '',
+      )?.toLocal(),
       landlordPayout: json['landlord_payout'] as String?,
       landlordVerified: json['landlord_verified'] == true,
       unitLabel: json['unit_label'] as String?,

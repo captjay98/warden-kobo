@@ -15,7 +15,10 @@ class _Repo extends FakeHandoverRepository {
   bool offline = true;
 
   @override
-  Future<CodePair> revealCodes(String ref) async {
+  Future<CodePair> revealCodes(
+    String ref, {
+    bool confirmReplace = false,
+  }) async {
     revealCalls++;
     if (offline) {
       throw const ApiFailure(
@@ -56,6 +59,8 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('codes-open')));
     await tester.pumpAndSettle();
 
     expect(

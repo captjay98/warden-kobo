@@ -35,13 +35,17 @@ class HandoverRepository {
     await _dio.post<Map<String, dynamic>>('/lettings/$ref/keys-ready');
   });
 
-  /// `POST /api/v1/lettings/{ref}/codes/reveal` — the tenant's Release and Reject Codes, once.
-  Future<CodePair> revealCodes(String ref) => _guard(() async {
-    final res = await _dio.post<Map<String, dynamic>>(
-      '/lettings/$ref/codes/reveal',
-    );
-    return CodePair.fromJson(_unwrap(res));
-  });
+  /// `POST /api/v1/lettings/{ref}/codes/reveal` — the tenant's Release and Reject Codes.
+  /// Opening them a second time makes a new pair and the old pair stops working, so the server refuses
+  /// with `codes_already_revealed` unless the tenant has confirmed: [confirmReplace] sends `confirm_replace: true`.
+  Future<CodePair> revealCodes(String ref, {bool confirmReplace = false}) =>
+      _guard(() async {
+        final res = await _dio.post<Map<String, dynamic>>(
+          '/lettings/$ref/codes/reveal',
+          data: confirmReplace ? {'confirm_replace': true} : null,
+        );
+        return CodePair.fromJson(_unwrap(res));
+      });
 
   /// `POST /api/v1/lettings/{ref}/codes/submit` — the agent enters the tenant's code.
   /// `key` is the client's idempotency key: a retried submit replays instead of moving money twice.

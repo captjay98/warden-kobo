@@ -79,6 +79,7 @@ class FakeLockRepository extends LockRepository {
 class FakeHandoverRepository extends HandoverRepository {
   FakeHandoverRepository() : super(Dio());
   int revealCalls = 0;
+  bool? lastConfirmReplace;
   int submitCalls = 0;
   String? lastKind;
   String? lastCode;
@@ -89,8 +90,12 @@ class FakeHandoverRepository extends HandoverRepository {
   );
 
   @override
-  Future<CodePair> revealCodes(String ref) async {
+  Future<CodePair> revealCodes(
+    String ref, {
+    bool confirmReplace = false,
+  }) async {
     revealCalls++;
+    lastConfirmReplace = confirmReplace;
     return codes;
   }
 
@@ -265,7 +270,12 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        expect(handover.revealCalls, 0, reason: 'never revealed on open');
+        expect(find.text('4829'), findsNothing);
+        await tester.tap(find.byKey(const Key('codes-open')));
+        await tester.pumpAndSettle();
         expect(handover.revealCalls, 1);
+        expect(handover.lastConfirmReplace, false);
         expect(find.text('Test the Keys'), findsOneWidget);
         expect(find.byKey(const Key('code-release')), findsOneWidget);
         expect(find.text('4829'), findsOneWidget);

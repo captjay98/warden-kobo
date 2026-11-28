@@ -134,6 +134,9 @@ void main() {
   ) async {
     final (_, h) = await open(tester, 1440, 'codes');
     expect(find.byKey(const Key('pane-codes')), findsOneWidget);
+    expect(h.revealCalls, 0);
+    await tester.tap(find.byKey(const Key('codes-open')));
+    await settle(tester);
     expect(find.byKey(const Key('code-release')), findsOneWidget);
     expect(find.text('4829'), findsOneWidget);
     await tester.pump(const Duration(seconds: 29));
@@ -150,6 +153,8 @@ void main() {
 
   testWidgets('the phone keeps the codes up', (tester) async {
     await open(tester, 390, 'codes');
+    await tester.tap(find.byKey(const Key('codes-open')));
+    await settle(tester);
     await tester.pump(const Duration(seconds: 35));
     expect(find.byKey(const Key('codes-hidden')), findsNothing);
     expect(find.text('4829'), findsOneWidget);

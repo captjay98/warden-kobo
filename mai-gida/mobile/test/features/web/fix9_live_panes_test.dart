@@ -44,67 +44,69 @@ class _Moving extends FakeWeb {
 }
 
 void main() {
-  testWidgets('the open pane re-reads every 20 s, keeps its content, and stops when the letting is done', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(900, 900);
-    addTearDown(tester.view.reset);
-    final web = _Moving();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [webRepositoryProvider.overrideWithValue(web)],
-        child: const MaterialApp(
-          home: Scaffold(body: LettingDetailPane(lettingRef: 'MG-KD-0001')),
+  testWidgets(
+    'the open pane re-reads every 20 s, keeps its content, and stops when the letting is done',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(900, 900);
+      addTearDown(tester.view.reset);
+      final web = _Moving();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [webRepositoryProvider.overrideWithValue(web)],
+          child: const MaterialApp(
+            home: Scaffold(body: LettingDetailPane(lettingRef: 'MG-KD-0001')),
+          ),
         ),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 50));
-    expect(web.details, 1);
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(web.details, 1);
 
-    await tester.pump(const Duration(seconds: 19));
-    expect(web.details, 1, reason: 'not before 20 s');
-    await tester.pump(const Duration(seconds: 2));
-    expect(web.details, 2, reason: 'a poll at 20 s');
-    // The last data stays on screen while the re-read runs (no spinner).
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+      await tester.pump(const Duration(seconds: 19));
+      expect(web.details, 1, reason: 'not before 20 s');
+      await tester.pump(const Duration(seconds: 2));
+      expect(web.details, 2, reason: 'a poll at 20 s');
+      // The last data stays on screen while the re-read runs (no spinner).
+      expect(find.byType(CircularProgressIndicator), findsNothing);
 
-    web.state = 'completed_released';
-    await tester.pump(const Duration(seconds: 20));
-    expect(web.details, 3, reason: 'the poll that sees the end');
-    await tester.pump(const Duration(seconds: 60));
-    expect(web.details, 3, reason: 'finished letting: no more polls');
-  });
+      web.state = 'completed_released';
+      await tester.pump(const Duration(seconds: 20));
+      expect(web.details, 3, reason: 'the poll that sees the end');
+      await tester.pump(const Duration(seconds: 60));
+      expect(web.details, 3, reason: 'finished letting: no more polls');
+    },
+  );
 
-  testWidgets('refreshLetting re-reads the detail, list, today and inbox providers', (
-    tester,
-  ) async {
-    final web = _Moving();
-    var unread = 0;
-    late WidgetRef captured;
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          webRepositoryProvider.overrideWithValue(web),
-          inboxUnreadProvider.overrideWith((ref) async => unread++),
-        ],
-        child: Consumer(
-          builder: (context, ref, _) {
-            captured = ref;
-            ref.watch(lettingDetailProvider('MG-KD-0001'));
-            ref.watch(boardProvider);
-            ref.watch(todayProvider);
-            ref.watch(inboxUnreadProvider);
-            return const SizedBox();
-          },
+  testWidgets(
+    'refreshLetting re-reads the detail, list, today and inbox providers',
+    (tester) async {
+      final web = _Moving();
+      var unread = 0;
+      late WidgetRef captured;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            webRepositoryProvider.overrideWithValue(web),
+            inboxUnreadProvider.overrideWith((ref) async => unread++),
+          ],
+          child: Consumer(
+            builder: (context, ref, _) {
+              captured = ref;
+              ref.watch(lettingDetailProvider('MG-KD-0001'));
+              ref.watch(boardProvider);
+              ref.watch(todayProvider);
+              ref.watch(inboxUnreadProvider);
+              return const SizedBox();
+            },
+          ),
         ),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 50));
-    expect((web.details, web.boards, web.todays, unread), (1, 1, 1, 1));
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      expect((web.details, web.boards, web.todays, unread), (1, 1, 1, 1));
 
-    refreshLetting(captured, 'MG-KD-0001');
-    await tester.pump(const Duration(milliseconds: 50));
-    expect((web.details, web.boards, web.todays, unread), (2, 2, 2, 2));
-  });
+      refreshLetting(captured, 'MG-KD-0001');
+      await tester.pump(const Duration(milliseconds: 50));
+      expect((web.details, web.boards, web.todays, unread), (2, 2, 2, 2));
+    },
+  );
 }

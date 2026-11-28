@@ -12,6 +12,7 @@ import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
 
 import '../data/code_pair.dart';
+import 'package:maigida_mobile/features/lettings/providers/refresh_letting.dart';
 import '../providers/handover_providers.dart';
 import 'handover_parts.dart';
 import 'window_card.dart';
@@ -45,6 +46,7 @@ class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
     final letting = ref.watch(lettingProvider(widget.ref));
     final view = letting.value;
     final arrived = view?.isArrived ?? false;
+    final data0 = view;
 
     return Scaffold(
       body: SafeArea(
@@ -89,27 +91,10 @@ class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
             if (arrived)
               HDock(
                 children: [
-                  ref
-                      .watch(revealedCodesProvider(widget.ref))
-                      .when(
-                        loading: () => const Padding(
-                          padding: EdgeInsets.all(TubaliTokens.s4),
-                          child: Center(child: CircularProgressIndicator()),
-                        ),
-                        error: (e, _) => HErrorCard(
-                          title: _offline(e)
-                              ? 'Codes did not load'
-                              : 'Codes not open yet',
-                          detail: _offline(e)
-                              ? 'Codes need a connection. Move to a place with signal and try again.'
-                              : e is ApiFailure
-                              ? e.message
-                              : 'The codes appear once the keys are confirmed on site.',
-                          onRetry: () =>
-                              ref.invalidate(revealedCodesProvider(widget.ref)),
-                        ),
-                        data: (pair) => _CodesPair(pair: pair),
-                      ),
+                  _CodesPanel(
+                    lettingRef: widget.ref,
+                    revealedAt: data0?.codesRevealedAt,
+                  ),
                   HSoftButton(
                     label: 'Report a problem instead',
                     onPressed: () {
@@ -125,10 +110,6 @@ class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
     );
   }
 
-  /// No answer from the server at all (no signal), as against a refusal it sent.
-  static bool _offline(Object e) =>
-      e is! ApiFailure || e.code == 'NETWORK_ERROR';
-
   /// Before the keys are confirmed on site there are no codes to show (the mock has no such state).
   Widget _notYet() => Card(
     child: Padding(
@@ -143,6 +124,157 @@ class _KeyHandoverScreenState extends ConsumerState<KeyHandoverScreen> {
       ),
     ),
   );
+}
+
+/// What the server says when the codes were already opened; used when it sends no sentence of its own.
+const codesReplaceSentence =
+    'You already opened your codes. Opening them again makes a new pair and the old pair stops working.';
+
+String _clock(DateTime t) =>
+    '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+/// The tenant's codes. Never fetched on open: the first reveal is a button tap, a second one asks first
+/// (a new pair replaces the old one) and sends `confirm_replace: true` only after the tenant says yes.
+class _CodesPanel extends ConsumerStatefulWidget {
+  const _CodesPanel({required this.lettingRef, required this.revealedAt});
+
+  final String lettingRef;
+  final DateTime? revealedAt;
+
+  @override
+  ConsumerState<_CodesPanel> createState() => _CodesPanelState();
+}
+
+class _CodesPanelState extends ConsumerState<_CodesPanel> {
+  CodePair? _pair;
+  bool _busy = false;
+  Object? _error;
+
+  static bool _offline(Object e) =>
+      e is! ApiFailure || e.code == 'NETWORK_ERROR';
+
+  Future<bool> _confirm(String sentence) async {
+    final yes = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              Text(
+                'Open the codes again?',
+                style: ctx.type.title.copyWith(fontWeight: FontWeight.w800),
+              ),
+              Text(sentence, key: const Key('codes-confirm-sentence')),
+              FilledButton(
+                key: const Key('codes-confirm'),
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: const Text('Make a new pair'),
+              ),
+              HSoftButton(
+                label: 'Keep the old pair',
+                onPressed: () => Navigator.of(ctx).pop(false),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return yes ?? false;
+  }
+
+  Future<void> _reveal({bool replace = false}) async {
+    if (_busy) {
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final pair = await ref
+          .read(handoverRepositoryProvider)
+          .revealCodes(widget.lettingRef, confirmReplace: replace);
+      if (!mounted) {
+        return;
+      }
+      setState(() => _pair = pair);
+      refreshLetting(ref, widget.lettingRef);
+    } on ApiFailure catch (e) {
+      final said = e.violationMessage('codes_already_revealed');
+      if (said != null && !replace) {
+        // Another screen opened them first: the same question, in the server's words.
+        if (mounted) {
+          setState(() => _busy = false);
+        }
+        if (mounted && await _confirm(said)) {
+          await _reveal(replace: true);
+        }
+        return;
+      }
+      if (mounted) {
+        setState(() => _error = e);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  Future<void> _showAgain() async {
+    if (await _confirm(codesReplaceSentence)) {
+      await _reveal(replace: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pair = _pair;
+    if (pair != null) {
+      return _CodesPair(pair: pair);
+    }
+    final error = _error;
+    if (error != null) {
+      return HErrorCard(
+        title: _offline(error) ? 'Codes did not load' : 'Codes not open yet',
+        detail: _offline(error)
+            ? 'Codes need a connection. Move to a place with signal and try again.'
+            : error is ApiFailure
+            ? error.message
+            : 'The codes appear once the keys are confirmed on site.',
+        onRetry: () => _reveal(replace: widget.revealedAt != null),
+      );
+    }
+    final at = widget.revealedAt;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        if (at != null)
+          Text(
+            'You opened your codes at ${_clock(at)}. Show them again?',
+            key: const Key('codes-opened-at'),
+            style: context.type.caption,
+          ),
+        FilledButton(
+          key: Key(at == null ? 'codes-open' : 'codes-open-again'),
+          onPressed: _busy ? null : (at == null ? _reveal : _showAgain),
+          child: Text(
+            _busy
+                ? 'Opening…'
+                : at == null
+                ? 'Show my codes'
+                : 'Show them again',
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// How long the codes stay on a wide screen (the web mock hides them after 30 seconds). The phone keeps them up.
