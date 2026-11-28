@@ -103,10 +103,29 @@ class CommandBar extends ConsumerStatefulWidget {
 
 class _CommandBarState extends ConsumerState<CommandBar> {
   final _text = TextEditingController();
+  final _focus = FocusNode(debugLabel: 'command-field');
   int _active = 0;
 
   @override
+  void initState() {
+    super.initState();
+    // On Flutter web the hidden text-input host only takes focus once the overlay is built and the
+    // semantics tree has the field; ask again a moment later if the first request did not stick.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _grab());
+    for (final ms in const [80, 250, 600]) {
+      Future<void>.delayed(Duration(milliseconds: ms), _grab);
+    }
+  }
+
+  void _grab() {
+    if (mounted && !_focus.hasPrimaryFocus) {
+      _focus.requestFocus();
+    }
+  }
+
+  @override
   void dispose() {
+    _focus.dispose();
     _text.dispose();
     super.dispose();
   }
@@ -210,6 +229,7 @@ class _CommandBarState extends ConsumerState<CommandBar> {
                           child: TextField(
                             key: const Key('command-field'),
                             controller: _text,
+                            focusNode: _focus,
                             autofocus: true,
                             onChanged: (_) => setState(() => _active = 0),
                             decoration: const InputDecoration(
