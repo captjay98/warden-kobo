@@ -17,30 +17,33 @@ void main() {
     expect(dayFirstIso(null), isNull);
   });
 
-  testWidgets('typing 04/05/2027 in the date picker is 4 May 2027, not 5 April', (
-    tester,
-  ) async {
-    await pumpScreen(
-      tester,
-      const AgentDraftScreen(),
-      overrides: [
-        // A fixed phone clock so the picker's range does not rot.
-        nowProvider.overrideWithValue(() => DateTime(2026, 11, 28)),
-        lettingsRepositoryProvider.overrideWithValue(FakeLettingsRepository()),
-        exploreRepositoryProvider.overrideWithValue(FakeExploreRepository()),
-        quotesRepositoryProvider.overrideWithValue(FakeQuotesRepository()),
-      ],
-      size: const Size(600, 2400),
-    );
-    await tester.tap(find.byKey(const Key('agentDraft.start')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.edit_outlined));
-    await tester.pumpAndSettle();
-    expect(find.text('dd/mm/yyyy'), findsOneWidget);
-    await tester.enterText(find.byType(TextField).last, '04/05/2027');
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'typing 04/05/2027 in the date picker is 4 May 2027, not 5 April',
+    (tester) async {
+      await pumpScreen(
+        tester,
+        const AgentDraftScreen(),
+        overrides: [
+          // A fixed phone clock so the picker's range does not rot.
+          nowProvider.overrideWithValue(() => DateTime(2026, 11, 28)),
+          lettingsRepositoryProvider.overrideWithValue(
+            FakeLettingsRepository(),
+          ),
+          exploreRepositoryProvider.overrideWithValue(FakeExploreRepository()),
+          quotesRepositoryProvider.overrideWithValue(FakeQuotesRepository()),
+        ],
+        size: const Size(600, 2400),
+      );
+      await tester.tap(find.byKey(const Key('agentDraft.start')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.pumpAndSettle();
+      expect(find.text('dd/mm/yyyy'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, '04/05/2027');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('4 May 2027'), findsOneWidget);
-  });
+      expect(find.text('4 May 2027'), findsOneWidget);
+    },
+  );
 }

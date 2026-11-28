@@ -11,7 +11,6 @@ import 'package:maigida_mobile/features/handover/presentation/agent_keypad_scree
 import 'package:maigida_mobile/features/handover/presentation/key_handover_screen.dart';
 import 'package:maigida_mobile/features/handover/presentation/receipt_screen.dart';
 import 'package:maigida_mobile/features/holds/presentation/my_holds_screen.dart';
-import 'package:maigida_mobile/features/inbox/presentation/inbox_screen.dart';
 import 'package:maigida_mobile/features/lock/presentation/keys_ready_screen.dart';
 import 'package:maigida_mobile/features/lock/presentation/landlord_lock_screen.dart';
 import 'package:maigida_mobile/features/lock/presentation/tenant_deed_review_screen.dart';
@@ -27,6 +26,7 @@ import 'package:maigida_mobile/features/lettings/data/letting_models.dart';
 import 'package:maigida_mobile/features/lettings/presentation/agent_draft_screen.dart';
 import 'package:maigida_mobile/features/lettings/presentation/shareable_invite_screen.dart';
 import 'package:maigida_mobile/features/quotes/presentation/quote_checker_screen.dart';
+import 'package:maigida_mobile/features/web/presentation/inbox_workspace.dart';
 import 'package:maigida_mobile/features/web/presentation/lettings_workspace.dart';
 import 'package:maigida_mobile/features/web/presentation/today_board.dart';
 import 'package:maigida_mobile/features/web/providers/web_providers.dart';
@@ -180,7 +180,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.inbox,
-                builder: (context, state) => const InboxScreen(),
+                builder: (context, state) => const InboxRoute(),
               ),
             ],
           ),

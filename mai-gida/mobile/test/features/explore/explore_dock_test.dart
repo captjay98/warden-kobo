@@ -22,15 +22,21 @@ Future<void> _pump(WidgetTester tester, {required bool empty}) => pumpScreen(
 );
 
 void main() {
-  testWidgets('the empty state\'s WhatsApp strip can scroll clear of the dock', (
-    tester,
-  ) async {
-    await _pump(tester, empty: true);
-    await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -2000));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'the empty state\'s WhatsApp strip can scroll clear of the dock',
+    (tester) async {
+      await _pump(tester, empty: true);
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, -2000),
+      );
+      await tester.pumpAndSettle();
 
-    final strip = tester.getRect(find.textContaining('WhatsApp quote instead'));
-    final dock = tester.getRect(find.byKey(const Key('explore.postFlat')));
-    expect(strip.bottom, lessThanOrEqualTo(dock.top - 8));
-  });
+      final strip = tester.getRect(
+        find.textContaining('WhatsApp quote instead'),
+      );
+      final dock = tester.getRect(find.byKey(const Key('explore.postFlat')));
+      expect(strip.bottom, lessThanOrEqualTo(dock.top - 8));
+    },
+  );
 }

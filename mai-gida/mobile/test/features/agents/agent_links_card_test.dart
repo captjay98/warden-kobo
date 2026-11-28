@@ -26,6 +26,7 @@ class FakeAgentsRepository extends AgentsRepository {
     invitedPhone = phone;
     invitedKind = kind;
   }
+
   @override
   Future<void> accept(int inviteId) async {
     acceptedId = inviteId;
@@ -33,29 +34,29 @@ class FakeAgentsRepository extends AgentsRepository {
   }
 }
 
-Widget host(
-  FakeAgentsRepository repo, {
-  List<CarrierLink> links = const [],
-}) => ProviderScope(
-  overrides: [
-    agentsRepositoryProvider.overrideWithValue(repo),
-    meProvider.overrideWith(
-      (ref) async => MemberProfile(
-        id: 41,
-        name: 'Musa Ibrahim',
-        phone: '08030000041',
-        phoneVerified: true,
-        kind: 'member',
-        workspaceId: 1,
-        carrierLinks: links,
+Widget host(FakeAgentsRepository repo, {List<CarrierLink> links = const []}) =>
+    ProviderScope(
+      overrides: [
+        agentsRepositoryProvider.overrideWithValue(repo),
+        meProvider.overrideWith(
+          (ref) async => MemberProfile(
+            id: 41,
+            name: 'Musa Ibrahim',
+            phone: '08030000041',
+            phoneVerified: true,
+            kind: 'member',
+            workspaceId: 1,
+            carrierLinks: links,
+          ),
+        ),
+      ],
+      child: MaterialApp(
+        theme: AppTheme.light(),
+        home: const Scaffold(
+          body: SingleChildScrollView(child: AgentLinksCard()),
+        ),
       ),
-    ),
-  ],
-  child: MaterialApp(
-    theme: AppTheme.light(),
-    home: const Scaffold(body: SingleChildScrollView(child: AgentLinksCard())),
-  ),
-);
+    );
 
 void main() {
   testWidgets('a landlord invites their agent by phone', (tester) async {
@@ -86,7 +87,10 @@ void main() {
       await tester.pumpWidget(host(repo));
       await tester.pumpAndSettle();
 
-      expect(find.text('Your agents: Folake Adeyemi (default)'), findsOneWidget);
+      expect(
+        find.text('Your agents: Folake Adeyemi (default)'),
+        findsOneWidget,
+      );
       expect(
         find.text('Aisha Bello wants you as their agent.'),
         findsOneWidget,
@@ -157,10 +161,7 @@ void main() {
       find.text('Alhaji Musa wants you as their caretaker.'),
       findsOneWidget,
     );
-    expect(
-      find.text('Aisha Bello wants you as their agent.'),
-      findsOneWidget,
-    );
+    expect(find.text('Aisha Bello wants you as their agent.'), findsOneWidget);
     expect(find.textContaining('their letting agent'), findsNothing);
   });
 
@@ -168,7 +169,9 @@ void main() {
     tester,
   ) async {
     final repo = FakeAgentsRepository()
-      ..linked = const [LinkedAgent(id: 3, name: 'Agent Bala', isDefault: true)];
+      ..linked = const [
+        LinkedAgent(id: 3, name: 'Agent Bala', isDefault: true),
+      ];
     await tester.pumpWidget(
       host(
         repo,

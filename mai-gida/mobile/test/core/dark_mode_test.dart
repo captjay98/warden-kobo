@@ -154,31 +154,32 @@ void main() {
   });
 
   for (final w in [360.0, 390.0, 430.0]) {
-    testWidgets('sign-in, sign-up and settings build in dark at ${w.toInt()} wide', (
-      tester,
-    ) async {
-      tester.view.physicalSize = Size(w, 900);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-      for (final screen in <Widget>[
-        const SignInScreen(),
-        const SignUpScreen(),
-        const SettingsScreen(),
-      ]) {
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
-              settingsRepositoryProvider.overrideWithValue(_Settings()),
-              themeModeStoreProvider.overrideWithValue(_Memory()),
-            ],
-            child: MaterialApp(theme: AppTheme.dark(), home: screen),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: '$screen at $w');
-      }
-    });
+    testWidgets(
+      'sign-in, sign-up and settings build in dark at ${w.toInt()} wide',
+      (tester) async {
+        tester.view.physicalSize = Size(w, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        for (final screen in <Widget>[
+          const SignInScreen(),
+          const SignUpScreen(),
+          const SettingsScreen(),
+        ]) {
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+                settingsRepositoryProvider.overrideWithValue(_Settings()),
+                themeModeStoreProvider.overrideWithValue(_Memory()),
+              ],
+              child: MaterialApp(theme: AppTheme.dark(), home: screen),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: '$screen at $w');
+        }
+      },
+    );
   }
 
   testWidgets('Appearance row persists the choice and applies it at once', (

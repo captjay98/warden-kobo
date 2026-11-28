@@ -115,20 +115,25 @@ void main() {
     expect(find.textContaining('Lagos time'), findsOneWidget);
   });
 
-  testWidgets('the card shows the server sentence, never 48 hours after arrival', (
-    tester,
-  ) async {
-    await _open(tester, _letting());
-    expect(
-      find.text('Pick up by Sun 29 Nov, 8:19 pm (Lagos time)'),
-      findsOneWidget,
-    );
-    expect(find.textContaining('Time left'), findsOneWidget);
-    // Only the extension button may name 48 hours.
-    final texts = tester.widgetList<Text>(find.byType(Text)).map((t) => t.data ?? '');
-    expect(texts.where((t) => RegExp(r'48 ?h').hasMatch(t)).toList(), ['Extend by 48 hours']);
-    expect(find.textContaining('after arrival'), findsNothing);
-  });
+  testWidgets(
+    'the card shows the server sentence, never 48 hours after arrival',
+    (tester) async {
+      await _open(tester, _letting());
+      expect(
+        find.text('Pick up by Sun 29 Nov, 8:19 pm (Lagos time)'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Time left'), findsOneWidget);
+      // Only the extension button may name 48 hours.
+      final texts = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((t) => t.data ?? '');
+      expect(texts.where((t) => RegExp(r'48 ?h').hasMatch(t)).toList(), [
+        'Extend by 48 hours',
+      ]);
+      expect(find.textContaining('after arrival'), findsNothing);
+    },
+  );
 
   testWidgets('the tenant extends once; the button is gone after', (
     tester,

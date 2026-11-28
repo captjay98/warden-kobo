@@ -126,7 +126,10 @@ void main() {
     testWidgets('no links, or an agent link: the chips stay and 10% is sent', (
       tester,
     ) async {
-      for (final links in [<Map<String, String>>[], [_agent]]) {
+      for (final links in [
+        <Map<String, String>>[],
+        [_agent],
+      ]) {
         final r = await open(tester, links);
         expect(find.byKey(const Key('agentDraft.pct.10')), findsOneWidget);
         expect(find.textContaining('no agency fee'), findsNothing);
@@ -142,21 +145,29 @@ void main() {
         final r = await open(tester, [_agent, _care]);
 
         // Both kinds: the landlord must be named before the rule can be told.
-        expect(find.byKey(const Key('agentDraft.landlord.Landlord Bala')),
-            findsOneWidget);
+        expect(
+          find.byKey(const Key('agentDraft.landlord.Landlord Bala')),
+          findsOneWidget,
+        );
         expect(find.byKey(const Key('agentDraft.pct.10')), findsOneWidget);
 
-        await tester.tap(find.byKey(const Key('agentDraft.landlord.Landlord Bala')));
+        await tester.tap(
+          find.byKey(const Key('agentDraft.landlord.Landlord Bala')),
+        );
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('agentDraft.pct.10')), findsNothing);
         expect(find.text('Caretaker: no agency fee (₦0)'), findsOneWidget);
 
-        await tester.tap(find.byKey(const Key('agentDraft.landlord.Landlord Aisha')));
+        await tester.tap(
+          find.byKey(const Key('agentDraft.landlord.Landlord Aisha')),
+        );
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('agentDraft.pct.10')), findsOneWidget);
         expect(find.textContaining('no agency fee'), findsNothing);
 
-        await tester.tap(find.byKey(const Key('agentDraft.landlord.Landlord Bala')));
+        await tester.tap(
+          find.byKey(const Key('agentDraft.landlord.Landlord Bala')),
+        );
         await tester.pumpAndSettle();
         await fillAndSend(tester);
         expect(r.explore.publishCalls.single.agencyFeeBps, 0);
@@ -211,7 +222,10 @@ void main() {
         _profile([_care, _agent]).carrierLinks.isCaretakerFor('Nobody'),
         isFalse,
       );
-      expect(_profile([_care, _agent]).carrierLinks.isCaretakerFor(null), isFalse);
+      expect(
+        _profile([_care, _agent]).carrierLinks.isCaretakerFor(null),
+        isFalse,
+      );
     });
   });
 
@@ -333,7 +347,9 @@ void main() {
       final rows = [
         view(row('A', 'funded', open: true)),
         view(row('B', 'cancelled_refunded', open: false)),
-        view(row('C', 'funded', open: false)), // refund_due: the server says closed
+        view(
+          row('C', 'funded', open: false),
+        ), // refund_due: the server says closed
       ];
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -469,7 +485,10 @@ void main() {
       expect(find.text(message), findsOneWidget);
       expect(find.textContaining('Nothing more to send'), findsOneWidget);
       expect(find.textContaining('inbox as well'), findsNothing);
-      expect(find.text('Held in licensed trustee partner account'), findsNothing);
+      expect(
+        find.text('Held in licensed trustee partner account'),
+        findsNothing,
+      );
       expect(find.textContaining('15 seconds'), findsNothing);
       expect(find.text('Refund on its way'), findsOneWidget);
       // The pill has no clock on a closed account.

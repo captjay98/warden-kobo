@@ -4,6 +4,7 @@ import 'package:maigida_mobile/core/network/dio_client.dart';
 
 import 'package:maigida_mobile/features/explore/data/listing_models.dart';
 import 'package:maigida_mobile/features/explore/providers/explore_providers.dart';
+import 'package:maigida_mobile/features/inbox/providers/inbox_providers.dart';
 
 import '../data/phase2_repository.dart';
 import '../data/web_models.dart';
@@ -79,3 +80,17 @@ final exploreFeedProvider = FutureProvider.autoDispose
     .family<List<Listing>, ExploreFilters>(
       (ref, f) => ref.watch(exploreRepositoryProvider).explore(f),
     );
+
+/// The inbox for one kind (`null` = every kind). The server marks only the notices it returns as read, and
+/// says how many were unread when the request arrived.
+final inboxViewProvider = FutureProvider.autoDispose.family<InboxView, String?>(
+  (ref, kind) async {
+    final repo = ref.watch(phase2RepositoryProvider);
+    final view = kind == null
+        ? await repo.inboxAll()
+        : await repo.inbox(kind: kind);
+    // The bell and the dock dot read their own count; it is stale now.
+    Future.microtask(() => ref.invalidate(inboxUnreadProvider));
+    return view;
+  },
+);

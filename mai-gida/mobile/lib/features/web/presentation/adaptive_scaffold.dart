@@ -67,6 +67,7 @@ int dockIndexFor(String path) {
 bool usesFullWidth(String path) =>
     path == '/today' ||
     path == '/explore' ||
+    path == '/inbox' ||
     path == '/lettings' ||
     (path.startsWith('/lettings/') &&
         !path.substring(10).contains('/') &&
