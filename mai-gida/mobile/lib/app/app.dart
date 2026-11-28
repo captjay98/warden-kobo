@@ -20,22 +20,38 @@ class MaiGidaApp extends ConsumerWidget {
       supportedLocales: const [kAppLocale],
       localizationsDelegates: kAppLocalizationsDelegates,
       routerConfig: router,
-      // shortcut: a centred 390 phone column on wide screens until a desktop mock exists.
-      builder: (context, child) => ColoredBox(
-        color: TubaliTokens.plasterDeep,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 390),
-            // The mock's `.phone` ground: plaster with a dotted texture. Scaffolds are transparent
-            // (see AppTheme) so every screen shows it.
-            child: ColoredBox(
-              color: TubaliTokens.ground,
-              child: CustomPaint(
-                painter: const PlasterDotsPainter(),
-                child: child,
-              ),
-            ),
-          ),
+      builder: (context, child) => AppFrame(child: child!),
+    );
+  }
+}
+
+/// Phones (under 600 dp wide) fill the screen. Wider screens keep a centred 390 column.
+// shortcut: no desktop layout yet, so wide screens get the phone column; replace when a desktop mock exists.
+class AppFrame extends StatelessWidget {
+  const AppFrame({super.key, required this.child});
+
+  final Widget child;
+
+  static const double phoneBreakpoint = 600;
+
+  @override
+  Widget build(BuildContext context) {
+    // The mock's `.phone` ground: plaster with a dotted texture. Scaffolds are transparent
+    // (see AppTheme) so every screen shows it.
+    final ground = ColoredBox(
+      color: TubaliTokens.ground,
+      child: CustomPaint(painter: const PlasterDotsPainter(), child: child),
+    );
+    if (MediaQuery.sizeOf(context).width < phoneBreakpoint) {
+      return ground;
+    }
+
+    return ColoredBox(
+      color: TubaliTokens.plasterDeep,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 390),
+          child: ground,
         ),
       ),
     );
