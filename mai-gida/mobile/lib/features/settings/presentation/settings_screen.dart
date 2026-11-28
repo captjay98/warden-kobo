@@ -1,5 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:maigida_mobile/app/router/app_router.dart';
+import 'package:maigida_mobile/core/layout/layout.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
@@ -33,6 +36,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   // put back if the save fails.
   bool? _renewal;
   bool? _haptics;
+  final _secAccount = GlobalKey();
+  final _secPayout = GlobalKey();
+  final _secAppearance = GlobalKey();
+  final _secHaptics = GlobalKey();
+  final _secAgents = GlobalKey();
 
   Future<void> _flip({required bool renewal, required bool value}) async {
     final before = renewal ? _renewal : _haptics;
@@ -90,9 +98,252 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  /// 600 dp and up: a section list on the left (960+), the cards on the right. Same switches, same saves.
+  Widget _wide(BuildContext context, AsyncValue<MemberProfile> me) {
+    final t = context.tubali;
+    final workspace = LayoutClass.ofContext(context) == LayoutClass.workspace;
+    final profile = me.value;
+    if (profile == null) {
+      return Padding(
+        padding: const EdgeInsets.all(Space.s5),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: me.hasError
+              ? Text(
+                  me.error is ApiFailure
+                      ? (me.error! as ApiFailure).message
+                      : 'Could not load your settings.',
+                  key: const Key('settings-error'),
+                  style: TextStyle(color: t.stopInk),
+                )
+              : const CircularProgressIndicator(),
+        ),
+      );
+    }
+    final payout = profile.payoutDisplay;
+    final meter = profile.meterLabel;
+    final sections = <(String, GlobalKey)>[
+      ('Account', _secAccount),
+      ('Payout, meter and reminders', _secPayout),
+      ('Appearance', _secAppearance),
+      ('Sound and haptics', _secHaptics),
+      ('Agents and caretakers', _secAgents),
+    ];
+    Widget card(Key key, String title, List<Widget> children) => Container(
+      key: key,
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: Space.s4),
+      padding: const EdgeInsets.all(Space.s5),
+      decoration: BoxDecoration(
+        color: t.paper,
+        border: Border.all(color: t.hair),
+        borderRadius: BorderRadius.circular(TubaliTokens.rLg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(fontFamily: 'Besley', fontSize: 20),
+          ),
+          const SizedBox(height: Space.s3),
+          ...children,
+        ],
+      ),
+    );
+    Widget row(
+      String title,
+      String subtitle,
+      Widget trailing, {
+      bool mono = false,
+    }) => Container(
+      padding: const EdgeInsets.symmetric(vertical: Space.s3),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: t.hair)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: t.muted,
+                    fontFamily: mono ? 'IBM Plex Mono' : null,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          trailing,
+        ],
+      ),
+    );
+    Widget small(Key key, String label, VoidCallback onTap) => SizedBox(
+      width: 150,
+      child: OutlinedButton(key: key, onPressed: onTap, child: Text(label)),
+    );
+    final cards = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        KeyedSubtree(
+          key: _secAccount,
+          child: card(const Key('settings-card-account'), 'Your details', [
+            row(
+              profile.name,
+              '${profile.phone} · ${profile.verifiedLabel}. Simulated SMS proves nothing about who owns a number.',
+              small(
+                const Key('settings-details-row'),
+                'Edit details',
+                () => _sheet(_DetailsSheet(profile: profile)),
+              ),
+              mono: false,
+            ),
+          ]),
+        ),
+        KeyedSubtree(
+          key: _secPayout,
+          child: card(
+            const Key('settings-card-payout'),
+            'Payout, meter and reminders',
+            [
+              row(
+                'Payout bank',
+                payout?.replaceFirst(' ••••', ' · ••••') ?? 'None saved yet',
+                small(
+                  const Key('settings-payout-change'),
+                  payout == null ? 'Add bank' : 'Change',
+                  () => context.go(AppRoutes.bankKyc),
+                ),
+                mono: payout != null,
+              ),
+              row(
+                'Meter proof',
+                meter == null ? 'No meter proof yet' : groupMeter(meter),
+                small(
+                  const Key('settings-meter-change'),
+                  meter == null ? 'Add proof' : 'Check again',
+                  () => context.push(AppRoutes.propertyProof),
+                ),
+                mono: meter != null,
+              ),
+              row(
+                'Year-2 renewal reminder',
+                'Direct renewal · ₦0 agent fee',
+                _MockSwitch(
+                  key: const Key('settings-renewal'),
+                  on: _renewal ?? profile.renewalReminder,
+                  onChanged: (v) => _flip(renewal: true, value: v),
+                ),
+              ),
+            ],
+          ),
+        ),
+        KeyedSubtree(key: _secAppearance, child: const _AppearanceCard()),
+        const SizedBox(height: Space.s4),
+        KeyedSubtree(
+          key: _secHaptics,
+          child: card(const Key('settings-card-haptics'), 'Sound and haptics', [
+            row(
+              'Handover haptics',
+              'Tactile feedback on lock and keys. A sound setting is not on the server yet.',
+              _MockSwitch(
+                key: const Key('settings-haptics'),
+                on: _haptics ?? profile.haptics,
+                onChanged: (v) => _flip(renewal: false, value: v),
+              ),
+            ),
+          ]),
+        ),
+        KeyedSubtree(
+          key: _secAgents,
+          child:
+              card(const Key('settings-card-agents'), 'Agents and caretakers', [
+                if (profile.carrierLinks.isNotEmpty)
+                  for (final l in profile.carrierLinks)
+                    row(
+                      l.landlordName,
+                      l.isCaretaker
+                          ? 'You are their caretaker'
+                          : 'You are their agent',
+                      MockChip(
+                        l.isCaretaker ? 'Caretaker' : 'Agent',
+                        tone: MockChipTone.ok,
+                      ),
+                    ),
+                const AgentLinksCard(),
+              ]),
+        ),
+        OutlinedButton(
+          key: const Key('settings-sign-out'),
+          onPressed: _signOut,
+          style: TubaliButtonStyles.dangerSoft(context),
+          child: const Text('Sign out of MaiGida'),
+        ),
+      ],
+    );
+    final nav = Container(
+      key: const Key('settings-sections'),
+      padding: const EdgeInsets.all(Space.s3),
+      decoration: BoxDecoration(
+        color: t.paper,
+        border: Border.all(color: t.hair),
+        borderRadius: BorderRadius.circular(TubaliTokens.rLg),
+      ),
+      child: Column(
+        children: [
+          for (final (label, key) in sections)
+            InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => Scrollable.ensureVisible(
+                key.currentContext!,
+                duration: const Duration(milliseconds: 200),
+              ),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.s3,
+                  vertical: Space.s3,
+                ),
+                child: Text(label),
+              ),
+            ),
+        ],
+      ),
+    );
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(Space.s5, 0, Space.s5, Space.dockSafe),
+      child: workspace
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(width: 240, child: nav),
+                const SizedBox(width: Space.s5),
+                Expanded(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 860),
+                    child: cards,
+                  ),
+                ),
+              ],
+            )
+          : cards,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final me = ref.watch(meProvider);
+    if (LayoutClass.ofContext(context).isWide) {
+      return _wide(context, me);
+    }
     final profile = me.value;
 
     return TubaliFormScaffold(
