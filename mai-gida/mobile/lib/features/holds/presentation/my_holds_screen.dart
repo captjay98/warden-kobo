@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/core/format/day_first.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_rows.dart';
 import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
@@ -53,7 +54,7 @@ class MyHoldsScreen extends ConsumerWidget {
           : [
               _ProtectedTotal(lettings: lettings),
               for (final letting in lettings)
-                _HoldRow(letting: letting, meId: me?.id),
+                _HoldRow(letting: letting),
             ],
     );
 
@@ -157,21 +158,22 @@ class _ProtectedTotal extends StatelessWidget {
 }
 
 class _HoldRow extends StatelessWidget {
-  const _HoldRow({required this.letting, required this.meId});
+  const _HoldRow({required this.letting});
 
   final LettingView letting;
-  final int? meId;
-
   @override
   Widget build(BuildContext context) {
-    final role = meId == null ? '' : letting.roleFor(meId!);
-    final (label, tone) = switch (letting.dealState) {
+    final (fallback, tone) = switch (letting.dealState) {
       'completed_rejected_refunded' => ('Rejected', MockChipTone.stop),
       'completed_released' => ('Released', MockChipTone.ok),
       'disputed_pending_resolution' => ('In review', MockChipTone.stop),
       'arrived' || 'dispatched' => ('Keys ready', MockChipTone.ok),
       _ => ('Lock bank', MockChipTone.brass),
     };
+    // The server says what THIS member does next; the old state word is only for a server that does not.
+    final label = (letting.nextAction ?? '').isNotEmpty
+        ? letting.nextAction!
+        : fallback;
     final stop = letting.dealState == 'completed_rejected_refunded';
     final place = [
       if ((letting.listingNeighborhood ?? '').isNotEmpty)
@@ -182,13 +184,17 @@ class _HoldRow extends StatelessWidget {
     return TubaliRowItem(
       onTap: () => context.push('/lettings/${letting.ref}/codes'),
       leading: TubaliHouseIcon(stop: stop),
-      title: place.isEmpty ? letting.placeLabel : place,
+      title: [
+        place.isEmpty ? letting.placeLabel : place,
+        if ((letting.unitLabel ?? '').isNotEmpty) letting.unitLabel!,
+      ].join(' · '),
       subtitle: [
         letting.totalHoldDisplay.replaceFirst(RegExp(r'\.00$'), ''),
-        if (role.isNotEmpty) role,
+        if (dayFirstIso(letting.tenancyStartDate) != null)
+          'from ${dayFirstIso(letting.tenancyStartDate)}',
       ].join(' · '),
-      monoSubtitle: true,
-      trailing: MockChip(label, tone: tone),
+      fitSubtitle: true,
+      trailing: MockChip(label, tone: tone, maxWidth: 108),
     );
   }
 }

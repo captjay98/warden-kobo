@@ -20,10 +20,18 @@ enum MockChipTone { ok, brass, stop }
 
 /// The mock's `.chip`: a small pill with a soft tone fill and bold 12 px text.
 class MockChip extends StatelessWidget {
-  const MockChip(this.label, {super.key, this.tone = MockChipTone.stop});
+  const MockChip(
+    this.label, {
+    super.key,
+    this.tone = MockChipTone.stop,
+    this.maxWidth,
+  });
 
   final String label;
   final MockChipTone tone;
+
+  /// When set, a long label wraps to two lines inside this width instead of widening the chip.
+  final double? maxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -32,18 +40,24 @@ class MockChip extends StatelessWidget {
       MockChipTone.brass => (TubaliTokens.brassSoft, const Color(0xFF4A3206)),
       MockChipTone.stop => (TubaliTokens.stopSoft, TubaliTokens.stop),
     };
+    final wrap = maxWidth != null;
+
     return Container(
+      constraints: wrap ? BoxConstraints(maxWidth: maxWidth!) : null,
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
         color: fill,
-        borderRadius: BorderRadius.circular(TubaliTokens.rPill),
+        borderRadius: BorderRadius.circular(wrap ? 12 : TubaliTokens.rPill),
       ),
       child: Text(
         label,
+        maxLines: wrap ? 2 : null,
+        overflow: wrap ? TextOverflow.ellipsis : null,
+        textAlign: wrap ? TextAlign.center : null,
         style: AppTextStyles.title.copyWith(
           fontSize: 12,
           fontWeight: FontWeight.w700,
-          height: 1.3,
+          height: wrap ? 1.2 : 1.3,
           color: ink,
         ),
       ),

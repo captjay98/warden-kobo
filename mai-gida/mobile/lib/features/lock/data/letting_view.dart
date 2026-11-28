@@ -1,4 +1,5 @@
 import 'package:maigida_mobile/core/format/bank_label.dart';
+import 'package:maigida_mobile/core/format/day_first.dart';
 
 /// The running dispatch or pickup window (`window` on `GET /lettings/{ref}`), or absent when none runs.
 class LettingWindow {
@@ -66,6 +67,8 @@ class LettingView {
     this.landlordPayout,
     this.landlordVerified = false,
     this.window,
+    this.unitLabel,
+    this.nextAction,
   });
 
   final String ref;
@@ -112,6 +115,10 @@ class LettingView {
   /// The running dispatch or pickup window; null when none runs.
   final LettingWindow? window;
 
+  /// The flat's unit ("Flat B") and the one label for what the viewer does next, both in the server's words.
+  final String? unitLabel;
+  final String? nextAction;
+
   factory LettingView.fromJson(
     Map<String, dynamic> json, {
     Map<String, dynamic>? listing,
@@ -150,6 +157,8 @@ class LettingView {
       receiptReady: json['receipt_ready'] == true,
       landlordPayout: json['landlord_payout'] as String?,
       landlordVerified: json['landlord_verified'] == true,
+      unitLabel: json['unit_label'] as String?,
+      nextAction: json['next_action'] as String?,
       window: json['window'] is Map<String, dynamic>
           ? LettingWindow.fromJson(json['window'] as Map<String, dynamic>)
           : null,
@@ -228,7 +237,7 @@ class LettingView {
       tenancyStartDate,
       tenancyEndDate,
     ].whereType<String>().where((d) => d.isNotEmpty).toList();
-    return parts.isEmpty ? 'On this letting' : parts.join(' – ');
+    return parts.isEmpty ? 'On this letting' : parts.map((d) => dayFirstIso(d) ?? d).join(' – ');
   }
 
   /// The landlord's slice of the hold vs the agent's, for the split bar (bar only, not money math).

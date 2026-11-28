@@ -11,6 +11,7 @@ class TubaliRowItem extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.monoSubtitle = false,
+    this.fitSubtitle = false,
     this.leading,
     this.trailing,
     this.onTap,
@@ -21,9 +22,38 @@ class TubaliRowItem extends StatelessWidget {
 
   /// The mock's `.mono` sub-line (amounts, account and meter numbers).
   final bool monoSubtitle;
+
+  /// Shrinks a long sub-line to fit one row instead of cutting it off.
+  final bool fitSubtitle;
   final Widget? leading;
   final Widget? trailing;
   final VoidCallback? onTap;
+
+  Widget _sub() {
+    final text = Text(
+      subtitle!,
+      maxLines: fitSubtitle ? 1 : null,
+      softWrap: fitSubtitle ? false : null,
+      style: TextStyle(
+        fontSize: 12,
+        color: TubaliTokens.muted,
+        height: 1.4,
+        fontFamily: monoSubtitle ? _mono : null,
+        fontFamilyFallback: const ['Noto Sans Naira'],
+      ),
+    );
+
+    return fitSubtitle
+        ? SizedBox(
+            height: 16.8, // 12 px x 1.4: scaling the text down must not shorten the row
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: text,
+            ),
+          )
+        : text;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +78,8 @@ class TubaliRowItem extends StatelessWidget {
                   children: [
                     Text(
                       title,
+                      maxLines: fitSubtitle ? 1 : null,
+                      overflow: fitSubtitle ? TextOverflow.ellipsis : null,
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -57,17 +89,7 @@ class TubaliRowItem extends StatelessWidget {
                     ),
                     // The mock's `.person-meta` grid gap.
                     if (subtitle != null) const SizedBox(height: 1),
-                    if (subtitle != null)
-                      Text(
-                        subtitle!,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: TubaliTokens.muted,
-                          height: 1.4,
-                          fontFamily: monoSubtitle ? _mono : null,
-                          fontFamilyFallback: const ['Noto Sans Naira'],
-                        ),
-                      ),
+                    if (subtitle != null) _sub(),
                   ],
                 ),
               ),
