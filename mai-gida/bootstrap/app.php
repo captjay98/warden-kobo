@@ -117,11 +117,17 @@ return Application::configure(basePath: dirname(__DIR__))
                     $fields['violations'] = $e->{'violations'};
                 }
 
-                // A name that does not match says what to do next (screen 04).
-                if ($e instanceof BankIdentityRefusedException && $e->reason === 'name_mismatch') {
-                    $fields['next_step'] = BankIdentityService::NAME_MISMATCH_NEXT_STEP;
+                // A refused account says what to do next (screen 04): the name is not theirs, or the account belongs to another member.
+                if ($e instanceof BankIdentityRefusedException && in_array($e->reason, ['name_mismatch', 'account_taken'], true)) {
+                    $next = $e->reason === 'name_mismatch' ? BankIdentityService::NAME_MISMATCH_NEXT_STEP : BankIdentityService::ACCOUNT_TAKEN_NEXT_STEP;
+                    $fields['next_step'] = $next;
 
-                    return ApiEnvelope::error($code, $status, $fields, BankIdentityService::NAME_MISMATCH_NEXT_STEP);
+                    return ApiEnvelope::error($code, $status, $fields, $next);
+                }
+
+                // A member with no bank account of their own is told how to go on (a caretaker is paid nothing, yet needs one to be a party).
+                if ($e instanceof PartyRefusedException && $e->reason === 'no_payout_account') {
+                    $fields['next_step'] = 'Save a bank account in your own name first, or ask the landlord to name someone else.';
                 }
 
                 return ApiEnvelope::error($code, $status, $fields, $e->getMessage());

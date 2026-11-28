@@ -42,7 +42,7 @@ function f5Member(string $name): array
 function f5Caretaker(WkUser $landlord): WkUser
 {
     [$caretaker, $phone] = f5Member('Caretaker '.random_int(1, 9999));
-    test()->postJson('/api/v1/verifications/bank', ['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
+    postBank(['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
     Sanctum::actingAs($landlord);
     test()->postJson('/api/v1/agents/invite', ['phone' => $phone, 'kind' => 'caretaker'])->assertCreated();
     Sanctum::actingAs($caretaker);
@@ -62,7 +62,7 @@ function f5Landlord(): array
     [$landlord] = f5Member('Landlord '.random_int(1, 9999));
     $caretaker = f5Caretaker($landlord);
     Sanctum::actingAs($landlord);
-    test()->postJson('/api/v1/verifications/bank', ['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
+    postBank(['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
 
     return [$landlord, $caretaker];
 }

@@ -40,14 +40,14 @@ function f6Landlord(string $kind = 'caretaker'): array
 {
     [$landlord] = f6Member('Landlord '.random_int(1, 9999));
     [$caretaker, $cPhone] = f6Member('Caretaker '.random_int(1, 9999));
-    test()->postJson('/api/v1/verifications/bank', ['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
+    postBank(['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
     Sanctum::actingAs($landlord);
     test()->postJson('/api/v1/agents/invite', ['phone' => $cPhone, 'kind' => $kind])->assertCreated();
     Sanctum::actingAs($caretaker);
     $id = test()->getJson('/api/v1/agents/invites')->assertOk()->json('data.0.id');
     test()->postJson("/api/v1/agents/invites/{$id}/accept", [])->assertOk();
     Sanctum::actingAs($landlord);
-    test()->postJson('/api/v1/verifications/bank', ['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
+    postBank(['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
 
     return [$landlord, $caretaker];
 }

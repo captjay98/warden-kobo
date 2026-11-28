@@ -154,7 +154,7 @@ test('end-to-end happy path & reject path over /api/v1/*', function (): void {
     ])->assertCreated()->assertJsonPath('data.rent_display', '₦1,200,000')->json('data.id');
 
     app(PayoutAccountStore::class)->save($landlord, 'gtbank', '0123456789');
-    $this->postJson('/api/v1/verifications/bank', [
+    postBank([
         'bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello',
     ])->assertOk()->assertJsonPath('data.kind', 'bank_identity')->assertJsonPath('data.account_number_masked', '••••••6789');
     $this->postJson('/api/v1/verifications/property/meter', ['disco' => 'kaduna-electric', 'meter_number' => '041122334455', 'unit_label' => 'Flat B'])

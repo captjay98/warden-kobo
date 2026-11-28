@@ -60,10 +60,10 @@ function rbLockedLetting(bool $withAgent = false, array $dates = ['2027-01-01', 
     if ($withAgent) {
         [$agent] = rbMember('Agent '.random_int(1, 9999));
         Sanctum::actingAs($agent);
-        test()->postJson('/api/v1/verifications/bank', ['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
+        postBank(['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
     }
     Sanctum::actingAs($landlord);
-    test()->postJson('/api/v1/verifications/bank', ['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
+    postBank(['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
     [$ref, $listingId] = rbLetUnit($tenantPhone, 'Flat B', $dates, $withAgent ? (int) $agent->id : null);
 
     return [$landlord, $tenant, $agent, $ref, $listingId];
@@ -74,7 +74,7 @@ function rbCaretaker(WkUser $landlord): WkUser
 {
     [$caretaker, $phone] = rbMember('Caretaker '.random_int(1, 9999));
     // The package seats a carrier only with a saved payout account, even on a ₦0 fee.
-    test()->postJson('/api/v1/verifications/bank', ['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
+    postBank(['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
     Sanctum::actingAs($landlord);
     test()->postJson('/api/v1/agents/invite', ['phone' => $phone, 'kind' => 'caretaker'])->assertCreated();
     Sanctum::actingAs($caretaker);
@@ -395,7 +395,7 @@ test('one meter can feed two flats, but the same unit cannot be held twice', fun
     [$tenantB, $phoneB] = rbMember('Tenant B');
     [$tenantC, $phoneC] = rbMember('Tenant C');
     Sanctum::actingAs($landlord);
-    $this->postJson('/api/v1/verifications/bank', ['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
+    postBank(['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
 
     [$refA] = rbLetUnit($phoneA, 'Flat A', ['2027-01-01', '2027-12-31']);
     [$refB] = rbLetUnit($phoneB, 'Flat B', ['2027-01-01', '2027-12-31']);

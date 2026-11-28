@@ -10,6 +10,8 @@ use App\Enums\ListingStatus;
 use App\Enums\ListingVerificationStatus;
 use App\Models\Listing;
 use App\Services\Lettings\LettingLookup;
+use App\Services\Lettings\LettingRefusedException;
+use App\Services\Quotes\QuoteCheckService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use WardenKobo\Auth\WkUser;
@@ -52,6 +54,11 @@ final class ListingService
         app(CarrierKinds::class)->assertPayable((int) $owner->id, isset($input['agent_user_id']) ? (int) $input['agent_user_id'] : null, $agency);
         $legal = (int) ($input['legal_fee_minor'] ?? 0);
         $caution = (int) ($input['caution_minor'] ?? 0);
+        // A fee over the state's cap is refused here, so Explore never shows a flat that cannot be let (same check and detail as /listings/check).
+        $check = app(QuoteCheckService::class)->checkListing($owner, ['state' => (string) $input['state'], 'rent_minor' => $rent, 'agency_fee_minor' => $agency, 'legal_fee_minor' => $legal, 'caution_minor' => $caution]);
+        if ($check['violations'] !== []) {
+            throw LettingRefusedException::overCap($check['violations']);
+        }
         $input['title'] ??= sprintf('%s flat, %s', isset($input['bedrooms']) ? $input['bedrooms'].'-bed' : 'A', $input['city']);
 
         $total = Money::kobo($rent)->add(Money::kobo($agency))->add(Money::kobo($legal))->add(Money::kobo($caution));

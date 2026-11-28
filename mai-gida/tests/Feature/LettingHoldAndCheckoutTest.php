@@ -76,13 +76,21 @@ function lhLinkCarrier(WkUser $landlord, WkUser $agent): void
 /** @throws void */
 function lhListing(WkUser $owner, WkUser $agent, string $state, int $rentMinor, int $agencyMinor, int $legalMinor, int $cautionMinor): Listing
 {
-    return app(ListingService::class)->create($owner, [
+    // Posted with no fees (the service refuses an over-cap listing, fix 8), then given the fees: this stands for a listing that
+    // was posted before that rule, which the draft must still refuse.
+    $listing = app(ListingService::class)->create($owner, [
         'title' => '2-bed flat, Barnawa GRA', 'state' => $state, 'city' => $state === 'LA' ? 'Lagos' : 'Kaduna',
         'neighborhood' => 'Barnawa GRA', 'street_address' => '12 Kachia Road', 'unit_label' => 'Flat B',
-        'bedrooms' => 2, 'rent_minor' => $rentMinor, 'agency_fee_minor' => $agencyMinor,
-        'legal_fee_minor' => $legalMinor, 'caution_minor' => $cautionMinor,
+        'bedrooms' => 2, 'rent_minor' => $rentMinor, 'agency_fee_minor' => 0,
+        'legal_fee_minor' => 0, 'caution_minor' => 0,
         'agent_user_id' => (int) $agent->id,
     ]);
+    $listing->forceFill([
+        'agency_fee_minor' => $agencyMinor, 'legal_fee_minor' => $legalMinor, 'caution_minor' => $cautionMinor,
+        'total_year_one_minor' => $rentMinor + $agencyMinor + $legalMinor + $cautionMinor,
+    ])->save();
+
+    return $listing;
 }
 
 /** The landlord has locked NUBAN+NIN (KYC) and a Property Proof, and signed the deed. */

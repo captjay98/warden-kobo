@@ -12,6 +12,7 @@ use App\Models\PropertyVerification;
 use App\Models\StateRulePack;
 use App\Services\Handover\RentWindowService;
 use App\Services\Listings\ListingHoldService;
+use App\Services\Listings\ListingService;
 use App\Services\Verification\PropertyVerificationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -42,6 +43,25 @@ final class LettingService
         private readonly PayoutAccountStore $payouts,
         private readonly Parties $parties,
     ) {}
+
+    /**
+     * The draft request as the API takes it: an existing `listing_id`, or a new `listing` posted in the same request. Both are
+     * one transaction, so a refusal (no payout account, caretaker fee, over-cap fee, no agent) leaves no listing behind.
+     *
+     * @param  array<string, mixed>  $input  validated CreateLettingRequest fields
+     */
+    public function draftFor(WkUser $actor, array $input): LettingModel
+    {
+        return DB::transaction(function () use ($actor, $input): LettingModel {
+            if (isset($input['listing'])) {
+                $input['listing_id'] = (int) app(ListingService::class)->create($actor, (array) $input['listing'])->id;
+                unset($input['listing']);
+            }
+            [$listing, $input] = app(LettingLookup::class)->draftRequest($actor, (int) $input['listing_id'], $input);
+
+            return $this->draft($actor, $listing, $input);
+        });
+    }
 
     /**
      * Flow step 1 — draft: validate the deed's fees against the listing's State Rule Pack

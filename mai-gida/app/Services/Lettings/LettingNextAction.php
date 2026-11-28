@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Lettings;
 
 use App\Models\Letting;
+use App\Services\Agents\CarrierKinds;
 use App\Services\Payments\VirtualAccountService;
 use Illuminate\Support\Facades\DB;
 use WardenKobo\Auth\WkUser;
@@ -39,6 +40,14 @@ final class LettingNextAction
             $letting->agent_user_id !== null && $id === (int) $letting->agent_user_id => 'agent',
             default => 'resolver',
         };
+    }
+
+    /** What the caller is on this letting, for display: roleOf() with the landlord's caretaker told apart from an agent. */
+    public function displayRoleOf(WkUser $viewer, Letting $letting): string
+    {
+        $role = $this->roleOf($viewer, $letting);
+
+        return $role === 'agent' && app(CarrierKinds::class)->of((int) $letting->landlord_user_id, (int) $viewer->id) === CarrierKinds::CARETAKER ? 'caretaker' : $role;
     }
 
     /** @return array{0: string|null, 1: string|null} the row label and the Today kind */

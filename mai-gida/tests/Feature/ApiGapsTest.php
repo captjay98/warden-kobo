@@ -42,15 +42,15 @@ function gapMember(string $name): array
 /** A landlord who has locked a bank and a meter, with the agent linked. Returns [landlord, agent, tenant, tenantPhone, landlordPhone]. */
 function gapCast(): array
 {
-    [$landlord, $landlordPhone] = gapMember('Landlord Bello');
+    [$landlord, $landlordPhone] = gapMember('Aisha Bello');
     [$agent, $agentPhone] = gapMember('Agent Folake');
     [$tenant, $tenantPhone] = gapMember('Tenant Ada');
 
     Sanctum::actingAs($landlord);
-    test()->postJson('/api/v1/verifications/bank', ['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
+    postBank(['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
     test()->postJson('/api/v1/verifications/property/meter', ['disco' => 'kaduna-electric', 'meter_number' => '041122334455'])->assertOk();
     Sanctum::actingAs($agent);
-    test()->postJson('/api/v1/verifications/bank', ['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
+    postBank(['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
     Sanctum::actingAs($landlord);
     test()->postJson('/api/v1/agents/invite', ['phone' => $agentPhone])->assertCreated();
     Sanctum::actingAs($agent);
@@ -119,18 +119,15 @@ test('a listing is made from state, rent, fee percent and caution alone, and a f
     [$landlord] = gapCast();
     Sanctum::actingAs($landlord);
 
-    $ok = $this->postJson('/api/v1/listings', ['state' => 'LA', 'city' => 'Lagos', 'street_address' => '4 Allen Avenue', 'rent_minor' => 250_000_000, 'agency_fee_bps' => 1000, 'caution_minor' => 5_000_000])
+    $ok = $this->postJson('/api/v1/listings', ['state' => 'KD', 'city' => 'Lagos', 'street_address' => '4 Allen Avenue', 'rent_minor' => 250_000_000, 'agency_fee_bps' => 1000, 'caution_minor' => 5_000_000])
         ->assertCreated();
     expect($ok->json('data.agency_fee_minor'))->toBe(25_000_000)->and($ok->json('data.legal_fee_minor'))->toBe(0)
         ->and($ok->json('data.caution_minor'))->toBe(5_000_000)->and($ok->json('data.title'))->toContain('Lagos');
 
-    // The cap is applied by the server at the draft: a 15% fee in Lagos is law-refused when the letting is drafted, and the
-    // app's own pre-check (POST /quotes/check) says so earlier.
-    [$tenant, $tenantPhone] = gapMember('Tenant Lola');
-    Sanctum::actingAs($landlord);
-    $over = $this->postJson('/api/v1/listings', ['state' => 'LA', 'city' => 'Lagos', 'street_address' => '4 Allen Avenue', 'rent_minor' => 250_000_000, 'agency_fee_bps' => 1500, 'caution_minor' => 0])->assertCreated()->json('data.id');
-    $this->postJson('/api/v1/lettings', ['listing_id' => $over, 'tenant_phone' => $tenantPhone, 'tenancy_start_date' => '2027-01-01', 'tenancy_end_date' => '2027-12-31'])
-        ->assertStatus(422)->assertJsonPath('error.code', 'STATE_RULE_VIOLATION');
+    // The cap is applied by the server when the listing is posted (fix 8): a 15% fee in Lagos is law-refused there, so Explore
+    // never shows a flat that cannot be let. The app's own pre-check (POST /quotes/check) says so earlier still.
+    $this->postJson('/api/v1/listings', ['state' => 'LA', 'city' => 'Lagos', 'street_address' => '4 Allen Avenue', 'rent_minor' => 250_000_000, 'agency_fee_bps' => 1500, 'caution_minor' => 0])
+        ->assertStatus(422)->assertJsonPath('error.code', 'STATE_RULE_VIOLATION')->assertJsonPath('error.fields.violations.0.code', 'agency_over_cap');
 });
 
 // 3 · the quote check -----------------------------------------------------------------------------------------------------
@@ -180,7 +177,7 @@ test('an invite from a verified landlord carries their name, the masked meter an
 
     $invite = $this->postJson('/api/v1/listings/import', ['raw_text' => 'Rent ₦1,200,000 per year. Agency fee 10%. Barnawa GRA, Kaduna'])->assertOk()->json('data.invite');
 
-    expect($invite['verified']['landlord_name'])->toBe('Landlord Bello')->and($invite['verified']['meter_masked'])->toMatch('/^•+4455$/u')->and($invite['verified']['other_tenants'])->toBe(0);
+    expect($invite['verified']['landlord_name'])->toBe('Aisha Bello')->and($invite['verified']['meter_masked'])->toMatch('/^•+4455$/u')->and($invite['verified']['other_tenants'])->toBe(0);
     expect(json_encode($invite))->not->toContain('041122334455');
 });
 
@@ -197,7 +194,7 @@ test('a listing of a verified landlord carries the same verified block', functio
     Sanctum::actingAs($landlord);
     $id = $this->postJson('/api/v1/listings', agentListingBody($landlordPhone))->assertCreated()->json('data.id');
 
-    $this->getJson("/api/v1/listings/{$id}")->assertOk()->assertJsonPath('data.verified.landlord_name', 'Landlord Bello')
+    $this->getJson("/api/v1/listings/{$id}")->assertOk()->assertJsonPath('data.verified.landlord_name', 'Aisha Bello')
         ->assertJsonPath('data.verified.other_tenants', 0);
 });
 
@@ -233,7 +230,7 @@ test('the landlord lock writes a notice to the tenant and agent, and every messa
     $locked = collect($messages)->firstWhere('kind', 'locked');
     expect($locked)->not->toBeNull()
         ->and($locked['title'])->toBe('Landlord locked ••••6789')
-        ->and($locked['body'])->toContain('Landlord Bello');
+        ->and($locked['body'])->toContain('Aisha Bello');
     foreach ($messages as $m) {
         expect($m['title'])->toBeString()->not->toBe('');
     }
@@ -332,18 +329,16 @@ test('Lagos refuses a caution deposit, so the mock quote shows its banned row, t
         ->and($r['savings_minor'])->toBe(34_000_000)->and($r['savings_display'])->toBe('₦340,000');
 });
 
-test('a caution deposit is allowed outside Lagos, and a Lagos letting drafted with a caution is refused by the server', function (): void {
+test('a caution deposit is allowed outside Lagos, and a Lagos listing with a caution is refused by the server when it is posted', function (): void {
     [$member] = gapMember('Checker');
     Sanctum::actingAs($member);
     $r = $this->postJson('/api/v1/quotes/check', ['text' => 'Rent ₦1,200,000 per year. Caution ₦100,000.', 'state' => 'KD'])->assertOk()->json('data');
     expect($r['verdict'])->toBe('clean')->and($r['savings_minor'])->toBe(0)->and($r['legal_total_minor'])->toBe(130_000_000);
 
     [$landlord] = gapCast();
-    [$tenant, $tenantPhone] = gapMember('Tenant Lola');
     Sanctum::actingAs($landlord);
-    $id = $this->postJson('/api/v1/listings', ['state' => 'LA', 'city' => 'Lagos', 'street_address' => '4 Allen Avenue', 'rent_minor' => 250_000_000, 'agency_fee_bps' => 1000, 'caution_minor' => 5_000_000])->assertCreated()->json('data.id');
-    $this->postJson('/api/v1/lettings', ['listing_id' => $id, 'tenant_phone' => $tenantPhone, 'tenancy_start_date' => '2027-01-01', 'tenancy_end_date' => '2027-12-31'])
-        ->assertStatus(422)->assertJsonPath('error.code', 'STATE_RULE_VIOLATION');
+    $this->postJson('/api/v1/listings', ['state' => 'LA', 'city' => 'Lagos', 'street_address' => '4 Allen Avenue', 'rent_minor' => 250_000_000, 'agency_fee_bps' => 1000, 'caution_minor' => 5_000_000])
+        ->assertStatus(422)->assertJsonPath('error.code', 'STATE_RULE_VIOLATION')->assertJsonPath('error.fields.violations.0.code', 'caution_deposit_refused');
 });
 
 /** A tenant at the checkout of a locked letting, the clock frozen at a known time. Returns [ref, FakeClock]. */

@@ -52,8 +52,9 @@ final class PropertyDoubleLettingGuard
      */
     public function assertAvailable(int $workspaceId, string $fingerprint, string $startDate, string $endDate, ?int $excludeLettingId = null): void
     {
-        if ($this->conflictFor($workspaceId, $fingerprint, $startDate, $endDate, $excludeLettingId) !== null) {
-            throw new DoubleLettingException;
+        $conflict = $this->conflictFor($workspaceId, $fingerprint, $startDate, $endDate, $excludeLettingId);
+        if ($conflict !== null) {
+            throw DoubleLettingException::blockedBy($conflict);
         }
     }
 }

@@ -46,7 +46,7 @@ final class VerificationController extends ApiController
             (string) $request->validated('bank'),
             (string) $request->validated('account_number'),
             (string) $request->validated('nin'),
-            $request->expectedName(),
+            (string) $request->user()->name, // the profile name, never a name the client sent (N7)
             idKind: $request->idKind(),
         );
 

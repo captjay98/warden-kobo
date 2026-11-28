@@ -27,7 +27,17 @@ final class CreateListingRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
-        return [
+        return self::listingRules();
+    }
+
+    /**
+     * The listing fields, also read inside POST /lettings (`listing`, one transaction with the draft; prefix it there).
+     *
+     * @return array<string, mixed>
+     */
+    public static function listingRules(string $prefix = ''): array
+    {
+        $rules = [
             'title' => ['nullable', 'string', 'max:200'],
             'state' => ['required', 'string', 'max:16', Rule::exists('state_rule_packs', 'state')],
             'city' => ['required', 'string', 'max:120'],
@@ -35,7 +45,7 @@ final class CreateListingRequest extends FormRequest
             'street_address' => ['required', 'string', 'max:240'],
             'unit_label' => ['nullable', 'string', 'max:60'],
             'bedrooms' => ['nullable', 'integer', 'between:0,20'],
-            'rent_minor' => ['required', 'integer', 'min:0'],
+            'rent_minor' => ['required', 'integer', 'min:1'],
             // The fee is sent as an amount, or as a percent of the rent in basis points (1000 = 10%) and worked out here.
             'agency_fee_minor' => ['required_without:agency_fee_bps', 'nullable', 'integer', 'min:0'],
             'agency_fee_bps' => ['nullable', 'integer', 'between:0,10000'],
@@ -50,5 +60,12 @@ final class CreateListingRequest extends FormRequest
             'agent_user_id' => ['nullable', 'integer', 'exists:users,id'],
             // `status`, `total_year_one_minor`, `verification_status` are server-owned and ignored.
         ];
+
+        $prefixed = [];
+        foreach ($rules as $key => $rule) {
+            $prefixed[$prefix.$key] = is_array($rule) ? array_map(fn ($r) => is_string($r) ? preg_replace('/^(required_without|prohibits):/', '$1:'.$prefix, $r) : $r, $rule) : $rule;
+        }
+
+        return $prefixed;
     }
 }

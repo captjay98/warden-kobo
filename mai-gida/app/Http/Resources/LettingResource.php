@@ -42,6 +42,8 @@ final class LettingResource extends JsonResource
             'state' => $this->state,
             'deal_state' => $dealState,
             // False once the letting is done, refunded, cancelled or expired: My lettings counts and totals only the open ones.
+            // True only while a Kobo hold exists (paid up to the keys being accepted, or money waiting to be returned): "Protected rent in hold" adds these only.
+            'holds_money' => app(LettingLookup::class)->holdsMoney($dealState, (string) $transfer['state']),
             'is_open' => app(LettingLookup::class)->isOpen($this->resource, $dealState, (string) $transfer['state']),
             'listing_id' => (int) $this->listing_id,
             'tenant_user_id' => (int) $this->tenant_user_id,
@@ -63,7 +65,7 @@ final class LettingResource extends JsonResource
             'unit_label' => $listing?->unit_label,
             // The listing's neighbourhood (or null), for the web list's estate filter; my_role is the caller's part on this letting.
             'estate' => $listing === null || $listing->neighborhood === '' ? null : $listing->neighborhood,
-            'my_role' => $request->user() instanceof WkUser ? app(LettingNextAction::class)->roleOf($request->user(), $this->resource) : null,
+            'my_role' => $request->user() instanceof WkUser ? app(LettingNextAction::class)->displayRoleOf($request->user(), $this->resource) : null,
             'next_action' => app(LettingNextAction::class)->for($request->user() instanceof WkUser ? $request->user() : null, $this->resource, app(LettingLookup::class)->dealState($this->resource)),
             'tenancy_start_date' => $this->tenancy_start_date?->toDateString(),
             'tenancy_end_date' => $this->tenancy_end_date?->toDateString(),

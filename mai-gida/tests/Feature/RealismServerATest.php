@@ -135,7 +135,8 @@ test('NameMatcher: titles, order, case and initials do not matter', function (st
 test('a name that does not match is refused with its own reason, never verified', function (): void {
     rsMember('Aisha Bello');
 
-    test()->postJson('/api/v1/verifications/bank', ['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Someone Else'])
+    // Someone else's account (it resolves to Folake Adeyemi), whatever name the client types: the profile name decides (fix 8).
+    test()->postJson('/api/v1/verifications/bank', ['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])
         ->assertStatus(422)->assertJsonPath('error.fields.reason', 'name_mismatch');
     expect(LandlordKycCheck::query()->count())->toBe(0);
 

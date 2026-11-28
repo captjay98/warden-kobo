@@ -93,6 +93,15 @@ final class LettingLookup
         return $letting->draft_id === null || ! DB::table('warden_drafts')->where('id', $letting->draft_id)->whereNotNull('cancelled_at')->exists();
     }
 
+    /**
+     * Is there a Kobo hold on this letting right now (for "Protected rent in hold")? Only from paid to the keys being accepted,
+     * and while money that cannot fund a hold waits to be returned. A draft, a lock or a part payment holds nothing.
+     */
+    public function holdsMoney(?string $dealState, string $transferState): bool
+    {
+        return in_array($dealState, PropertyDoubleLettingGuard::ACTIVE_STATES, true) || ($dealState === null && $transferState === 'refund_due');
+    }
+
     public function isDisputed(Letting $letting): bool
     {
         return $this->dealState($letting) === 'disputed_pending_resolution';

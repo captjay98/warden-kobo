@@ -48,10 +48,10 @@ test('a full letting runs over HTTP alone, from sign-up to the release code', fu
 
     // The landlord and the agent each verify a bank account (NUBAN + NIN). That also saves the payout account.
     Sanctum::actingAs($landlord);
-    $this->postJson('/api/v1/verifications/bank', ['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
+    postBank(['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
     $this->postJson('/api/v1/verifications/property/meter', ['disco' => 'kaduna-electric', 'meter_number' => '041122334455'])->assertOk();
     Sanctum::actingAs($agent);
-    $this->postJson('/api/v1/verifications/bank', ['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
+    postBank(['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
 
     // The landlord invites their agent by phone; the agent accepts from their invites.
     Sanctum::actingAs($landlord);
@@ -125,7 +125,7 @@ test('a flat posted without an agent uses the landlord\'s default linked agent, 
     [$agent, $agentPhone] = httpMember('Agent');
     [, $tenantPhone] = httpMember('Tenant');
     Sanctum::actingAs($landlord);
-    $this->postJson('/api/v1/verifications/bank', ['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
+    postBank(['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
     $flat = fn (): int => $this->postJson('/api/v1/listings', [
         'title' => '2-bed flat', 'state' => 'KD', 'city' => 'Kaduna', 'street_address' => '12 Kachia Road', 'rent_minor' => 120_000_000,
         'agency_fee_minor' => 12_000_000, 'legal_fee_minor' => 0, 'caution_minor' => 0,
@@ -138,7 +138,7 @@ test('a flat posted without an agent uses the landlord\'s default linked agent, 
     $draft($flat())->assertStatus(422)->assertJsonPath('ok', false);
 
     Sanctum::actingAs($agent);
-    $this->postJson('/api/v1/verifications/bank', ['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
+    postBank(['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
     Sanctum::actingAs($landlord);
     $this->postJson('/api/v1/agents/invite', ['phone' => $agentPhone])->assertCreated();
     Sanctum::actingAs($agent);
@@ -155,9 +155,9 @@ test('a tenant one-tap locks a direct flat for themselves, but cannot name anyon
     [$tenant] = httpMember('Tenant');
     [, $otherPhone] = httpMember('Other');
     Sanctum::actingAs($landlord);
-    $this->postJson('/api/v1/verifications/bank', ['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
+    postBank(['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
     Sanctum::actingAs($agent);
-    $this->postJson('/api/v1/verifications/bank', ['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
+    postBank(['bank' => 'uba', 'account_number' => '0987654321', 'nin' => '12345678902', 'account_name' => 'Folake Adeyemi'])->assertOk();
     Sanctum::actingAs($landlord);
     $this->postJson('/api/v1/agents/invite', ['phone' => $agentPhone])->assertCreated();
     Sanctum::actingAs($agent);

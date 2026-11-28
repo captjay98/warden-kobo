@@ -34,10 +34,10 @@ function fxMember(string $name): array
 /** A landlord with a bank and a meter, a listing in Barnawa GRA and a draft letting for a tenant. [landlord, tenant, ref, listingId] */
 function fxLetting(): array
 {
-    [$landlord, $landlordPhone] = fxMember('Landlord Bello');
+    [$landlord, $landlordPhone] = fxMember('Aisha Bello');
     [$tenant, $tenantPhone] = fxMember('Tenant Ada');
     Sanctum::actingAs($landlord);
-    test()->postJson('/api/v1/verifications/bank', ['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
+    postBank(['bank' => 'gtbank', 'account_number' => '0123456789', 'nin' => '12345678901', 'account_name' => 'Aisha Bello'])->assertOk();
     test()->postJson('/api/v1/verifications/property/meter', ['disco' => 'kaduna-electric', 'meter_number' => '041122334455'])->assertOk();
     $listingId = test()->postJson('/api/v1/listings', [
         'title' => '2-Bed Flat', 'state' => 'KD', 'city' => 'Kaduna', 'neighborhood' => 'Barnawa GRA', 'street_address' => '12 Kachia Road',
@@ -58,7 +58,7 @@ test('an invite made from a listing carries that listing\'s place and its landlo
     $invite = $this->postJson('/api/v1/listings/import', ['raw_text' => '2-Bed Flat. Rent ₦1,200,000 per year.', 'listing_id' => $listingId])->assertOk()->json('data.invite');
 
     expect($invite['location'])->toBe('Barnawa GRA, Kaduna')->and($invite['flat'])->toBe('2-Bed Flat')
-        ->and($invite['verified']['landlord_name'])->toBe('Landlord Bello')
+        ->and($invite['verified']['landlord_name'])->toBe('Aisha Bello')
         ->and($invite['verified']['meter_masked'])->toMatch('/^•+4455$/u');
     expect(json_encode($invite))->not->toContain('041122334455');
 });

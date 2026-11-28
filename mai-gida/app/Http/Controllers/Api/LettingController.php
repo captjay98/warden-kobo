@@ -47,9 +47,7 @@ final class LettingController extends ApiController
 
     public function store(CreateLettingRequest $request): JsonResponse
     {
-        [$listing, $input] = $this->lookup->draftRequest($request->user(), (int) $request->validated('listing_id'), $request->validated());
-
-        $letting = $this->lettings->draft($request->user(), $listing, $input);
+        $letting = $this->lettings->draftFor($request->user(), $request->validated());
 
         return $this->envelope(new LettingResource($letting), 201);
     }

@@ -21,6 +21,9 @@ final class BankIdentityService
     /** What to do when the account name is not the member's own name (screen 04). */
     public const NAME_MISMATCH_NEXT_STEP = 'This account is not in your own name. Use an account in your own name, or ask the account holder to sign up and use it themselves.';
 
+    /** What to do when another member already saved this account (one payout account belongs to one member). */
+    public const ACCOUNT_TAKEN_NEXT_STEP = 'This account is already saved by another member. Use an account of your own, or ask the other member to remove it first.';
+
     public function __construct(
         private readonly BankIdentityInterface $identity,
         private readonly BankDirectory $banks,
@@ -59,6 +62,7 @@ final class BankIdentityService
     ): LandlordKycCheck {
         $result = $this->identity->verify($bank, $accountNumber, $nin, $expectedName, $idKind);
         $sandbox = $result->provider === 'sandbox';
+        $this->assertNotAnotherMembers($workspaceId, $userId, $bank, $accountNumber); // after the name check, so a stranger learns nothing about an account
 
         return LandlordKycCheck::query()->create([
             'workspace_id' => $workspaceId,
@@ -73,5 +77,29 @@ final class BankIdentityService
             'id_kind' => $result->idKind,
             'status' => $sandbox ? 'verified' : 'bank_name_matched',
         ]);
+    }
+
+    /**
+     * One payout account belongs to one member: the same bank and number cannot be saved by a second. Reads this app's own
+     * evidence rows (the package's payout table is never read or written here): a member's CURRENT account is the one on their
+     * latest matched check, and the bank as sent, its code and its old key all count as the same bank.
+     * shortcut: an account saved outside this endpoint (a seeder, the package) has no row here and is not seen; two simultaneous
+     * saves by two members could both pass. Upgrade with a unique index on the package's fingerprint when it is next opened.
+     *
+     * @throws BankIdentityRefusedException
+     */
+    private function assertNotAnotherMembers(int $workspaceId, int $userId, string $bank, string $accountNumber): void
+    {
+        $code = $this->banks->codeFor($bank);
+        $hash = hash('sha256', (string) preg_replace('/\D/', '', $accountNumber));
+        $rows = LandlordKycCheck::query()->where('workspace_id', $workspaceId)->where('account_number_hash', $hash)
+            ->where('user_id', '!=', $userId)->whereIn('status', LandlordKycCheck::MATCHED_STATUSES)
+            ->whereNotExists(fn ($q) => $q->from('landlord_kyc_checks as newer')->whereColumn('newer.user_id', 'landlord_kyc_checks.user_id')
+                ->whereIn('newer.status', LandlordKycCheck::MATCHED_STATUSES)->whereColumn('newer.id', '>', 'landlord_kyc_checks.id'))
+            ->pluck('bank');
+
+        if ($rows->contains(fn (string $other): bool => $this->banks->codeFor($other) === $code)) {
+            throw new BankIdentityRefusedException('account_taken', 'this account is already saved by another member');
+        }
     }
 }

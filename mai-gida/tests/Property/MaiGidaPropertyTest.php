@@ -75,12 +75,16 @@ function mgpListing(string $state, int $rent, int $agency, int $legal = 0, int $
 {
     $t = test();
 
-    return app(ListingService::class)->create($t->landlord, [
+    // Posted with no fees (the service refuses an over-cap listing, fix 8), then given the fees: a listing posted before that rule.
+    $listing = app(ListingService::class)->create($t->landlord, [
         'title' => '2-bed flat', 'state' => $state, 'city' => $state === 'LA' ? 'Lagos' : 'Kaduna', 'neighborhood' => 'GRA',
         'street_address' => (string) $t->gen->int(1, 99).' Kachia Road', 'unit_label' => 'Flat '.$t->gen->int(1, 99), 'bedrooms' => 2,
-        'rent_minor' => $rent, 'agency_fee_minor' => $agency, 'legal_fee_minor' => $legal, 'caution_minor' => $caution,
+        'rent_minor' => $rent, 'agency_fee_minor' => 0, 'legal_fee_minor' => 0, 'caution_minor' => 0,
         'agent_user_id' => (int) $t->agent->id,
     ]);
+    $listing->forceFill(['agency_fee_minor' => $agency, 'legal_fee_minor' => $legal, 'caution_minor' => $caution, 'total_year_one_minor' => $rent + $agency + $legal + $caution])->save();
+
+    return $listing;
 }
 
 function mgpDraft(Listing $listing, string $start = '2027-01-01', string $end = '2027-12-31'): Letting
