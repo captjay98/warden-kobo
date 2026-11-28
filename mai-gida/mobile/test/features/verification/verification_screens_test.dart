@@ -24,7 +24,7 @@ void main() {
         );
 
         expect(find.text('Payout Bank'), findsOneWidget);
-        await tester.tap(find.byKey(const Key('bank.pill.gtbank')));
+        await tester.tap(find.byKey(const Key('bank.pill.058')));
         await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const Key('bank.accountNumber')),
@@ -33,7 +33,7 @@ void main() {
         await tester.pumpAndSettle();
         // The name resolves from the NUBAN alone, before anything is saved.
         expect(repo.resolveCalls.single, {
-          'bank': 'gtbank',
+          'bank': '058',
           'account_number': '0123456789',
         });
         expect(find.text('Aisha Bello'), findsOneWidget);
@@ -47,7 +47,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(repo.bankCalls.single, {
-          'bank': 'gtbank',
+          'bank': '058',
           'account_number': '0123456789',
           'nin': '12345678901',
           'account_name': 'Aisha Bello',
@@ -82,7 +82,7 @@ void main() {
           overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
         );
 
-        await tester.tap(find.byKey(const Key('bank.pill.gtbank')));
+        await tester.tap(find.byKey(const Key('bank.pill.058')));
         await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const Key('bank.accountNumber')),
@@ -111,6 +111,117 @@ void main() {
         expect(find.byKey(const Key('bank.continue')), findsNothing);
       },
     );
+
+    group('bank picker (R-01) and wording (R-02, R-03)', () {
+      Future<FakeVerificationRepository> pump(WidgetTester tester) async {
+        final repo = FakeVerificationRepository()..resolvedName = 'Aisha Bello';
+        await pumpScreen(
+          tester,
+          const BankKycScreen(),
+          overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
+        );
+        return repo;
+      }
+
+      testWidgets(
+        'shows the popular banks as chips, none preselected, and a More banks chip',
+        (tester) async {
+          await pump(tester);
+          expect(find.byKey(const Key('bank.pill.044')), findsOneWidget);
+          expect(find.byKey(const Key('bank.pill.999991')), findsOneWidget);
+          expect(find.byKey(const Key('bank.pill.301')), findsNothing);
+          expect(find.byKey(const Key('bank.more')), findsOneWidget);
+          // Typing a NUBAN with no bank chosen looks nothing up.
+          final repo = await pump(tester);
+          await tester.enterText(
+            find.byKey(const Key('bank.accountNumber')),
+            '0123456789',
+          );
+          await tester.pumpAndSettle();
+          expect(repo.resolveCalls, isEmpty);
+          expect(find.text('Choose your bank first.'), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'More banks opens a searchable list of every bank and the pick is used',
+        (tester) async {
+          final repo = await pump(tester);
+          await tester.tap(find.byKey(const Key('bank.more')));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const Key('bank.row.301')), findsOneWidget);
+          await tester.enterText(find.byKey(const Key('bank.search')), 'taj');
+          await tester.pumpAndSettle();
+          expect(find.byKey(const Key('bank.row.301')), findsNothing);
+          await tester.tap(find.byKey(const Key('bank.row.000026')));
+          await tester.pumpAndSettle();
+          // The pick shows as its own selected chip.
+          expect(find.byKey(const Key('bank.pill.000026')), findsOneWidget);
+          await tester.enterText(
+            find.byKey(const Key('bank.accountNumber')),
+            '0123456789',
+          );
+          await tester.pumpAndSettle();
+          expect(repo.resolveCalls.single['bank'], '000026');
+        },
+      );
+
+      testWidgets(
+        'says Bank name matched from the server label, never NIN verified',
+        (tester) async {
+          final repo = await pump(tester);
+          repo.identityLabel = 'Bank name matched';
+          await tester.tap(find.byKey(const Key('bank.pill.058')));
+          await tester.pumpAndSettle();
+          await tester.enterText(
+            find.byKey(const Key('bank.accountNumber')),
+            '0123456789',
+          );
+          await tester.pumpAndSettle();
+          await tester.enterText(
+            find.byKey(const Key('bank.nin')),
+            '12345678901',
+          );
+          await tester.tap(find.byKey(const Key('bank.submit')));
+          await tester.pumpAndSettle();
+          expect(find.text('Bank name matched'), findsOneWidget);
+          expect(find.textContaining('NIN verified'), findsNothing);
+        },
+      );
+
+      testWidgets('shows the server reason when the name does not match', (
+        tester,
+      ) async {
+        final repo = await pump(tester);
+        repo
+          ..resolvedMatchesProfile = false
+          ..resolvedNameMatch = 'mismatch';
+        await tester.tap(find.byKey(const Key('bank.pill.058')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('bank.accountNumber')),
+          '0123456789',
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('bank.nameReason')), findsOneWidget);
+        expect(find.textContaining('mismatch'), findsOneWidget);
+        repo.bankError = const ApiFailure(
+          code: 'STATE_RULE_VIOLATION',
+          message:
+              'verification refused: name_mismatch the account name does not match the NIN/BVN holder',
+        );
+        await tester.enterText(
+          find.byKey(const Key('bank.nin')),
+          '12345678901',
+        );
+        await tester.tap(find.byKey(const Key('bank.submit')));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('The account name does not match the NIN/BVN holder'),
+          findsOneWidget,
+        );
+      });
+    });
   });
 
   group('05 Flexible 3-Path Property Proof', () {

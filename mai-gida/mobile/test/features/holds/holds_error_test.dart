@@ -19,7 +19,8 @@ class _FailingThenOk extends HoldsRepository {
     if (calls == 1) {
       throw const ApiFailure(
         code: 'NETWORK_ERROR',
-        message: 'Could not reach MaiGida. Check your connection and try again.',
+        message:
+            'Could not reach MaiGida. Check your connection and try again.',
         statusCode: 500,
       );
     }
@@ -57,17 +58,20 @@ void main() {
     },
   );
 
-  test('a letting with the new server fields (null deal_state, transfer, window) parses', () {
-    final v = LettingView.fromJson({
-      'ref': 'MG-KD-61ABDD',
-      'state': 'KD',
-      'deal_state': null,
-      'rent_minor': 120000000,
-      'total_hold_minor': 132000000,
-      'transfer': {'state': 'awaiting', 'refunds': []},
-      'window': null,
-    });
-    expect(v.ref, 'MG-KD-61ABDD');
-    expect(v.dealState, 'draft');
-  });
+  test(
+    'a letting with the new server fields (null deal_state, transfer, window) parses',
+    () {
+      final v = LettingView.fromJson({
+        'ref': 'MG-KD-61ABDD',
+        'state': 'KD',
+        'deal_state': null,
+        'rent_minor': 120000000,
+        'total_hold_minor': 132000000,
+        'transfer': {'state': 'awaiting', 'refunds': []},
+        'window': null,
+      });
+      expect(v.ref, 'MG-KD-61ABDD');
+      expect(v.dealState, 'draft');
+    },
+  );
 }

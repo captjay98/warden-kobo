@@ -4,6 +4,7 @@ import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/core/widgets/tubali_chip_picker.dart';
 import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/verification/data/verification_models.dart';
@@ -23,21 +24,9 @@ class BankKycScreen extends ConsumerStatefulWidget {
 }
 
 class _BankKycScreenState extends ConsumerState<BankKycScreen> {
-  /// The mock's pill labels ("Access"); the matched strip spells the bank out from [_bankNames].
-  static const _banks = <String, String>{
-    'access': 'Access',
-    'gtbank': 'GTBank',
-    'zenith': 'Zenith',
-    'kuda': 'Kuda',
-    'uba': 'UBA',
-    'firstbank': 'FirstBank',
-  };
-
-  static const _bankNames = <String, String>{'access': 'Access Bank'};
-
   final _accountNumber = TextEditingController();
   final _nin = TextEditingController();
-  String _bank = 'access';
+  String? _bank;
   ResolvedAccount? _resolved;
   BankIdentity? _identity;
   bool _resolving = false;
@@ -60,14 +49,14 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
       _identity = null;
       _error = null;
     });
-    if (_accountNumber.text.length != 10) {
+    if (_accountNumber.text.length != 10 || _bank == null) {
       return;
     }
     setState(() => _resolving = true);
     try {
       final resolved = await ref
           .read(verificationRepositoryProvider)
-          .resolveBank(bank: _bank, accountNumber: _accountNumber.text);
+          .resolveBank(bank: _bank!, accountNumber: _accountNumber.text);
       if (mounted && run == _runs) {
         setState(() => _resolved = resolved);
       }
@@ -101,14 +90,14 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
       final identity = await ref
           .read(verificationRepositoryProvider)
           .verifyBank(
-            bank: _bank,
+            bank: _bank!,
             accountNumber: _accountNumber.text,
             nin: _nin.text,
             accountName: resolved.accountName,
           );
       setState(() => _identity = identity);
     } on ApiFailure catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = _reason(e.message));
     } catch (_) {
       setState(
         () => _error = 'We could not verify that account. Please try again.',
@@ -120,8 +109,75 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
     }
   }
 
+  /// The server words a refusal as "verification refused: name_mismatch" plus the reason; show the reason as sent.
+  static String _reason(String message) {
+    final r = message.replaceFirst(RegExp(r'^verification refused: \w+ '), '');
+    return r.isEmpty ? r : r[0].toUpperCase() + r.substring(1);
+  }
+
+  void _pick(String code) {
+    setState(() => _bank = code);
+    _resolve();
+  }
+
+  Widget _bankPicker(AsyncValue<BankList> banks) => banks.when(
+    loading: () => Text('Loading banks…', style: AppTextStyles.caption),
+    error: (e, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          e is ApiFailure ? e.message : 'Could not load the banks.',
+          style: AppTextStyles.body.copyWith(color: TubaliTokens.stop),
+        ),
+        TextButton(
+          key: const Key('bank.retry'),
+          onPressed: () => ref.invalidate(banksProvider),
+          child: const Text('Try again'),
+        ),
+      ],
+    ),
+    data: (list) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TubaliChipPicker(
+          keyPrefix: 'bank',
+          options: [
+            for (final b in list.banks)
+              PickOption(code: b.code, label: b.name, hint: _typeHint(b.type)),
+          ],
+          top: [
+            for (final b in list.popular)
+              PickOption(code: b.code, label: b.name),
+          ],
+          selected: _bank,
+          onChanged: _pick,
+          moreLabel: 'More banks',
+          sheetTitle: 'Choose your bank',
+          searchHint: 'Search banks',
+        ),
+        if (list.source == 'fallback')
+          Padding(
+            padding: const EdgeInsets.only(top: TubaliTokens.s2),
+            child: Text(
+              'The live bank list is not available right now. Showing the usual banks.',
+              key: const Key('bank.fallbackNote'),
+              style: AppTextStyles.caption,
+            ),
+          ),
+      ],
+    ),
+  );
+
+  static String? _typeHint(String type) => switch (type) {
+    'fintech' => 'Fintech',
+    'microfinance' => 'Microfinance bank',
+    'non_interest' => 'Non-interest bank',
+    _ => null,
+  };
+
   @override
   Widget build(BuildContext context) {
+    final banks = ref.watch(banksProvider);
     final identity = _identity;
     return TubaliFormScaffold(
       icon: Icons.account_balance_outlined,
@@ -130,21 +186,7 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
       body: [
         TubaliCard(
           children: [
-            TubaliPillRow(
-              children: [
-                for (final entry in _banks.entries)
-                  TubaliPillButton(
-                    tubali: true,
-                    key: Key('bank.pill.${entry.key}'),
-                    label: entry.value,
-                    selected: _bank == entry.key,
-                    onTap: () {
-                      _bank = entry.key;
-                      _resolve();
-                    },
-                  ),
-              ],
-            ),
+            _bankPicker(banks),
             const SizedBox(height: TubaliTokens.s3),
             TubaliTextField(
               key: const Key('bank.accountNumber'),
@@ -155,6 +197,8 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
               maxLength: 10,
               onChanged: (_) => _resolve(),
             ),
+            if (_bank == null && _accountNumber.text.length == 10)
+              Text('Choose your bank first.', style: AppTextStyles.caption),
             if (_resolving)
               Text(
                 'Looking up the account…',
@@ -168,11 +212,26 @@ class _BankKycScreenState extends ConsumerState<BankKycScreen> {
                 child: TubaliPersonStrip(
                   name: _resolved!.accountName,
                   detail:
-                      '${_bankNames[_resolved!.bank] ?? _banks[_resolved!.bank] ?? _resolved!.bank} · ${_accountNumber.text}',
+                      '${_resolved!.bankName ?? banks.value?.nameOf(_resolved!.bank) ?? _resolved!.bank} · ${_accountNumber.text}',
                   chip: _resolved!.nameMatchesProfile
                       ? 'Matched'
                       : 'Not your name',
                 ),
+              ),
+            if (_resolved != null &&
+                !_resolved!.nameMatchesProfile &&
+                (_resolved!.nameMatch ?? '').isNotEmpty &&
+                _resolved!.nameMatch != 'matched')
+              Text(
+                'Name check: ${_resolved!.nameMatch}',
+                key: const Key('bank.nameReason'),
+                style: AppTextStyles.body.copyWith(color: TubaliTokens.stop),
+              ),
+            if (identity != null && (identity.label ?? '').isNotEmpty)
+              Text(
+                identity.label!,
+                key: const Key('bank.label'),
+                style: AppTextStyles.caption,
               ),
             if (_resolved != null && _identity == null)
               TubaliTextField(

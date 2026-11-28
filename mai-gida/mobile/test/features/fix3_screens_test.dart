@@ -32,6 +32,8 @@ void main() {
         const BankKycScreen(),
         overrides: [verificationRepositoryProvider.overrideWithValue(repo)],
       );
+      await tester.tap(find.byKey(const Key('bank.pill.044')));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('bank.accountNumber')),
         '0041928821',

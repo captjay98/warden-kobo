@@ -13,6 +13,7 @@ class BankIdentity {
     required this.accountName,
     required this.provider,
     this.verifiedAt,
+    this.label,
   });
 
   factory BankIdentity.fromJson(Map<String, dynamic> json) => BankIdentity(
@@ -23,6 +24,7 @@ class BankIdentity {
     accountName: (json['account_name'] ?? '').toString(),
     provider: (json['provider'] ?? '').toString(),
     verifiedAt: json['verified_at']?.toString(),
+    label: json['label']?.toString(),
   );
 
   final int id;
@@ -33,7 +35,14 @@ class BankIdentity {
   final String provider;
   final String? verifiedAt;
 
-  bool get isVerified => status == 'verified' || status == 'matched';
+  /// The server's own wording of the check ("Bank name matched", or the sandbox note). Shown as sent,
+  /// never reworded to "NIN verified" (R-03).
+  final String? label;
+
+  bool get isVerified =>
+      status == 'verified' ||
+      status == 'matched' ||
+      status == 'bank_name_matched';
 }
 
 /// The name a NUBAN resolves to, before anything is saved (screen 04). The number only ever comes back masked.
@@ -43,10 +52,14 @@ class ResolvedAccount {
     required this.bank,
     required this.accountNumberMasked,
     required this.nameMatchesProfile,
+    this.bankName,
+    this.nameMatch,
   });
 
   factory ResolvedAccount.fromJson(Map<String, dynamic> json) =>
       ResolvedAccount(
+        bankName: json['bank_name']?.toString(),
+        nameMatch: json['name_match']?.toString(),
         accountName: (json['account_name'] ?? '').toString(),
         bank: (json['bank'] ?? '').toString(),
         accountNumberMasked: (json['account_number_masked'] ?? '').toString(),
@@ -59,6 +72,64 @@ class ResolvedAccount {
 
   /// True when the account name is the member's own registered name: the mock's "Matched" chip.
   final bool nameMatchesProfile;
+
+  /// The bank by name (`bank_name`), when the server sends it.
+  final String? bankName;
+
+  /// `matched` or the server's reason the name did not match (R-02).
+  final String? nameMatch;
+}
+
+/// One bank from `GET /api/v1/banks` (R-01). `popular` banks come first and are shown as chips.
+class Bank {
+  const Bank({
+    required this.code,
+    required this.name,
+    this.type = 'commercial',
+    this.popular = false,
+  });
+
+  factory Bank.fromJson(Map<String, dynamic> json) => Bank(
+    code: (json['code'] ?? '').toString(),
+    name: (json['name'] ?? '').toString(),
+    type: (json['type'] ?? 'commercial').toString(),
+    popular: json['popular'] == true,
+  );
+
+  final String code;
+  final String name;
+  final String type;
+  final bool popular;
+}
+
+/// The bank list and where it came from: `sandbox`, `paystack` or `fallback` (live driver, Paystack down).
+class BankList {
+  const BankList({required this.banks, this.source = 'sandbox'});
+
+  factory BankList.fromJson(Map<String, dynamic> json) => BankList(
+    banks: [
+      for (final b in (json['banks'] as List? ?? const []))
+        if (b is Map<String, dynamic>) Bank.fromJson(b),
+    ],
+    source: (json['source'] ?? 'sandbox').toString(),
+  );
+
+  final List<Bank> banks;
+  final String source;
+
+  List<Bank> get popular => [
+    for (final b in banks)
+      if (b.popular) b,
+  ];
+
+  String nameOf(String code) {
+    for (final b in banks) {
+      if (b.code == code) {
+        return b.name;
+      }
+    }
+    return code;
+  }
 }
 
 /// A property proof — one of the three flexible paths (MG-R4.2).

@@ -92,6 +92,28 @@ class FakeVerificationRepository implements VerificationRepository {
   @override
   Future<bool> bankMatched() async => bankIsMatched;
 
+  /// The bank list the picker shows; 8 popular first, then the rest, like the server.
+  BankList bankList = const BankList(
+    banks: [
+      Bank(code: '044', name: 'Access Bank', popular: true),
+      Bank(code: '058', name: 'GTBank', popular: true),
+      Bank(code: '057', name: 'Zenith Bank', popular: true),
+      Bank(code: '999991', name: 'Opay', type: 'fintech', popular: true),
+      Bank(code: '301', name: 'Jaiz Bank', type: 'non_interest'),
+      Bank(code: '000026', name: 'TAJBank', type: 'non_interest'),
+      Bank(code: '50211', name: 'Kuda', type: 'fintech'),
+    ],
+  );
+  int bankListCalls = 0;
+  String? resolvedNameMatch;
+  String? identityLabel;
+
+  @override
+  Future<BankList> banks() async {
+    bankListCalls++;
+    return bankList;
+  }
+
   final List<Map<String, String>> resolveCalls = [];
 
   /// The name every NUBAN resolves to in tests, and whether it is the member's own.
@@ -113,6 +135,7 @@ class FakeVerificationRepository implements VerificationRepository {
       accountNumberMasked:
           '••••••${accountNumber.substring(accountNumber.length - 4)}',
       nameMatchesProfile: resolvedMatchesProfile,
+      nameMatch: resolvedNameMatch,
     );
   }
 
@@ -141,6 +164,7 @@ class FakeVerificationRepository implements VerificationRepository {
       accountName: accountName,
       provider: 'sandbox',
       verifiedAt: '2027-01-01T00:00:00Z',
+      label: identityLabel,
     );
   }
 

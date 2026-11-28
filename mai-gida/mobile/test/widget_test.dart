@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maigida_mobile/app/app.dart';
+import 'package:maigida_mobile/app/app_container.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/features/inbox/providers/inbox_providers.dart';
 import 'package:flutter/widgets.dart';
+import 'package:maigida_mobile/features/verification/providers/verification_providers.dart';
 import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
 
 import 'support/fakes.dart';
@@ -29,8 +31,14 @@ void main() {
   testWidgets('Explore and Check stay reachable inside the Lettings tab', (
     tester,
   ) async {
-    final container = ProviderContainer(
-      overrides: [authSessionProvider.overrideWith(FakeAuthSession.new)],
+    final container = createAppContainer(
+      overrides: [
+        authSessionProvider.overrideWith(FakeAuthSession.new),
+        // The bank screen fetches the bank list; no network in a widget test.
+        verificationRepositoryProvider.overrideWithValue(
+          FakeVerificationRepository(),
+        ),
+      ],
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
