@@ -54,4 +54,19 @@ final class CarrierKinds
             ]]);
         }
     }
+
+    /**
+     * The links this carrier has accepted, one per landlord (the latest acceptance wins), for the carrier's own /me.
+     * shortcut: reads only links made through an invite that has a kind row; a link made before carrier_kinds existed is absent.
+     *
+     * @return list<array{landlord_name: string, kind: string}>
+     */
+    public function linksOf(int $carrierId): array
+    {
+        $rows = DB::table('carrier_kinds as k')->join('users as u', 'u.id', '=', 'k.seller_user_id')
+            ->where('k.carrier_user_id', $carrierId)->orderByDesc('k.id')->get(['k.seller_user_id', 'k.kind', 'u.name']);
+
+        return $rows->unique('seller_user_id')->sortBy('seller_user_id')
+            ->map(fn (object $r): array => ['landlord_name' => (string) $r->name, 'kind' => (string) $r->kind])->values()->all();
+    }
 }

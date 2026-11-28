@@ -165,3 +165,39 @@ test('refund_message is null when no refund is due', function (): void {
     $transfer = $this->getJson("/api/v1/lettings/{$ref}")->json('data.transfer');
     expect(array_key_exists('refund_message', $transfer))->toBeTrue()->and($transfer['refund_message'])->toBeNull();
 });
+
+// Fix 7b ----------------------------------------------------------------------------------------------------------------
+
+test('/me lists the caller\'s own carrier links with their kind, and nothing for a member with none', function (): void {
+    [$landlord, $caretaker] = f6Landlord('caretaker');
+    [$landlord2, $agent] = f6Landlord('agent');
+    [$plain] = f6Member('Plain '.random_int(1, 9999));
+
+    Sanctum::actingAs($caretaker);
+    expect($this->getJson('/api/v1/me')->assertOk()->json('data.user.carrier_links'))->toBe([['landlord_name' => $landlord->name, 'kind' => 'caretaker']]);
+    Sanctum::actingAs($agent);
+    expect($this->getJson('/api/v1/me')->json('data.user.carrier_links'))->toBe([['landlord_name' => $landlord2->name, 'kind' => 'agent']]);
+    Sanctum::actingAs($landlord);
+    expect($this->getJson('/api/v1/me')->json('data.user.carrier_links'))->toBe([]);
+    Sanctum::actingAs($plain);
+    expect($this->getJson('/api/v1/me')->json('data.user.carrier_links'))->toBe([]);
+});
+
+test('the kind follows the landlord named: one person agent for one landlord and caretaker for another', function (): void {
+    [$landlordA, $both] = f7Linked('agent');
+    [$landlordB] = f6Member('Landlord B '.random_int(1, 9999));
+    Sanctum::actingAs($landlordB);
+    $this->postJson('/api/v1/verifications/property/meter', ['disco' => 'kaduna-electric', 'meter_number' => '041122334466'])->assertOk();
+    $this->postJson('/api/v1/agents/invite', ['phone' => $both->phone, 'kind' => 'caretaker'])->assertCreated();
+    Sanctum::actingAs($both);
+    $invite = collect($this->getJson('/api/v1/agents/invites')->json('data'))->firstWhere('landlord_name', $landlordB->name);
+    $this->postJson("/api/v1/agents/invites/{$invite['id']}/accept", [])->assertOk();
+
+    expect(collect($this->getJson('/api/v1/me')->json('data.user.carrier_links'))->pluck('kind', 'landlord_name')->all())
+        ->toBe([$landlordA->name => 'agent', $landlordB->name => 'caretaker']);
+
+    $this->postJson('/api/v1/listings', f7Listing(['landlord_phone' => $landlordA->phone, 'agency_fee_minor' => 12_000_000]))->assertCreated();
+    $this->postJson('/api/v1/listings', f7Listing(['landlord_phone' => $landlordB->phone, 'agency_fee_minor' => 12_000_000]))
+        ->assertStatus(422)->assertJsonPath('error.fields.violations.0.code', 'caretaker_fee');
+    $this->postJson('/api/v1/listings', f7Listing(['landlord_phone' => $landlordB->phone]))->assertCreated();
+});

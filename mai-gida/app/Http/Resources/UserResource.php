@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Models\MemberSetting;
+use App\Services\Agents\CarrierKinds;
 use App\Models\PropertyVerification;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -33,6 +34,8 @@ final class UserResource extends JsonResource
             'meter_label' => $this->meterLabel(),
             // Settings (mock 20): the Year-2 renewal alert and the handover haptics toggles (default on).
             'settings' => MemberSetting::forUser((int) $this->id),
+            // The caller's own accepted carrier links (what each landlord made them), so the app can hide fee chips for a caretaker.
+            'carrier_links' => app(CarrierKinds::class)->linksOf((int) $this->id),
         ];
     }
 
