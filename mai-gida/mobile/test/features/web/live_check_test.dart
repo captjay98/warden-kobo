@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:maigida_mobile/features/web/presentation/adaptive_scaffold.dart';
 import 'package:maigida_mobile/features/web/presentation/live_rule_strip.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -102,6 +103,14 @@ void main() {
     await open(tester, 1440, dark: true);
     expect(find.byKey(const Key('live-strip')), findsOneWidget);
   });
+
+  test(
+    'the dock lights Explore on the wide post page and Lettings on the resolver',
+    () {
+      expect(dockIndexFor('/post-flat'), 2);
+      expect(dockIndexFor('/resolver'), 0);
+    },
+  );
 
   test('the strip drops the "when you opened this listing" tail', () {
     expect(liveCheckDelay, const Duration(milliseconds: 400));

@@ -26,13 +26,13 @@ const dockPaths = [
 ];
 
 int dockIndexFor(String path) {
-  if (path == '/today' || path.startsWith('/lettings')) {
+  if (path == '/today' || path.startsWith('/lettings') || path == '/resolver') {
     return 0;
   }
   if (path.startsWith('/inbox')) {
     return 1;
   }
-  if (path.startsWith('/explore') || path == '/check') {
+  if (path.startsWith('/explore') || path == '/check' || path == '/post-flat') {
     return 2;
   }
   if (path.startsWith('/verify')) {
