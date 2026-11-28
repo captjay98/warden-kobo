@@ -94,6 +94,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state, shell) => TubaliAppShell(
           navigationShell: shell,
           showTabs: !TubaliAppShell.tabless(state.uri.path),
+          location: state.uri.path,
         ),
         branches: [
           StatefulShellBranch(

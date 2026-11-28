@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maigida_mobile/core/widgets/tubali_glass.dart';
+import 'package:maigida_mobile/features/checkout/providers/checkout_providers.dart';
 import 'package:maigida_mobile/core/widgets/tubali_nav.dart';
 import 'package:maigida_mobile/features/inbox/providers/inbox_providers.dart';
 
@@ -18,10 +20,14 @@ class TubaliAppShell extends ConsumerStatefulWidget {
     super.key,
     required this.navigationShell,
     this.showTabs = true,
+    this.location = '/holds',
   });
 
   final StatefulNavigationShell navigationShell;
   final bool showTabs;
+
+  /// The path being shown, to tell the first tab's home from the screens inside it.
+  final String location;
 
   /// Routes inside the shell whose mock screen has no tab bar.
   static bool tabless(String path) =>
@@ -33,6 +39,7 @@ class TubaliAppShell extends ConsumerStatefulWidget {
 
 class _TubaliAppShellState extends ConsumerState<TubaliAppShell> {
   Timer? _poll;
+  DateTime? _askedToLeave;
 
   @override
   void initState() {
@@ -65,6 +72,36 @@ class _TubaliAppShellState extends ConsumerState<TubaliAppShell> {
     );
   }
 
+  /// Android Back (and the browser's back button, which the web build leaves alone): from a screen inside the first tab
+  /// or from another tab it goes to My lettings; on My lettings the first Back asks and a second one within two
+  /// seconds leaves the app. A screen pushed over the tabs pops by itself and never reaches this.
+  void _onBack() {
+    final shell = _shell.navigationShell;
+    if (shell.currentIndex != 0) {
+      shell.goBranch(0);
+      return;
+    }
+    if (_shell.location != '/holds') {
+      context.go('/holds');
+      return;
+    }
+    final now = ref.read(nowProvider)();
+    final asked = _askedToLeave;
+    if (asked != null && now.difference(asked) < const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+    _askedToLeave = now;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Press Back again to leave MaiGida'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final navigationShell = _shell.navigationShell;
@@ -73,7 +110,7 @@ class _TubaliAppShellState extends ConsumerState<TubaliAppShell> {
     final unread =
         (ref.watch(inboxUnreadProvider).value ?? 0) > 0 &&
         navigationShell.currentIndex != 1;
-    return Scaffold(
+    final page = Scaffold(
       // The bar floats over the page, so rows and the dark rent card scroll under its glass.
       extendBody: true,
       body: TubaliBottomInset(
@@ -88,5 +125,17 @@ class _TubaliAppShellState extends ConsumerState<TubaliAppShell> {
               onTap: _onTabTap,
             ),
     );
+    // The browser handles its own back button; this is the phone's.
+    return kIsWeb
+        ? page
+        : PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) {
+                _onBack();
+              }
+            },
+            child: page,
+          );
   }
 }
