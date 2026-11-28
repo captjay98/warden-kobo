@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:maigida_mobile/app/locale.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/app/theme/app_theme.dart';
 import 'package:maigida_mobile/features/states/states.dart';
@@ -79,7 +80,13 @@ Future<void> pumpScreen(
         statesProvider.overrideWith((_) async => testStates),
         ...overrides,
       ].cast(),
-      child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+      child: MaterialApp.router(
+        theme: AppTheme.light(),
+        locale: kAppLocale,
+        supportedLocales: const [kAppLocale],
+        localizationsDelegates: kAppLocalizationsDelegates,
+        routerConfig: router,
+      ),
     ),
   );
   await tester.pumpAndSettle();

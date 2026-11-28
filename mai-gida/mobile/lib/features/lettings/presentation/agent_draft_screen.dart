@@ -6,7 +6,9 @@ import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/core/format/day_first.dart';
 import 'package:maigida_mobile/core/format/naira.dart';
+import 'package:maigida_mobile/features/checkout/providers/checkout_providers.dart' show nowProvider;
 import 'package:maigida_mobile/core/format/thousands_controller.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/explore/data/explore_repository.dart';
@@ -141,7 +143,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
   }
 
   Future<void> _pickStart() async {
-    final now = DateTime.now();
+    final now = ref.read(nowProvider)();
     final picked = await showDatePicker(
       context: context,
       initialDate: _start ?? now.add(const Duration(days: 14)),
@@ -156,13 +158,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
   static String _iso(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  static const _months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
-  static String _pretty(DateTime d) =>
-      '${d.day} ${_months[d.month - 1]} ${d.year}';
+  static String _pretty(DateTime d) => dayFirst(d);
 
   /// An annual rent runs one year: the day before the same date next year.
   DateTime get _end =>

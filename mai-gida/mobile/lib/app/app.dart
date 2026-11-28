@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:maigida_mobile/app/locale.dart';
 import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/app/theme/app_theme.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
@@ -15,6 +16,9 @@ class MaiGidaApp extends ConsumerWidget {
       title: 'MaiGida',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      locale: kAppLocale,
+      supportedLocales: const [kAppLocale],
+      localizationsDelegates: kAppLocalizationsDelegates,
       routerConfig: router,
       // shortcut: a centred 390 phone column on wide screens until a desktop mock exists.
       builder: (context, child) => ColoredBox(
