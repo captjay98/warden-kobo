@@ -36,6 +36,11 @@ class MyHoldsScreen extends ConsumerWidget {
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
+        OutlinedButton(
+          key: const Key('holds-retry'),
+          onPressed: () => ref.invalidate(myHoldsProvider),
+          child: const Text('Try again'),
+        ),
       ],
       data: (lettings) => lettings.isEmpty
           ? [
@@ -55,7 +60,9 @@ class MyHoldsScreen extends ConsumerWidget {
     return TubaliFormScaffold(
       icon: Icons.home_outlined,
       kicker: 'My Lettings',
-      subtitle: active == null
+      subtitle: holds.hasError
+          ? 'Could not load your holds'
+          : active == null
           ? 'Loading your holds…'
           : (me?.name ?? 'Your protected rent holds'),
       pill: active == null ? null : '$active Active',
