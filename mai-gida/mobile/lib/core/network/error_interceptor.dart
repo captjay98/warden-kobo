@@ -33,6 +33,7 @@ class ApiErrorInterceptor extends Interceptor {
               ApiViolation(
                 code: (v['code'] ?? '').toString(),
                 message: (v['message'] ?? '').toString(),
+                detail: v['detail']?.toString(),
               ),
             );
           }

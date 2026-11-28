@@ -200,7 +200,7 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
       }
     } on ApiFailure catch (e) {
       if (mounted) {
-        setState(() => _error = e.message);
+        setState(() => _error = e.sentence);
       }
     } catch (_) {
       if (mounted) {

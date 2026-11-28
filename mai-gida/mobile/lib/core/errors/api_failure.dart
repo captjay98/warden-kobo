@@ -2,10 +2,13 @@ import 'package:dio/dio.dart';
 
 /// One named rule break the server sends in `error.fields.violations` (`no_caretaker`, `deed_expired`, ...), with its own words.
 final class ApiViolation {
-  const ApiViolation({required this.code, required this.message});
+  const ApiViolation({required this.code, required this.message, this.detail});
 
   final String code;
   final String message;
+
+  /// The server's longer explanation (`detail`), when it sends one.
+  final String? detail;
 }
 
 /// Typed failure & sealed result contract matching MaiGida `/api/v1/*` envelope.
@@ -23,6 +26,18 @@ final class ApiFailure implements Exception {
   final int? statusCode;
   final Map<String, List<String>> fields;
   final List<ApiViolation> violations;
+
+  /// What to show for a refusal: each violation's sentence with its detail, else the failure message.
+  String get sentence => violations.isEmpty
+      ? message
+      : violations
+            .map(
+              (v) => [
+                v.message,
+                if ((v.detail ?? '').isNotEmpty) v.detail!,
+              ].join(' '),
+            )
+            .join(' ');
 
   /// The server's words for the named violation, or null when it did not send that one.
   String? violationMessage(String code) {

@@ -310,11 +310,17 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
             : refusal.code == 'STATE_RULE_VIOLATION'
             ? 'Refused by the state rule pack'
             : 'Refused',
-        detail: refusal.violationMessage('caretaker_fee') ?? refusal.message,
+        detail: [
+          refusal.violationMessage('caretaker_fee') ?? refusal.sentence,
+          ?refusal.fields['next_step']?.firstOrNull,
+        ].join(' '),
         tone: TubaliRuleTone.stop,
       );
       // The next step for the one refusal the member can fix here: no payout bank saved yet.
-      if (refusal.code.toLowerCase() != 'no_payout_account') {
+      final noBank =
+          refusal.code.toLowerCase() == 'no_payout_account' ||
+          (refusal.fields['reason'] ?? const []).contains('no_payout_account');
+      if (!noBank) {
         return strip;
       }
       return Column(
