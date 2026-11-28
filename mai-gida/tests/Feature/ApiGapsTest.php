@@ -378,9 +378,9 @@ test('the virtual account lasts 24 hours from the app clock, and asking again re
 
     $clock->advanceSeconds(3 * 3600);
     $again = $this->postJson("/api/v1/lettings/{$ref}/checkout", [])->assertOk()->json('data');
-    // restarted, but never past the deed's own end (24 hours from drafting, also 2 Dec 10:00 here)
+    // restarted from now: the deed lasts 14 days in MaiGida, so it does not cap this one
     expect($again['account_number'])->toBe($first['account_number'])
-        ->and(CarbonImmutable::parse($again['expires_at'])->equalTo(CarbonImmutable::parse('2026-12-02T10:00:00+01:00')))->toBeTrue();
+        ->and(CarbonImmutable::parse($again['expires_at'])->equalTo(CarbonImmutable::parse('2026-12-02T13:00:00+01:00')))->toBeTrue();
 
     config(['mai-gida.payments.account_hours' => 6]);
     $short = $this->postJson("/api/v1/lettings/{$ref}/checkout", [])->assertOk()->json('data');

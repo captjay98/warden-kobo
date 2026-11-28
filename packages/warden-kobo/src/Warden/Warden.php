@@ -33,6 +33,14 @@ final class Warden
 {
     public const DRAFT_TTL_HOURS = 24;
 
+    /** Hours a draft stays open: config `warden-kobo.draft_ttl_hours`, else DRAFT_TTL_HOURS (also for a value below 1). */
+    public static function draftTtlHours(): int
+    {
+        $hours = config('warden-kobo.draft_ttl_hours');
+
+        return is_int($hours) && $hours >= 1 ? $hours : self::DRAFT_TTL_HOURS;
+    }
+
     /** An app tags its LiveCondition services with this, and every Warden built in the app runs them (R5.4). */
     public const LIVE_CONDITIONS_TAG = 'wk.live_conditions';
 
@@ -116,7 +124,7 @@ final class Warden
         DraftLimit::assertRoom($this->workspaceId, $this->clock);
         $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
         $now = $this->clock->now();
-        $expires = $now->addHours(self::DRAFT_TTL_HOURS);
+        $expires = $now->addHours(self::draftTtlHours());
         $origin ??= DraftOrigin::App;
         $label = $originLabel === null ? null : mb_substr((string) preg_replace('/[\x00-\x1F\x7F]/u', '', $originLabel), 0, 80);
 

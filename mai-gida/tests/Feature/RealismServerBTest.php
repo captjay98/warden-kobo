@@ -229,7 +229,27 @@ test('asking again keeps the part payment and restarts the count', function (): 
     expect(DB::table('refund_tasks')->count())->toBe(0);
 });
 
+test('a deed locked three days before payment still takes the checkout and funds the hold', function (): void {
+    [$tenant, , $ref, $clock] = rbCheckout();
+    $clock->advanceSeconds(3 * 86400);
+    $this->postJson("/api/v1/lettings/{$ref}/checkout", [])->assertOk();
+    rbTransfer($ref, 120_000_000, 95)->assertOk()->assertJsonPath('data.credited', true);
+    expect($this->getJson("/api/v1/lettings/{$ref}")->json('data.deal_state'))->toBe('funded');
+});
+
+test('the deed lasts 14 days by default (config warden-kobo.draft_ttl_hours), and the account is still capped at its end', function (): void {
+    expect(config('warden-kobo.draft_ttl_hours'))->toBe(336);
+    [, , $ref, $clock] = rbCheckout();
+    $deedEnds = CarbonImmutable::parse((string) DB::table('warden_drafts')->where('id', DB::table('lettings')->where('ref', $ref)->value('draft_id'))->value('expires_at'));
+    expect($deedEnds->equalTo(CarbonImmutable::parse('2026-12-15T10:00:00+01:00')))->toBeTrue();
+
+    $clock->advanceSeconds(13 * 86400 + 20 * 3600); // 4 hours before the deed ends
+    $expires = $this->postJson("/api/v1/lettings/{$ref}/checkout", [])->assertOk()->json('data.expires_at');
+    expect(CarbonImmutable::parse($expires)->equalTo($deedEnds))->toBeTrue();
+});
+
 test('the account never outlives the deed it pays: asking again late runs only to the deed end', function (): void {
+    config(['warden-kobo.draft_ttl_hours' => 24]); // a short deed, so the cap shows inside one account life
     [, , $ref, $clock] = rbCheckout();
     $deedEnds = CarbonImmutable::parse((string) DB::table('warden_drafts')->where('id', DB::table('lettings')->where('ref', $ref)->value('draft_id'))->value('expires_at'));
     $clock->advanceSeconds(20 * 3600);

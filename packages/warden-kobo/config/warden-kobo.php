@@ -8,6 +8,9 @@ return [
     // The sample staff accounts `warden:staff` creates (R28.7). The app lists them in its own config/warden-kobo.php.
     'staff' => [],
 
+    // Hours a draft stays open before it expires (R5.1). 24 unless the app sets its own; a value below 1 means 24.
+    'draft_ttl_hours' => 24,
+
     'files' => ['proofs_disk' => (string) env('PROOFS_DISK', 'local')],
 
     // Lambda: where bin/build-lambda compiled the views (read-only), copied at boot into view.compiled (writable, under /tmp).

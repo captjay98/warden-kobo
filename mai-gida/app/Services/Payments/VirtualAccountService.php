@@ -59,8 +59,8 @@ final class VirtualAccountService
 
         $now = Clocks::forWorkspace((int) $letting->workspace_id)->now();
         $this->closeExpired($letting);
-        // shortcut: the account never outlives the deed it pays (the package's draft lasts Warden::DRAFT_TTL_HOURS from
-        // drafting), so money after that is paid_late, not a failed fund. Upgrade when the draft life becomes config.
+        // The account never outlives the deed it pays (the deed lasts config `warden-kobo.draft_ttl_hours` from drafting,
+        // 336 in MaiGida), so money after that is paid_late, not a failed fund.
         $deedEnds = $this->lettings->openDraft($letting)->expiresAt;
         if ($letting->deal_id === null && ! $now->lessThan($deedEnds)) {
             throw new LettingRefusedException('deed_expired', [[
