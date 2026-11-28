@@ -82,6 +82,11 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('I have sent ₦700,000'), findsOneWidget);
+      // The dark card now leads with what is still to send, the total as the second line.
+      expect(find.text('STILL TO SEND'), findsOneWidget);
+      expect(find.text('EXACT AMOUNT'), findsNothing);
+      expect(find.text('₦700,000.00'), findsOneWidget);
+      expect(find.text('Total ₦1,200,000.00'), findsOneWidget);
     });
 
     testWidgets('a refund task is told in Naira, with the reason', (

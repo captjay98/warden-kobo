@@ -295,9 +295,11 @@ class _BankCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final partial =
+        account.transfer.isPartial && account.transfer.remainingDisplay != null;
     return PayBankCard(
       left: '${account.bankName.toUpperCase()} · ESCROW HOLD',
-      right: 'EXACT AMOUNT',
+      right: partial ? 'STILL TO SEND' : 'EXACT AMOUNT',
       number: account.accountNumberSpaced,
       numberKey: const Key('nip-account-number'),
       footer: Row(
@@ -313,7 +315,11 @@ class _BankCard extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 Text(
-                  withKobo(account.expectedDisplay),
+                  withKobo(
+                    partial
+                        ? account.transfer.remainingDisplay!
+                        : account.expectedDisplay,
+                  ),
                   key: const Key('nip-amount'),
                   style: const TextStyle(
                     fontFamily: 'IBM Plex Mono',
@@ -322,6 +328,16 @@ class _BankCard extends StatelessWidget {
                     color: TubaliTokens.brass,
                   ),
                 ),
+                if (partial)
+                  Text(
+                    'Total ${withKobo(account.expectedDisplay)}',
+                    key: const Key('nip-total'),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFFE5D2C0),
+                      height: 1.4,
+                    ),
+                  ),
               ],
             ),
           ),
