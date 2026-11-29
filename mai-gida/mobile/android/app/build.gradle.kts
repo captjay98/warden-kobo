@@ -1,8 +1,20 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Release signing: android/key.properties (gitignored) holds storeFile, storePassword, keyAlias, keyPassword.
+// Without it a release build fails, unless MAIGIDA_ALLOW_DEBUG_SIGNED_RELEASE=true is set (rehearsal only).
+val keyProps = Properties()
+val keyPropsFile = rootProject.file("key.properties")
+if (keyPropsFile.exists()) {
+    keyPropsFile.inputStream().use { keyProps.load(it) }
+}
+val allowDebugSigned = System.getenv("MAIGIDA_ALLOW_DEBUG_SIGNED_RELEASE") == "true" ||
+    project.findProperty("MAIGIDA_ALLOW_DEBUG_SIGNED_RELEASE") == "true"
 
 android {
     namespace = "ng.maigida.maigida_mobile"
@@ -15,26 +27,43 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "ng.maigida.maigida_mobile"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (keyPropsFile.exists()) {
+            create("release") {
+                keyAlias = keyProps.getProperty("keyAlias")
+                keyPassword = keyProps.getProperty("keyPassword")
+                storeFile = file(keyProps.getProperty("storeFile"))
+                storePassword = keyProps.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = when {
+                keyPropsFile.exists() -> signingConfigs.getByName("release")
+                allowDebugSigned -> signingConfigs.getByName("debug")
+                else -> null
+            }
         }
+    }
+}
+
+// Fail a release build with a clear message when there is no signing key and no explicit debug-key opt-in.
+gradle.taskGraph.whenReady {
+    val releasing = allTasks.any { it.name.contains("Release", ignoreCase = true) && it.project == project }
+    if (releasing && !keyPropsFile.exists() && !allowDebugSigned) {
+        throw GradleException(
+            "No release signing key. Create android/key.properties (see mai-gida/mobile/tool/make-upload-keystore.md). " +
+                "For a throwaway rehearsal only, set MAIGIDA_ALLOW_DEBUG_SIGNED_RELEASE=true to sign with the debug key."
+        )
     }
 }
 
