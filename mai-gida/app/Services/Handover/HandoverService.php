@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace App\Services\Handover;
 
 use App\Models\Letting;
+use App\Models\MediaUpload;
 use App\Services\Lettings\LettingRefusedException;
 use App\Services\Listings\ListingHoldService;
+use App\Services\Media\MediaStore;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Clock\Clocks;
 use WardenKobo\Escrow\Deal;
 use WardenKobo\Escrow\EscrowEvent;
+use WardenKobo\Escrow\SimulatedSmsGateway;
 use WardenKobo\Inbox\Notifier;
 use WardenKobo\Money\Money;
 use WardenKobo\Money\NairaFormatter;
@@ -51,16 +55,56 @@ final class HandoverService
      *
      * @return array<string, mixed>
      */
-    public function keysReady(WkUser $agent, Letting $letting): array
+    public function keysReady(WkUser $agent, Letting $letting, ?MediaUpload $evidence = null): array
     {
         $result = $this->gate()->apply($agent, $this->deal($letting), EscrowEvent::Arrive, $this->key($letting, 'keys-ready'));
 
         if ($letting->keys_ready_at === null) {
-            $letting->forceFill(['keys_ready_at' => Clocks::forWorkspace((int) $letting->workspace_id)->now()])->save();
+            $now = Clocks::forWorkspace((int) $letting->workspace_id)->now();
+            $letting->forceFill(['keys_ready_at' => $now])->save();
+            if ($evidence !== null) {
+                // Fix 10: the optional photo or live video that goes with "the keys are here". Stored once, with the first arrival.
+                $letting->forceFill(['arrival_media_key' => $evidence->key, 'arrival_media_purpose' => $evidence->purpose, 'arrival_media_kind' => $evidence->kind, 'arrival_media_at' => $now])->save();
+                app(MediaStore::class)->markAttached($evidence, $agent);
+            }
             app(RentWindowService::class)->alignPickup($letting); // R-07: five days, never before the tenancy start
+            $this->askTenantToConfirm($letting);
         }
 
         return $result;
+    }
+
+    /** Fix 10: the tenant is asked at once whether the keys really were handed over, so a false arrival is reported early. */
+    private function askTenantToConfirm(Letting $letting): void
+    {
+        $tenant = WkUser::query()->find((int) $letting->tenant_user_id);
+        if ($tenant === null) {
+            return;
+        }
+        (new Notifier)->to($tenant, 'arrival_ask', 'arrival_notice', ['place' => (string) $letting->ref], (int) $letting->deal_id, 'member');
+        (new SimulatedSmsGateway((int) $letting->workspace_id, Clocks::forWorkspace((int) $letting->workspace_id)))->deliverForUser((int) $tenant->id);
+    }
+
+    /**
+     * Fix 10: the tenant says the keys were handed over. Records the time once and changes no deal state: the tenant's codes
+     * still decide the money.
+     */
+    public function keysReceived(WkUser $tenant, Letting $letting): void
+    {
+        if ((int) $tenant->id !== (int) $letting->tenant_user_id) {
+            throw new AccessDeniedHttpException('Only the tenant can confirm the keys were received.');
+        }
+        if ($letting->keys_ready_at === null) {
+            throw new LettingRefusedException('keys_received', [['code' => 'not_arrived', 'message' => 'The keys are not marked ready yet.']]);
+        }
+        $this->markKeysReceived($letting, Clocks::forWorkspace((int) $letting->workspace_id)->now()->toIso8601String());
+        $letting->refresh();
+    }
+
+    private function markKeysReceived(Letting $letting, string $at): void
+    {
+        DB::table('lettings')->where('id', $letting->id)->whereNull('tenant_keys_received_at')->update(['tenant_keys_received_at' => $at]);
+        DB::table('lettings')->where('id', $letting->id)->whereNull('tenant_seen_at')->update(['tenant_seen_at' => $at]);
     }
 
     /**
@@ -84,6 +128,8 @@ final class HandoverService
                 $locked->forceFill(['codes_revealed_at' => Clocks::forWorkspace((int) $locked->workspace_id)->now()])->save();
             }
             $letting->codes_revealed_at = $locked->codes_revealed_at;
+            // Opening "Test the keys" means the tenant is at the flat with the keys: it counts as Keys received.
+            $this->markKeysReceived($letting, Clocks::forWorkspace((int) $locked->workspace_id)->now()->toIso8601String());
 
             return $codes;
         });

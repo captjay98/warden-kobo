@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Requests\Api\KeysReadyRequest;
 use App\Http\Requests\Api\SubmitCodeRequest;
+use App\Services\Media\MediaStore;
+use Illuminate\Validation\ValidationException;
 use App\Services\Handover\HandoverService;
 use App\Services\Handover\RentWindowService;
 use App\Services\Lettings\LettingLookup;
@@ -33,11 +36,29 @@ final class HandoverController extends ApiController
     }
 
     /** `dispatched` -> `arrived`: the keys are confirmed on site, the 48h window opens (MG-R7.1). */
-    public function keysReady(Request $request, string $ref): JsonResponse
+    public function keysReady(KeysReadyRequest $request, string $ref, MediaStore $media): JsonResponse
     {
         $letting = $this->lookup->forParty($request->user(), $ref);
 
-        return $this->envelope($this->handover->keysReady($request->user(), $letting));
+        // The optional evidence must be this member's own, unused upload for that purpose, and of the matching kind.
+        $evidence = null;
+        if ($request->filled('media_key')) {
+            $evidence = $media->owned($request->user(), (string) $request->validated('media_key'), (string) $request->validated('media_purpose'), 'media_key');
+            if ($evidence->kind !== ($evidence->purpose === 'arrival_photo' ? 'photo' : 'video')) {
+                throw ValidationException::withMessages(['media_key' => 'The file does not match its type.']);
+            }
+        }
+
+        return $this->envelope($this->handover->keysReady($request->user(), $letting, $evidence));
+    }
+
+    /** Fix 10: the tenant confirms the keys were handed over. Idempotent; no deal state changes. */
+    public function keysReceived(Request $request, string $ref): JsonResponse
+    {
+        $letting = $this->lookup->forParty($request->user(), $ref);
+        $this->handover->keysReceived($request->user(), $letting);
+
+        return $this->envelope(['tenant_keys_received_at' => $letting->tenant_keys_received_at?->toISOString()]);
     }
 
     /** R-07: the tenant's one extra 48 hours to test the keys before the rent is paid out on silence. */

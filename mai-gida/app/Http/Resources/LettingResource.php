@@ -84,6 +84,10 @@ final class LettingResource extends JsonResource
             'keys_ready_at' => $this->keys_ready_at?->toISOString(),
             // Null until the tenant first opens the codes. The app asks before a second open, which replaces the pair.
             'codes_revealed_at' => $this->codes_revealed_at?->toISOString(),
+            // Fix 10: null until the tenant says the keys were handed over (Keys received, or opening Test the keys).
+            'tenant_keys_received_at' => $this->tenant_keys_received_at?->toISOString(),
+            'arrival_confirmed_by_tenant' => $this->tenant_keys_received_at?->toISOString(),
+            'hold_months_estimate' => app(LettingDetail::class)->holdMonthsEstimate($this->resource),
             'receipt_ready' => $this->receipt_pdf_key !== null,
             'transfer' => $transfer,
             'window' => app(RentWindowService::class)->status($this->resource),
@@ -105,6 +109,7 @@ final class LettingResource extends JsonResource
 
         return [
             'timeline' => $detail->timeline($this->resource),
+            'arrival' => $detail->arrival($this->resource, $user),
             'part_payments' => $detail->partPayments($this->resource, $user),
             'evidence' => $detail->evidence($this->resource, app(DisputeEvidence::class)),
         ];
@@ -148,6 +153,10 @@ final class LettingResource extends JsonResource
         $user = $request->user();
         if ($user instanceof WkUser && $state === 'disputed_pending_resolution' && app(LettingPolicy::class)->isResolver($user, $this->resource)) {
             $block['summary'] = $disputes->summary($this->resource);
+            // Fix 10: resolver only. True when the tenant had not confirmed the keys when the dispute opened.
+            $arrival = DB::table('lettings')->where('id', $this->id)->first(['dispute_arrival_unconfirmed', 'arrival_media_kind']);
+            $block['arrival_unconfirmed'] = (bool) $arrival?->dispute_arrival_unconfirmed;
+            $block['arrival_evidence_kind'] = $arrival?->arrival_media_kind;
             $ws = (int) $this->workspace_id;
             $remaining = (new Kobo($ws, Clocks::forWorkspace($ws)))->snapshot((int) $this->deal_id)['remaining'];
             $block['remaining_minor'] = $remaining;

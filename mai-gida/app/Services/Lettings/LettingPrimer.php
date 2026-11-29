@@ -10,6 +10,7 @@ use App\Models\VirtualAccount;
 use App\Services\Banks\BankDirectory;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use WardenKobo\Clock\Clocks;
 
 /**
  * Reads, once for a whole list, what each letting's view would otherwise read one letting at a time (the deal row, the
@@ -40,9 +41,13 @@ final class LettingPrimer
         $pending = DB::table('transfer_receipts')->whereIn('letting_id', $ids)->where('outcome', 'pending')->selectRaw('letting_id, sum(amount_minor) as total')->groupBy('letting_id')->pluck('total', 'letting_id');
         $accounts = VirtualAccount::query()->whereIn('letting_id', $ids)->orderByDesc('id')->get()->unique('letting_id')->keyBy('letting_id');
         $refunds = RefundTask::query()->whereIn('letting_id', $ids)->orderBy('id')->get()->groupBy('letting_id');
+        $created = DB::table('lettings')->whereIn('id', $ids)->pluck('created_at', 'id'); // raw strings keep their offset (hold_months_estimate)
+        $now = Clocks::forWorkspace((int) reset($lettings)->workspace_id)->now(); // one clock read for the whole list
         $labels = [];
 
         foreach ($lettings as $l) {
+            $l->prime('now', $now);
+            $l->prime('created_raw', $created[(int) $l->id] ?? null);
             $l->prime('deal_row', $l->deal_id === null ? null : $deals->get((int) $l->deal_id));
             $l->prime('deed_signed', $signed->has((int) $l->id));
             $l->prime('draft_cancelled', $l->draft_id !== null && $cancelled->has((int) $l->draft_id));

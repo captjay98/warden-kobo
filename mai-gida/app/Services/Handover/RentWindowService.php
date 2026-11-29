@@ -143,6 +143,11 @@ final class RentWindowService
                 'letting_id' => $letting->id, 'kind' => (string) $deal->deadline_kind, 'percent' => (int) $percent, 'created_at' => $now->toIso8601String(),
             ]);
         }
+        // Fix 10: at the last reminder point a tenant who has not looked at the letting since arrival gets the window
+        // extended once. It runs whether or not this point is new, so switching the config on later still applies.
+        if ($deal->deadline_kind === 'pickup' && $elapsedPercent >= max(array_map('intval', (array) config('escrow.rent_windows.reminder_percents', [50, 80, 95]))) && $this->extendSilent($letting, $deal, $now, $end)) {
+            return 1;
+        }
         if ($new === 0) {
             return 0;
         }
@@ -162,6 +167,39 @@ final class RentWindowService
         (new Notifier)->to($recipient, 'window', $key, $params, (int) $deal->id, 'member');
 
         return 1;
+    }
+
+    /**
+     * Fix 10: move a running pickup deadline later by `silent_extend_hours`, once (`silent_extend_max`), for a tenant who
+     * never opened the letting, the codes or the arrival notice. Only `Escrow::moveDeadline` (later, same kind) is used.
+     */
+    private function extendSilent(Letting $letting, object $deal, CarbonImmutable $now, CarbonImmutable $end): bool
+    {
+        $hours = (int) config('escrow.rent_windows.silent_extend_hours', 72);
+        $max = (int) config('escrow.rent_windows.silent_extend_max', 1);
+
+        return DB::transaction(function () use ($letting, $deal, $now, $end, $hours, $max): bool {
+            $locked = Letting::query()->whereKey($letting->id)->lockForUpdate()->firstOrFail();
+            if ($hours <= 0 || (int) $locked->window_auto_extensions >= $max || $locked->tenant_seen_at !== null) {
+                return false;
+            }
+            $this->escrow($locked)->moveDeadline((int) $deal->id, 'pickup', $end->addHours($hours));
+            $locked->forceFill(['window_auto_extended_at' => $now, 'window_auto_extensions' => (int) $locked->window_auto_extensions + 1])->save();
+
+            $params = [
+                'place' => (string) $locked->ref,
+                'ends' => $end->addHours($hours)->setTimezone((string) config('escrow.rent_windows.timezone', 'Africa/Lagos'))->format('j M Y, g:i A'),
+            ];
+            $notifier = new Notifier;
+            foreach ([[(int) $locked->tenant_user_id, 'window_auto_extended'], [(int) ($locked->agent_user_id ?? 0), 'window_auto_extended_carrier']] as [$id, $key]) {
+                $user = $id > 0 ? WkUser::query()->find($id) : null;
+                if ($user !== null) {
+                    $notifier->to($user, 'window', $key, $params, (int) $deal->id, 'member');
+                }
+            }
+
+            return true;
+        });
     }
 
     private function windowStart(Letting $letting, object $deal): CarbonImmutable

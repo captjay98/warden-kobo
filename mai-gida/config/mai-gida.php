@@ -65,6 +65,11 @@ return [
         'signed_url_minutes' => (int) env('MAIGIDA_SIGNED_URL_MINUTES', 10),
     ],
 
+    'lettings' => [
+        // Fix 10: how far ahead a tenancy may start, in days from today (Lagos). About five years.
+        'max_start_days' => (int) env('MAIGIDA_MAX_START_DAYS', 1825),
+    ],
+
     'payments' => [
         'live' => (bool) env('MAIGIDA_PAYMENTS_LIVE', false),
         'webhook_secret' => env('PAYSTACK_WEBHOOK_SECRET', env('PAYSTACK_SECRET_KEY', '')),

@@ -8,6 +8,7 @@ use App\Models\Letting;
 use App\Services\Ai\DisputeSummarizerInterface;
 use App\Services\Handover\ReceiptService;
 use App\Services\Lettings\LettingRefusedException;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use WardenKobo\Auth\WkUser;
 use WardenKobo\Escrow\Deal;
@@ -37,6 +38,8 @@ final class DisputeService
     {
         $result = $this->gate()->apply($tenant, $this->deal($letting), EscrowEvent::Dispute, $this->key($letting, 'dispute'));
 
+        // Fix 10: remember whether the tenant had confirmed the keys when the dispute opened, for the person deciding.
+        DB::table('lettings')->where('id', $letting->id)->update(['dispute_arrival_unconfirmed' => DB::raw('(tenant_keys_received_at IS NULL)')]);
         $this->evidence->record($letting, $evidence);
         $this->evidence->recordReasons($letting, $reasons);
 

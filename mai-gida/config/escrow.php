@@ -36,5 +36,10 @@ return [
         'pickup_days' => 5,
         'reminder_percents' => [50, 80, 95],
         'extend_hours' => 48,
+        // Fix 10: a tenant who has not looked at the letting at all since the keys were ready gets this window
+        // extended once, at the last reminder point, by this many hours. `silent_extend_max` 0 switches it off. It is
+        // separate from the tenant's own `extend_hours`: the two add up (72 + 48) and each is used at most once.
+        'silent_extend_hours' => 72,
+        'silent_extend_max' => 1,
     ],
 ];

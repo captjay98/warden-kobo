@@ -85,6 +85,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/lettings/{ref}/flat-ready', [HandoverController::class, 'flatReady']);
         Route::post('/lettings/{ref}/keys-ready', [HandoverController::class, 'keysReady']);
         Route::post('/lettings/{ref}/extend', [HandoverController::class, 'extend']);
+        Route::post('/lettings/{ref}/keys-received', [HandoverController::class, 'keysReceived']);
         Route::post('/lettings/{ref}/codes/reveal', [HandoverController::class, 'revealCodes']);
         Route::post('/lettings/{ref}/codes/submit', [HandoverController::class, 'submitCodes']);
         Route::post('/lettings/{ref}/disputes', [DisputeController::class, 'store']);

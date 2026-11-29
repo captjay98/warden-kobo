@@ -19,7 +19,11 @@ final class MediaFileController extends ApiController
 {
     public function show(Request $request, int $upload, DisputeThread $thread): StreamedResponse
     {
-        $row = MediaUpload::query()->where('id', $upload)->whereIn('purpose', MediaUrls::SERVED)->whereNotNull('attached_at')->firstOrFail();
+        // A listing photo, a dispute attachment, or the one file a carrier attached when confirming arrival (never any other live video).
+        $row = MediaUpload::query()->where('id', $upload)->whereNotNull('attached_at')
+            ->where(fn ($q) => $q->whereIn('purpose', MediaUrls::SERVED)
+                ->orWhereIn('key', \Illuminate\Support\Facades\DB::table('lettings')->whereNotNull('arrival_media_key')->select('arrival_media_key')))
+            ->firstOrFail();
         $disk = \Illuminate\Support\Facades\Storage::disk(MediaStore::disk());
         abort_unless($disk->exists($row->key), 404);
 

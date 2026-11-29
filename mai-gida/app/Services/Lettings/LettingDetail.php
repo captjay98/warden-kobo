@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Services\Lettings;
 
 use App\Models\Letting;
+use App\Models\MediaUpload;
 use App\Services\Disputes\DisputeEvidence;
+use App\Services\Media\MediaUrls;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use WardenKobo\Auth\WkUser;
+use WardenKobo\Clock\Clocks;
 use WardenKobo\Money\Money;
 use WardenKobo\Money\NairaFormatter;
 use WardenKobo\Queries\DealEvents;
@@ -71,6 +74,16 @@ final class LettingDetail
         if ($letting->pickup_extended_at !== null) {
             $rows[] = $row($letting->pickup_extended_at, 'tenant', 'window_extended', 'Tenant asked for 48 more hours');
         }
+        $f10 = DB::table('lettings')->where('id', $letting->id)->first(['window_auto_extended_at', 'tenant_keys_received_at', 'arrival_media_at', 'arrival_media_kind']);
+        if ($f10->window_auto_extended_at !== null) {
+            $rows[] = $row($f10->window_auto_extended_at, 'system', 'window_auto_extended', 'No response from the tenant: the window was extended once');
+        }
+        if ($f10->tenant_keys_received_at !== null) {
+            $rows[] = $row($f10->tenant_keys_received_at, 'tenant', 'keys_received', 'Tenant confirmed the keys were handed over');
+        }
+        if ($f10->arrival_media_at !== null) {
+            $rows[] = $row($f10->arrival_media_at, 'agent', 'arrival_evidence', 'Keys confirmed with a '.($f10->arrival_media_kind === 'video' ? 'video' : 'photo'));
+        }
         if ($letting->deal_id !== null) {
             // Funding is posted by the approval gate and writes no escrow event, so the deal's own start stands in for it.
             $rows[] = $row(DB::table('escrow_deals')->where('id', (int) $letting->deal_id)->value('created_at'), 'tenant', 'funded', self::LABELS['approve']);
@@ -128,6 +141,52 @@ final class LettingDetail
 
             return ['kind' => $item['type'], 'label' => ucfirst($item['type']).' '.$seen[$item['type']], 'at' => $at];
         }, $manifest);
+    }
+
+    /**
+     * Fix 10: what came with "the keys are here": when the tenant confirmed receiving them and the optional photo or video
+     * (kind, purpose, a signed link; never the stored key). Null before arrival.
+     *
+     * @return array{confirmed_by_tenant_at: string|null, evidence: array{kind: string, purpose: string, url: string, at: string}|null}|null
+     */
+    public function arrival(Letting $letting, WkUser $viewer): ?array
+    {
+        if ($letting->keys_ready_at === null) {
+            return null;
+        }
+        $upload = $letting->arrival_media_key === null ? null : MediaUpload::query()->where('key', $letting->arrival_media_key)->first();
+
+        return [
+            'confirmed_by_tenant_at' => $letting->tenant_keys_received_at?->toISOString(),
+            'evidence' => $upload === null ? null : [
+                'kind' => (string) $letting->arrival_media_kind,
+                'purpose' => (string) $letting->arrival_media_purpose,
+                'url' => app(MediaUrls::class)->for($upload, (int) $viewer->id),
+                'at' => $this->lagos($letting->arrival_media_at),
+            ],
+        ];
+    }
+
+    /**
+     * Fix 10: about how many months the rent sits in the hold before the tenancy starts: from the day the money is (or is
+     * expected to be) held to the tenancy start, rounded to whole months of 30.4375 days, never below 0. Unpaid, that day is
+     * the earlier of now plus the payment account's life (config `mai-gida.payments.account_hours`, 24) and the end of the deed
+     * (drafted plus `warden-kobo.draft_ttl_hours`, 336). Once funded it is the day the deal began. The client warns with it;
+     * nothing is gated.
+     */
+    public function holdMonthsEstimate(Letting $letting): ?int
+    {
+        if ($letting->tenancy_start_date === null) {
+            return null;
+        }
+        $tz = (string) config('escrow.rent_windows.timezone', 'Africa/Lagos');
+        $now = $letting->memoized('now', fn () => Clocks::forWorkspace((int) $letting->workspace_id)->now());        $heldFrom = $letting->deal_id !== null
+            ? CarbonImmutable::parse((string) $letting->memoized('deal_row', fn () => DB::table('escrow_deals')->where('id', (int) $letting->deal_id)->first())?->created_at)
+            : $now->addHours((int) config('mai-gida.payments.account_hours', 24))
+                ->min(CarbonImmutable::parse((string) $letting->memoized('created_raw', fn () => DB::table('lettings')->where('id', $letting->id)->value('created_at')))->addHours((int) config('warden-kobo.draft_ttl_hours', 336)));
+        $start = CarbonImmutable::parse($letting->tenancy_start_date->toDateString(), $tz)->startOfDay();
+
+        return max(0, (int) round(($start->getTimestamp() - $heldFrom->getTimestamp()) / 86400 / 30.4375));
     }
 
     /** @return list<object{created_at: string, amount_minor: int|string, outcome: string, source_bank_last4: string|null}> raw rows, so `created_at` keeps its offset */

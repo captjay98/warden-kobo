@@ -7,6 +7,7 @@ namespace App\Services\Ai;
 use App\Models\Letting;
 use App\Services\Disputes\DisputeEvidence;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use WardenKobo\Queries\DealEvents;
 
 /**
@@ -26,9 +27,10 @@ final class TimelineDisputeSummarizer implements DisputeSummarizerInterface
     public function summarize(Letting $letting): array
     {
         $count = count($this->evidence->for($letting));
+        $arrival = DB::table('lettings')->where('id', $letting->id)->first(['arrival_media_kind', 'dispute_arrival_unconfirmed']);
         $timeline = [];
         foreach ($this->events($letting) as $row) {
-            $line = $this->sentence($row['event'], $row['at'], $count);
+            $line = $this->sentence($row['event'], $row['at'], $count, $arrival?->arrival_media_kind, (bool) ($arrival?->dispute_arrival_unconfirmed));
             if ($line !== null) {
                 $timeline[] = $line;
             }
@@ -49,16 +51,16 @@ final class TimelineDisputeSummarizer implements DisputeSummarizerInterface
     }
 
     /** One plain sentence per step; null for steps that are not part of the handover story. */
-    private function sentence(string $event, string $at, int $evidenceCount): ?string
+    private function sentence(string $event, string $at, int $evidenceCount, ?string $arrivalMedia = null, bool $unconfirmed = false): ?string
     {
         $when = CarbonImmutable::parse($at)->format('j M Y, H:i');
 
         return match ($event) {
             'dispatch' => "The landlord told MaiGida the flat was ready on {$when}.",
-            'arrive' => "The keys were confirmed on site at the flat on {$when}, opening the 48-hour handover window.",
-            'dispute' => $evidenceCount > 0
+            'arrive' => "The keys were confirmed on site at the flat on {$when}, opening the 48-hour handover window.".($arrivalMedia === null ? '' : ' The person who confirmed the keys attached a '.($arrivalMedia === 'video' ? 'video' : 'photo').'.'),
+            'dispute' => ($evidenceCount > 0
                 ? "The tenant opened a dispute on {$when} and attached {$evidenceCount} item(s) of evidence."
-                : "The tenant opened a dispute on {$when}.",
+                : "The tenant opened a dispute on {$when}.").($unconfirmed ? ' The tenant had not yet confirmed receiving the keys.' : ''),
             'release', 'reject_no_return' => "The handover ended on {$when} with the outcome the tenant's code chose.",
             'resolve' => "A person decided how to share the money on {$when}.",
             default => null,

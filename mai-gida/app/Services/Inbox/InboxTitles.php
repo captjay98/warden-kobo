@@ -35,6 +35,7 @@ final class InboxTitles
             'arrival' => $place !== null ? "Keys ready at {$place}" : 'Keys ready',
             'locked' => preg_match('/ending (\d{4})/', $m->body, $x) === 1 ? "Landlord locked ••••{$x[1]}" : 'Landlord locked',
             'refunded' => $place !== null ? "{$place} letting refunded" : 'Letting refunded',
+            'arrival_ask' => 'Did the keys get handed over?',
             'transfer' => 'Transfer received',
             'window' => $place !== null ? "Time running at {$place}" : 'Time running',
             'refund' => 'Money coming back to you',

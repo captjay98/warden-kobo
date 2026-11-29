@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\Api\CreateLettingRequest;
 use App\Http\Requests\Api\LettingsIndexRequest;
+use App\Services\Handover\TenantPresence;
 use App\Services\Lettings\LettingBoard;
 use App\Http\Resources\LettingResource;
 use App\Services\Lettings\DoubleLettingException;
@@ -54,7 +55,10 @@ final class LettingController extends ApiController
 
     public function show(Request $request, string $ref): JsonResponse
     {
-        return $this->envelope(new LettingResource($this->lookup->forPartyOrResolver($request->user(), $ref)));
+        $letting = $this->lookup->forPartyOrResolver($request->user(), $ref);
+        app(TenantPresence::class)->seen($request->user(), $letting); // Fix 10: the tenant's own read after arrival
+
+        return $this->envelope(new LettingResource($letting));
     }
 
     /** Flow step 2 — the landlord signs the canonical deed hash (MG-R5.1). */
