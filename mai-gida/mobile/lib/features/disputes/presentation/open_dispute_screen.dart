@@ -1,6 +1,7 @@
 import 'package:maigida_mobile/core/widgets/ring_ink_well.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
@@ -193,6 +194,13 @@ class _OpenDisputeScreenState extends ConsumerState<OpenDisputeScreen> {
                           : 'Freeze $hold & open dispute',
                     ),
                   ),
+                  if (_opened)
+                    OutlinedButton.icon(
+                      key: const Key('dispute.openThread'),
+                      onPressed: () => context.push('/lettings/${widget.ref}/dispute/messages'),
+                      icon: const Icon(Icons.forum_outlined),
+                      label: const Text('Messages with the resolver'),
+                    ),
                   Text(
                     'A human resolver reviews all evidence; no AI decides',
                     textAlign: TextAlign.center,

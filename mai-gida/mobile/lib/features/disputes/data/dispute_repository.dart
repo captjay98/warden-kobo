@@ -3,6 +3,7 @@ import 'package:maigida_mobile/core/errors/api_failure.dart';
 
 import 'resolve_allocation.dart';
 import 'dispute_detail.dart';
+import 'dispute_thread.dart';
 
 /// One photo/video evidence reference on a dispute (MG-R7.4) — a media type and a storage key.
 class DisputeEvidence {
@@ -56,6 +57,28 @@ class DisputeRepository {
           data: allocation.toJson(),
         );
       });
+
+  /// `GET /lettings/{ref}/dispute/messages`: the whole thread (oldest first). Signed urls inside last 10 minutes.
+  Future<DisputeThread> thread(String ref) => _guard(() async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/lettings/$ref/dispute/messages',
+      queryParameters: {'per_page': 100},
+    );
+
+    return DisputeThread.fromEnvelope(response.data ?? const {});
+  });
+
+  /// `POST /lettings/{ref}/dispute/messages`: one message with up to 5 uploaded `dispute_attachment` keys.
+  Future<void> postMessage(
+    String ref, {
+    required String body,
+    List<String> attachmentKeys = const [],
+  }) => _guard(() async {
+    await _dio.post<Map<String, dynamic>>(
+      '/lettings/$ref/dispute/messages',
+      data: {'body': body, 'attachments': attachmentKeys},
+    );
+  });
 
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {

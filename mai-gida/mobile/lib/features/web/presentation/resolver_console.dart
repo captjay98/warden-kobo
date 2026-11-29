@@ -11,6 +11,7 @@ import 'package:maigida_mobile/features/handover/presentation/handover_parts.dar
 import 'package:maigida_mobile/features/web/data/web_models.dart';
 import 'package:maigida_mobile/features/web/presentation/today_board.dart';
 import 'package:maigida_mobile/features/web/providers/web_providers.dart';
+import 'package:maigida_mobile/features/disputes/presentation/dispute_thread_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The settle button's rule: the three shares must add up to exactly what the hold has left, and not be all zero.
@@ -427,6 +428,18 @@ class _ResolverPaneState extends ConsumerState<ResolverPane> {
                   child: Text(_done ? 'Dispute settled' : 'Settle this split'),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: Space.s4),
+          _Card(
+            title: 'Messages',
+            child: SizedBox(
+              key: const Key('rc-thread'),
+              height: 460,
+              child: DisputeThreadView(
+                lettingRef: widget.lettingRef,
+                readOnly: _done,
+              ),
             ),
           ),
           const SizedBox(height: Space.s4),

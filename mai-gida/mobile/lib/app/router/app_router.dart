@@ -7,6 +7,7 @@ import 'package:maigida_mobile/core/widgets/tubali_shell.dart';
 import 'package:maigida_mobile/features/checkout/presentation/nip_checkout_screen.dart';
 import 'package:maigida_mobile/features/disputes/presentation/open_dispute_screen.dart';
 import 'package:maigida_mobile/features/disputes/presentation/resolver_screen.dart';
+import 'package:maigida_mobile/features/disputes/presentation/dispute_thread_screen.dart';
 import 'package:maigida_mobile/features/handover/presentation/agent_keypad_screen.dart';
 import 'package:maigida_mobile/features/handover/presentation/key_handover_screen.dart';
 import 'package:maigida_mobile/features/handover/presentation/receipt_screen.dart';
@@ -65,6 +66,7 @@ abstract final class AppRoutes {
   static const String agentKeypad = '/lettings/:ref/keypad';
   static const String openDispute = '/lettings/:ref/dispute';
   static const String resolver = '/lettings/:ref/resolve';
+  static const String disputeThread = '/lettings/:ref/dispute/messages';
   static const String receipt = '/lettings/:ref/receipt';
   static const String settings = '/settings';
 }
@@ -287,6 +289,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.agentKeypad,
         builder: (context, state) =>
             AgentKeypadScreen(ref: state.pathParameters['ref']!),
+      ),
+      GoRoute(
+        path: AppRoutes.disputeThread,
+        builder: (context, state) =>
+            DisputeThreadScreen(lettingRef: state.pathParameters['ref']!),
       ),
       GoRoute(
         path: AppRoutes.openDispute,

@@ -12,6 +12,7 @@ import 'package:maigida_mobile/features/handover/presentation/agent_keypad_scree
 import 'package:maigida_mobile/features/handover/presentation/key_handover_screen.dart';
 import 'package:maigida_mobile/features/handover/presentation/receipt_screen.dart';
 import 'package:maigida_mobile/features/lock/presentation/landlord_lock_screen.dart';
+import 'package:maigida_mobile/features/disputes/presentation/dispute_thread_view.dart';
 import 'package:maigida_mobile/features/handover/presentation/window_card.dart';
 import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
 import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
@@ -204,6 +205,19 @@ class _Body extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Space.s2),
+          if (v.dealState == 'disputed_pending_resolution') ...[
+            Container(
+              key: const Key('detail-thread'),
+              height: 420,
+              decoration: BoxDecoration(
+                border: Border.all(color: c.hair),
+                borderRadius: BorderRadius.circular(TubaliTokens.rLg),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: DisputeThreadView(lettingRef: v.ref),
+            ),
+            const SizedBox(height: Space.s4),
+          ],
           Semantics(
             header: true,
             child: Text(
