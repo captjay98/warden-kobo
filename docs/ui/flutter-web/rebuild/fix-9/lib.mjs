@@ -13,7 +13,8 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
 export async function open({ width = 1440, height = 900, scheme = 'light', phone = false } = {}) {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', colorScheme: scheme, ...(phone ? { isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : {}) });
-  await ctx.route('http://127.0.0.1:8210/app/**', async (route) => {
+  // F9_LIVE=1: no interception, the :8210 server serves public/app itself.
+  if (!process.env.F9_LIVE) await ctx.route('http://127.0.0.1:8210/app/**', async (route) => {
     const u = new URL(route.request().url());
     let rel = decodeURIComponent(u.pathname.replace(/^\/app\//, '')) || 'index.html';
     let f = path.join(BUILD, rel);
