@@ -1,5 +1,12 @@
 # Fix 10 (server): unseen-tenant extension, arrival confirmation and evidence, 5-year horizon
 
+## NOT DONE
+
+- Flutter side (arrival question, Keys received button, evidence picker, 1825-day date picker, hold warning): not touched, listed below.
+- Live :8210 behaviour not exercised end to end; only the migration was applied to the dev database `wk_dev_mai_gida` (it was the cause of the 500 on `tenant_seen_at`).
+- One pre-existing failure left alone: `SecurityAuditTest` on `mobile/lib/core/config/app_config.dart`.
+- No push.
+
 Server only (`mai-gida/`). No package change, no mobile edit, no push. Tests: `tests/Feature/Fix10ServerTest.php` (12 tests, 394 assertions).
 
 ## Deviations first
