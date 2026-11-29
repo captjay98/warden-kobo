@@ -10,6 +10,7 @@ import 'package:maigida_mobile/core/layout/layout.dart';
 import 'package:maigida_mobile/features/explore/data/listing_models.dart';
 import 'package:maigida_mobile/features/states/states.dart';
 import 'package:maigida_mobile/features/web/data/phase2_repository.dart';
+import 'package:maigida_mobile/features/explore/presentation/widgets/listing_photo_view.dart';
 import 'package:maigida_mobile/features/web/presentation/today_board.dart';
 import 'package:maigida_mobile/features/web/providers/web_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -674,6 +675,7 @@ class ListingCard extends StatelessWidget {
                 color: t.plasterDeep,
                 child: Stack(
                   children: [
+                    if (listing.photos.isEmpty)
                     Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -692,7 +694,24 @@ class ListingCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                    ),
+                    )
+                    else
+                      Positioned.fill(
+                        child: ListingPhotoView(
+                          key: Key('explore-card-photo-${listing.id}'),
+                          url: listing.photos.first.url,
+                          fallback: Center(
+                            child: Text(
+                              letter,
+                              style: TextStyle(
+                                fontFamily: 'Besley',
+                                fontSize: 40,
+                                color: t.brandInk,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     Positioned(
                       left: Space.s3,
                       top: Space.s3,

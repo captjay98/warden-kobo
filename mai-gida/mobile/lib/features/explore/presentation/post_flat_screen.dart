@@ -4,6 +4,7 @@ import 'package:maigida_mobile/app/router/app_router.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
 import 'package:maigida_mobile/core/format/naira.dart';
+import 'package:maigida_mobile/core/media/media_providers.dart';
 import 'package:maigida_mobile/core/format/thousands_controller.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/explore/data/explore_repository.dart';
@@ -40,7 +41,7 @@ class PostFlatScreen extends ConsumerStatefulWidget {
 }
 
 class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
-  static const _maxPhotos = 6;
+  static const _maxPhotos = 8;
 
   final _title = TextEditingController();
   final _city = TextEditingController();
@@ -57,6 +58,13 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
   final List<PickedPhoto> _photos = [];
   bool _submitting = false;
   Listing? _published;
+  final List<String> _uploadedKeys = [];
+  bool _uploading = false;
+  bool _photoDone = false;
+  int _uploadIndex = 0;
+  int _attachedCount = 0;
+  double _uploadFraction = 0;
+  String? _photoError;
   String? _error;
 
   @override
@@ -131,17 +139,28 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
       _street.text.trim().isNotEmpty &&
       _allInMinor != null;
 
-  Future<void> _addPhotos() async {
+  Future<void> _addPhotos({bool camera = false}) async {
     final room = _maxPhotos - _photos.length;
     if (room <= 0) {
+      setState(
+        () => _error = 'A flat can have $_maxPhotos photos. Remove one to add another.',
+      );
       return;
     }
     try {
       final picked = await ref
           .read(listingPhotoPickerProvider)
-          .pick(limit: room);
+          .pick(limit: room, camera: camera);
       if (mounted && picked.isNotEmpty) {
-        setState(() => _photos.addAll(picked.take(room)));
+        final big = picked.where((p) => p.bytes.length > listingPhotoMaxBytes);
+        setState(() {
+          _photos.addAll(
+            picked.where((p) => p.bytes.length <= listingPhotoMaxBytes).take(room),
+          );
+          _error = big.isEmpty
+              ? null
+              : '${big.first.name} is ${_mb(big.first.bytes.length)} MB. A photo can be at most 1.5 MB, so choose a smaller one.';
+        });
       }
     } catch (_) {
       if (mounted) {
@@ -150,6 +169,76 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
         );
       }
     }
+  }
+
+  static String _mb(int bytes) => (bytes / 1048576).toStringAsFixed(1);
+
+  /// Uploads the photos not yet sent (`POST /media`, `listing_photo`, with progress), then attaches the
+  /// uploaded keys in order (`POST /listings/{id}/photos`). A refusal is shown in the server's words and
+  /// "Try the photos again" re-sends only what is left; the flat itself is already posted.
+  Future<void> _uploadPhotos(int listingId) async {
+    if (_photos.isEmpty) {
+      return;
+    }
+    setState(() {
+      _photoError = null;
+      _uploading = true;
+    });
+    try {
+      final media = ref.read(mediaRepositoryProvider);
+      while (_uploadedKeys.length < _photos.length) {
+        final i = _uploadedKeys.length;
+        setState(() {
+          _uploadIndex = i;
+          _uploadFraction = 0;
+        });
+        final up = await media.upload(
+          purpose: 'listing_photo',
+          filename: _photos[i].name,
+          bytes: _photos[i].bytes,
+          onProgress: (sent, total) {
+            if (mounted && total > 0) {
+              setState(() => _uploadFraction = sent / total);
+            }
+          },
+        );
+        _uploadedKeys.add(up.key);
+      }
+      final attached = await ref
+          .read(exploreRepositoryProvider)
+          .attachPhotos(listingId, List.of(_uploadedKeys));
+      if (mounted) {
+        setState(() {
+          _attachedCount = attached.length;
+          _photoDone = true;
+        });
+      }
+    } on ApiFailure catch (e) {
+      if (mounted) {
+        setState(() => _photoError = _fieldWords(e));
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _photoError = 'The photos did not upload. Please try again.',
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _uploading = false);
+      }
+    }
+  }
+
+  /// The server's own sentence for a refused photo: the first field message, else the failure message.
+  static String _fieldWords(ApiFailure e) {
+    for (final messages in e.fields.values) {
+      if (messages.isNotEmpty) {
+        return messages.first;
+      }
+    }
+
+    return e.sentence;
   }
 
   Future<void> _submit() async {
@@ -192,11 +281,11 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
               neighborhood: _neighborhood.text.trim(),
               unitLabel: _unit.text.trim(),
               bedrooms: int.tryParse(_bedrooms.text.trim()),
-              photos: [for (final photo in _photos) photo.name],
             ),
           );
       if (mounted) {
         setState(() => _published = listing);
+        await _uploadPhotos(listing.id);
       }
     } on ApiFailure catch (e) {
       if (mounted) {
@@ -247,12 +336,31 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
             max: _maxPhotos,
             onAdd: _addPhotos,
             onRemove: (i) => setState(() => _photos.removeAt(i)),
+            onMoveEarlier: (i) => setState(() {
+              final p = _photos.removeAt(i);
+              _photos.insert(i - 1, p);
+            }),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(
+              spacing: 12,
+              children: [
+                if (_photos.length < _maxPhotos)
+                  TextButton.icon(
+                    key: const Key('postFlat.takePhoto'),
+                    onPressed: () => _addPhotos(camera: true),
+                    icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                    label: const Text('Take a photo'),
+                  ),
+              ],
+            ),
           ),
           if (_photos.isNotEmpty)
             Padding(
-              padding: EdgeInsets.only(top: 8),
+              padding: EdgeInsets.only(top: 4),
               child: Text(
-                'Photo files are not uploaded yet. Only their names are saved with your flat.',
+                'Photos are shrunk on your phone and uploaded when you post. The first one is the cover; use the arrow to move a photo earlier.',
                 key: Key('postFlat.photoNote'),
                 style: TextStyle(
                   fontSize: 12,
@@ -517,7 +625,7 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
 
   /// P3: the card with the all-in total, the photo count and what happens next.
   Widget _posted(Listing listing) {
-    final count = listing.photos.length;
+    final count = _photoDone ? _attachedCount : listing.photoCount;
     final pending = listing.verificationStatus == 'pending_verification';
     return TubaliFormScaffold(
       icon: Icons.check,
@@ -577,6 +685,41 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
                 ),
               ),
             ),
+            if (_uploading)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Uploading photo ${_uploadIndex + 1} of ${_photos.length}',
+                      key: const Key('postFlat.uploading'),
+                      style: TextStyle(fontSize: 12, color: context.tubali.muted),
+                    ),
+                    const SizedBox(height: 4),
+                    LinearProgressIndicator(value: _uploadFraction),
+                  ],
+                ),
+              ),
+            if (_photoError != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Your flat is posted, but the photos did not upload. $_photoError',
+                      key: const Key('postFlat.photoError'),
+                      style: TextStyle(fontSize: 12.5, height: 1.4, color: context.tubali.stopInk),
+                    ),
+                    TextButton(
+                      key: const Key('postFlat.retryPhotos'),
+                      onPressed: _uploading ? null : () => _uploadPhotos(listing.id),
+                      child: const Text('Try the photos again'),
+                    ),
+                  ],
+                ),
+              ),
             KeyedSubtree(
               key: const Key('postFlat.published'),
               child: PayRuleStrip(

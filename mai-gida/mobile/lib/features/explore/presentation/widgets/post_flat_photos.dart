@@ -12,12 +12,16 @@ class PostFlatPhotoRow extends StatelessWidget {
     required this.max,
     required this.onAdd,
     required this.onRemove,
+    this.onMoveEarlier,
   });
 
   final List<PickedPhoto> photos;
   final int max;
   final VoidCallback onAdd;
   final ValueChanged<int> onRemove;
+
+  /// Moves the photo at the index one place earlier (the first is the cover); null hides the arrow.
+  final ValueChanged<int>? onMoveEarlier;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +49,10 @@ class PostFlatPhotoRow extends StatelessWidget {
               cover: i == 0,
               removeKey: Key('postFlat.photo.remove.$i'),
               onRemove: () => onRemove(i),
+              onMoveEarlier: i > 0 && onMoveEarlier != null
+                  ? () => onMoveEarlier!(i)
+                  : null,
+              moveKey: Key('postFlat.photo.earlier.$i'),
             ),
           if (photos.length < max)
             _AddTile(key: const Key('postFlat.addMore'), onTap: onAdd),
@@ -60,12 +68,16 @@ class _PhotoTile extends StatelessWidget {
     required this.cover,
     required this.removeKey,
     required this.onRemove,
+    this.onMoveEarlier,
+    this.moveKey,
   });
 
   final PickedPhoto photo;
   final bool cover;
   final Key removeKey;
   final VoidCallback onRemove;
+  final VoidCallback? onMoveEarlier;
+  final Key? moveKey;
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +115,35 @@ class _PhotoTile extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     height: 1.3,
                     color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          if (onMoveEarlier != null)
+            Positioned(
+              right: 4,
+              bottom: 4,
+              child: Semantics(
+                button: true,
+                label: 'Move photo earlier',
+                child: GestureDetector(
+                  key: moveKey,
+                  onTap: onMoveEarlier,
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    width: 20,
+                    height: 20,
+                    decoration: const BoxDecoration(
+                      color: Color(0xC724160E),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Center(
+                      child: TubaliGlyph(
+                        paths: ['M15 6l-6 6 6 6'],
+                        color: Colors.white,
+                        size: 10,
+                      ),
+                    ),
                   ),
                 ),
               ),

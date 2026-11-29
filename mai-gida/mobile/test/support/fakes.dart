@@ -269,7 +269,7 @@ Listing sampleListing({
   VerifiedBy? verified,
   ListedBy? listedBy,
   ListingLandlord? landlord,
-  List<String> photos = const [],
+  List<ListingPhoto> photos = const [],
 }) => Listing(
   id: id,
   title: title,
@@ -388,6 +388,21 @@ class FakeExploreRepository implements ExploreRepository {
       throw publishError!;
     }
     return published;
+  }
+
+  final List<List<String>> attachCalls = [];
+  ApiFailure? attachError;
+
+  @override
+  Future<List<ListingPhoto>> attachPhotos(int id, List<String> keys) async {
+    attachCalls.add(keys);
+    if (attachError != null) {
+      throw attachError!;
+    }
+    return [
+      for (var i = 0; i < keys.length; i++)
+        ListingPhoto(id: 40 + i, url: 'https://x.test/p$i', w: 1600, h: 1200),
+    ];
   }
 }
 

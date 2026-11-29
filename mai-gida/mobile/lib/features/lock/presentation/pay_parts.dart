@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/widgets/tubali_glass.dart';
+import 'package:maigida_mobile/features/explore/presentation/widgets/listing_photo_view.dart';
 import 'package:maigida_mobile/core/widgets/tubali_glyphs.dart';
 import 'package:maigida_mobile/core/widgets/tubali_painters.dart';
 
@@ -362,46 +363,86 @@ class _DiamondPainter extends CustomPainter {
 /// (360 x 118, `xMidYMid slice`) and the dark-glass `.prop-tag` pill at the top left. Optional
 /// [count] (top right) and [facts] (bottom strip, no money in it) are the glass mock's `.pcount`
 /// and `.pfacts`; both sit on the picture, so they are dark glass over a photo of unknown brightness.
-class PayPropArt extends StatelessWidget {
-  const PayPropArt({super.key, required this.tag, this.count, this.facts});
+class PayPropArt extends StatefulWidget {
+  const PayPropArt({
+    super.key,
+    required this.tag,
+    this.count,
+    this.facts,
+    this.photoUrls = const [],
+    this.onExpired,
+  });
 
   final String tag;
   final String? count;
   final List<String>? facts;
 
+  /// Real photo urls, cover first. With photos the art becomes a swipeable gallery with a glass `1 / N`
+  /// counter; with none the drawn house stays (no stock picture).
+  final List<String> photoUrls;
+
+  /// Called when a signed url no longer loads (10 minutes), so the screen re-reads the listing.
+  final VoidCallback? onExpired;
+
+  @override
+  State<PayPropArt> createState() => _PayPropArtState();
+}
+
+class _PayPropArtState extends State<PayPropArt> {
+  int _page = 0;
+
   @override
   Widget build(BuildContext context) {
+    final photos = widget.photoUrls;
+    final house = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: const Alignment(-0.34, -0.94),
+          end: const Alignment(0.34, 0.94),
+          colors: [
+            context.tubali.art1,
+            context.tubali.art2,
+            context.tubali.art3,
+          ],
+          stops: const [0, 0.65, 1],
+        ),
+      ),
+      child: tubaliArtDim(
+        context,
+        const CustomPaint(painter: _HousePainter()),
+      ),
+    );
+    final count = photos.isEmpty
+        ? widget.count
+        : '${_page + 1} / ${photos.length}';
+    final facts = widget.facts;
     return SizedBox(
-      height: 118,
+      height: photos.isEmpty ? 118 : 190,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: const Alignment(-0.34, -0.94),
-                end: const Alignment(0.34, 0.94),
-                colors: [
-                  context.tubali.art1,
-                  context.tubali.art2,
-                  context.tubali.art3,
-                ],
-                stops: const [0, 0.65, 1],
+          if (photos.isEmpty)
+            house
+          else
+            PageView.builder(
+              key: const Key('propArt.gallery'),
+              itemCount: photos.length,
+              onPageChanged: (i) => setState(() => _page = i),
+              itemBuilder: (context, i) => ListingPhotoView(
+                key: Key('propArt.photo.$i'),
+                url: photos[i],
+                fallback: house,
+                onExpired: widget.onExpired,
               ),
             ),
-            child: tubaliArtDim(
-              context,
-              const CustomPaint(painter: _HousePainter()),
-            ),
-          ),
-          Positioned(top: 10, left: 12, child: TubaliPhotoTag(tag)),
+          Positioned(top: 10, left: 12, child: TubaliPhotoTag(widget.tag)),
           if (count != null)
             Positioned(
               top: 10,
               right: 12,
-              child: TubaliPhotoTag(count!, mono: true),
+              child: TubaliPhotoTag(count, mono: true),
             ),
-          if (facts != null && facts!.length > 1)
+          if (facts != null && facts.length > 1)
             Positioned(
               key: const Key('propArt.facts'),
               left: 10,
@@ -422,7 +463,7 @@ class PayPropArt extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      for (final f in facts!)
+                      for (final f in facts)
                         Text(
                           f,
                           style: const TextStyle(

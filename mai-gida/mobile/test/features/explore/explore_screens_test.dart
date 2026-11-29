@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/core/media/media_providers.dart';
 import 'package:maigida_mobile/features/auth/providers/auth_providers.dart';
 import 'package:maigida_mobile/features/explore/data/listing_photo_picker.dart';
 import 'package:maigida_mobile/features/explore/presentation/explore_screen.dart';
@@ -14,6 +15,7 @@ import 'package:maigida_mobile/features/quotes/providers/quotes_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fakes.dart';
+import '../../support/media_fakes.dart';
 import '../../support/screen_harness.dart';
 
 /// A tall surface, wide enough for the test font (every glyph is a full-size square), so the whole scrollable screen is laid out for assertions.
@@ -35,7 +37,10 @@ class _FakePhotoPicker implements ListingPhotoPicker {
   final List<int> limits = [];
 
   @override
-  Future<List<PickedPhoto>> pick({required int limit}) async {
+  Future<List<PickedPhoto>> pick({
+    required int limit,
+    bool camera = false,
+  }) async {
     limits.add(limit);
 
     return photos.take(limit).toList();
@@ -546,11 +551,15 @@ void main() {
       WidgetTester tester,
       FakeExploreRepository repo, {
       _FakePhotoPicker? picker,
+      FakeMediaRepository? media,
     }) => pumpScreen(
       tester,
       const PostFlatScreen(),
       overrides: [
         exploreRepositoryProvider.overrideWithValue(repo),
+        mediaRepositoryProvider.overrideWithValue(
+          media ?? FakeMediaRepository(),
+        ),
         listingPhotoPickerProvider.overrideWithValue(
           picker ?? _FakePhotoPicker(const []),
         ),
@@ -659,7 +668,7 @@ void main() {
         await pumpPost(tester, FakeExploreRepository());
 
         expect(find.text('Photos'), findsOneWidget);
-        expect(find.text('up to 6 · first is the cover'), findsOneWidget);
+        expect(find.text('up to 8 · first is the cover'), findsOneWidget);
         expect(find.byKey(const Key('postFlat.addPhotos')), findsOneWidget);
         expect(find.text('Add photos'), findsOneWidget);
         expect(find.text('Kaduna'), findsWidgets);
@@ -685,8 +694,8 @@ void main() {
       await tester.tap(find.byKey(const Key('postFlat.addPhotos')));
       await tester.pumpAndSettle();
 
-      expect(picker.limits.single, 6);
-      expect(find.text('3 of 6 · first is the cover'), findsOneWidget);
+      expect(picker.limits.single, 8);
+      expect(find.text('3 of 8 · first is the cover'), findsOneWidget);
       expect(find.text('Cover'), findsOneWidget);
       expect(find.byKey(const Key('postFlat.photo.remove.2')), findsOneWidget);
       expect(find.byKey(const Key('postFlat.addMore')), findsOneWidget);
@@ -694,14 +703,14 @@ void main() {
       await tester.tap(find.byKey(const Key('postFlat.photo.remove.0')));
       await tester.pumpAndSettle();
 
-      expect(find.text('2 of 6 · first is the cover'), findsOneWidget);
+      expect(find.text('2 of 8 · first is the cover'), findsOneWidget);
       // Only room for four more now.
       await tester.tap(find.byKey(const Key('postFlat.addMore')));
       await tester.pumpAndSettle();
-      expect(picker.limits.last, 4);
+      expect(picker.limits.last, 6);
     });
 
-    testWidgets('the photos honest note says the files are not uploaded yet', (
+    testWidgets('the photos note says they are shrunk and uploaded when you post', (
       tester,
     ) async {
       final picker = _FakePhotoPicker([
@@ -729,19 +738,15 @@ void main() {
     );
 
     testWidgets(
-      'publishes integer-kobo amounts, the state and photo references',
+      'publishes integer-kobo amounts, uploads each photo as listing_photo, then attaches the keys in order',
       (tester) async {
-        final repo = FakeExploreRepository()
-          ..published = sampleListing(
-            id: 99,
-            verificationStatus: 'pending_verification',
-            photos: const ['front.jpg', 'lounge.jpg'],
-          );
+        final repo = FakeExploreRepository();
+        final media = FakeMediaRepository();
         final picker = _FakePhotoPicker([
           PickedPhoto(name: 'front.jpg', bytes: _png),
           PickedPhoto(name: 'lounge.jpg', bytes: _png),
         ]);
-        await pumpPost(tester, repo, picker: picker);
+        await pumpPost(tester, repo, picker: picker, media: media);
         await tester.tap(find.byKey(const Key('postFlat.addPhotos')));
         await tester.pumpAndSettle();
         await fillAll(tester);
@@ -755,15 +760,97 @@ void main() {
         expect(sent.agencyFeeMinor, 12000000);
         expect(sent.legalFeeMinor, 6000000);
         expect(sent.cautionMinor, 5000000);
-        expect(sent.toJson()['photos_json'], ['front.jpg', 'lounge.jpg']);
-        // Posted: head, hero, photo count and the pending-verification strip.
+        expect(sent.toJson().containsKey('photos_json'), isFalse);
+        expect(media.calls.map((c) => c.purpose), [
+          'listing_photo',
+          'listing_photo',
+        ]);
+        expect(media.calls.map((c) => c.filename), ['front.jpg', 'lounge.jpg']);
+        expect(repo.attachCalls.single.length, 2);
         expect(find.text('Posted'), findsOneWidget);
         expect(find.byKey(const Key('postFlat.published')), findsOneWidget);
         expect(find.text('Pending verification'), findsOneWidget);
         expect(find.text('2 photos'), findsOneWidget);
-        expect(find.text('Back to Explore'), findsOneWidget);
+        expect(find.byKey(const Key('postFlat.photoError')), findsNothing);
       },
     );
+
+    testWidgets(
+      'a refused photo shows the server words, keeps the flat posted, and retry sends only what is left',
+      (tester) async {
+        final repo = FakeExploreRepository();
+        final media = FakeMediaRepository()
+          ..failOnce = true
+          ..failure = const ApiFailure(
+            code: 'VALIDATION_ERROR',
+            message: 'The given data was invalid.',
+            fields: {
+              'file': [
+                'Your photo storage is full (25 MB). Remove a photo you no longer need, then try again.',
+              ],
+            },
+          );
+        final picker = _FakePhotoPicker([
+          PickedPhoto(name: 'front.jpg', bytes: _png),
+        ]);
+        await pumpPost(tester, repo, picker: picker, media: media);
+        await tester.tap(find.byKey(const Key('postFlat.addPhotos')));
+        await tester.pumpAndSettle();
+        await fillAll(tester);
+        await tester.tap(find.byKey(const Key('postFlat.submit')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Posted'), findsOneWidget);
+        expect(
+          find.textContaining('Your photo storage is full (25 MB)'),
+          findsOneWidget,
+        );
+        expect(repo.attachCalls, isEmpty);
+
+        await tester.tap(find.byKey(const Key('postFlat.retryPhotos')));
+        await tester.pumpAndSettle();
+
+        expect(repo.attachCalls.single.length, 1);
+        expect(find.byKey(const Key('postFlat.photoError')), findsNothing);
+        expect(find.text('1 photo'), findsOneWidget);
+      },
+    );
+
+    testWidgets('the arrow moves a photo earlier, so it becomes the cover', (
+      tester,
+    ) async {
+      final repo = FakeExploreRepository();
+      final media = FakeMediaRepository();
+      final picker = _FakePhotoPicker([
+        PickedPhoto(name: 'a.jpg', bytes: _png),
+        PickedPhoto(name: 'b.jpg', bytes: _png),
+      ]);
+      await pumpPost(tester, repo, picker: picker, media: media);
+      await tester.tap(find.byKey(const Key('postFlat.addPhotos')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('postFlat.photo.earlier.0')), findsNothing);
+      await tester.tap(find.byKey(const Key('postFlat.photo.earlier.1')));
+      await tester.pumpAndSettle();
+      await fillAll(tester);
+      await tester.tap(find.byKey(const Key('postFlat.submit')));
+      await tester.pumpAndSettle();
+
+      expect(media.calls.map((c) => c.filename), ['b.jpg', 'a.jpg']);
+    });
+
+    testWidgets('a photo over the server limit is refused before upload', (
+      tester,
+    ) async {
+      final picker = _FakePhotoPicker([
+        PickedPhoto(name: 'huge.jpg', bytes: Uint8List(1600000)),
+      ]);
+      await pumpPost(tester, FakeExploreRepository(), picker: picker);
+      await tester.tap(find.byKey(const Key('postFlat.addPhotos')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('huge.jpg is 1.5 MB'), findsOneWidget);
+      expect(find.byKey(const Key('postFlat.photo.remove.0')), findsNothing);
+    });
 
     testWidgets(
       'a state outside the three chips is chosen from More states and is what is published',

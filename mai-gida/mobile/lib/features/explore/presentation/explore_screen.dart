@@ -197,6 +197,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               allIn: listing.totalYearOneDisplay,
               rent: listing.rentDisplay,
               external: listing.isExternal,
+              photoUrl: listing.photos.isEmpty ? null : listing.photos.first.url,
               onTap: () => context.push('/explore/${listing.id}'),
             ),
       ],

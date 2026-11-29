@@ -13,6 +13,9 @@ abstract interface class ExploreRepository {
 
   /// The 20-second direct publish (`POST /api/v1/listings`) — saves as `pending_verification`.
   Future<Listing> publish(PublishListingInput input);
+
+  /// `POST /listings/{id}/photos`: attaches uploaded `listing_photo` keys after the current photos, in order.
+  Future<List<ListingPhoto>> attachPhotos(int id, List<String> keys);
 }
 
 /// The fields the 20-sec Post Flat screen sends (design §3B). Money is integer kobo only (R4.1).
@@ -32,7 +35,6 @@ class PublishListingInput {
     this.agentUserId,
     this.agencyFeeBps,
     this.landlordPhone,
-    this.photos = const [],
   });
 
   final String title;
@@ -55,8 +57,6 @@ class PublishListingInput {
   /// An agent names the landlord who linked them; the landlord then owns the listing and signs the deed.
   final String? landlordPhone;
 
-  /// Photo references (file names) the poster attached; at most 6 (`photos_json`, max 10 on the server).
-  final List<String> photos;
 
   Map<String, dynamic> toJson() => {
     if (title.isNotEmpty) 'title': title,
@@ -75,7 +75,6 @@ class PublishListingInput {
     if (agencyFeeBps != null) 'agency_fee_bps': agencyFeeBps,
     if (landlordPhone != null && landlordPhone!.isNotEmpty)
       'landlord_phone': landlordPhone,
-    if (photos.isNotEmpty) 'photos_json': photos,
   };
 }
 
@@ -116,6 +115,21 @@ class DioExploreRepository implements ExploreRepository {
 
     return Listing.fromJson(_data(res));
   });
+
+  @override
+  Future<List<ListingPhoto>> attachPhotos(int id, List<String> keys) =>
+      guardApi(() async {
+        final res = await _dio.post<Map<String, dynamic>>(
+          '/listings/$id/photos',
+          data: {
+            'photos': [
+              for (final key in keys) {'key': key},
+            ],
+          },
+        );
+
+        return ListingPhoto.listFrom(_data(res)['photos']);
+      });
 
   Map<String, dynamic> _data(Response<Map<String, dynamic>> res) =>
       (res.data?['data'] as Map).cast<String, dynamic>();

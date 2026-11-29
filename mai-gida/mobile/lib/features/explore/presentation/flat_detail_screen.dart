@@ -13,6 +13,7 @@ import 'package:maigida_mobile/features/lettings/data/letting_models.dart';
 import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
 import 'package:maigida_mobile/features/lettings/providers/lettings_providers.dart';
 import 'package:maigida_mobile/features/lock/presentation/pay_parts.dart';
+import 'package:maigida_mobile/features/explore/presentation/widgets/listing_photo_view.dart';
 import 'package:maigida_mobile/features/quotes/data/quote_models.dart';
 import 'package:maigida_mobile/features/quotes/providers/quotes_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,11 +43,30 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
   bool _busy = false;
   String? _loadError;
   String? _error;
+  int _photoRefreshes = 0;
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  Future<void> _refreshPhotos() async {
+    // Signed urls last 10 minutes: a photo that no longer loads means read the flat again, at most 3 times.
+    if (_photoRefreshes >= 3) {
+      return;
+    }
+    _photoRefreshes++;
+    try {
+      final fresh = await ref
+          .read(exploreRepositoryProvider)
+          .find(widget.listingId);
+      if (mounted) {
+        setState(() => _listing = fresh);
+      }
+    } catch (_) {
+      // The page keeps its tile; a later open reads it again.
+    }
   }
 
   Future<void> _load() async {
@@ -265,9 +285,9 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
                   children: [
                     PayPropArt(
                       tag: listing.pictureTag,
-                      count: listing.photos.isEmpty
-                          ? null
-                          : '1 / ${listing.photos.length}',
+                      photoUrls: [for (final p in listing.photos) p.url],
+                      onExpired: _refreshPhotos,
+                      count: null,
                       facts: [
                         if (listing.bedrooms != null)
                           '${listing.bedrooms} bed${listing.bedrooms == 1 ? '' : 's'}',
@@ -484,6 +504,7 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
       Container(
         key: const Key('flatDetail.tile'),
         height: workspace ? 300 : 220,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(TubaliTokens.rLg),
           border: Border.all(color: t.hair),
@@ -496,6 +517,14 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
         ),
         child: Stack(
           children: [
+            if (listing.photos.isNotEmpty)
+              Positioned.fill(
+                child: ListingGallery(
+                  urls: [for (final p in listing.photos) p.url],
+                  fallback: const SizedBox.shrink(),
+                  onExpired: _refreshPhotos,
+                ),
+              ),
             Positioned(
               top: Space.s3,
               left: Space.s3,
@@ -513,6 +542,7 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
                 right: Space.s3,
                 child: BrowseLockedStamp(),
               ),
+            if (listing.photos.isEmpty)
             Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -528,9 +558,7 @@ class _FlatDetailScreenState extends ConsumerState<FlatDetailScreen> {
                     ),
                   ),
                   Text(
-                    listing.photos.isEmpty
-                        ? 'No photo yet'
-                        : '${listing.photos.length} photos',
+                    'No photo yet',
                     style: TextStyle(fontSize: 12, color: t.muted),
                   ),
                 ],

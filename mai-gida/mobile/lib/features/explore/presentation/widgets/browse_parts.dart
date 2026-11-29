@@ -7,6 +7,7 @@ import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_dock.dart';
 import 'package:maigida_mobile/core/widgets/tubali_glyphs.dart';
 import 'package:maigida_mobile/core/widgets/tubali_rows.dart';
+import 'package:maigida_mobile/features/explore/presentation/widgets/listing_photo_view.dart';
 import 'package:maigida_mobile/features/lock/presentation/pay_parts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -162,6 +163,7 @@ class BrowseListingRow extends StatelessWidget {
     required this.rent,
     required this.onTap,
     this.external = false,
+    this.photoUrl,
   });
 
   final String title;
@@ -171,6 +173,9 @@ class BrowseListingRow extends StatelessWidget {
   final String rent;
   final VoidCallback onTap;
   final bool external;
+
+  /// The cover photo (signed url), or null for the plain house tile.
+  final String? photoUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -200,6 +205,29 @@ class BrowseListingRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 8,
               children: [
+                if (photoUrl != null)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: SizedBox(
+                      key: const Key('browseRow.photo'),
+                      height: 120,
+                      child: ListingPhotoView(
+                        url: photoUrl!,
+                        fallback: ColoredBox(
+                          color: context.tubali.plasterDeep,
+                          child: Center(
+                            child: Text(
+                              'No photo yet',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: context.tubali.muted,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 11,

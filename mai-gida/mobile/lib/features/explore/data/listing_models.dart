@@ -34,6 +34,7 @@ class Listing {
     required this.sourceUrl,
     this.allInDisplay = '',
     this.photos = const [],
+    this.photoCount = 0,
     this.verified,
     this.listedBy,
     this.landlord,
@@ -67,9 +68,10 @@ class Listing {
     allInDisplay:
         (json['all_in_display'] ?? json['total_year_one_display'] ?? '')
             .toString(),
-    photos: (json['photos'] as List? ?? const [])
-        .map((p) => p.toString())
-        .toList(growable: false),
+    photos: ListingPhoto.listFrom(json['photos']),
+    photoCount:
+        (json['photo_count'] as num?)?.toInt() ??
+        ListingPhoto.listFrom(json['photos']).length,
     verified: json['verified'] is Map
         ? VerifiedBy.fromJson((json['verified'] as Map).cast<String, dynamic>())
         : null,
@@ -110,8 +112,11 @@ class Listing {
   /// The server's all-in figure (`all_in_display`): rent plus every mandatory fee.
   final String allInDisplay;
 
-  /// Photo references the poster attached (strings; the server stores them as sent).
-  final List<String> photos;
+  /// The uploaded photos, cover first (`photos`: `[{id, url, w, h}]`). Each `url` is signed and lasts 10 minutes.
+  final List<ListingPhoto> photos;
+
+  /// How many photos the flat has (`photo_count`).
+  final int photoCount;
 
   /// Who stands behind the flat (single-listing reads only); null when no verified meter.
   final VerifiedBy? verified;
@@ -168,6 +173,34 @@ class Listing {
   /// The mock's row sub-line: "Barnawa GRA, Kaduna · 2 bed".
   String get rowLocationLine =>
       bedrooms == null ? locationLine : '$locationLine · $bedrooms bed';
+}
+
+/// One uploaded listing photo. The `url` is a signed link that needs no sign-in and expires after 10 minutes,
+/// so it is never stored: a 403 means re-read the listing.
+class ListingPhoto {
+  const ListingPhoto({
+    required this.id,
+    required this.url,
+    required this.w,
+    required this.h,
+  });
+
+  final int id;
+  final String url;
+  final int w;
+  final int h;
+
+  /// Reads `photos`. An entry that is not an object with a url (an older server sent file names) is left out.
+  static List<ListingPhoto> listFrom(Object? raw) => [
+    for (final p in raw is List ? raw : const [])
+      if (p is Map && (p['url'] ?? '').toString().isNotEmpty)
+        ListingPhoto(
+          id: (p['id'] as num?)?.toInt() ?? 0,
+          url: p['url'].toString(),
+          w: (p['w'] as num?)?.toInt() ?? 0,
+          h: (p['h'] as num?)?.toInt() ?? 0,
+        ),
+  ];
 }
 
 /// State codes the Explore filter offers, with the word the mock shows.
