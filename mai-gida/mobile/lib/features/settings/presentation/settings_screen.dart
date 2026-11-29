@@ -34,6 +34,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   int _activeSection = 0;
+  DateTime _pickedAt = DateTime.fromMillisecondsSinceEpoch(0);
   // What the member has flipped in this visit; null = show what the server sent. Flipped at once,
   // put back if the save fails.
   bool? _renewal;
@@ -307,6 +308,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: RingInkWell(
                 borderRadius: BorderRadius.circular(10),
                 onTap: () {
+                  _pickedAt = DateTime.now();
                   setState(() => _activeSection = i);
                   Scrollable.ensureVisible(
                     key.currentContext!,
@@ -351,7 +353,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
-        if (n.metrics.axis != Axis.vertical) {
+        // The page's own scroll after a pick must not undo the pick.
+        if (n.metrics.axis != Axis.vertical ||
+            DateTime.now().difference(_pickedAt) < const Duration(seconds: 1)) {
           return false;
         }
         // The active section is the last one whose top has passed the top of the page.
