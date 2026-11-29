@@ -143,7 +143,8 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
     final room = _maxPhotos - _photos.length;
     if (room <= 0) {
       setState(
-        () => _error = 'A flat can have $_maxPhotos photos. Remove one to add another.',
+        () => _error =
+            'A flat can have $_maxPhotos photos. Remove one to add another.',
       );
       return;
     }
@@ -155,7 +156,9 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
         final big = picked.where((p) => p.bytes.length > listingPhotoMaxBytes);
         setState(() {
           _photos.addAll(
-            picked.where((p) => p.bytes.length <= listingPhotoMaxBytes).take(room),
+            picked
+                .where((p) => p.bytes.length <= listingPhotoMaxBytes)
+                .take(room),
           );
           _error = big.isEmpty
               ? null
@@ -551,32 +554,39 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
   Widget _stepper(int step) {
     final t = context.tubali;
     const names = ['Place', 'Amounts', 'Review'];
-    return Row(
-      key: const Key('postFlat.stepper'),
-      children: [
-        for (final (i, name) in names.indexed) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
-              decoration: BoxDecoration(
-                color: i == step ? t.brand : t.paper,
-                border: Border.all(color: t.hair),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '${i + 1} $name',
-                key: Key('postFlat.step.$i'),
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: i == step ? Colors.white : t.muted,
+    // Fix 9 C: the step tabs sat tight under the heading; give them room above and below.
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 14),
+      child: Row(
+        key: const Key('postFlat.stepper'),
+        children: [
+          for (final (i, name) in names.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 8,
+                  horizontal: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: i == step ? t.brand : t.paper,
+                  border: Border.all(color: t.hair),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  '${i + 1} $name',
+                  key: Key('postFlat.step.$i'),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: i == step ? Colors.white : t.muted,
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 
@@ -694,7 +704,10 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
                     Text(
                       'Uploading photo ${_uploadIndex + 1} of ${_photos.length}',
                       key: const Key('postFlat.uploading'),
-                      style: TextStyle(fontSize: 12, color: context.tubali.muted),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: context.tubali.muted,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     LinearProgressIndicator(value: _uploadFraction),
@@ -710,11 +723,17 @@ class _PostFlatScreenState extends ConsumerState<PostFlatScreen> {
                     Text(
                       'Your flat is posted, but the photos did not upload. $_photoError',
                       key: const Key('postFlat.photoError'),
-                      style: TextStyle(fontSize: 12.5, height: 1.4, color: context.tubali.stopInk),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.4,
+                        color: context.tubali.stopInk,
+                      ),
                     ),
                     TextButton(
                       key: const Key('postFlat.retryPhotos'),
-                      onPressed: _uploading ? null : () => _uploadPhotos(listing.id),
+                      onPressed: _uploading
+                          ? null
+                          : () => _uploadPhotos(listing.id),
                       child: const Text('Try the photos again'),
                     ),
                   ],
