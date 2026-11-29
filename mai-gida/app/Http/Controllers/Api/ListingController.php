@@ -11,6 +11,7 @@ use App\Http\Requests\Api\ImportListingRequest;
 use App\Http\Requests\Api\ListingCheckRequest;
 use App\Http\Resources\ListingResource;
 use App\Services\Listings\ListingImportService;
+use App\Services\Listings\ListingPhotos;
 use App\Services\Listings\ListingService;
 use App\Services\Quotes\QuoteCheckService;
 use Illuminate\Http\JsonResponse;
@@ -38,6 +39,7 @@ final class ListingController extends Controller
         $this->listings->syncExternalFeed(app(ListingFeedInterface::class)->fetch($request->validated('city')));
 
         $found = $this->listings->explore($request->validated());
+        app(ListingPhotos::class)->preload($found->pluck('id')->map(fn ($id): int => (int) $id)->all());
 
         return $this->envelope([
             'listings' => ListingResource::collection($found)->resolve(),

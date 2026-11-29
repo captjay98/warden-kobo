@@ -78,6 +78,11 @@ final class LettingDetail
                 $rows[] = $row($event['at'], self::ACTORS[$event['actor']] ?? 'system', $event['event'], self::LABELS[$event['event']] ?? ucfirst(str_replace('_', ' ', $event['event'])));
             }
         }
+        // A message in the dispute thread is a milestone, never its text; the actor is the author's role.
+        foreach (DB::table('disputes_messages')->where('letting_id', $letting->id)->orderBy('id')->get(['id', 'author_role', 'created_at']) as $message) {
+            $files = DB::table('message_attachments')->where('message_id', $message->id)->count();
+            $rows[] = $row($message->created_at, (string) $message->author_role, 'dispute_message', $files === 0 ? 'Message posted in the dispute' : sprintf('Message posted in the dispute, with %d %s', $files, $files === 1 ? 'file' : 'files'));
+        }
         // Oldest first; the sort is stable, so events in the same second keep the order they were collected in.
         usort($rows, fn (array $a, array $b): int => strcmp($a['at'], $b['at']));
 

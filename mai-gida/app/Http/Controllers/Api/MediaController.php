@@ -23,6 +23,12 @@ final class MediaController extends ApiController
         );
 
         $data = ['key' => $upload->key, 'purpose' => $upload->purpose, 'kind' => $upload->kind, 'mime' => $upload->mime, 'size_bytes' => $upload->size_bytes];
+        if ($upload->purpose === 'listing_photo') {
+            $data += ['width' => $upload->width, 'height' => $upload->height];
+        }
+        if ($upload->purpose === 'dispute_attachment') {
+            $data += ['name' => $upload->original_name];
+        }
         if ($upload->purpose === 'live_video') {
             $data['claimed'] = ['capture_source' => $upload->claimed_capture_source, 'lat' => (float) $upload->claimed_lat, 'lng' => (float) $upload->claimed_lng];
         }

@@ -45,6 +45,24 @@ return [
     'media' => [
         // The disk uploads live on: `local` (private) on a laptop and in tests, an s3 disk on a deploy.
         'disk' => env('MAIGIDA_MEDIA_DISK', 'local'),
+        // Listing photos: JPEG/PNG/WebP only, re-encoded on the server (strips EXIF and GPS).
+        'listing_photo' => [
+            'max_bytes' => (int) env('MAIGIDA_PHOTO_MAX_BYTES', 1_572_864),     // 1.5 MB each
+            'max_per_listing' => (int) env('MAIGIDA_PHOTO_MAX_PER_LISTING', 8),
+            'quota_bytes' => (int) env('MAIGIDA_PHOTO_QUOTA_BYTES', 26_214_400), // 25 MB per member, all their photos
+            'max_pixels' => (int) env('MAIGIDA_PHOTO_MAX_PIXELS', 24_000_000),
+            // auto | imagick | gd | none. `none` stores the bytes as sent and refuses any image that carries EXIF.
+            'image_driver' => env('MAIGIDA_IMAGE_DRIVER', 'auto'),
+        ],
+        // Dispute thread attachments, by kind, and the per-letting cap.
+        'dispute_attachment' => [
+            'max_bytes' => ['photo' => 8_388_608, 'video' => 20_971_520, 'pdf' => 5_242_880],
+            'max_per_letting' => (int) env('MAIGIDA_THREAD_MAX_ATTACHMENTS', 10),
+            'max_per_message' => 5,
+            'posts_per_minute' => (int) env('MAIGIDA_THREAD_POSTS_PER_MINUTE', 20),
+        ],
+        // How long a signed file URL lives.
+        'signed_url_minutes' => (int) env('MAIGIDA_SIGNED_URL_MINUTES', 10),
     ],
 
     'payments' => [

@@ -10,7 +10,10 @@ use App\Http\Controllers\Api\HandoverController;
 use App\Http\Controllers\Api\InboxController;
 use App\Http\Controllers\Api\LettingController;
 use App\Http\Controllers\Api\ListingController;
+use App\Http\Controllers\Api\ListingPhotoController;
 use App\Http\Controllers\Api\MediaController;
+use App\Http\Controllers\Api\MediaFileController;
+use App\Http\Controllers\Api\DisputeThreadController;
 use App\Http\Controllers\Api\PaystackWebhookController;
 use App\Http\Controllers\Api\QuoteController;
 use App\Http\Controllers\Api\ReceiptController;
@@ -35,6 +38,9 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/listings', [ListingController::class, 'index']);
     Route::get('/listings/{id}', [ListingController::class, 'show']);
 
+    // A listing photo or a dispute attachment, through a signed link that lasts minutes (the signature is the authority).
+    Route::get('/media/{upload}', [MediaFileController::class, 'show'])->whereNumber('upload')->middleware('signed')->name('media.file');
+
     // Pickers: the bank list (R-01) and the states with their rule (R-11). Public reference data.
     Route::get('/banks', [BankController::class, 'index']);
     Route::get('/states', [StateController::class, 'index']);
@@ -48,6 +54,9 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/listings', [ListingController::class, 'store']);
         Route::post('/listings/check', [ListingController::class, 'check'])->middleware('throttle:60,1');
         Route::post('/listings/import', [ListingController::class, 'import']);
+        Route::post('/listings/{id}/photos', [ListingPhotoController::class, 'store'])->whereNumber('id');
+        Route::put('/listings/{id}/photos/order', [ListingPhotoController::class, 'reorder'])->whereNumber('id');
+        Route::delete('/listings/{id}/photos/{photo}', [ListingPhotoController::class, 'destroy'])->whereNumber(['id', 'photo']);
 
         // Verification: NUBAN+NIN bank identity and the 3-path property proof (MG-R4).
         Route::post('/verifications/bank/resolve', [VerificationController::class, 'resolveBank']);
@@ -80,6 +89,10 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/lettings/{ref}/codes/submit', [HandoverController::class, 'submitCodes']);
         Route::post('/lettings/{ref}/disputes', [DisputeController::class, 'store']);
         Route::post('/lettings/{ref}/resolve', [DisputeController::class, 'resolve']);
+
+        // The dispute thread: words and files between the parties and the granted resolver. It never decides anything.
+        Route::get('/lettings/{ref}/dispute/messages', [DisputeThreadController::class, 'index']);
+        Route::post('/lettings/{ref}/dispute/messages', [DisputeThreadController::class, 'store'])->middleware('throttle:dispute-thread');
 
         // The stamped tenancy receipt (MG-R7.5): only the people on the letting may download it.
         Route::get('/lettings/{ref}/receipt.pdf', ReceiptController::class);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Models\Listing;
+use App\Services\Listings\ListingPhotos;
 use App\Services\Verification\VerifiedLandlordSummary;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -48,7 +49,8 @@ final class ListingResource extends JsonResource
             // The same figure under the name the web cards use: rent plus every mandatory fee.
             'all_in_minor' => $this->total_year_one_minor,
             'all_in_display' => NairaFormatter::format(Money::kobo($this->total_year_one_minor)),
-            'photos' => $this->photos_json ?? [],
+            'photos' => $photos = app(ListingPhotos::class)->for((int) $this->id),
+            'photo_count' => count($photos),
             'source_name' => $this->source_name,
             'source_url' => $this->source_url,
             // Who verified the flat (screen 08). Single-listing reads only: the feed does not run this per card.

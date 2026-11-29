@@ -82,12 +82,14 @@ class AppServiceProvider extends ServiceProvider
         // Live payout fingerprints for the Warden's commit-time account-swap re-check. A plain
         // constructor (not a container build): MemberPayoutAccountResolver's optional fallback
         // parameter is PayoutAccountResolver itself, which the container would resolve recursively.
+        $this->app->singleton(\App\Services\Listings\ListingPhotos::class);
         $this->app->bindIf(PayoutAccountResolver::class, fn () => new MemberPayoutAccountResolver);
     }
 
     public function boot(): void
     {
         // Rate limits for the open endpoints: the WhatsApp webhook (it writes an append-only audit row per call), and every other API call.
+        RateLimiter::for('dispute-thread', fn (Request $request) => Limit::perMinute((int) config('mai-gida.media.dispute_attachment.posts_per_minute'))->by('dispute-thread:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('whatsapp', fn (Request $request) => Limit::perMinute(30)->by('whatsapp:'.$request->ip()));
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->getAuthIdentifier() ? 'user:'.$request->user()->getAuthIdentifier() : 'ip:'.$request->ip()));
 

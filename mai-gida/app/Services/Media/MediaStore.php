@@ -24,7 +24,7 @@ use WardenKobo\Clock\Clocks;
  */
 final class MediaStore
 {
-    public const PURPOSES = ['dispute_evidence', 'utility_bill', 'live_video'];
+    public const PURPOSES = ['dispute_evidence', 'utility_bill', 'live_video', 'listing_photo', 'dispute_attachment'];
 
     public const LIVE_CAPTURE_SOURCE = 'live_camera';
 
@@ -32,11 +32,16 @@ final class MediaStore
 
     private const VIDEO = ['video/mp4' => 'mp4', 'video/quicktime' => 'mov', 'video/webm' => 'webm'];
 
+    /** A listing photo is JPEG, PNG or WebP only: no HEIC, because the server re-encodes it. */
+    private const LISTING_PHOTO = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+
     /** Allowed mime types per purpose, and the size cap in kilobytes. */
     private const RULES = [
         'dispute_evidence' => ['mimes' => self::PHOTO + self::VIDEO, 'max_kb' => 51_200],
         'utility_bill' => ['mimes' => self::PHOTO + ['application/pdf' => 'pdf'], 'max_kb' => 8_192],
         'live_video' => ['mimes' => self::VIDEO, 'max_kb' => 51_200],
+        'listing_photo' => ['mimes' => self::LISTING_PHOTO, 'max_kb' => 0],
+        'dispute_attachment' => ['mimes' => self::LISTING_PHOTO + ['image/heic' => 'heic'] + self::VIDEO + ['application/pdf' => 'pdf'], 'max_kb' => 0],
     ];
 
     public static function disk(): string
@@ -48,8 +53,13 @@ final class MediaStore
     public static function fileRules(string $purpose): array
     {
         $rule = self::RULES[$purpose] ?? self::RULES['dispute_evidence'];
+        $maxKb = match ($purpose) {
+            'listing_photo' => intdiv((int) config('mai-gida.media.listing_photo.max_bytes'), 1024),
+            'dispute_attachment' => intdiv(max((array) config('mai-gida.media.dispute_attachment.max_bytes')), 1024),
+            default => $rule['max_kb'],
+        };
 
-        return ['required', 'file', 'max:'.$rule['max_kb'], 'mimetypes:'.implode(',', array_keys($rule['mimes']))];
+        return ['required', 'file', 'max:'.$maxKb, 'mimetypes:'.implode(',', array_keys($rule['mimes']))];
     }
 
     /**
@@ -63,8 +73,23 @@ final class MediaStore
             throw ValidationException::withMessages(['file' => 'That file type is not accepted here.']);
         }
 
+        $kind = isset(self::PHOTO[$mime]) ? 'photo' : (isset(self::VIDEO[$mime]) ? 'video' : 'document');
+        $width = $height = $name = null;
+        $bytes = null;
+        if ($purpose === 'listing_photo') {
+            ['bytes' => $bytes, 'width' => $width, 'height' => $height] = (new ImageSanitizer)->clean($file->getRealPath(), $mime);
+            $this->assertListingPhotoQuota($user, strlen($bytes));
+        } elseif ($purpose === 'dispute_attachment') {
+            $limit = (int) config('mai-gida.media.dispute_attachment.max_bytes.'.($kind === 'document' ? 'pdf' : $kind));
+            if ((int) $file->getSize() > $limit) {
+                throw ValidationException::withMessages(['file' => sprintf('That %s is over the %d MB limit.', $kind === 'document' ? 'PDF' : $kind, intdiv($limit, 1_048_576))]);
+            }
+            $name = $this->displayName((string) $file->getClientOriginalName(), self::RULES[$purpose]['mimes'][$mime]);
+        }
+
         $key = sprintf('media/%s/%d/%s.%s', $purpose, (int) $user->id, Str::random(40), $ext);
-        Storage::disk(self::disk())->putFileAs(dirname($key), $file, basename($key));
+        $disk = Storage::disk(self::disk());
+        $bytes === null ? $disk->putFileAs(dirname($key), $file, basename($key)) : $disk->put($key, $bytes);
 
         $now = Clocks::forWorkspace((int) $user->workspace_id)->now();
 
@@ -72,16 +97,38 @@ final class MediaStore
             'workspace_id' => (int) $user->workspace_id,
             'user_id' => (int) $user->id,
             'purpose' => $purpose,
-            'kind' => isset(self::PHOTO[$mime]) ? 'photo' : (isset(self::VIDEO[$mime]) ? 'video' : 'document'),
+            'kind' => $kind,
             'key' => $key,
             'mime' => $mime,
-            'size_bytes' => (int) $file->getSize(),
+            'size_bytes' => $bytes === null ? (int) $file->getSize() : strlen($bytes),
+            'width' => $width,
+            'height' => $height,
+            'original_name' => $name,
             'claimed_capture_source' => $purpose === 'live_video' ? ($claim['capture_source'] ?? null) : null,
             'claimed_lat' => $purpose === 'live_video' ? ($claim['lat'] ?? null) : null,
             'claimed_lng' => $purpose === 'live_video' ? ($claim['lng'] ?? null) : null,
             'created_at' => $now,
             'updated_at' => $now,
         ]);
+    }
+
+    /** What the member's listing photos already take up, plus `$more`, must stay inside their quota. */
+    private function assertListingPhotoQuota(WkUser $user, int $more): void
+    {
+        $quota = (int) config('mai-gida.media.listing_photo.quota_bytes');
+        $used = (int) MediaUpload::query()->where('user_id', (int) $user->id)->where('purpose', 'listing_photo')->sum('size_bytes');
+        if ($used + $more > $quota) {
+            throw ValidationException::withMessages(['file' => sprintf('Your photo storage is full (%d MB). Remove a photo you no longer need, then try again.', intdiv($quota, 1_048_576))]);
+        }
+    }
+
+    /** A display name for a file: no path, no markup, no control characters, at most 100 characters, a safe extension. */
+    private function displayName(string $original, string $ext): string
+    {
+        $base = pathinfo(str_replace('\\', '/', $original), PATHINFO_FILENAME);
+        $base = trim((string) preg_replace('/[^\p{L}\p{N} ._-]+/u', '', strip_tags($base)));
+
+        return mb_substr($base === '' ? 'file' : $base, 0, 100).'.'.$ext;
     }
 
     /**
