@@ -77,13 +77,14 @@ class _DisputeThreadViewState extends ConsumerState<DisputeThreadView> {
     }
   }
 
-  Future<void> _pick() async {
+  Future<void> _pick({bool pdf = false}) async {
     final room = threadMaxPerMessage - _files.length;
     if (room <= 0) {
       setState(() => _sendError = 'A message can carry $threadMaxPerMessage files.');
       return;
     }
-    final picked = await ref.read(threadFilePickerProvider).pick(limit: room);
+    final picker = ref.read(threadFilePickerProvider);
+    final picked = pdf ? await picker.pickPdf(limit: room) : await picker.pick(limit: room);
     String? refusal;
     final ok = <ThreadFile>[];
     for (final f in picked) {
@@ -296,7 +297,7 @@ class _DisputeThreadViewState extends ConsumerState<DisputeThreadView> {
                 for (var i = 0; i < _files.length; i++)
                   InputChip(
                     key: Key('thread.file.$i'),
-                    label: Text('${_files[i].kind == 'video' ? 'Video' : 'Photo'} · ${_files[i].name}', overflow: TextOverflow.ellipsis),
+                    label: Text('${switch (_files[i].kind) { 'video' => 'Video', 'document' => 'PDF', _ => 'Photo' }} · ${_files[i].name}', overflow: TextOverflow.ellipsis),
                     onDeleted: _sending
                         ? null
                         : () => setState(() {
@@ -319,6 +320,12 @@ class _DisputeThreadViewState extends ConsumerState<DisputeThreadView> {
                 tooltip: 'Add a photo or video (photo 8 MB, video 20 MB)',
                 onPressed: _sending ? null : _pick,
                 icon: const Icon(Icons.attach_file),
+              ),
+              IconButton(
+                key: const Key('thread.attach-pdf'),
+                tooltip: 'Add a PDF (at most 5 MB)',
+                onPressed: _sending ? null : () => _pick(pdf: true),
+                icon: const Icon(Icons.picture_as_pdf_outlined),
               ),
               Expanded(
                 child: TextField(

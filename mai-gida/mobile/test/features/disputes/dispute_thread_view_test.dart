@@ -61,10 +61,17 @@ class _FakeDisputes extends DisputeRepository {
 }
 
 class _Picker implements ThreadFilePicker {
-  _Picker(this.files);
+  _Picker(this.files, {this.pdfs = const []});
   final List<ThreadFile> files;
+  final List<ThreadFile> pdfs;
+  int pdfCalls = 0;
   @override
   Future<List<ThreadFile>> pick({required int limit}) async => files;
+  @override
+  Future<List<ThreadFile>> pickPdf({required int limit}) async {
+    pdfCalls++;
+    return pdfs;
+  }
 }
 
 Future<void> _pump(WidgetTester t, _FakeDisputes repo, {FakeMediaRepository? media, ThreadFilePicker? picker, bool readOnly = false}) =>
@@ -125,6 +132,37 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.textContaining('big.mp4 is 21.0 MB. A video can be at most 20 MB.'), findsOneWidget);
+    expect(find.byKey(const Key('thread.file.0')), findsNothing);
+    expect(media.calls, isEmpty);
+  });
+
+  testWidgets('a PDF up to 5 MB is attached and uploaded as a dispute_attachment', (t) async {
+    final media = FakeMediaRepository();
+    final picker = _Picker(const [], pdfs: [ThreadFile(name: 'lease.pdf', kind: 'document', bytes: Uint8List(5 * 1048576))]);
+    final repo = _FakeDisputes();
+    await _pump(t, repo, media: media, picker: picker);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('thread.attach-pdf')));
+    await t.pumpAndSettle();
+
+    expect(picker.pdfCalls, 1);
+    expect(find.text('PDF · lease.pdf'), findsOneWidget);
+    await t.tap(find.byKey(const Key('thread.send')));
+    await t.pumpAndSettle();
+
+    expect(media.calls.single.purpose, 'dispute_attachment');
+    expect(media.calls.single.filename, 'lease.pdf');
+    expect(repo.posts.single.$2.length, 1);
+  });
+
+  testWidgets('a PDF over 5 MB is refused before upload, with the limit', (t) async {
+    final media = FakeMediaRepository();
+    await _pump(t, _FakeDisputes(), media: media, picker: _Picker(const [], pdfs: [ThreadFile(name: 'big.pdf', kind: 'document', bytes: Uint8List(5 * 1048576 + 1))]));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('thread.attach-pdf')));
+    await t.pumpAndSettle();
+
+    expect(find.textContaining('big.pdf is 5.1 MB. A PDF can be at most 5 MB.'), findsOneWidget);
     expect(find.byKey(const Key('thread.file.0')), findsNothing);
     expect(media.calls, isEmpty);
   });

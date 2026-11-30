@@ -2,9 +2,10 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 
-/// A file chosen for a thread message. [kind] is `photo` or `video`.
+/// A file chosen for a thread message. [kind] is `photo`, `video` or `document` (a PDF).
 class ThreadFile {
   const ThreadFile({required this.name, required this.kind, required this.bytes});
 
@@ -14,10 +15,12 @@ class ThreadFile {
 }
 
 /// Chooses photos and videos for a thread message. Screens depend on this interface only (tests swap it).
-///
-/// shortcut: `image_picker` cannot choose a PDF, so a PDF cannot be attached yet. Upgrade with `file_picker`.
+/// Photos and videos come from `image_picker`; a PDF comes from `file_picker`.
 abstract interface class ThreadFilePicker {
   Future<List<ThreadFile>> pick({required int limit});
+
+  /// One or more PDFs (kind `document`). The size is checked by the caller before upload.
+  Future<List<ThreadFile>> pickPdf({required int limit});
 }
 
 class DeviceThreadFilePicker implements ThreadFilePicker {
@@ -48,6 +51,24 @@ class DeviceThreadFilePicker implements ThreadFilePicker {
     }
 
     return out;
+  }
+
+  @override
+  Future<List<ThreadFile>> pickPdf({required int limit}) async {
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['pdf'],
+      allowMultiple: limit > 1,
+      withData: true,
+    );
+    if (result == null) {
+      return const [];
+    }
+    return [
+      for (final f in result.files.take(limit))
+        if (f.bytes != null)
+          ThreadFile(name: f.name, kind: 'document', bytes: f.bytes!),
+    ];
   }
 }
 

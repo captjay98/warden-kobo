@@ -118,5 +118,5 @@ String? threadAttachmentRefusal(String name, String kind, int bytes) {
     return null;
   }
 
-  return '$name is ${(bytes / 1048576).toStringAsFixed(1)} MB. $word can be at most ${limit ~/ 1048576} MB.';
+  return '$name is ${((bytes / 1048576 * 10).ceil() / 10).toStringAsFixed(1)} MB. $word can be at most ${limit ~/ 1048576} MB.';
 }
