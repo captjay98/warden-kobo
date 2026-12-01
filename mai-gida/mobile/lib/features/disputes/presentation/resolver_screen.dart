@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/features/handover/presentation/arrival_parts.dart';
 import 'package:maigida_mobile/core/widgets/ring_ink_well.dart';
 import 'package:maigida_mobile/features/lettings/providers/refresh_letting.dart';
 import 'package:flutter/services.dart';
@@ -172,6 +173,8 @@ class _ResolverScreenState extends ConsumerState<ResolverScreen> {
       children: [
         if (_error != null)
           HErrorCard(title: 'Could not settle the dispute', detail: _error!),
+        _ArrivalFlag(lettingRef: widget.ref),
+        ArrivalEvidenceCard(view: view),
         TubaliCard(
           children: gap10([
             _SummaryRow(lettingRef: widget.ref),
@@ -363,5 +366,21 @@ class _SummarySheet extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// "Tenant had not confirmed the keys" from the dispute block; nothing until it loads.
+class _ArrivalFlag extends ConsumerWidget {
+  const _ArrivalFlag({required this.lettingRef});
+
+  final String lettingRef;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final detail = ref.watch(disputeDetailProvider(lettingRef)).value;
+    if (detail == null || !detail.arrivalUnconfirmed) {
+      return const SizedBox.shrink();
+    }
+    return TubaliCard(children: [ArrivalUnconfirmedFlag(dispute: detail)]);
   }
 }

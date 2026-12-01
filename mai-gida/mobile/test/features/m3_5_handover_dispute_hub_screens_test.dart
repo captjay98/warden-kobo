@@ -120,7 +120,22 @@ class FakeHandoverRepository extends HandoverRepository {
   int keysReadyCalls = 0;
 
   @override
-  Future<void> keysReady(String ref) async => keysReadyCalls++;
+  Future<void> keysReady(
+    String ref, {
+    String? mediaKey,
+    String? mediaPurpose,
+  }) async {
+    keysReadyCalls++;
+    lastMediaKey = mediaKey;
+    lastMediaPurpose = mediaPurpose;
+  }
+
+  String? lastMediaKey;
+  String? lastMediaPurpose;
+  int keysReceivedCalls = 0;
+
+  @override
+  Future<void> keysReceived(String ref) async => keysReceivedCalls++;
 }
 
 class FakeDisputeRepository extends DisputeRepository {

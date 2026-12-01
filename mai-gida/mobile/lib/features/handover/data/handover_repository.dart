@@ -31,8 +31,25 @@ class HandoverRepository {
 
   /// `POST /api/v1/lettings/{ref}/keys-ready` — the agent confirms the keys on site at the flat (`dispatched` ->
   /// `arrived`). This opens the 48-hour handover window; only now can the tenant's codes be entered.
-  Future<void> keysReady(String ref) => _guard(() async {
-    await _dio.post<Map<String, dynamic>>('/lettings/$ref/keys-ready');
+  ///
+  /// [mediaKey] and [mediaPurpose] (`arrival_photo`) attach one optional photo uploaded first through `POST /media`.
+  /// No location is ever sent: the server refuses `lat` and `lng` here.
+  Future<void> keysReady(
+    String ref, {
+    String? mediaKey,
+    String? mediaPurpose,
+  }) => _guard(() async {
+    await _dio.post<Map<String, dynamic>>(
+      '/lettings/$ref/keys-ready',
+      data: mediaKey == null
+          ? null
+          : {'media_key': mediaKey, 'media_purpose': mediaPurpose},
+    );
+  });
+
+  /// `POST /api/v1/lettings/{ref}/keys-received`: the tenant says the keys were handed over. Idempotent.
+  Future<void> keysReceived(String ref) => _guard(() async {
+    await _dio.post<Map<String, dynamic>>('/lettings/$ref/keys-received');
   });
 
   /// `POST /api/v1/lettings/{ref}/codes/reveal` — the tenant's Release and Reject Codes.

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maigida_mobile/app/theme/app_text_styles.dart';
 import 'package:maigida_mobile/app/theme/design_tokens.dart';
 import 'package:maigida_mobile/core/errors/api_failure.dart';
+import 'package:maigida_mobile/core/media/media_providers.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
 import 'package:maigida_mobile/features/lock/data/letting_view.dart';
@@ -13,6 +14,7 @@ import 'package:maigida_mobile/features/lock/providers/lock_providers.dart';
 
 import '../data/handover_repository.dart';
 import '../providers/handover_providers.dart';
+import 'arrival_parts.dart';
 import 'handover_parts.dart';
 
 /// Phone 14 · Agent Handover Keypad (MG-R7.2/R7.3, MG-R11, design §10).
@@ -40,6 +42,13 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
   bool _busy = false;
   String? _error;
   CodeSubmitResult? _result;
+  final ArrivalPhotoController _photo = ArrivalPhotoController();
+
+  @override
+  void dispose() {
+    _photo.dispose();
+    super.dispose();
+  }
 
   Future<void> _submit() async {
     if (_digits.length != 4 || _busy) {
@@ -89,7 +98,25 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
       _error = null;
     });
     try {
-      await ref.read(handoverRepositoryProvider).keysReady(widget.ref);
+      String? mediaKey;
+      final photo = _photo;
+      if (photo.has) {
+        final up = await ref
+            .read(mediaRepositoryProvider)
+            .upload(
+              purpose: 'arrival_photo',
+              filename: photo.name ?? 'keys.jpg',
+              bytes: photo.bytes!,
+            );
+        mediaKey = up.key;
+      }
+      await ref
+          .read(handoverRepositoryProvider)
+          .keysReady(
+            widget.ref,
+            mediaKey: mediaKey,
+            mediaPurpose: mediaKey == null ? null : 'arrival_photo',
+          );
       HapticFeedback.mediumImpact();
       refreshLetting(ref, widget.ref);
       await ref.read(lettingProvider(widget.ref).future);
@@ -166,6 +193,7 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
                         ),
                       ),
                     ),
+                    ArrivalPhotoPicker(controller: _photo),
                     FilledButton(
                       key: const Key('keys-on-site'),
                       onPressed: _busy ? null : _confirmKeys,
