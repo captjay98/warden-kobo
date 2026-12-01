@@ -11,6 +11,7 @@ class FakeMediaPicker implements MediaPicker {
   FakeMediaPicker([this.next]);
 
   PickedMedia? next;
+  PickedMedia? nextVideo;
   int picks = 0;
 
   @override
@@ -18,10 +19,19 @@ class FakeMediaPicker implements MediaPicker {
     picks++;
     return next;
   }
+
+  @override
+  Future<PickedMedia?> pickVideo() async {
+    picks++;
+    return nextVideo;
+  }
 }
 
 PickedMedia samplePhoto([String name = 'crack.jpg']) =>
     PickedMedia(name: name, bytes: Uint8List.fromList([1, 2, 3]));
+
+PickedMedia sampleVideo([String name = 'keys.mp4']) =>
+    PickedMedia(name: name, bytes: Uint8List.fromList([4, 5, 6]));
 
 class UploadCall {
   const UploadCall(

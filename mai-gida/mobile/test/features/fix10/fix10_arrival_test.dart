@@ -1,6 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:maigida_mobile/core/files/file_saver_provider.dart';
 import 'package:maigida_mobile/core/media/media_providers.dart';
+import 'package:maigida_mobile/features/disputes/data/thread_file_picker.dart';
 import 'package:maigida_mobile/features/disputes/data/dispute_detail.dart';
 import 'package:maigida_mobile/features/disputes/presentation/resolver_screen.dart';
 import 'package:maigida_mobile/features/disputes/providers/dispute_providers.dart';
@@ -13,7 +17,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/media_fakes.dart';
 import '../m3_5_handover_dispute_hub_screens_test.dart'
-    show FakeDisputeRepository, FakeHandoverRepository, FakeLockRepository, host;
+    show
+        FakeDisputeRepository,
+        FakeHandoverRepository,
+        FakeLockRepository,
+        host;
+
+class _FakeFetcher implements AttachmentFetcher {
+  @override
+  Future<Uint8List> fetch(String url) async => Uint8List.fromList([1, 2, 3]);
+}
 
 const _question = 'Did the keys get handed over? If not, report a problem now.';
 
@@ -58,7 +71,9 @@ Future<FakeHandoverRepository> _tenant(WidgetTester t, LettingView v) async {
 
 void main() {
   group('tenant arrival question', () {
-    testWidgets('asks the question with Keys received and Report a problem', (t) async {
+    testWidgets('asks the question with Keys received and Report a problem', (
+      t,
+    ) async {
       await _tenant(t, _view());
       expect(find.text(_question), findsOneWidget);
       expect(find.byKey(const Key('arrival-keys-received')), findsOneWidget);
@@ -97,6 +112,52 @@ void main() {
       );
       expect(find.byKey(const Key('arrival-evidence')), findsOneWidget);
     });
+
+    testWidgets(
+      'a video is offered with the no-location line and an open button, never drawn as a photo',
+      (t) async {
+        final saver = FakeFileSaver();
+        _big(t);
+        await t.pumpWidget(
+          host(
+            ProviderScope(
+              overrides: [
+                lockRepositoryProvider.overrideWithValue(
+                  FakeLockRepository(
+                    _view(
+                      evidence: {
+                        'kind': 'video',
+                        'purpose': 'arrival_video',
+                        'url': 'https://x.test/m/2',
+                        'at': '2026-12-01T10:00:00+01:00',
+                      },
+                    ),
+                  ),
+                ),
+                handoverRepositoryProvider.overrideWithValue(
+                  FakeHandoverRepository(),
+                ),
+                fileSaverProvider.overrideWithValue(saver),
+                attachmentFetcherProvider.overrideWithValue(_FakeFetcher()),
+              ],
+              child: const KeyHandoverScreen(ref: 'MG-8F3K'),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        expect(
+          find.text(
+            'Video from the person who handed over the keys. It shows no location.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.byType(Image), findsNothing);
+        await t.tap(find.byKey(const Key('arrival-video-open')));
+        await t.pumpAndSettle();
+        expect(saver.saved, ['keys-video.mp4']);
+        expect(saver.lastMime, 'video/mp4');
+      },
+    );
   });
 
   group('carrier evidence picker', () {
@@ -126,19 +187,77 @@ void main() {
       return (handover, media);
     }
 
-    testWidgets('a photo is uploaded as arrival_photo and its key is sent, no location', (t) async {
-      final (handover, media) = await carrier(t, FakeMediaPicker(samplePhoto('door.jpg')));
-      await t.tap(find.byKey(const Key('arrival-add-photo')));
-      await t.pumpAndSettle();
-      expect(find.textContaining('door.jpg'), findsOneWidget);
-      await t.tap(find.byKey(const Key('keys-on-site')));
-      await t.pumpAndSettle();
+    testWidgets(
+      'a photo is uploaded as arrival_photo and its key is sent, no location',
+      (t) async {
+        final (handover, media) = await carrier(
+          t,
+          FakeMediaPicker(samplePhoto('door.jpg')),
+        );
+        await t.tap(find.byKey(const Key('arrival-add-photo')));
+        await t.pumpAndSettle();
+        expect(find.textContaining('door.jpg'), findsOneWidget);
+        await t.tap(find.byKey(const Key('keys-on-site')));
+        await t.pumpAndSettle();
 
-      expect(media.calls.single.purpose, 'arrival_photo');
-      expect(media.calls.single.lat, isNull);
-      expect(media.calls.single.captureSource, isNull);
-      expect(handover.lastMediaKey, isNotNull);
-      expect(handover.lastMediaPurpose, 'arrival_photo');
+        expect(media.calls.single.purpose, 'arrival_photo');
+        expect(media.calls.single.lat, isNull);
+        expect(media.calls.single.captureSource, isNull);
+        expect(handover.lastMediaKey, isNotNull);
+        expect(handover.lastMediaPurpose, 'arrival_photo');
+      },
+    );
+
+    testWidgets(
+      'a video is uploaded as arrival_video with no location, and replaces nothing else',
+      (t) async {
+        final picker = FakeMediaPicker(samplePhoto('door.jpg'))
+          ..nextVideo = sampleVideo('keys.mp4');
+        final (handover, media) = await carrier(t, picker);
+        expect(find.text('Add a video'), findsOneWidget);
+        expect(
+          find.textContaining('Your location is not sent.'),
+          findsOneWidget,
+        );
+
+        await t.tap(find.byKey(const Key('arrival-add-video')));
+        await t.pumpAndSettle();
+        // One piece of evidence: the chip names the video and both Add buttons are gone.
+        expect(find.byKey(const Key('arrival-photo-chip')), findsOneWidget);
+        expect(find.textContaining('Video · keys.mp4'), findsOneWidget);
+        expect(find.byKey(const Key('arrival-add-photo')), findsNothing);
+        expect(find.byKey(const Key('arrival-add-video')), findsNothing);
+
+        await t.tap(find.byKey(const Key('keys-on-site')));
+        await t.pumpAndSettle();
+        expect(media.calls.single.purpose, 'arrival_video');
+        expect(media.calls.single.filename, 'keys.mp4');
+        expect(media.calls.single.lat, isNull);
+        expect(media.calls.single.lng, isNull);
+        expect(media.calls.single.captureSource, isNull);
+        expect(handover.lastMediaPurpose, 'arrival_video');
+      },
+    );
+
+    testWidgets('the remove X clears the video and brings both buttons back', (
+      t,
+    ) async {
+      final picker = FakeMediaPicker()..nextVideo = sampleVideo('keys.mp4');
+      await carrier(t, picker);
+      await t.tap(find.byKey(const Key('arrival-add-video')));
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('Delete'));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('arrival-photo-chip')), findsNothing);
+      expect(find.byKey(const Key('arrival-add-photo')), findsOneWidget);
+      expect(find.byKey(const Key('arrival-add-video')), findsOneWidget);
+    });
+
+    testWidgets('cancelling the video chooser keeps the buttons', (t) async {
+      await carrier(t, FakeMediaPicker());
+      await t.tap(find.byKey(const Key('arrival-add-video')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('arrival-add-video')), findsOneWidget);
     });
 
     testWidgets('the photo is optional: no photo sends no media', (t) async {
@@ -159,9 +278,13 @@ void main() {
           ProviderScope(
             overrides: [
               lockRepositoryProvider.overrideWithValue(
-                FakeLockRepository(_view(deal: 'disputed_pending_resolution', role: 'resolver')),
+                FakeLockRepository(
+                  _view(deal: 'disputed_pending_resolution', role: 'resolver'),
+                ),
               ),
-              disputeRepositoryProvider.overrideWithValue(FakeDisputeRepository()..dispute = d),
+              disputeRepositoryProvider.overrideWithValue(
+                FakeDisputeRepository()..dispute = d,
+              ),
             ],
             child: const ResolverScreen(ref: 'MG-8F3K'),
           ),

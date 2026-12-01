@@ -17,6 +17,9 @@ class PickedMedia {
 abstract interface class MediaPicker {
   /// Opens the gallery (file chooser on the web); null when the member cancels.
   Future<PickedMedia?> pickPhoto();
+
+  /// Opens the gallery for one video (file chooser on the web); null when the member cancels. No location is read.
+  Future<PickedMedia?> pickVideo();
 }
 
 class DeviceMediaPicker implements MediaPicker {
@@ -30,6 +33,16 @@ class DeviceMediaPicker implements MediaPicker {
       source: ImageSource.gallery,
       imageQuality: 85,
     );
+    if (file == null) {
+      return null;
+    }
+
+    return PickedMedia(name: file.name, bytes: await file.readAsBytes());
+  }
+
+  @override
+  Future<PickedMedia?> pickVideo() async {
+    final file = await _picker.pickVideo(source: ImageSource.gallery);
     if (file == null) {
       return null;
     }

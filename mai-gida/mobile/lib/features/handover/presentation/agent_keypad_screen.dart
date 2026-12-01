@@ -104,8 +104,8 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
         final up = await ref
             .read(mediaRepositoryProvider)
             .upload(
-              purpose: 'arrival_photo',
-              filename: photo.name ?? 'keys.jpg',
+              purpose: photo.purpose,
+              filename: photo.name ?? (photo.isVideo ? 'keys.mp4' : 'keys.jpg'),
               bytes: photo.bytes!,
             );
         mediaKey = up.key;
@@ -115,7 +115,7 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
           .keysReady(
             widget.ref,
             mediaKey: mediaKey,
-            mediaPurpose: mediaKey == null ? null : 'arrival_photo',
+            mediaPurpose: mediaKey == null ? null : photo.purpose,
           );
       HapticFeedback.mediumImpact();
       refreshLetting(ref, widget.ref);
