@@ -456,3 +456,26 @@ test('an arrival video is accepted, shown to the tenant with no location, and a 
         ->and(collect($show['timeline'])->firstWhere('event_key', 'arrival_evidence')['label'])->toBe('Keys confirmed with a video');
     $this->get($evidence['url'])->assertOk()->assertHeader('Content-Type', 'video/mp4');
 });
+
+// Round 9, B6: a step on a letting that already went to the resolver says why, not a bare "not available".
+
+test('B6: confirming keys after the transit window ran out says the letting is with the resolver', function (): void {
+    [$tenant, $landlord, $caretaker, $ref, $clock] = f10Funded();
+    Sanctum::actingAs($landlord);
+    $this->postJson("/api/v1/lettings/{$ref}/flat-ready", [])->assertOk();
+
+    $clock->advanceHours(24 * 30);
+    f10Sweep($clock);
+    expect(f10Deal($ref)->state)->toBe('disputed_pending_resolution');
+
+    Sanctum::actingAs($caretaker);
+    $res = $this->postJson("/api/v1/lettings/{$ref}/keys-ready", [])->assertStatus(422);
+    expect($res->json('error.code'))->toBe('STATE_RULE_VIOLATION')
+        ->and($res->json('error.message'))->toContain('with the resolver')->toContain('time limit')
+        ->and($res->json('error.fields.reason'))->toBe('with_resolver')
+        ->and($res->json('error.message'))->not->toContain('Refresh the screen');
+
+    Sanctum::actingAs($tenant);
+    $this->postJson("/api/v1/lettings/{$ref}/disputes", ['reasons' => []])->assertStatus(422)
+        ->assertJsonPath('error.fields.reason', 'with_resolver');
+});

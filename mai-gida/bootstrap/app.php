@@ -25,6 +25,7 @@ use WardenKobo\Accounts\InvalidPhoneException;
 use WardenKobo\Accounts\VerificationFailedException;
 use WardenKobo\Escrow\AllocationMismatchException;
 use WardenKobo\Escrow\CodesNotOpenException;
+use WardenKobo\Escrow\DealState;
 use WardenKobo\Escrow\IllegalTransitionException;
 use WardenKobo\Escrow\InvalidCodeException;
 use WardenKobo\Escrow\PayoutPlanException;
@@ -97,9 +98,18 @@ return Application::configure(basePath: dirname(__DIR__))
             // A step the deal's state does not allow (a stale screen, a double tap): a plain 422, never a 500.
             if ($e instanceof IllegalTransitionException) {
                 $message = 'That step is not available at this point of the letting. Refresh the screen and try again.';
+                $reason = 'wrong_step';
+                if ($e->from === DealState::DisputedPendingResolution) {
+                    // A time limit ran out (or a problem was reported): the letting moved to the resolver, so say so.
+                    $reason = 'with_resolver';
+                    $message = 'This letting is already with the resolver, because a time limit ran out or a problem was reported. This step is closed and the resolver decides what happens next.';
+                } elseif ($e->from->isTerminal()) {
+                    $reason = 'finished';
+                    $message = 'This letting is already finished, so this step is closed.';
+                }
 
                 return ApiEnvelope::error('STATE_RULE_VIOLATION', 422, [
-                    'reason' => 'wrong_step', 'state' => $e->from->value,
+                    'reason' => $reason, 'state' => $e->from->value,
                     'violations' => [['code' => 'wrong_step', 'message' => $message]],
                 ], $message);
             }
