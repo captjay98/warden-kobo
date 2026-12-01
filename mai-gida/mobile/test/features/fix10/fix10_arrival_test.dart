@@ -268,6 +268,37 @@ void main() {
       expect(handover.keysReadyCalls, 1);
       expect(handover.lastMediaKey, isNull);
     });
+
+    // Round 9 B4: once the keys are confirmed the screen said nothing and left a ~300 px blank band at the top.
+    testWidgets('after the keys are confirmed it says so and the code wells sit near the top', (
+      t,
+    ) async {
+      t.view.physicalSize = const Size(390, 844);
+      t.view.devicePixelRatio = 1.0;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        host(
+          ProviderScope(
+            overrides: [
+              lockRepositoryProvider.overrideWithValue(
+                FakeLockRepository(_view(deal: 'arrived', role: 'agent')),
+              ),
+              handoverRepositoryProvider.overrideWithValue(
+                FakeHandoverRepository(),
+              ),
+            ],
+            child: const AgentKeypadScreen(ref: 'MG-8F3K'),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+
+      expect(find.byKey(const Key('keys-confirmed')), findsOneWidget);
+      expect(find.text('Keys confirmed at the flat'), findsOneWidget);
+      expect(find.byKey(const Key('keys-on-site')), findsNothing);
+      final wells = t.getTopLeft(find.byKey(const Key('code-wells'))).dy;
+      expect(wells, lessThan(260), reason: 'no blank band above the wells');
+    });
   });
 
   group('resolver flag', () {

@@ -175,7 +175,26 @@ class _AgentKeypadScreenState extends ConsumerState<AgentKeypadScreen> {
             Expanded(
               child: TubaliMain(
                 gap: 12,
+                // Top first: the default bottom alignment left a blank band above the wells once the arrival block went.
+                alignTop: true,
                 children: [
+                  if (view?.dealState == 'arrived')
+                    Card(
+                      key: const Key('keys-confirmed'),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        child: HRuleStrip(
+                          dot: context.tubali.ok,
+                          title: 'Keys confirmed at the flat',
+                          detail:
+                              'Ask the tenant to read you the code once they have checked the flat.',
+                          rule: false,
+                        ),
+                      ),
+                    ),
                   if (awaitingKeys) ...[
                     Card(
                       child: Padding(
@@ -281,6 +300,7 @@ class _Wells extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      key: const Key('code-wells'),
       children: [
         for (var i = 0; i < 4; i++) ...[
           if (i > 0) const SizedBox(width: 10),
