@@ -4,7 +4,8 @@
 
 - WaybillSafe: https://dxbgjfmwujnbl.cloudfront.net
 - InputRun: https://d3862plf5z5uoi.cloudfront.net
-- Access code (the same for both apps): `<judge code: see the private field>`
+- MaiGida (third app): not deployed, local sandbox only. See "MaiGida" below.
+- Access code (the same for both deployed apps): `<judge code: see the private field>`
 - Access closes on 30 Jan 2027 00:00 UTC. Each app takes up to 200 judge accounts.
 - The first request after a quiet spell can take up to about 20 seconds while the database wakes. The page says so; wait and it continues.
 
@@ -36,19 +37,58 @@ On the home page of either app choose Sign up (a name, a phone number and a pass
 
 ## Sample staff logins (private testing field only)
 
+The phones below are the ones in each app's `config/warden-kobo.php` (`staff` list); `php artisan warden:staff` creates the accounts in the live workspace on every deploy. Passwords are never written in this repository. Each one is read from the environment variable named in the last column (an SSM secret on the deploy), and the values for the two deployed apps are in the private field.
+
 | App | Account | Phone | Password |
 |---|---|---|---|
-| WaybillSafe | Origin park staff (Jibowu) | `<see the private field>` | `<see the private field>` |
-| WaybillSafe | Destination park staff (Kawo) | `<see the private field>` | `<see the private field>` |
-| WaybillSafe | Dispute resolver | `<see the private field>` | `<see the private field>` |
-| InputRun | Sample Feed Mill staff | `<see the private field>` | `<see the private field>` |
-| InputRun | Haulage truck driver | `<see the private field>` | `<see the private field>` |
-| InputRun | Platform arbiter | `<see the private field>` | `<see the private field>` |
+| WaybillSafe | Origin park staff (Jibowu) | 08030000101 | env `STAFF_PASSWORD_ORIGIN`; value in the private field |
+| WaybillSafe | Destination park staff (Kawo) | 08030000102 | env `STAFF_PASSWORD_DESTINATION`; value in the private field |
+| WaybillSafe | Dispute resolver | 08030000103 | env `STAFF_PASSWORD_RESOLVER`; value in the private field |
+| InputRun | Kano Feed Mill staff (Sample Feed Mill) | 08030000201 | env `STAFF_PASSWORD_MILL`; value in the private field |
+| InputRun | Haulage truck driver | 08030000202 | env `STAFF_PASSWORD_HAULAGE`; value in the private field |
+| InputRun | Platform arbiter | 08030000203 | env `STAFF_PASSWORD_ARBITER`; value in the private field |
+| MaiGida | Verification Desk (origin, Kaduna) | 08030000301 | env `STAFF_PASSWORD_ORIGIN` |
+| MaiGida | Handover Desk (destination, Kaduna) | 08030000302 | env `STAFF_PASSWORD_DESTINATION` |
+| MaiGida | MaiGida Dispute Resolver | 08030000303 | env `STAFF_PASSWORD_RESOLVER` |
+
+## MaiGida (third app, local sandbox only)
+
+MaiGida is the third app on the same package: a tenant locks rent into a hold, an agent hands over the keys, and the tenant's codes decide release or refund. It is **not deployed**. Production deploy (task M4.3) is deferred until after the hackathon, so there is no MaiGida URL and no judge access code for it. The reviewed build is the Flutter web app served by the Laravel app at `http://127.0.0.1:8210/app/` (built into `mai-gida/public/app` by `bin/build-flutter-web`), with the dev database `wk_dev_mai_gida`. `bin/deploy --app mai-gida --check-flutter` refuses a stale or missing build.
+
+Sample members in that local database. Sign in with the phone and the shared local password:
+
+| Phone | Person | Role |
+|---|---|---|
+| 08030000001 | Amina | Tenant |
+| 08030000002 | Landlord Musa | Landlord |
+| 08030000003 | Agent Bala | Agent (also linked as a caretaker to Musa and as an agent to Ngozi in the dev data) |
+| 08030000004 | Landlord Ngozi | Landlord |
+| 08030000005 | Hauwa Arbiter | Dispute resolver |
+
+The password is not written here. It was set by hand on those local accounts, and the committed browser scripts use it as the default `pw` argument of `signIn` in `docs/ui/flutter-web/rebuild/fix-9/lib.mjs`. On a fresh database, create members with `warden:member` and grant the resolver role with `warden:grant`, as `docs/ui/flutter-web/rebuild/dispute-backend.md` describes. The three MaiGida staff accounts above come from `mai-gida/config/warden-kobo.php` and take their passwords from the environment.
+
+What is in the MaiGida build:
+
+- 20 phone screens at 1:1 with their mocks in light and dark. Round 8 listed three A items (the command bar, stale panes after an action, new codes on every open of Test the keys), fixed in fix 9, and round 9 found no A items (it did not re-test the command bar). Round 9 graded 16 of the 20 screens as A and 4 as B because their live data or state differs from the mock.
+- A desktop web shell (top bar and bottom dock).
+- Listing photos, and a dispute thread between the parties and the resolver. Attachments are photos, videos (20 MB) and PDFs (5 MB); a file over its limit is refused before upload.
+- Fix 10: a silent tenant gets one 72 hour extension of the key test window; the tenant is asked "Did the keys get handed over?" after arrival and can press Keys received; the agent can attach one optional photo to the arrival, with no location sent; the latest tenancy start is 5 years (1825 days) from today.
+- A release build refuses an `http://` API base (a loopback host is allowed only with a local-rehearsal flag).
 
 ## What is real and what is not
 
 - Everything runs on a deterministic Sandbox Processor Driver; there is no live Paystack and no real money moves.
-- Text messages are simulated and appear only in the in-app Inbox, so the phone check proves nothing about who owns a number.
+- Holding customer funds in production needs a CBN-licensed escrow or trustee partner. This repository is a ledger and approval-gate package, not a deposit holder.
+- Text messages are simulated and appear only in the in-app Inbox, so the phone check proves nothing about who owns a number. No real message is sent in any of the three apps.
+- Disputes are decided by a person (the resolver or arbiter). The AI only drafts: a summary for the resolver, a quote check, or an order draft. It never approves, pays or decides.
 - InputRun's catalog is the "Sample Feed Mill Catalog"; its prices and mills are made up.
-- Disputes are decided by a person (the resolver or arbiter).
 - In WaybillSafe the buyer's link opens the approval page; in production approval would sit behind the buyer's own payment authentication. In InputRun, your AI cannot approve, even with the link.
+
+## Known limits
+
+- MaiGida has no arrival video. The server asks for a location with `live_video`, and the arrival step must send none, so the picker offers one optional photo only. The carrier's photo comes from the gallery or file chooser, not the camera, so it is not proven to be live.
+- MaiGida production deploy (M4.3) is deferred until after the hackathon. The CloudFront Function that rewrites `/app/` to `index.html` has been tested only as YAML and as JavaScript under local node; it has never run on AWS. `/app` without the trailing slash is not rewritten, because CloudFront sends it to the Lambda origin instead.
+- The iOS app has not been built. The Android build with the `file_picker` dependency (needed for PDFs) has not been checked; only the web build has. No release APK has run on a device or emulator.
+- Independent review round 9 (`docs/ui/flutter-web/rebuild/compare-round-9.md`) found no A items. Open B items: the Inbox and one timeline row show UTC where Lagos time is meant (one hour early); the date entry field gives no format hint; the dispute thread screen lacks the MaiGida header; some Inbox copy still uses old waybill wording ("delivery", "deal"); the carrier screen shows a blank area after "The keys are at the flat".
+- On a wide window MaiGida uses a top bar plus a bottom dock, not the left rail of the mock. Letting panes are phone screens in a 460 px column, and keyboard tab order does not start at the skip link (`docs/ui/flutter-web/rebuild/post-hackathon-cleanups.md`).
+- Two submission tasks are done by Jamal himself and are not done in the repository yet: 15.4 (make the repository public) and 15.5 (record the demo video).
