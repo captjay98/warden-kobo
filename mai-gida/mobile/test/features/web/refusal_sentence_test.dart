@@ -157,4 +157,31 @@ void bankTests() {
       'nin': '12345678901',
     });
   });
+
+  // Round 9 B6 and B7: the server's own reason and wait time reach the screen word for word.
+  test('the rate-limit wait and the with-resolver reason keep their sentence', () {
+    const wait = 'Too many requests. Wait about 37 seconds, then try again.';
+    final limited = ApiErrorInterceptor.failureOf({
+      'ok': false,
+      'error': {
+        'code': 'VALIDATION_ERROR',
+        'message': wait,
+        'fields': {'retry_after': '37'},
+      },
+    }, 429);
+    expect(limited!.message, wait);
+    expect(limited.fields['retry_after'], ['37']);
+
+    const resolver =
+        'This letting is already with the resolver, because a time limit ran out or a problem was reported. This step is closed and the resolver decides what happens next.';
+    final closed = ApiErrorInterceptor.failureOf({
+      'ok': false,
+      'error': {
+        'code': 'STATE_RULE_VIOLATION',
+        'message': resolver,
+        'fields': {'reason': 'with_resolver', 'state': 'disputed_pending_resolution'},
+      },
+    }, 422);
+    expect(closed!.sentence, resolver);
+  });
 }
