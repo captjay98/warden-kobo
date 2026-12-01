@@ -397,3 +397,29 @@ test('the double-letting guard still refuses an overlap, now for a start years a
     $this->postJson("/api/v1/lettings/{$second}/landlord-lock", [])->assertStatus(422)->assertJsonPath('error.code', 'DOUBLE_LETTING');
     expect(Letting::query()->where('ref', $ref)->exists())->toBeTrue();
 });
+
+// Closing fix B1: a Carbon written through Eloquent has no offset on the wire, so the database session time zone decided what
+// it meant (Africa/Lagos on the dev server: a UTC 03:30 was stored as 03:30 Lagos, an hour early, and sorted before the landlord's step).
+test('arrival times are Lagos-local and in order, in the timeline and the inbox', function (): void {
+    [$tenant, $landlord, $caretaker, $ref, $clock] = f10Funded();
+    $clock->set(CarbonImmutable::parse('2026-12-01T03:30:00Z')); // 04:30 in Lagos
+    Sanctum::actingAs($landlord);
+    $this->postJson("/api/v1/lettings/{$ref}/flat-ready", [])->assertOk();
+    $clock->advanceSeconds(60);
+    Sanctum::actingAs($caretaker);
+    $key = mediaKeyFor($caretaker, 'arrival_photo');
+    $this->postJson("/api/v1/lettings/{$ref}/keys-ready", ['media_key' => $key, 'media_purpose' => 'arrival_photo'])->assertOk();
+
+    Sanctum::actingAs($tenant);
+    $timeline = collect($this->getJson("/api/v1/lettings/{$ref}")->assertOk()->json('data.timeline'));
+    $ready = $timeline->firstWhere('event_key', 'dispatch');
+    $evidence = $timeline->firstWhere('event_key', 'arrival_evidence');
+    expect($ready['at'])->toBe('2026-12-01T04:30:00+01:00')
+        ->and($evidence['at'])->toBe('2026-12-01T04:31:00+01:00')
+        ->and($timeline->pluck('event_key')->search('arrival_evidence'))->toBeGreaterThan($timeline->pluck('event_key')->search('dispatch'))
+        ->and($this->getJson("/api/v1/lettings/{$ref}")->json('data.arrival.evidence.at'))->toBe('2026-12-01T04:31:00+01:00');
+
+    $inbox = collect($this->getJson('/api/v1/inbox')->assertOk()->json('data.messages'))->firstWhere('kind', 'arrival_ask');
+    expect(CarbonImmutable::parse($inbox['delivered_at'])->setTimezone('Africa/Lagos')->format('H:i'))->toBe('04:31')
+        ->and(DB::selectOne('show timezone')->TimeZone)->toBe('UTC');
+});

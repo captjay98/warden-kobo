@@ -96,6 +96,8 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
+            // Eloquent writes a Carbon as a wall time with no offset; the clocks are UTC, so the session must read it as UTC (B1).
+            'timezone' => 'UTC',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
             // A paused Aurora cluster wakes on the first connection (design 16.2): wait for it, then retry once with a shorter wait.
             'connect_timeout' => (int) env('DB_CONNECT_TIMEOUT', 30),
