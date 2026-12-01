@@ -147,6 +147,15 @@ return Application::configure(basePath: dirname(__DIR__))
 
             if ($e instanceof HttpException) {
                 $status = $e->getStatusCode();
+
+                // The rate limit: say how long to wait (its Retry-After) and keep the header for clients.
+                $wait = (int) ($e->getHeaders()['Retry-After'] ?? 0);
+                if ($status === 429 && $wait > 0) {
+                    $unit = $wait >= 120 ? intdiv($wait + 59, 60).' minutes' : $wait.' second'.($wait === 1 ? '' : 's');
+
+                    return ApiEnvelope::error('VALIDATION_ERROR', 429, ['retry_after' => (string) $wait], "Too many requests. Wait about {$unit}, then try again.")
+                        ->withHeaders(['Retry-After' => (string) $wait]);
+                }
                 $code = match (true) {
                     $status === 404 => 'NOT_FOUND',
                     $status === 403 || $status === 401 => 'STATE_RULE_VIOLATION',
