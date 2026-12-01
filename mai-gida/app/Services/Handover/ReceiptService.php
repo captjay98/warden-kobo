@@ -33,7 +33,11 @@ final class ReceiptService
     /** Where a letting's stamped receipt lives on the app's own disk. */
     public const DIR = 'receipts';
 
-    public const DISK = 'local';
+    /** The disk receipts live on: config `mai-gida.receipts.disk` (`local` by default, `s3` on Lambda). */
+    public static function disk(): string
+    {
+        return (string) config('mai-gida.receipts.disk', 'local');
+    }
 
     public function __construct(private readonly RenewalService $renewals) {}
 
@@ -48,7 +52,7 @@ final class ReceiptService
         }
 
         if ($letting->receipt_pdf_key === null) {
-            Storage::disk(self::DISK)->put($this->path($letting), $this->render($letting, $deal));
+            Storage::disk(self::disk())->put($this->path($letting), $this->render($letting, $deal));
             $letting->forceFill(['receipt_pdf_key' => $this->path($letting)])->save();
         }
 
@@ -61,11 +65,11 @@ final class ReceiptService
     /** The stored receipt for a letting, or null when none was issued. */
     public function stored(Letting $letting): ?string
     {
-        if ($letting->receipt_pdf_key === null || ! Storage::disk(self::DISK)->exists((string) $letting->receipt_pdf_key)) {
+        if ($letting->receipt_pdf_key === null || ! Storage::disk(self::disk())->exists((string) $letting->receipt_pdf_key)) {
             return null;
         }
 
-        return (string) Storage::disk(self::DISK)->get((string) $letting->receipt_pdf_key);
+        return (string) Storage::disk(self::disk())->get((string) $letting->receipt_pdf_key);
     }
 
     /**

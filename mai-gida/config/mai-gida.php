@@ -42,6 +42,11 @@ return [
     | secret is the HMAC-SHA512 key that `charge.success` deliveries must carry (MG-R6.1).
     |
     */
+    // Where the stamped receipt PDF and the dispute-evidence manifest live. Lambda's disk is read-only and per
+    // invocation, so the deploy sets both to s3 (serverless.yml); laptops and tests keep the private local disk.
+    'receipts' => ['disk' => env('MAIGIDA_RECEIPTS_DISK', 'local')],
+    'disputes' => ['disk' => env('MAIGIDA_DISPUTES_DISK', 'local')],
+
     'media' => [
         // The disk uploads live on: `local` (private) on a laptop and in tests, an s3 disk on a deploy.
         'disk' => env('MAIGIDA_MEDIA_DISK', 'local'),

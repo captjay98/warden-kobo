@@ -15,7 +15,11 @@ use InvalidArgumentException;
  */
 final class DisputeEvidence
 {
-    public const DISK = 'local';
+    /** The disk the manifest lives on: config `mai-gida.disputes.disk` (`local` by default, `s3` on Lambda). */
+    public static function disk(): string
+    {
+        return (string) config('mai-gida.disputes.disk', 'local');
+    }
 
     private const DIR = 'disputes';
 
@@ -35,7 +39,7 @@ final class DisputeEvidence
             $manifest[] = ['type' => $type, 'key' => $key];
         }
 
-        Storage::disk(self::DISK)->put($this->path($letting), json_encode($manifest, JSON_THROW_ON_ERROR));
+        Storage::disk(self::disk())->put($this->path($letting), json_encode($manifest, JSON_THROW_ON_ERROR));
 
         return $manifest;
     }
@@ -48,7 +52,7 @@ final class DisputeEvidence
         }
 
         /** @var list<array{type: string, key: string}> $manifest */
-        $manifest = json_decode((string) Storage::disk(self::DISK)->get($this->path($letting)), true, 512, JSON_THROW_ON_ERROR);
+        $manifest = json_decode((string) Storage::disk(self::disk())->get($this->path($letting)), true, 512, JSON_THROW_ON_ERROR);
 
         return $manifest;
     }
@@ -58,26 +62,26 @@ final class DisputeEvidence
     {
         $values = array_values(array_unique(array_map(fn (string $r): string => DisputeReason::from($r)->value, $reasons)));
 
-        Storage::disk(self::DISK)->put(self::DIR.'/'.$letting->ref.'.reasons.json', json_encode($values, JSON_THROW_ON_ERROR));
+        Storage::disk(self::disk())->put(self::DIR.'/'.$letting->ref.'.reasons.json', json_encode($values, JSON_THROW_ON_ERROR));
     }
 
     /** @return list<string> */
     public function reasonsFor(Letting $letting): array
     {
         $path = self::DIR.'/'.$letting->ref.'.reasons.json';
-        if (! Storage::disk(self::DISK)->exists($path)) {
+        if (! Storage::disk(self::disk())->exists($path)) {
             return [];
         }
 
         /** @var list<string> $reasons */
-        $reasons = json_decode((string) Storage::disk(self::DISK)->get($path), true, 512, JSON_THROW_ON_ERROR);
+        $reasons = json_decode((string) Storage::disk(self::disk())->get($path), true, 512, JSON_THROW_ON_ERROR);
 
         return $reasons;
     }
 
     public function exists(Letting $letting): bool
     {
-        return Storage::disk(self::DISK)->exists($this->path($letting));
+        return Storage::disk(self::disk())->exists($this->path($letting));
     }
 
     public function path(Letting $letting): string

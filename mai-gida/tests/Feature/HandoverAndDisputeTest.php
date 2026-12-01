@@ -18,6 +18,7 @@ use App\Services\Verification\PropertyVerificationService;
 use Database\Seeders\StateRulePackSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use WardenKobo\Accounts\PayoutAccountStore;
 use WardenKobo\Accounts\PhoneNumber;
@@ -548,4 +549,22 @@ test('receipt PDF is a well-formed stamped PDF with an attachment disposition', 
     foreach ($offsets[1] as $i => $offset) {
         expect(substr($pdf, (int) $offset, strlen(($i + 1).' 0 obj')))->toBe(($i + 1).' 0 obj');
     }
+});
+
+test('the receipt is written to and read from the configured receipt disk, not the default', function (): void {
+    config(['mai-gida.receipts.disk' => 's3']);
+    Storage::fake('s3');
+    Storage::fake('local');
+    hdArrived();
+
+    $codes = hdHandover()->revealCodes($this->tenant, $this->letting);
+    hdHandover()->submitRelease($this->agent, $this->letting, $codes['release'], 'hd-receipt-disk');
+
+    $key = (string) $this->letting->refresh()->receipt_pdf_key;
+    expect($key)->not->toBe('');
+    Storage::disk('s3')->assertExists($key);
+    Storage::disk('local')->assertMissing($key);
+
+    Sanctum::actingAs($this->tenant);
+    $this->get('/api/v1/lettings/'.$this->letting->ref.'/receipt.pdf')->assertOk();
 });

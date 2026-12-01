@@ -133,7 +133,7 @@ final class LettingDetail
         if ($manifest === []) {
             return [];
         }
-        $at = $this->lagos(CarbonImmutable::createFromTimestamp(Storage::disk(DisputeEvidence::DISK)->lastModified($store->path($letting)))->toIso8601String());
+        $at = $this->lagos(CarbonImmutable::createFromTimestamp(Storage::disk(DisputeEvidence::disk())->lastModified($store->path($letting)))->toIso8601String());
         $seen = [];
 
         return array_map(function (array $item) use (&$seen, $at): array {
