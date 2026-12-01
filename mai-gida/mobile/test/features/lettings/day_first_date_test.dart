@@ -46,4 +46,38 @@ void main() {
       expect(find.text('4 May 2027'), findsOneWidget);
     },
   );
+
+  // Round 9 B2: a month-first entry used to end on a bare "Invalid format." with no way forward.
+  testWidgets('the date picker names the format and a month-first entry is told how to fix it', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const AgentDraftScreen(),
+      overrides: [
+        nowProvider.overrideWithValue(() => DateTime(2026, 11, 28)),
+        lettingsRepositoryProvider.overrideWithValue(FakeLettingsRepository()),
+        exploreRepositoryProvider.overrideWithValue(FakeExploreRepository()),
+        quotesRepositoryProvider.overrideWithValue(FakeQuotesRepository()),
+      ],
+      size: const Size(600, 2400),
+    );
+    await tester.tap(find.byKey(const Key('agentDraft.start')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Date: day/month/year'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).last, '12/15/2027');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Invalid format.'), findsNothing);
+    expect(find.textContaining('day first'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).last, '15/12/2040');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Out of range.'), findsNothing);
+    expect(find.textContaining('between today and'), findsOneWidget);
+  });
 }

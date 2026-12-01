@@ -166,11 +166,18 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
 
   Future<void> _pickStart() async {
     final now = ref.read(nowProvider)();
+    final last = now.add(const Duration(days: 1825));
     final picked = await showDatePicker(
       context: context,
       initialDate: _start ?? now.add(const Duration(days: 14)),
       firstDate: now,
-      lastDate: now.add(const Duration(days: 1825)),
+      lastDate: last,
+      // Day first, said out loud: a month-first entry gets a way forward, never a bare "Invalid format.".
+      fieldLabelText: 'Date: day/month/year',
+      fieldHintText: 'dd/mm/yyyy',
+      errorFormatText: 'Write the day first, then the month and year, like 15/12/2030.',
+      errorInvalidText:
+          'Pick a date between today and ${dayFirst(last)} (the day first, like 15/12/2030).',
     );
     if (picked != null && mounted) {
       setState(() => _start = picked);
