@@ -30,21 +30,21 @@ Implements `.kiro/specs/mai-gida/requirements.md` (`MG-R1`–`MG-R13`) per `.kir
 ## M3. Phase 3 (Us + Hermes) — Web Surfaces & All 23 Flutter Screens
 
 - [x] M3.1 Web surfaces: `/` EdgeCache Tubali marketing landing (with live `/wk/heist-total` and real Flutter screenshots), `/about` (verified laws + CBN honesty), `/l/{token}` shareable guest preview, and `/console` (Judge Console + 9-move Heist + Connect Your Own AI). Red first: `mai-gida/tests/Feature/WebSurfacesTest.php`. (`MG-R12`, `MG-R13`, §11)
-- [ ] M3.2 Flutter screens `01`–`05` (Sign Up, Sign In, SMS OTP, Payout Bank NUBAN/NIN, Flexible 3-Path Property Proof with Meter / Bill / Live Camera Video) wired live to `/api/v1/*` with widget tests. (`MG-R4`, `MG-R11`, §10)
-  unticked 2026-11-27: not compared 1:1 with docs/ui/mocks/mai-gida.html; re-ticks only after a screenshot pair review
-- [ ] M3.3 Flutter screens `06`–`11` (Explore Flats Verified+External, Flat Detail + One-Tap Lock/Invite, 20-sec Post Flat, WhatsApp Quote Checker & Link Importer, Agent Draft + Inline Rule Strip, Shareable Invite) wired live to `/api/v1/*` with widget tests. (`MG-R3`, `MG-R8`, `MG-R11`, §10)
-  unticked 2026-11-27: not compared 1:1 with docs/ui/mocks/mai-gida.html; re-ticks only after a screenshot pair review
-- [ ] M3.4 Flutter screens `12`–`15` (Landlord Ownership & Dagi Lock, Tenant Deed Review with En/Ha/Pcm highlights & animated split bar, NIP Virtual Account Checkout, Landlord Marks Keys Ready) wired live to `/api/v1/*` with widget tests. (`MG-R6`, `MG-R9`, `MG-R11`, §10)
-  unticked 2026-11-27: not compared 1:1 with docs/ui/mocks/mai-gida.html; re-ticks only after a screenshot pair review
-- [ ] M3.5 Flutter screens `16`–`23` (Tenant Key Handover & Codes, Agent Sun-Readable Keypad, Open Dispute & Evidence, Human Dispute Resolver with neutral summary, Stamped PDF Receipt & Year-2 Renewal, My Holds, Clean Inbox with unread dots & zero left stripes, Settings & Security) wired live to `/api/v1/*` with widget tests. (`MG-R7`, `MG-R11`, §10)
-  unticked 2026-11-27: not compared 1:1 with docs/ui/mocks/mai-gida.html; re-ticks only after a screenshot pair review
+- [x] M3.2 Flutter screens `01`–`05` (Sign Up, Sign In, SMS OTP, Payout Bank NUBAN/NIN, Flexible 3-Path Property Proof with Meter / Bill / Live Camera Video) wired live to `/api/v1/*` with widget tests. (`MG-R4`, `MG-R11`, §10)
+  unticked 2026-11-27 (not compared 1:1); re-ticked 2026-12-01 after the screenshot pair reviews in docs/ui/flutter-web/rebuild/compare-round-8.md and compare-round-9.md (no A items; B items listed there)
+- [x] M3.3 Flutter screens `06`–`11` (Explore Flats Verified+External, Flat Detail + One-Tap Lock/Invite, 20-sec Post Flat, WhatsApp Quote Checker & Link Importer, Agent Draft + Inline Rule Strip, Shareable Invite) wired live to `/api/v1/*` with widget tests. (`MG-R3`, `MG-R8`, `MG-R11`, §10)
+  unticked 2026-11-27 (not compared 1:1); re-ticked 2026-12-01 after the screenshot pair reviews in docs/ui/flutter-web/rebuild/compare-round-8.md and compare-round-9.md (no A items; B items listed there)
+- [x] M3.4 Flutter screens `12`–`15` (Landlord Ownership & Dagi Lock, Tenant Deed Review with En/Ha/Pcm highlights & animated split bar, NIP Virtual Account Checkout, Landlord Marks Keys Ready) wired live to `/api/v1/*` with widget tests. (`MG-R6`, `MG-R9`, `MG-R11`, §10)
+  unticked 2026-11-27 (not compared 1:1); re-ticked 2026-12-01 after the screenshot pair reviews in docs/ui/flutter-web/rebuild/compare-round-8.md and compare-round-9.md (no A items; B items listed there)
+- [x] M3.5 Flutter screens `16`–`23` (Tenant Key Handover & Codes, Agent Sun-Readable Keypad, Open Dispute & Evidence, Human Dispute Resolver with neutral summary, Stamped PDF Receipt & Year-2 Renewal, My Holds, Clean Inbox with unread dots & zero left stripes, Settings & Security) wired live to `/api/v1/*` with widget tests. (`MG-R7`, `MG-R11`, §10)
+  unticked 2026-11-27 (not compared 1:1); re-ticked 2026-12-01 after the screenshot pair reviews in docs/ui/flutter-web/rebuild/compare-round-8.md and compare-round-9.md (no A items; B items listed there)
 - [x] M3.6 Build Flutter Web (`flutter build web --base-href /app/`) into `mai-gida/public/app/`, verify Android build (`flutter build apk --debug`), and run `flutter test && flutter analyze`. (`MG-R11`, `MG-R12`, §10, §11)
 
 ## M4. Phase 3/4 — Audit, Browser QA Matrix & Live Deploy
 
 - [x] M4.1 Security & privacy audit (`mai-gida/tests/Feature/SecurityAuditTest.php` + `docs/notes/mai-gida-security.md`): cross-workspace isolation, canary code/token secrecy, MCP boundary, no third-party runtime hosts, no WaybillSafe/InputRun cross-links, CBN & legal honesty checks. (`MG-R13`, §11)
 - [x] M4.2 Full verification: `composer test` in `packages/warden-kobo` and `mai-gida`, `flutter test`, Playwright E2E + visual matrix at 1440, 1024, 390, 360px across `/`, `/about`, `/l/{token}`, `/console`, and `/app/`, and `php .kiro/hooks/tests/run.php`. (`MG-R11`–`MG-R13`)
-- [ ] M4.3 AWS Cost Explorer check + deploy `mai-gida` (`bin/deploy --app mai-gida --with osls` on existing Aurora cluster) + live Playwright verification (MaiGida checks: `/app/` loads, API calls go to the same origin, no console errors, a photo uploads and shows). (`MG-R12`)
+- [ ] M4.3 AWS Cost Explorer check + deploy `mai-gida` (`bin/deploy --app mai-gida --with osls` on existing Aurora cluster) + live Playwright verification (MaiGida checks: `/app/` loads, API calls go to the same origin, no console errors, a photo uploads and shows). (`MG-R12`) DEFERRED post-hackathon (owner decision; deploy blockers a to e are done, see docs/ui/flutter-web/rebuild/deploy-blockers.md)
 
 ## Task Dependency Graph
 
