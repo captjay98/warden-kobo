@@ -48,11 +48,14 @@ class InboxMessage {
 
   /// "14:05" today, otherwise "26 Nov" — plain words, no jargon.
   String get timeLabel {
-    final at = DateTime.tryParse(deliveredAt);
-    if (at == null) {
+    final parsed = DateTime.tryParse(deliveredAt);
+    if (parsed == null) {
       return '';
     }
-    final now = DateTime.now();
+    // Lagos wall time (UTC+1, no daylight saving), not the UTC hour the parser returns and not the device zone.
+    const lagos = Duration(hours: 1);
+    final at = parsed.toUtc().add(lagos);
+    final now = DateTime.now().toUtc().add(lagos);
     final isToday =
         at.year == now.year && at.month == now.month && at.day == now.day;
     if (isToday) {
