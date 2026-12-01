@@ -43,6 +43,9 @@ provider:
         QUEUE_CONNECTION: sqs
         SQS_QUEUE: ${construct:jobs.queueUrl}
         PROOFS_DISK: s3
+        MAIGIDA_MEDIA_DISK: s3
+        MAIGIDA_RECEIPTS_DISK: s3
+        MAIGIDA_DISPUTES_DISK: s3
         LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK: s3
         AWS_BUCKET: ${construct:storage.bucketName}
         VIEW_COMPILED_PATH: /tmp/storage/framework/views
@@ -220,6 +223,23 @@ resources:
                         r.headers['x-forwarded-host'] = { value: r.headers.host.value };
                         return r;
                     }
+        AppIndexRewriteFunction:
+            Type: AWS::CloudFront::Function
+            Properties:
+                Name:
+                    Fn::Join: ['-', [{Ref: 'AWS::StackName'}, app-index]]
+                AutoPublish: true
+                FunctionConfig:
+                    Comment: Serves /app and /app/ as /app/index.html (S3 has no index document; the app uses hash routes)
+                    Runtime: cloudfront-js-2.0
+                FunctionCode: |
+                    function handler(event) {
+                        var r = event.request;
+                        if (r.uri === '/app' || r.uri === '/app/') {
+                            r.uri = '/app/index.html';
+                        }
+                        return r;
+                    }
         Cdn:
             Type: AWS::CloudFront::Distribution
             Properties:
@@ -289,6 +309,10 @@ resources:
                             AllowedMethods: [GET, HEAD]
                             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
                             Compress: true
+                            FunctionAssociations:
+                                -   EventType: viewer-request
+                                    FunctionARN:
+                                        Fn::GetAtt: [AppIndexRewriteFunction, FunctionMetadata.FunctionARN]
                         -   PathPattern: /build/*
                             TargetOriginId: assets
                             ViewerProtocolPolicy: https-only
