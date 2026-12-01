@@ -119,6 +119,15 @@ class _MessageRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
               ],
+              if (message.isArrivalAsk) ...[
+                Icon(
+                  Icons.key_outlined,
+                  key: const Key('arrival-ask-icon'),
+                  size: 16,
+                  color: context.tubali.brandInk,
+                ),
+                const SizedBox(width: 6),
+              ],
               Expanded(
                 child: Text(
                   message.title,

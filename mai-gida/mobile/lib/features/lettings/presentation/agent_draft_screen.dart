@@ -15,6 +15,7 @@ import 'package:maigida_mobile/core/format/thousands_controller.dart';
 import 'package:maigida_mobile/core/widgets/tubali_form.dart';
 import 'package:maigida_mobile/features/explore/data/explore_repository.dart';
 import 'package:maigida_mobile/features/explore/providers/explore_providers.dart';
+import 'package:maigida_mobile/features/handover/presentation/arrival_parts.dart' show HoldLengthLine;
 import 'package:maigida_mobile/features/lettings/data/letting_models.dart';
 import 'package:maigida_mobile/features/lettings/presentation/mock_parts.dart';
 import 'package:maigida_mobile/features/lettings/providers/lettings_providers.dart';
@@ -169,7 +170,7 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
       context: context,
       initialDate: _start ?? now.add(const Duration(days: 14)),
       firstDate: now,
-      lastDate: now.add(const Duration(days: 365 * 2)),
+      lastDate: now.add(const Duration(days: 1825)),
     );
     if (picked != null && mounted) {
       setState(() => _start = picked);
@@ -307,11 +308,18 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
     if (draft != null) {
       return KeyedSubtree(
         key: _draftStripKey,
-        child: TubaliRuleStrip(
-          key: const Key('agentDraft.rule'),
-          title: 'Draft ready — fees pass the state rule pack',
-          detail:
-              'Deed ${draft.ref} · total hold ${draft.totalHoldDisplay}. Send it to the landlord to lock.',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            TubaliRuleStrip(
+              key: const Key('agentDraft.rule'),
+              title: 'Draft ready — fees pass the state rule pack',
+              detail:
+                  'Deed ${draft.ref} · total hold ${draft.totalHoldDisplay}. Send it to the landlord to lock.',
+            ),
+            HoldLengthLine(months: draft.holdMonthsEstimate),
+          ],
         ),
       );
     }
@@ -322,9 +330,13 @@ class _AgentDraftScreenState extends ConsumerState<AgentDraftScreen> {
             ? 'A caretaker is not paid a fee'
             : refusal.code == 'STATE_RULE_VIOLATION'
             ? 'Refused by the state rule pack'
+            : refusal.fields.containsKey('tenancy_start_date')
+            ? 'That start date is not allowed'
             : 'Refused',
         detail: [
-          refusal.violationMessage('caretaker_fee') ?? refusal.sentence,
+          refusal.fields['tenancy_start_date']?.firstOrNull ??
+              refusal.violationMessage('caretaker_fee') ??
+              refusal.sentence,
           ?refusal.fields['next_step']?.firstOrNull,
         ].join(' '),
         tone: TubaliRuleTone.stop,

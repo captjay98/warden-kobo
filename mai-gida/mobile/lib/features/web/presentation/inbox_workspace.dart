@@ -266,17 +266,32 @@ class _Row extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      message.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: message.unread
-                            ? FontWeight.w700
-                            : FontWeight.w600,
-                        color: message.unread ? t.ink : t.muted,
-                      ),
+                    Row(
+                      children: [
+                        if (message.isArrivalAsk) ...[
+                          Icon(
+                            Icons.key_outlined,
+                            key: const Key('arrival-ask-icon'),
+                            size: 16,
+                            color: t.brandInk,
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        Expanded(
+                          child: Text(
+                            message.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: message.unread
+                                  ? FontWeight.w700
+                                  : FontWeight.w600,
+                              color: message.unread ? t.ink : t.muted,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: Space.s1),
                     Text(

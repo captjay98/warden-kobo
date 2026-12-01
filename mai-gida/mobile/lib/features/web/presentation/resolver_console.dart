@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/features/handover/presentation/arrival_parts.dart';
 import 'package:maigida_mobile/core/widgets/ring_ink_well.dart';
 import 'package:maigida_mobile/features/lettings/providers/refresh_letting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -336,6 +337,17 @@ class _ResolverPaneState extends ConsumerState<ResolverPane> {
             style: TextStyle(fontSize: 12, color: t.muted),
           ),
           const SizedBox(height: Space.s4),
+          if (dispute != null && dispute.arrivalUnconfirmed) ...[
+            _Card(
+              title: 'Before the dispute',
+              child: ArrivalUnconfirmedFlag(dispute: dispute),
+            ),
+            const SizedBox(height: Space.s4),
+          ],
+          if (d.view.arrivalEvidence != null) ...[
+            ArrivalEvidenceCard(view: d.view),
+            const SizedBox(height: Space.s4),
+          ],
           _Card(
             title: 'What happened',
             child: Column(
@@ -458,7 +470,7 @@ class _ResolverPaneState extends ConsumerState<ResolverPane> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: Space.s2),
                     child: Text(
-                      '${e.label} · ${e.actorName}',
+                      '${e.displayLabel} · ${e.actorName}',
                       style: const TextStyle(fontSize: 13),
                     ),
                   ),

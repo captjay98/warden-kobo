@@ -1,3 +1,4 @@
+import 'package:maigida_mobile/features/handover/presentation/arrival_parts.dart';
 import 'package:maigida_mobile/core/widgets/skeleton.dart';
 import 'package:maigida_mobile/core/layout/pane_scope.dart';
 import 'dart:async';
@@ -284,9 +285,12 @@ class _Body extends StatelessWidget {
               ),
             ),
             WindowCard(lettingRef: v.ref, view: v),
+            ArrivalCard(lettingRef: v.ref, view: v),
+            ArrivalEvidenceCard(view: v),
           ]),
           const SizedBox(height: Space.s5),
           section('The money', [
+            HoldLengthLine(months: v.holdMonthsEstimate),
             LayoutBuilder(
               builder: (context, box) {
                 final two = box.maxWidth >= 720;
@@ -538,7 +542,7 @@ class _Timeline extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(e.label, style: TextStyle(color: c.ink)),
+                    Text(e.displayLabel, style: TextStyle(color: c.ink)),
                     Text(
                       [
                         e.actorName,
