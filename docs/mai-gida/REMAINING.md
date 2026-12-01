@@ -5,7 +5,7 @@ Last verified: 85 Pest, `flutter analyze` clean, 45 Flutter tests, hook suite, 6
 
 ## 1. Needs the owner (blocked on a decision)
 
-- **M4.3 deploy** (the only unticked task): AWS Cost Explorer check, `bin/deploy --app mai-gida --with osls` on the existing Aurora cluster, then a live Playwright pass (0 console errors, 9 of 9 Heist moves, `/app/` live). Not run. Needs your go-ahead; confirm cost and target first.
+- **M4.3 deploy** (the only unticked task): AWS Cost Explorer check, `bin/deploy --app mai-gida --with osls` on the existing Aurora cluster, then a live Playwright pass (`/app/` loads, API calls go to the same origin, no console errors, a photo uploads and shows). Not run. Needs your go-ahead; confirm cost and target first.
 - **Web sign-in is kept in memory**, so reloading the page signs the member out. Choose: keep (simple, safe) or persist the token (convenient, needs a storage and expiry decision).
 - **Reject code is entered by the agent, not the tenant** (spec MG-R7.3 says either). The package lets only the carrier enter codes (R22.11). Change R22.11 first if the tenant must be able to enter it. Recorded in `docs/notes/spec-issues.md`.
 - **Drop leftover databases** `wk_lane_*` and `wk_lane_review*` (the shell guard blocks the agent from `dropdb`). Also remove the lane branches `mg/m1a` to `mg/m3c` if no longer wanted.
@@ -39,7 +39,7 @@ Last verified: 85 Pest, `flutter analyze` clean, 45 Flutter tests, hook suite, 6
 ## 5. How to resume
 
 - Tests: `cd mai-gida && composer test`; `cd mai-gida/mobile && flutter analyze && flutter test`; `php .kiro/hooks/tests/run.php`; `php .kiro/hooks/scripts/post-task-verify.php` before any tick.
-- Web build: `bin/build-flutter-web` (builds into `mai-gida/public/app/`, ignored by git).
+- Web build: `bin/build-flutter-web` (builds into `mai-gida/public/app/`, ignored by git). Run it BEFORE `bin/deploy --app mai-gida`: deploy never builds Flutter and stops (`bin/deploy --app mai-gida --check-flutter` runs just the check) if `public/app/index.html` or `main.dart.js` is missing or older than `mai-gida/mobile`, because the assets sync uses `--delete`.
 - Browser: `cd e2e && WK_E2E_PREFIX=wk_mg_e2e WK_E2E_PORT=8201 WK_E2E_AGENT_PORT=8290 npx playwright test --project=mai-gida`.
 - APK: `cd mai-gida/mobile && GRADLE_USER_HOME=/tmp/mg-gradle-home flutter build apk --debug` (needs about 15 GB free).
 - Keep 10 GB or more free: the disk filled three times during this build and killed three Hermes runs.

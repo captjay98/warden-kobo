@@ -13,7 +13,12 @@ declare(strict_types=1);
  *   bin/deploy --budgets <email> [--profile name]   creates the two AWS Budgets (Bedrock USD 10, account USD 25) if missing;
  *                                        also works together with --app: the budgets are checked after a real deploy
  *
- * Options: --skip-assets  --skip-migrate  --help
+ * Options: --skip-assets  --skip-migrate  --check-flutter  --help
+ *
+ * MaiGida (mai-gida): run bin/build-flutter-web FIRST. This script never builds Flutter (a build needs more than 5 GB of disk
+ * and must run alone). Before any AWS call it checks that mai-gida/public/app/index.html and main.dart.js exist and are
+ * newer than mai-gida/mobile (lib, web, assets, pubspec.yaml, pubspec.lock), and stops with a message if not, because the
+ * assets step syncs public/app with --delete. `bin/deploy --app mai-gida --check-flutter` runs only that check.
  *
  * What a real deploy does, per app:
  *   1. creates every secret serverless.yml reads with `bref-ssm:` that is missing (APP_KEY, JUDGE_ACCESS_CODE, DB_PASSWORD and
@@ -34,7 +39,7 @@ $apps = [
     'mai-gida' => ['commands' => ['migrate --force', 'db:seed --force', 'warden:live', 'warden:staff']],
 ];
 
-$o = getopt('', ['app:', 'stage:', 'with:', 'region:', 'profile:', 'db-host:', 'budgets:', 'render', 'secrets-only', 'skip-assets', 'skip-migrate', 'help']);
+$o = getopt('', ['app:', 'stage:', 'with:', 'region:', 'profile:', 'db-host:', 'budgets:', 'render', 'check-flutter', 'secrets-only', 'skip-assets', 'skip-migrate', 'help']);
 if ($o === false || isset($o['help']) || (! isset($o['app']) && ! isset($o['budgets']))) {
     fwrite(STDERR, <<<'USAGE'
 Usage:
@@ -42,7 +47,7 @@ Usage:
   bin/deploy --app all --render         render CloudFormation locally and lint it (no AWS call)
   bin/deploy --app all --secrets-only   create and print the secrets, then stop
   bin/deploy --budgets <email>          create the two AWS Budgets if missing (add --app to do it after a deploy)
-Options: --skip-assets  --skip-migrate  --help
+Options: --skip-assets  --skip-migrate  --check-flutter  --help
 USAGE
     ."\n");
     exit(isset($o['help']) ? 0 : 64);
@@ -52,6 +57,11 @@ foreach ($selected as $a) {
     if (! isset($apps[$a])) {
         fail("Unknown app '{$a}'. Use waybill-safe, input-run, mai-gida or all.");
     }
+}
+if (isset($o['check-flutter'])) {
+    in_array('mai-gida', $selected, true) && assertFlutterBuilt($root);
+    say('Flutter build is current (or not needed for the selected app).');
+    exit(0);
 }
 $stage = (string) ($o['stage'] ?? 'prod');
 $region = (string) ($o['region'] ?? 'us-east-1');
@@ -80,6 +90,47 @@ function fail(string $message): never
 {
     fwrite(STDERR, "bin/deploy: {$message}\n");
     exit(1);
+}
+
+/**
+ * MaiGida's Flutter Web build (public/app) is made by bin/build-flutter-web, never by this script (a build needs more than
+ * 5 GB of disk and must run alone). The assets step syncs public/app with --delete, so a missing or stale build would
+ * wipe or downgrade the live app: stop here instead.
+ */
+function assertFlutterBuilt(string $root): void
+{
+    $app = $root.'/mai-gida/public/app';
+    $hint = 'Run bin/build-flutter-web first (it builds into mai-gida/public/app), then run bin/deploy again.';
+    $index = $app.'/index.html';
+    if (! is_file($index)) {
+        fail("mai-gida/public/app/index.html is missing: the Flutter Web app is not built. {$hint}");
+    }
+    if (! is_file($app.'/main.dart.js')) {
+        fail("mai-gida/public/app/main.dart.js is missing: the Flutter Web build is incomplete. {$hint}");
+    }
+    $builtAt = (int) filemtime($index);
+    $mobile = $root.'/mai-gida/mobile';
+    $newest = ['', 0];
+    $consider = function (string $path) use (&$newest): void {
+        $t = (int) filemtime($path);
+        if ($t > $newest[1]) {
+            $newest = [$path, $t];
+        }
+    };
+    foreach (['pubspec.yaml', 'pubspec.lock'] as $f) {
+        is_file($mobile.'/'.$f) && $consider($mobile.'/'.$f);
+    }
+    foreach (['lib', 'web', 'assets'] as $dir) {
+        if (! is_dir($mobile.'/'.$dir)) {
+            continue;
+        }
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($mobile.'/'.$dir, FilesystemIterator::SKIP_DOTS)) as $file) {
+            $file->isFile() && $consider($file->getPathname());
+        }
+    }
+    if ($newest[1] > $builtAt) {
+        fail('mai-gida/public/app is older than the mobile sources (newest: '.substr($newest[0], strlen($root) + 1).', '.date('c', $newest[1]).'; build: '.date('c', $builtAt)."). {$hint}");
+    }
 }
 
 function say(string $line = ''): void
@@ -177,6 +228,9 @@ if ($selected === []) {
 }
 
 // --- real deploy -------------------------------------------------------------------------------------------------------
+if (in_array('mai-gida', $selected, true) && ! isset($o['skip-assets']) && ! isset($o['secrets-only'])) {
+    assertFlutterBuilt($root); // before any AWS call or secret: the assets step syncs public/app with --delete
+}
 [$code, $who] = run(['aws', 'sts', 'get-caller-identity', '--query', 'Arn', '--output', 'text', '--region', $region], $root, $awsEnv, true);
 $code === 0 || fail('No usable AWS credentials: '.trim($who));
 say('Deploying as '.trim($who).", region {$region}, stage {$stage}, with {$with}.");
