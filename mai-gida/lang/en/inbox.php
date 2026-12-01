@@ -19,5 +19,15 @@ return [
     'arrival_notice' => 'The keys for :place are marked ready. Did the keys get handed over? If not, report a problem now. Simulated SMS: no real message is sent.',
     'window_auto_extended' => 'No response from you for :place, so the key test window was extended once, to :ends. Open the letting and test the keys, or report a problem. If you do nothing by then, the rent is paid to the landlord. Simulated SMS: no real message is sent.',
     'window_auto_extended_carrier' => 'No response from the tenant for :place, so the key test window was extended once, to :ends. Ask the tenant to open the app. Simulated SMS: no real message is sent.',
+    // Overrides of the package's deal-worded notices (the Notifier passes only :ref, which no notice shows).
+    'arrived' => 'The keys to your flat have been handed over. Open the letting to test them. Simulated SMS: no real message is sent.',
+    'deadline_dispatch_expired' => 'The flat was not marked ready in time, so the rent has been returned to the tenant.',
+    'deadline_transit_expired' => 'The keys were not confirmed in time, so a person will now decide what happens to the rent.',
+    'deadline_pickup_expired' => 'The keys were not tested in time, so the rent has been paid to the landlord.',
+    'deadline_return_expired' => 'The keys were not handed back in time, so the letting has been settled.',
+    'deadline_collection_expired' => 'The keys were not collected back in time, so the rent has been returned to the tenant.',
+    'payment_blocked' => 'This letting was stopped because a payout account or the terms changed. The rent is held for a person to review.',
+    'dispute_opened' => 'A dispute was opened on this letting. A person will decide it.',
+    'dispute_resolved' => 'The dispute on this letting was resolved by a person.',
     'window_pickup_extended' => 'Your extra 48 hours for :place end at :ends. If you do nothing by then, the rent is paid to the landlord. Simulated SMS: no real message is sent.',
 ];
