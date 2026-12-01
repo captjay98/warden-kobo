@@ -23,7 +23,7 @@ final class KeysReadyRequest extends FormRequest
     {
         return [
             'media_key' => ['nullable', 'string', 'max:500'],
-            'media_purpose' => ['required_with:media_key', 'nullable', 'string', Rule::in(['arrival_photo', 'live_video'])],
+            'media_purpose' => ['required_with:media_key', 'nullable', 'string', Rule::in(['arrival_photo', 'arrival_video', 'live_video'])],
             'lat' => ['prohibited'],
             'lng' => ['prohibited'],
         ];

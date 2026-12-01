@@ -8,7 +8,9 @@ use App\Services\Payments\SandboxVirtualAccount;
 use Carbon\CarbonImmutable;
 use Database\Seeders\StateRulePackSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use WardenKobo\Auth\WkUser;
@@ -422,4 +424,35 @@ test('arrival times are Lagos-local and in order, in the timeline and the inbox'
     $inbox = collect($this->getJson('/api/v1/inbox')->assertOk()->json('data.messages'))->firstWhere('kind', 'arrival_ask');
     expect(CarbonImmutable::parse($inbox['delivered_at'])->setTimezone('Africa/Lagos')->format('H:i'))->toBe('04:31')
         ->and(DB::selectOne('show timezone')->TimeZone)->toBe('UTC');
+});
+
+test('an arrival video is accepted, shown to the tenant with no location, and a photo or video cannot pose as the other', function (): void {
+    [$tenant, $landlord, $caretaker, $ref] = f10Funded();
+    Storage::fake('local');
+    Sanctum::actingAs($landlord);
+    $this->postJson("/api/v1/lettings/{$ref}/flat-ready", [])->assertOk();
+    Sanctum::actingAs($caretaker);
+
+    // A video key cannot be sent as the photo purpose, nor a photo key as the video purpose, nor a live video as arrival_video.
+    $video = mediaKeyFor($caretaker, 'arrival_video', 'video');
+    $photo = mediaKeyFor($caretaker, 'arrival_photo');
+    $this->postJson("/api/v1/lettings/{$ref}/keys-ready", ['media_key' => $video, 'media_purpose' => 'arrival_photo'])->assertStatus(422);
+    $this->postJson("/api/v1/lettings/{$ref}/keys-ready", ['media_key' => $photo, 'media_purpose' => 'arrival_video'])->assertStatus(422);
+    $this->postJson("/api/v1/lettings/{$ref}/keys-ready", ['media_key' => $video, 'media_purpose' => 'arrival_video', 'lat' => 10.5])->assertStatus(422);
+    expect(f10Deal($ref)->state)->toBe('dispatched');
+
+    $file = $this->post('/api/v1/media', ['purpose' => 'arrival_video', 'file' => UploadedFile::fake()->create('keys.mp4', 300, 'video/mp4')], ['Accept' => 'application/json'])->assertCreated();
+    $key = (string) $file->json('data.key');
+    $this->postJson("/api/v1/lettings/{$ref}/keys-ready", ['media_key' => $key, 'media_purpose' => 'arrival_video'])->assertOk();
+    expect(f10Row($ref)->arrival_media_kind)->toBe('video')->and(f10Row($ref)->arrival_media_purpose)->toBe('arrival_video')
+        ->and(DB::table('media_uploads')->where('key', $key)->value('attached_at'))->not->toBeNull();
+
+    Sanctum::actingAs($tenant);
+    $show = $this->getJson("/api/v1/lettings/{$ref}")->assertOk()->json('data');
+    $evidence = $show['arrival']['evidence'];
+    expect($evidence['kind'])->toBe('video')->and($evidence['purpose'])->toBe('arrival_video')
+        ->and($evidence['url'])->toContain('/media/')->and($evidence)->not->toHaveKey('key')
+        ->and(json_encode($show['arrival']))->not->toMatch('/lat|lng|capture|claimed/i')
+        ->and(collect($show['timeline'])->firstWhere('event_key', 'arrival_evidence')['label'])->toBe('Keys confirmed with a video');
+    $this->get($evidence['url'])->assertOk()->assertHeader('Content-Type', 'video/mp4');
 });

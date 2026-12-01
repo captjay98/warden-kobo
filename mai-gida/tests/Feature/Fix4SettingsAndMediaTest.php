@@ -115,3 +115,27 @@ test('live video needs live_camera and GPS at upload, is recorded as claimed, an
     $this->postJson('/api/v1/verifications/property/live-video', $body)->assertOk()
         ->assertJsonPath('data.proof_type', 'live_video')->assertJsonPath('data.capture_basis', 'client_claim');
 });
+
+test('an arrival video carries no location, takes video files up to 50 MB and keeps nothing the phone claims', function (): void {
+    Sanctum::actingAs(f4Member('Carrier'));
+    $video = fn (int $kb = 500, string $mime = 'video/mp4') => UploadedFile::fake()->create('keys.mp4', $kb, $mime);
+
+    // Location or a capture claim, of any kind, is refused.
+    f4Upload('arrival_video', $video(), ['lat' => 10.5])->assertStatus(422)->assertJsonPath('error.code', 'VALIDATION_ERROR')->assertJsonStructure(['error' => ['fields' => ['lat']]]);
+    f4Upload('arrival_video', $video(), ['lng' => 7.4])->assertStatus(422)->assertJsonPath('error.code', 'VALIDATION_ERROR')->assertJsonStructure(['error' => ['fields' => ['lng']]]);
+    f4Upload('arrival_video', $video(), ['capture_source' => 'live_camera'])->assertStatus(422)->assertJsonPath('error.code', 'VALIDATION_ERROR')->assertJsonStructure(['error' => ['fields' => ['capture_source']]]);
+    // Size and type: a photo, a PDF and a video over the cap are refused; one at the cap is stored.
+    f4Upload('arrival_video', UploadedFile::fake()->image('door.jpg'))->assertStatus(422);
+    f4Upload('arrival_video', UploadedFile::fake()->create('a.pdf', 10, 'application/pdf'))->assertStatus(422);
+    f4Upload('arrival_video', $video(51_201))->assertStatus(422);
+
+    $res = f4Upload('arrival_video', $video(51_200))->assertCreated()
+        ->assertJsonPath('data.kind', 'video')->assertJsonPath('data.purpose', 'arrival_video')->assertJsonMissingPath('data.claimed');
+    $key = (string) $res->json('data.key');
+    expect($key)->toMatch('#^media/arrival_video/\d+/[A-Za-z0-9]{40}\.mp4$#');
+    $row = DB::table('media_uploads')->where('key', $key)->first();
+    expect($row->claimed_capture_source)->toBeNull()->and($row->claimed_lat)->toBeNull()->and($row->claimed_lng)->toBeNull();
+
+    // The live video rules are unchanged: it still needs its claim.
+    f4Upload('live_video', $video())->assertStatus(422);
+});

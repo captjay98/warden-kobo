@@ -24,7 +24,7 @@ use WardenKobo\Clock\Clocks;
  */
 final class MediaStore
 {
-    public const PURPOSES = ['dispute_evidence', 'utility_bill', 'live_video', 'listing_photo', 'dispute_attachment', 'arrival_photo'];
+    public const PURPOSES = ['dispute_evidence', 'utility_bill', 'live_video', 'listing_photo', 'dispute_attachment', 'arrival_photo', 'arrival_video'];
 
     public const LIVE_CAPTURE_SOURCE = 'live_camera';
 
@@ -41,6 +41,7 @@ final class MediaStore
         'utility_bill' => ['mimes' => self::PHOTO + ['application/pdf' => 'pdf'], 'max_kb' => 8_192],
         'live_video' => ['mimes' => self::VIDEO, 'max_kb' => 51_200],
         'arrival_photo' => ['mimes' => self::PHOTO, 'max_kb' => 10_240],
+        'arrival_video' => ['mimes' => self::VIDEO, 'max_kb' => 51_200],
         'listing_photo' => ['mimes' => self::LISTING_PHOTO, 'max_kb' => 0],
         'dispute_attachment' => ['mimes' => self::LISTING_PHOTO + ['image/heic' => 'heic'] + self::VIDEO + ['application/pdf' => 'pdf'], 'max_kb' => 0],
     ];
