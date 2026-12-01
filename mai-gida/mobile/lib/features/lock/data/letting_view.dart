@@ -33,6 +33,33 @@ class LettingWindow {
   bool get isPickup => kind == 'pickup';
 }
 
+/// The photo or video the person who handed over the keys attached (`arrival.evidence`). [url] is signed and
+/// short-lived; the stored key is never sent. No location comes with it.
+class ArrivalEvidence {
+  const ArrivalEvidence({
+    required this.kind,
+    required this.url,
+    this.purpose,
+    this.at,
+  });
+
+  factory ArrivalEvidence.fromJson(Map<String, dynamic> json) =>
+      ArrivalEvidence(
+        kind: (json['kind'] ?? '').toString(),
+        purpose: json['purpose']?.toString(),
+        url: (json['url'] ?? '').toString(),
+        at: DateTime.tryParse((json['at'] ?? '').toString()),
+      );
+
+  /// `photo` or `video`.
+  final String kind;
+  final String? purpose;
+  final String url;
+  final DateTime? at;
+
+  bool get isPhoto => kind == 'photo';
+}
+
 /// The terms of one letting the Lock / Deed / Keys-ready screens render (MG-R6, MG-R7, MG-R11).
 ///
 /// Every figure is the server's own: `/api/v1` sends integer kobo **and** a ready Naira display
@@ -73,6 +100,9 @@ class LettingView {
     this.isOpen = true,
     this.holdsMoney,
     this.myRole,
+    this.arrivalConfirmedByTenant,
+    this.arrivalEvidence,
+    this.holdMonthsEstimate,
   });
 
   final String ref;
@@ -136,6 +166,15 @@ class LettingView {
   /// `my_role`: tenant, landlord, agent, caretaker or resolver; null from an older server.
   final String? myRole;
 
+  /// `arrival_confirmed_by_tenant`: when the tenant said the keys were handed over; null until then.
+  final DateTime? arrivalConfirmedByTenant;
+
+  /// `arrival.evidence`: the photo or video attached when the keys were marked here; null when none.
+  final ArrivalEvidence? arrivalEvidence;
+
+  /// `hold_months_estimate`: about how many months the rent will be held. An estimate only, never a gate.
+  final int? holdMonthsEstimate;
+
   factory LettingView.fromJson(
     Map<String, dynamic> json, {
     Map<String, dynamic>? listing,
@@ -182,10 +221,23 @@ class LettingView {
       isOpen: json['is_open'] as bool? ?? true,
       holdsMoney: json['holds_money'] as bool?,
       myRole: json['my_role'] as String?,
+      arrivalConfirmedByTenant: DateTime.tryParse(
+        (json['arrival_confirmed_by_tenant'] ?? json['tenant_keys_received_at'] ?? '')
+            .toString(),
+      )?.toLocal(),
+      arrivalEvidence: _arrivalEvidenceOf(json['arrival']),
+      holdMonthsEstimate: asIntOrNull(json['hold_months_estimate']),
       window: json['window'] is Map<String, dynamic>
           ? LettingWindow.fromJson(json['window'] as Map<String, dynamic>)
           : null,
     );
+  }
+
+  static ArrivalEvidence? _arrivalEvidenceOf(Object? arrival) {
+    final evidence = arrival is Map ? arrival['evidence'] : null;
+    return evidence is Map<String, dynamic>
+        ? ArrivalEvidence.fromJson(evidence)
+        : null;
   }
 
   /// The payout line as the mock sets it, "Access Bank · ••••8821"; null before the landlord has locked.

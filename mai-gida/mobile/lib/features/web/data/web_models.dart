@@ -143,9 +143,11 @@ class TimelineEvent {
     required this.actorName,
     required this.actorRole,
     required this.label,
+    this.eventKey = '',
   });
 
   factory TimelineEvent.fromJson(Map<String, dynamic> j) => TimelineEvent(
+    eventKey: (j['event_key'] ?? '').toString(),
     at: DateTime.tryParse((j['at'] ?? '').toString()),
     actorName: (j['actor_name'] ?? '').toString(),
     actorRole: (j['actor_role'] ?? '').toString(),
@@ -156,6 +158,23 @@ class TimelineEvent {
   final String actorName;
   final String actorRole;
   final String label;
+
+  /// `event_key`: `window_auto_extended`, `keys_received`, `arrival_evidence` and the older keys.
+  final String eventKey;
+
+  /// The server's label; when it sends none, the plain words for the three fix 10 rows.
+  String get displayLabel {
+    if (label.isNotEmpty) {
+      return label;
+    }
+    return switch (eventKey) {
+      'window_auto_extended' =>
+        'No response from the tenant: the window was extended once',
+      'keys_received' => 'Tenant confirmed the keys were handed over',
+      'arrival_evidence' => 'Keys confirmed with a photo or video',
+      _ => '',
+    };
+  }
 }
 
 class PartPayment {

@@ -8,6 +8,8 @@ class DisputeDetail {
     required this.summary,
     this.remainingMinor,
     this.remainingDisplay,
+    this.arrivalUnconfirmed = false,
+    this.arrivalEvidenceKind,
   });
 
   static const Map<String, String> reasonLabels = {
@@ -30,6 +32,12 @@ class DisputeDetail {
   final int? remainingMinor;
   final String? remainingDisplay;
 
+  /// Resolver only: the dispute opened before the tenant said the keys were handed over.
+  final bool arrivalUnconfirmed;
+
+  /// Resolver only: `photo` or `video` when the person who handed over the keys attached one.
+  final String? arrivalEvidenceKind;
+
   List<String> get reasonLabelList => [
     for (final r in reasons) reasonLabels[r] ?? r,
   ];
@@ -46,6 +54,8 @@ class DisputeDetail {
           ? json!['remaining_minor'] as int
           : null,
       remainingDisplay: json?['remaining_display'] as String?,
+      arrivalUnconfirmed: json?['arrival_unconfirmed'] == true,
+      arrivalEvidenceKind: json?['arrival_evidence_kind'] as String?,
     );
   }
 }

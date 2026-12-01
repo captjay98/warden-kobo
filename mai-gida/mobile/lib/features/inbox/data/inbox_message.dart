@@ -35,12 +35,16 @@ class InboxMessage {
       ? serverTitle!
       : switch (kind) {
           'arrival' => 'Keys ready',
+          'arrival_ask' => 'Did the keys get handed over?',
           'deadline' => 'A deadline passed',
           'blocked' => 'Payment held back',
           'dispute' => 'Dispute update',
           'otp' => 'Verification code',
           _ => 'Notice',
         };
+
+  /// The question sent when the keys are marked ready (kind `arrival_ask`).
+  bool get isArrivalAsk => kind == 'arrival_ask';
 
   /// "14:05" today, otherwise "26 Nov" — plain words, no jargon.
   String get timeLabel {

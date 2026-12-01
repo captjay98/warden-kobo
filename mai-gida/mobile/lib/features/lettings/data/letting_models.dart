@@ -20,6 +20,7 @@ class Letting {
     required this.totalHoldDisplay,
     required this.tenancyStartDate,
     required this.tenancyEndDate,
+    this.holdMonthsEstimate,
   });
 
   factory Letting.fromJson(Map<String, dynamic> json) => Letting(
@@ -34,11 +35,15 @@ class Letting {
     totalHoldDisplay: (json['total_hold_display'] ?? '').toString(),
     tenancyStartDate: json['tenancy_start_date']?.toString(),
     tenancyEndDate: json['tenancy_end_date']?.toString(),
+    holdMonthsEstimate: (json['hold_months_estimate'] as num?)?.toInt(),
   );
 
   final String ref;
   final String state;
   final String? dealState;
+
+  /// About how many months the rent will be held (`hold_months_estimate`). An estimate only, never a gate.
+  final int? holdMonthsEstimate;
   final int listingId;
   final String rentDisplay;
   final String agencyFeeDisplay;

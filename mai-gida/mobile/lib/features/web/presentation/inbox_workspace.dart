@@ -22,6 +22,7 @@ class InboxRoute extends StatelessWidget {
 /// "Rent received" for `transfer`, and so on. A kind the app does not know is shown as the server wrote it.
 String kindLabel(String kind) => switch (kind) {
   'arrival' => 'Keys ready',
+  'arrival_ask' => 'Keys question',
   'deadline' => 'Deadlines',
   'blocked' => 'Held back',
   'dispute' => 'Disputes',
