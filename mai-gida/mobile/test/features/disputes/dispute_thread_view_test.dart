@@ -9,6 +9,8 @@ import 'package:maigida_mobile/features/disputes/data/dispute_repository.dart';
 import 'package:maigida_mobile/features/disputes/data/dispute_thread.dart';
 import 'package:maigida_mobile/features/disputes/data/thread_file_picker.dart';
 import 'package:maigida_mobile/features/disputes/presentation/dispute_thread_view.dart';
+import 'package:maigida_mobile/core/widgets/tubali_screen_head.dart';
+import 'package:maigida_mobile/features/disputes/presentation/dispute_thread_screen.dart';
 import 'package:maigida_mobile/features/disputes/providers/dispute_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -183,5 +185,24 @@ void main() {
     await t.pump(const Duration(seconds: 21));
 
     expect(repo.loads, before + 1);
+  });
+
+  // Round 9 B3: the phone thread screen wears the same MaiGida header as the other screens, not a plain app bar.
+  testWidgets('the phone thread screen carries the MaiGida screen header and no app bar', (t) async {
+    await pumpScreen(
+      t,
+      const DisputeThreadScreen(lettingRef: 'L1'),
+      overrides: [
+        disputeRepositoryProvider.overrideWithValue(_FakeDisputes()),
+        mediaRepositoryProvider.overrideWithValue(FakeMediaRepository()),
+      ],
+      size: const Size(390, 800),
+    );
+    await t.pumpAndSettle();
+
+    expect(find.byType(TubaliScreenHead), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.text('Dispute messages'), findsOneWidget);
+    expect(find.byKey(const Key('thread.input')), findsOneWidget);
   });
 }
