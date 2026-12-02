@@ -44,7 +44,7 @@ Implements `.kiro/specs/mai-gida/requirements.md` (`MG-R1`–`MG-R13`) per `.kir
 
 - [x] M4.1 Security & privacy audit (`mai-gida/tests/Feature/SecurityAuditTest.php` + `docs/notes/mai-gida-security.md`): cross-workspace isolation, canary code/token secrecy, MCP boundary, no third-party runtime hosts, no WaybillSafe/InputRun cross-links, CBN & legal honesty checks. (`MG-R13`, §11)
 - [x] M4.2 Full verification: `composer test` in `packages/warden-kobo` and `mai-gida`, `flutter test`, Playwright E2E + visual matrix at 1440, 1024, 390, 360px across `/`, `/about`, `/l/{token}`, `/console`, and `/app/`, and `php .kiro/hooks/tests/run.php`. (`MG-R11`–`MG-R13`)
-- [ ] M4.3 AWS Cost Explorer check + deploy `mai-gida` (`bin/deploy --app mai-gida --with osls` on existing Aurora cluster) + live Playwright verification (MaiGida checks: `/app/` loads, API calls go to the same origin, no console errors, a photo uploads and shows). (`MG-R12`) DEFERRED post-hackathon (owner decision; deploy blockers a to e are done, see docs/ui/flutter-web/rebuild/deploy-blockers.md)
+- [x] M4.3 AWS Cost Explorer check + deploy `mai-gida` (`bin/deploy --app mai-gida --with osls` on existing Aurora cluster) + live Playwright verification (MaiGida checks: `/app/` loads, API calls go to the same origin, no console errors, a photo uploads and shows). (`MG-R12`) Done 2 Dec 2026: live at https://d1ss7755fxbn4f.cloudfront.net (/app/ 200, same-origin API, 0 console errors, listing photo uploads and shows; iOS simulator signed in against the live API). Evidence: docs/evidence/mai-gida-live-app.png, docs/evidence/mai-gida-ios-live-signed-in.png
 
 ## Task Dependency Graph
 

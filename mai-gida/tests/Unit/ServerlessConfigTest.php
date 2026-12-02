@@ -20,6 +20,11 @@ test('Lambda keeps every upload, receipt and dispute file on s3', function (): v
         ->and($env['PROOFS_DISK'])->toBe('s3');
 });
 
+// M4.3 live finding: a listing photo and the receipt PDF are binary bodies; without this Bref answers 502.
+test('Lambda may return binary responses (listing photos, receipt PDFs)', function (): void {
+    expect(scConfig()['provider']['environment']['BREF_BINARY_RESPONSES'] ?? null)->toBe('1');
+});
+
 test('/app/* is served through a viewer-request function that rewrites to index.html', function (): void {
     $cfg = scConfig();
     $resources = $cfg['resources']['Resources'];

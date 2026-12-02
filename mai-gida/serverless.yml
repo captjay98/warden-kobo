@@ -26,6 +26,8 @@ provider:
         JUDGE_ACCESS_UNTIL: ${param:judgeUntil}
         JUDGE_MAX_ACCOUNTS: '200'
         LOG_CHANNEL: stderr
+        # Listing photos and receipt PDFs are binary bodies; Bref base64-encodes them only with this set.
+        BREF_BINARY_RESPONSES: '1'
         LOG_LEVEL: info
         LOG_STDERR_FORMATTER: Bref\Monolog\CloudWatchFormatter
         DB_CONNECTION: pgsql

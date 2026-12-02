@@ -53,7 +53,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [FontSrcSelf::class]);
         $middleware->append(SecurityHeaders::class);
         // Behind CloudFront and Lambda the client address is in X-Forwarded-For; without this every user shares one rate-limit bucket.
-        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
+        // The viewer's host arrives in X-Forwarded-Host (the Function URL refuses a foreign Host), and signed media links are signed for it.
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PROTO);
         $middleware->throttleApi();
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -445,6 +445,198 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 27 Nov 11:29 UTC.** 1 commit, tasks ticked 179 of 181.
 - MaiGida: document what is left
 
+**[auto] 02 Dec 18:14 UTC.** 190 commits, tasks ticked 179 of 181.
+- MaiGida: port the approved landing (roles, rule packs, heist, settle, sandbox) to the app's Tubali look
+- MaiGida Flutter: shared pieces rebuilt to the phone mock (red header band, bottom-aligned body, dark wrapping chips, mock buttons and inputs, lattice card band, Lettings/Inbox/Bank/Settings tabs, 390 column); untick M3.2-M3.5. Ran: flutter analyze, flutter test (46 pass)
+- MaiGida: shared-pieces rebuild report
+- MaiGida: faithful port of the approved taste landing (mock markup, its own assets under public/landing, self-hosted Besley and Albert Sans, app colour tokens). Ran: pest LandingPage+WebSurfaces+SecurityAudit+ScaffoldHealth (23 pass)
+- MaiGida Flutter: shared pieces round 2 (zankwaye peaks head, pill-btn, naira font fallback, danger buttons, inbox unread dot, 12-23 on TubaliMain, no tabs on 04/06). Ran: flutter analyze, flutter test (46 pass), pest InboxUnreadTest
+- MaiGida Flutter: screens 18-20 and shell to the phone mock (plaster dot ground, text-only tabs, total card, inbox card, settings rows; profile and agent links behind rows; /me carries payout and meter labels). Ran: flutter analyze, flutter test (60 pass), pest ApiV1ContractTest
+- MaiGida Flutter: screens 01-05 to the phone mock (OTP wells + simulated-SMS autofill, person strip, meter result, NIN row, header icons); repositories now surface server refusals. Ran: flutter analyze, flutter test (60 pass)
+- MaiGida Flutter: screens 06-08 (check quote, new letting, invite) rebuilt to the phone mock; report. Ran: flutter analyze, flutter test (60 pass)
+- MaiGida Flutter: screens 09-11 (landlord lock, tenant pay and hold, NIP transfer) to the phone mock; plain-words sheet keeps the deed highlights. Ran: flutter analyze, flutter test (screens 12-14 groups pass)
+- MaiGida API: agent drafts for a linked landlord (landlord locks), quote lines and legal status, M/k parser, verified-landlord invite block, NUBAN resolve, inbox titles + locked/refunded notices. Ran: pest 104 pass
+- MaiGida Flutter: 04 resolves the NUBAN name before save, 06 shows parsed lines + legal total + server chips, 07 names the landlord and sends the fee percent, red/brass strip by legal status, 08 verified-landlord invite, 19 server titles. Ran: flutter analyze, flutter test (64 pass)
+- MaiGida Flutter: screens 12-17 to the phone mock (keys ready tenant row, code tiles in the dock, keypad wells, dispute green ticks and evidence row, in-place resolver split, receipt outcome pills); lettings API carries tenant_name and landlord_name. Ran: flutter analyze, flutter test (62 pass), pest ApiV1ContractTest
+- MaiGida: api-gaps report for screens 04/06/07/08/19; gitignore public/app-b
+- MaiGida: the granted resolver reads and settles a disputed letting in-app (via PartyGate roles), dispute reasons stored and shown, server-written neutral summary in screen 16, allocation uses the hold's remaining. Ran: pest HandoverAndDisputeTest 9 pass, flutter analyze, flutter test 64 pass
+- MaiGida: compare round 1, independent review of the 20 phones against the Flutter build (report only)
+- MaiGida: PHP traces carry no argument values (zend.exception_ignore_args in bootstrap) so passwords never reach laravel.log; old log moved to Trash; ignore public/app-h. Ran: pest LogTraceArgsTest + ApiV1ContractTest 6 pass (new tests red without the fix)
+- MaiGida Flutter: screens 01-07 fix round 1 (card titles 19/18 px, person strip 12 px, mono meter field, legal total sizes) and POST /verifications/property/meter/lookup for the Meter matched strip. Ran: pest meter lookup 2 pass + ApiGaps/PropertyVerification 25 pass, flutter analyze clean, flutter test 74 pass
+- MaiGida Flutter: shared fixes round 1 (pin standard density so CTA is 50 and secondary 44 on web, mock header glyphs, title ink y and tracking, field gap 10, inbox dot re-read, button shadow). Ran: flutter analyze clean, flutter test 74 pass, pest LogTraceArgsTest + ApiV1ContractTest
+- MaiGida screens 08-13 fix round 1: invite names place and verifying landlord (listing_id), tenant sees masked landlord payout and Verified once locked, split bar draws, transfer amount to the kobo. Ran: pest Fix1Screens08To13 5 pass, full pest 117 pass, flutter analyze clean, flutter test 74 pass
+- MaiGida Flutter fix round 1, screens 14-20: check tile 50 px, resolver hint in mono, mono amounts on the 600 face, evidence row gap, settings meter grouped. Ran: flutter analyze clean, flutter test 76 pass
+- MaiGida Flutter: commit formatter-only edits (virtual_account, landlord_lock_screen), analyzer excludes for desktop dirs, pubspec.lock test_api 0.7.12. Ran: flutter analyze clean, flutter test 79 pass
+- MaiGida Flutter fix round 2 core: IBM Plex Mono 700 bundled, row item pitch 61.4, rule strip title 14 bold, exact 0 6 16 CTA shadow. Ran: flutter analyze clean, flutter test 79 pass
+- MaiGida compare round 2: 20 phones vs mock, 2 of 20 at 1:1 (13, 19). Report only, no app code. Ran: Playwright capture and pixel scans at 390x812
+- MaiGida Flutter fix round 3, screens 01-10, 12, 14, 17: phone spacing and brass dot (03), typed NUBAN in strip (04), caption line height 1.4 (05-08), picture tag area once (10), chip line height (17). Ran: flutter analyze clean, flutter test 86 pass
+- MaiGida Flutter fix round 3 shared: button label 15/700 with naira fallback (Material default style was winning), arch row icon, details moved off settings, inbox dot test. Ran: flutter analyze clean, flutter test 88 pass
+- MaiGida server fix 3: Lagos bans caution deposits (rule pack, quote check with savings, draft and commit checks, landing, spec 2.4); NIP virtual account expires after 30 minutes with a fresh-account path. Ran: Pest 122 pass, red first
+- MaiGida Flutter fix 3 wiring: screen 06 reads quote lines, groups refused caution+inspection, Saves you from savings_display; screen 11 mm:ss countdown from expires_at with fresh account at zero. Ran: flutter analyze clean, flutter test 96 pass
+- MaiGida compare round 3: 20 phones vs mock, 11 of 20 at 1:1. Report only, no app code. Ran: Playwright capture and pixel scans at 390x812
+- MaiGida server fix 4: Year-2 renewal reminder delivery, persisted settings toggles, real media uploads for evidence, bill and live video, receipt PDF pinned. Ran: Pest 129 pass, red first
+- MaiGida Flutter browse screens: Explore (filter bar, Filters sheet, empty/loading/error), Flat detail (picture, person strip, fee check, locked, external invite), Post a flat (photos row as file-name references, all-in preview, posted card). Ran: flutter analyze clean, flutter test 121 pass
+- MaiGida Flutter fix 4: web sign-in survives reload (token in browser storage, restored on start, cleared on sign-out), 401 signs out, router sends signed-out visitors to sign-in; 06 textarea white 14 px wraps like the mock, 08 guest sees no copy buttons, 12 strip on one line and heading 1.4, 16 amounts bold, 17 strip line 21 px. Ran: flutter analyze clean, flutter test 121 pass
+- MaiGida browse screens: Filters sheet opens over the tab bar; browse-screens.md with pair differences. Ran: flutter analyze clean, flutter test explore 25 pass
+- MaiGida nav B and glass surfaces: zanko-peak tab bar with stitch line, thin glyphs and unread dot; glass picture tag, facts strip, sticky dock and Filters sheet; solid fallback on reduced motion, high contrast or the in-app switch. Ran: flutter analyze clean, new tests red first and mutation-checked
+- MaiGida wiring 4: receipt PDF saved as a real browser download (never says saved unless it was), renewal and haptics toggles read from /me and PATCH with rollback, evidence photo and bill upload via POST /media, live video stays honest placeholder, thousands separators on amounts. Ran: flutter analyze clean, flutter test 147 pass
+- MaiGida realism server A: GET /banks and bank codes, NameMatcher, bank-name-matched wording with NIN/BVN kind, quote parser (unclear, rent periods, fees, no Lagos default), 37 state rule packs and GET /states, Nigerian phone normalising. Ran: RealismServerATest 50 pass
+- MaiGida realism server B: part, over, under and late transfers as receipts and refund tasks with Naira notices (account 24h, restarts, capped at the deed's life); rent windows from the tenancy start (dispatch start+7d, pickup 5d) via new Escrow::moveDeadline, 50/80/95% in-app reminders, one 48h tenant extension; meter+unit fingerprint, released tenancies guarded to end date, address normalising; no-agent lettings need a named caretaker, refused at checkout otherwise. Ran: mai-gida Pest 195 pass, package Pest 1048 pass (3 IconsTest fail: lucide-static not installed), red first and mutation-checked
+- Deed life configurable: package config warden-kobo.draft_ttl_hours (default 24, below 1 means 24) read by Warden::draft; MaiGida sets 336h (MAIGIDA_DEED_HOURS), so a tenant can pay days after the lock and the account cap moves with it. Ran: package Pest 1051 pass (3 IconsTest env), mai-gida 197, waybill-safe 363, input-run 381, red first
+- MaiGida nav B and glass build notes: differences classed A-D, glass pair capture script. Ran: flutter test 147 pass, analyze clean
+- MaiGida My lettings spinner: root cause was Riverpod 3 auto-retry keeping a failed load in loading (dev DB lacked 3 migrations so GET /lettings was 500); no retry, error subtitle and Try again. Ran: holds tests red then green, mutation-checked
+- MaiGida bank picker (R-01): popular banks as chips from GET /banks, More banks chip opens a searchable sheet of every bank, no preselected bank; server label 'Bank name matched' and name-match reason shown; shared TubaliChipPicker. Ran: flutter test 153 pass, analyze clean, red first, mutation-checked
+- MaiGida pickers (R-04, R-05, R-11): all-states picker (chips + More states, server /states) in post flat, explore filters and quote check; quote check sends only a chosen state (no Lagos default), shows the unclear verdict, server warnings and the read rent line. Ran: flutter test 157 pass, analyze clean, mutation-checked
+- MaiGida phone cleanup (R-13): sign-up carries the number the server stored to the OTP step. Ran: auth tests pass, mutation-checked
+- MaiGida caretaker and checkout (R-06, R-09): Caretaker option on Your letting agent (same invite endpoint, plain copy); checkout shows part payments, refunds in Naira, named violations (no_caretaker, deed_expired) with the server's words and a next step; account countdown now up to 24h (was clamped to 30 min, which would have re-issued the account every 30 min); agent draft state picker. Ran: flutter test 166 pass, analyze clean, mutation-checked
+- MaiGida windows (R-07): window card on Test the keys and Keys ready (kind, end in Lagos time, time left), tenant-only Extend by 48 hours that hides once extended, server refusal shown. Ran: flutter test 171 pass, analyze clean, mutation-checked
+- MaiGida window card: Lagos time unit test, zone-independent
+- MaiGida meter proof sends the unit label (R-08) with the lookup and the proof. Ran: flutter test 173 pass, mutation-checked
+- MaiGida Android Back: from another tab or from Explore/Check Back goes to My lettings, on My lettings the first Back asks and a second within two seconds leaves; pushed screens pop as before; the web build leaves the browser's back alone. Ran: flutter test 178 pass, analyze clean, mutation-checked
+- MaiGida realism Flutter report
+- realism-flutter report: commit count
+- MaiGida compare round 4 report: 15 of 20 phones 1:1, browse and glass pairs, no-mock surfaces, API journey
+- MaiGida mobile: one bank label helper, no doubled Bank on screens 09 and 20. Ran: flutter test pass, mutation-checked
+- MaiGida mobile: drawn check on done buttons, no arrow glyph, a scan that fails on any symbol the bundled fonts lack. Ran: flutter test 184 pass, mutation-checked
+- MaiGida mobile: the house picture is the mock's 118 px on the deed and flat detail screens. Ran: flutter test pass
+- MaiGida mobile: test that an amount cleared and typed again does not keep old digits
+- MaiGida mobile: Filters and Post a flat inputs are the browse mock's 40 px. Ran: flutter test pass
+- MaiGida fix 5 server: wrong steps are 422 not 500, overlap refused at lock and checkout, unfundable payments become a refund task, ban wording detail. Ran: mai-gida Pest 204 pass
+- MaiGida mobile: More banks and More states sheets in the Tubali system (grab, serif title, brown search, small-caps groups, row cards); no More chip while the list has nothing beyond the chips. Ran: flutter test pass
+- MaiGida mobile: part payment shows STILL TO SEND on the dark card with the total as the second line. Ran: flutter test pass
+- MaiGida mobile: the fee strip on flat detail uses the server's own sentence (a banned fee says banned); several flags no longer share one widget key. Ran: flutter test 191 pass, mutation-checked
+- MaiGida mobile: Explore row titles stay on one line with an ellipsis. Ran: flutter test 192 pass, mutation-checked
+- MaiGida fix round 5 Flutter report and capture scripts
+- MaiGida mobile: refund_due and cannot_fund on screen 11, plain 422 sentences tested. Ran: flutter test 194 pass
+- MaiGida compare round 5 report (independent review, report only)
+- MaiGida mobile: a refused checkout shows the tenant's money (still to send, or coming back) from the letting, not an error wall. Ran: checkout tests pass, mutation-checked
+- MaiGida mobile: screen 04 mismatch is red, spaced, one line, shows the server's next step. Ran: verification tests pass, mutation-checked
+- MaiGida mobile: flat detail facts strip covers only the bottom 28 px of the picture. Ran: glass test pass, mutation-checked
+- MaiGida mobile: a closed account on checkout shows the money state, not an account to pay
+- MaiGida server fix 6: checkout shows money state, window label_en, list unit_label/next_action, name-check next_step. Ran: mai-gida Pest 211 pass
+- MaiGida mobile: the pickup window card shows the server's sentence; no 48 hours after arrival copy. Ran: handover tests pass, mutation-checked
+- MaiGida mobile: My lettings rows show unit, tenancy start (day first) and the server's next action. Ran: holds tests pass, mutation-checked
+- MaiGida mobile: day-first dates, en_GB date picker (04/05/2027 is 4 May). Ran: flutter test 204 pass, mutation-checked
+- MaiGida mobile: flat detail never labels an agent as Landlord (reads verified.role; neutral when the server sends none)
+- MaiGida mobile: a failed codes fetch says it needs signal and offers Try again. Ran: handover tests pass, mutation-checked
+- MaiGida mobile: sign-in hides the biometric strip while unavailable
+- MaiGida mobile: pages drop the tab-bar gap while the keyboard is open (Explore dock sits on the keyboard); dock tests at 360 x 640
+- MaiGida mobile: the caretaker and details sheets open above the bottom nav
+- MaiGida mobile: keyboard dock test moved to the shell test
+- MaiGida fix round 6 Flutter report
+- MaiGida fix 6b server: verified.role on listings, next_action labels 24 chars or fewer. Ran: mai-gida Pest 216 pass
+- MaiGida compare round 6: fix 6 verified on screen, caretaker journey. Report only
+- MaiGida fix 7 server: caretaker kind stored and never paid a fee, listed_by, invite kind, is_open, refund_message. Ran: mai-gida Pest 224 pass
+- MaiGida fix 7b server: carrier_links in /me. Ran: mai-gida Pest 226 pass
+- MaiGida fix 7 Flutter: caretaker no-fee, lister wording, invite kind, open counts, one refund line, unit row. Ran: flutter test 224 pass
+- MaiGida fix 7 Flutter report and capture scripts
+- MaiGida live video with place for Property Proof option C. Ran: flutter test 237 pass, 5 mutations caught
+- docs(ui): MaiGida web desktop mock and notes
+- MaiGida live video report, emulator run on the Pixel_5
+- MaiGida app frame: phones under 600 dp fill the width, wider keeps the 390 column. Ran: flutter test 242 pass
+- docs(ui): MaiGida web mock revision 2 (room, cream rail, nav options, Today board) and designed dark mode (mobile pairs, web dark, tokens, notes)
+- MaiGida app frame report and capture script
+- MaiGida full-width report as its own file, ignore the apk folder
+- MaiGida dark mode: TubaliColors theme extension (light unchanged, dark from the mock), Appearance setting, themed painters and glass. Ran: flutter test 252 pass, 3 mutations caught
+- MaiGida server: web workspace API fields (today board, lettings filters and counts, detail timeline, part payments, evidence, explore filters, live listing check, inbox kind). Ran: pest 243 pass
+- MaiGida dark mode: bank card text stays cream, deed split toggle follows theme, art dim matrix fixed
+- MaiGida compare round 7 (partial): caretaker money path verified, fix 7 spot checks. Report only
+- MaiGida dark mode: text buttons and spinners use the terracotta ink, invite tag text stays cream
+- MaiGida dark mode build report and capture scripts
+- MaiGida web shell phase 1: layout classes, 5-tab floating dock with auto-hide, Where to? bar, Today board, lettings workspace with URL selection
+- MaiGida web shell: fix sibling lettings routes, compact buttons, dock handle, tests (37) with 4 mutations caught
+- MaiGida web shell phase 1 report (build and captures blocked by disk)
+- MaiGida web shell: split bar height, status chip at the right edge, shortcuts work without focus (found in the browser); capture script
+- MaiGida web shell: Today columns and tablet dock width follow the mock; pairs script
+- MaiGida web shell phase 1 report: browser captures, fixes, pairs
+- MaiGida web phase 2: Explore grid, filter sidebar with state counts, URL filters, sort, command bar jumps
+- MaiGida web phase 2: two-pane Inbox with kind filter and unread count
+- MaiGida web phase 2: resolver console (queue, live remaining, settle only when balanced, record)
+- MaiGida web phase 2: Post a flat with the live rule check strip (400 ms debounce)
+- MaiGida web phase 2 report, capture script, dock highlight for post-flat and resolver
+- MaiGida web 2b: refusals reach the screen as the server's own sentence (draft, publish, quote, import were not guarded)
+- MaiGida web 2b: flat detail two-column in the shell (/flat/:id on wide windows)
+- MaiGida web 2b: Check quote two-column (paste left, server lines, legal total and savings right)
+- MaiGida web 2b: Settings desktop sections (account, payout/meter/reminder, appearance, haptics, agent and caretaker links)
+- MaiGida web 2b: phone-size tests of the old flat detail sit under 600 dp
+- MaiGida web 2b: settings tests run at phone width
+- MaiGida compare round 7: complete (items 2,3,6,7,8, refusal table). Report only
+- MaiGida web 2b: New letting desktop with the live /listings/check strip; no-bank refusal offers the bank step; form pages clear the nav dock
+- MaiGida web 2b: Post a flat in three steps (place, amounts, review) with the step in the link; values kept going back
+- MaiGida fix 8 server: payout name from the profile, one account per member, atomic listing+draft, over-cap listings refused, double-letting dates, holds_money, caretaker my_role
+- MaiGida web 2b: lock, pay, keypad, codes and receipt open as a pane beside the letting; codes hide after 30 s on a wide window
+- MaiGida web 2b: no totals when the server read no lines; breathing room under the header; capture script
+- MaiGida web phase 2b report
+- MaiGida web 2b: protected rent total uses holds_money; my_role on the letting view; flat to flat hash navigation opens the new flat
+- MaiGida web 2b: Enter Code badge says Caretaker for a caretaker; caretakers listed apart from agents
+- MaiGida web 2b: a member linked both ways sees no fee chips until the landlord is picked
+- MaiGida web 2b: New letting sends the listing inside the draft (one request); old two-call path only as a fallback
+- MaiGida web 2b: payout bank sends no account_name and shows the server next_step; error fields keep string values
+- MaiGida web 2b: refusals through the real Dio path for New letting, Post a flat, Flat detail and Check quote; violation detail shown; no-bank detected by reason
+- MaiGida web 2b report: items 11 to 20
+- MaiGida fix 8 flutter: capture script phone1 mode
+- MaiGida fix 8 flutter report
+- mai-gida: kind and landlord_name on GET /agents (fix 9)
+- MaiGida compare round 8 report
+- mai-gida: codes_revealed_at and confirm_replace guard on the codes reveal (fix 9b N3)
+- MaiGida fix 9 flutter N1: command bar takes typed text (focus node, real-browser script)
+- MaiGida fix 9 flutter N2: refresh every pane after an action, 20 s poll on the open detail
+- mai-gida: lettings list and detail read each answer once per view, batch-primed for lists; deterministic code-leak assertion (fix 9b N5)
+- MaiGida fix 9b server report
+- MaiGida fix 9 flutter N3: codes are never revealed on open; a second reveal asks first and sends confirm_replace
+- MaiGida fix 9 flutter N4: pane screens drop the phone title band and start at the top; draft strip scrolled into view
+- MaiGida fix 9 flutter N7: sign-in lands on Today wide, My lettings on a phone
+- MaiGida fix 9 flutter N5: skeletons on the first frame, last data kept while refreshing
+- MaiGida fix 9 flutter N5: skeletons on the first frame, last data kept while refreshing
+- MaiGida fix 9 flutter N5 test
+- MaiGida fix 9 flutter N6: focus ring on every control, skip link, labelled top bar and dock, card button labels name the flat
+- MaiGida fix 9 flutter C items: one status word on flat detail, active section in Settings, focus ring on every InkWell
+- MaiGida server: listing photos (re-encoded, signed urls, quota) and the dispute thread with attachments, audit, notices and timeline rows
+- MaiGida fix 9 flutter C: Settings active section survives the scroll its own pick starts
+- MaiGida fix 9 flutter report, pair and live-keyboard scripts
+- MaiGida flutter A: listing photos (shrink, upload listing_photo, attach, cover order, gallery, real photos on cards and detail)
+- MaiGida: post-hackathon cleanups list
+- MaiGida flutter C: release refuses http, debug-only cleartext, signing config, build tools
+- MaiGida flutter B: dispute thread (role chips, plain text, files with limits before upload, notice, read-only, 20 s refresh) on phone, letting pane and resolver console
+- MaiGida flutter E: Post a flat step tabs get room under the heading
+- MaiGida photos, thread, release flutter report and captures
+- MaiGida fix 10 server: silent-tenant one-time window extension, arrival confirmation and evidence, 5-year start horizon
+- mai-gida: fix 10 server report, NOT DONE first
+- MaiGida mobile: app_config comment and message name no literal host, so the one-API-base audit passes
+- MaiGida mobile: PDF attachments in the dispute thread, 5 MB checked before upload
+- MaiGida mobile: fix 10 data, arrival fields, evidence, hold estimate, dispute flag, timeline labels, arrival_ask
+- MaiGida mobile: fix 10 arrival question, Keys received, carrier photo, resolver flag
+- MaiGida mobile: fix 10 date horizon, hold-length line, desktop pane, resolver console, inbox arrival_ask icon
+- MaiGida mobile: fix 10 Flutter report and capture scripts
+- mai-gida: serverless sets media, receipt and dispute disks to s3; /app/ rewrite CloudFront Function
+- mai-gida: receipt and dispute evidence disks are configurable (default local)
+- mai-gida: bin/deploy refuses a missing or stale Flutter build; build-first documented
+- mai-gida: M4.3 verification wording uses MaiGida checks (no tick)
+- mai-gida: deploy blockers report
+- MaiGida review: compare round 9
+- MaiGida closing: tick M3.2-M3.5, defer M4.3, owner-handle 15.4/15.5, untrack hook logs and test storage
+- MaiGida closing: refresh submission docs (devpost-testing)
+- MaiGida closing: refresh submission docs (devpost-draft)
+- MaiGida closing: refresh submission docs (kiro-writeup)
+- MaiGida closing: refresh submission docs (kiro-usage-tracker)
+- MaiGida closing: refresh submission docs (FINISH-REPORT)
+- mai-gida: flat-keys wording for the package deal notices in the inbox
+- mai-gida: pin the database session to UTC so stored times are not read as Lagos (B1)
+- MaiGida mobile: inbox times read in Lagos time (B1)
+- mai-gida: arrival_video evidence, a video with no location
+- MaiGida mobile: carrier can add a video of the keys, tenant can open it (arrival_video)
+- MaiGida closing: closing-fixes report and screen scripts
+- MaiGida closing: docs reflect B1, B5 and arrival video fixes
+- mai-gida: the rate limit says how long to wait (B7)
+- mai-gida: a step on a letting with the resolver says why (B6)
+- MaiGida mobile: the wait time and the with-resolver reason reach the screen (B6, B7)
+- MaiGida disputes: the thread screen wears the MaiGida header (B3)
+- MaiGida handover: confirmed keys say so and the code wells sit at the top (B4)
+- MaiGida lettings: the start date names its format and guides a month-first entry (B2)
+- MaiGida closing: B2 to B7 report and docs match the final counts
+- MaiGida repo: ignore the .tmp scratch folder
+- MaiGida docs: README, blog post, Devpost draft and social post edits
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:
@@ -552,3 +744,5 @@ Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10
 [live] 27 Nov. MaiGida M3.6 done: with the disk freed, `flutter build apk --debug` built a valid debug APK in about 8 minutes using an isolated Gradle cache (`GRADLE_USER_HOME=/tmp/mg-gradle-home`), because the shared `~/.gradle` cache is still missing the Kotlin build-tools jars from the disk-full crash. Checking the APK with aapt2 showed the launcher label was the scaffold's `maigida_mobile`; Android and iOS now both say MaiGida. MaiGida is 22 of 23 tasks; only M4.3 (live deploy) is left, and it waits for the owner.
 
 [live] 27 Nov. MaiGida Flutter Web end to end. A real Flutter Web app now runs one letting against the real /api/v1 in Playwright: three sign-ups, bank and property checks, agent link, post flat, tenant one-tap lock, landlord signs, signed bank webhook, keys, release code, and the ledger shows ₦1,200,000 to the landlord and ₦120,000 to the agent. Building it found eight real faults that 85 backend tests and 45 widget tests had all passed: no API to link an agent, payout account never saved at the bank check, tenant addressed by an id no screen has, an agency fee with no agent made an unreleasable deed, the agent had no way to confirm keys on site (every letting stalled before handover), the one-tap lock sent the wrong tenant, State Rule Packs never seeded on a fresh database, and a settings card whose text swallowed its own field's accessible name. A 22-route sweep at 390 and 1280 found no page errors, blank screens or sideways scroll (it cannot see Flutter's debug overflow banners in a release build). The landing page uses real screenshots; GET /api/v1/webhooks/whatsapp answers Meta's hub.challenge. A goal workflow did much of this while I was working; I re-ran every check myself and moved its handshake closure into a controller. Left open on purpose: web sign-in is kept in memory, so a reload signs the member out.
+
+[live] 2 Dec. MaiGida M4.3 done: deployed with osls to https://d1ss7755fxbn4f.cloudfront.net on the shared Aurora cluster (Cost Explorer: November $0.0003, December $0.00 so far). The first deploy came up green but every API call answered 500: the app had no `cache` migration while serverless.yml sets `CACHE_STORE=database`, and the throttle reads the cache, so nothing in the local suite caught it (tests use the array store). Added Laravel's stock cache migration. Next, listing photos answered 403 "Invalid signature": CloudFront hands the Lambda the Function URL host, the viewer host only arrives in X-Forwarded-Host, and the app did not trust that header, so signed media links never matched (red test `SignedMediaBehindCloudFrontTest`, fix in bootstrap/app.php). After that they answered 502 because Bref will not return a binary body without `BREF_BINARY_RESPONSES=1`, which also covers the receipt PDF (red test in `ServerlessConfigTest`). Live checks after the third deploy: /app/ 200 with 0 console errors, the web build calls the relative /api/v1, and register, me, upload, publish listing, attach photo and fetch photo all pass (same bytes, decodes 800x600). The iOS simulator build with MAIGIDA_API_BASE set to the live URL signed in and loaded My Lettings and the Inbox, with 0 Lambda errors.
