@@ -7,7 +7,7 @@ Kiroween 2026 · Skeleton Crew · MIT licence.
 - `packages/warden-kobo/` shared package (**Kobo** integer double-entry ledger, **Warden** approval gate, **Escrow** 18-row state machine, **MCP** draft-only kit, **Heist** harness)
 - `waybill-safe/` **App 1 (live):** buying from strangers over WhatsApp with a motor-park driver carrying the box; release/reject codes split vendor, driver, and 1.5% fee
 - `input-run/` **App 2 (live):** an AI buying agent drafts farm-inputs orders from a labelled "Sample Feed Mill Catalog"; the farmer approves the exact payload hash (fee 0)
-- `mai-gida/` **App 3 (local sandbox, Laravel + 23-screen Flutter web/Android client):** annual rent handover escrow with state rule packs (Kaduna, FCT, Lagos), 3-path property proof, WhatsApp quote checker, and Row 18 (`reject_no_return`: 100% refund to tenant, ₦0 to agent)
+- `mai-gida/` **App 3 (live, Laravel + 23-screen Flutter web/Android client):** annual rent handover escrow with state rule packs (Kaduna, FCT, Lagos), 3-path property proof, WhatsApp quote checker, and Row 18 (`reject_no_return`: 100% refund to tenant, ₦0 to agent)
 - `.kiro/` the 5 specs, 8 steering docs, 17 blocking hooks, 7 custom agents, skills, workflows, and MCP settings the whole repo was built with
 - `powers/warden-kobo/` an Agent Plugins power (5 skills) proven in a pre-registered A/B test (`p = 0.024`)
 
@@ -16,7 +16,7 @@ Three apps share one neutral package and know nothing about each other.
 **Try it live:**
 - WaybillSafe: https://dxbgjfmwujnbl.cloudfront.net
 - InputRun: https://d3862plf5z5uoi.cloudfront.net
-- MaiGida: local sandbox (`http://127.0.0.1:8210/app/`, deploy deferred until after the hackathon)
+- MaiGida: https://d1ss7755fxbn4f.cloudfront.net/app/
 
 Judges choose **"Judges: try the sandbox"**, enter the access code from the private Devpost testing field, and get an isolated workspace with a seeded deal, **Try to Rob It (The Heist)**, **Time Machine**, and **Connect your own AI**. Step-by-step instructions are in [Judge access](#judge-access) and `docs/devpost-testing.md`. Sandbox money only: no live payment processor is connected.
 
@@ -64,7 +64,7 @@ Three apps use the package and share nothing else: **WaybillSafe** (chat vendor,
 packages/warden-kobo/   namespace WardenKobo\: Kobo, Warden, Escrow (18 rows), Clock, Mcp kit, Demo (Break It, hostile agent), Console, Ui
 waybill-safe/           Laravel app: roles, fee, payout resolver, screens, its MCP server and tools (live on AWS)
 input-run/              Laravel app: roles, catalog, order drafting, agent, its MCP server and tools (live on AWS)
-mai-gida/               Laravel app + mobile/ (Flutter 3.50.1 web & Android): rent escrow, state rule packs, quote bot, 3-path proof, MCP server (local sandbox)
+mai-gida/               Laravel app + mobile/ (Flutter 3.50.1 web & Android): rent escrow, state rule packs, quote bot, 3-path proof, MCP server (live on AWS)
 powers/warden-kobo/     Kiro Power (5 skills) for building new apps on the skeleton
 e2e/                    Playwright: consoles, Break It, MCP end to end, UI walks, Connect your own AI
 .kiro/                  5 specs, 8 steering docs, 17 hooks, 7 agents, 4 skills, 3 workflows, MCP settings

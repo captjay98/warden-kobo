@@ -12,7 +12,7 @@ One Laravel escrow skeleton where money only moves on proof — powering three a
 
 ## Field: Category (38 words)
 
-Skeleton Crew. One shared Laravel package (`packages/warden-kobo/`) and three independent apps built on it: WaybillSafe and InputRun (both live on AWS) plus MaiGida (rent-handover escrow with a Flutter client, local sandbox). No app imports, links to, or names another.
+Skeleton Crew. One shared Laravel package (`packages/warden-kobo/`) and three independent apps built on it: WaybillSafe, InputRun and MaiGida (rent-handover escrow with a Flutter client), all three live on AWS. No app imports, links to, or names another.
 
 ## Field: About the project (~930 words)
 
@@ -33,7 +33,7 @@ Warden + Kobo is one neutral Laravel package (`packages/warden-kobo/`) built aro
 - **Warden** — an approval gate that hashes the exact draft payload on approval and re-verifies the hash, payout accounts, and live conditions at commit time. Any tamper throws `WardenTamperException`, writes zero ledger rows, and opens a dispute.
 - **Escrow** — an 18-row deal state machine with per-deal delivery windows, hashed 4-digit Release/Reject codes (15-minute lock after 5 wrong tries), automatic sweeps, and a human dispute resolver.
 
-| Skeleton capability | **WaybillSafe** (Live) | **InputRun** (Live) | **MaiGida** (Local sandbox) |
+| Skeleton capability | **WaybillSafe** (Live) | **InputRun** (Live) | **MaiGida** (Live) |
 | :--- | :--- | :--- | :--- |
 | **Real-world problem** | Buying from strangers via WhatsApp + motor-park waybill | AI agent buying farm feed from distant mills | Annual rent handover with agent & landlord |
 | **Who drafts → approves** | Vendor → Buyer | AI Buying Agent → Farmer | Agent/Tenant → Tenant (after landlord account lock) |
@@ -61,8 +61,8 @@ PHP 8.4, Laravel 13, Livewire 4, PostgreSQL 17.5 (real `SELECT ... FOR UPDATE` c
 
 ### Accomplishments
 
-- **5 Kiro specs, 242 ticked tasks** (`179` main, `16` heist, `11` edge landing, `14` deal deadlines, `22` MaiGida), guarded by `tick-gate`.
-- **2,500+ automated tests across the monorepo:** `1,788` Pest tests across package/WaybillSafe/InputRun (25 Nov), `316` MaiGida Pest tests, `473` Flutter widget tests (1 Dec), and `123` local Playwright E2E checks.
+- **5 Kiro specs, 245 ticked tasks** (`181` main, `16` heist, `11` edge landing, `14` deal deadlines, `23` MaiGida), guarded by `tick-gate`.
+- **2,500+ automated tests across the monorepo:** `1,788` Pest tests across package/WaybillSafe/InputRun (25 Nov), `318` MaiGida Pest tests, `473` Flutter widget tests (1 Dec), and `123` local Playwright E2E checks.
 - **Pre-registered Kiro Power A/B test (`p = 0.024`):** Without `powers/warden-kobo/`, Kiro hand-built `new Warden/Escrow(...)` in **4 of 5** runs; with the power, **0 of 5** (one-sided Fisher exact).
 
 ### Honest limits
@@ -71,13 +71,13 @@ PHP 8.4, Laravel 13, Livewire 4, PostgreSQL 17.5 (real `SELECT ... FOR UPDATE` c
 - **Simulated SMS & sample catalog:** Verification codes and invites land in an in-app Inbox (no live SMS); InputRun's feed mills and prices are a clearly labelled **Sample Feed Mill Catalog**.
 - **Human dispute resolution:** Code never decides a dispute; a human resolver allocates the held kobo.
 - **Code length & approval auth:** 4-digit hashed codes (locked 15 min after 5 wrong tries) are thin for production; live deployments would pair longer codes with buyer payment authentication.
-- **MaiGida scope:** Built and verified locally (Laravel API + 23-screen Flutter web/Android client, listing photos, dispute thread with PDF/photo/video attachments), with production AWS deploy (`M4.3`) and iOS build deferred until after the hackathon.
+- **MaiGida scope:** Live on AWS since 2 Dec 2026 (Laravel API + 23-screen Flutter web/Android client, listing photos, dispute thread with PDF/photo/video attachments). The iOS build has run only in the simulator against the live API; Android has not been checked against it.
 
 ## Field: How I used Kiro (~620 words)
 
 Built end-to-end in **Kiro CLI**, spec-first. Every number below is verifiable in `docs/kiro-writeup.md`, `docs/kiro-usage-tracker.md`, and `.kiro/hooks/logs/blocks.jsonl`.
 
-- **Specs (`.kiro/specs/`):** Five specs (`warden-kobo` R1–R29, `heist`, `edge-landing`, `deal-deadlines`, `mai-gida` MG-R1–MG-R13) with **242 ticked tasks**. The `tick-gate` hook refuses any task tick unless tests passed on that exact git tree.
+- **Specs (`.kiro/specs/`):** Five specs (`warden-kobo` R1–R29, `heist`, `edge-landing`, `deal-deadlines`, `mai-gida` MG-R1–MG-R13) with **245 ticked tasks**. The `tick-gate` hook refuses any task tick unless tests passed on that exact git tree.
 - **Steering (`.kiro/steering/`):** Eight files across always-on (`product`, `tech`, `structure`, `boundary`), file-match (`money`, `roles`, `ui`), and auto (`mcp`). `money.md` enforced integer `*_minor` kobo across every table and service.
 - **17 Blocking Hooks (`.kiro/hooks/`):** Eight fail-closed PreToolUse guards (`no-float-money`, `skeleton-boundary`, `migration-check`, `mcp-draft-only`, `package-vocabulary`, `protect-kiro`, `guard-shell`, `tick-gate`) plus Stop, SessionStart, and file/task hooks. **`blocks.jsonl` logs 170 refused writes** (1 Dec) — including blocking a `decimal()` money column and an InputRun MCP tool field that would have let an AI agent set prices. Rule: fix the code, never weaken the hook.
 - **7 Custom Agents, 4 Repo Skills, 3 Workflows:** Dedicated `builder`, read-only `reviewer`, `auditor`, `security-auditor`, `ui-qa`, `deployer`, and `spec-keeper` agents. A live probe caught a read-only agent writing via shell redirect; extending the deny list closed it.
@@ -120,7 +120,7 @@ Both live apps are on AWS (`us-east-1`). Full guide: `docs/devpost-testing.md`.
 4. Use **Time Machine** (+24h / +48h / +72h) to trigger an automatic deadline sweep.
 5. *(Optional)* Open **Connect your own AI**, mint a bearer token, and test draft-only MCP from Kiro or Claude Code.
 
-*(MaiGida is local sandbox only; `docs/devpost-testing.md` lists its local accounts and setup.)*
+*(MaiGida is live at https://d1ss7755fxbn4f.cloudfront.net/app/: sign up with any Nigerian phone number; the verification code arrives in the in-app Inbox. `docs/devpost-testing.md` has the details.)*
 
 ## Additional details (form section)
 

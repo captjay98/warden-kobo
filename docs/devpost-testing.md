@@ -4,8 +4,8 @@
 
 - WaybillSafe: https://dxbgjfmwujnbl.cloudfront.net
 - InputRun: https://d3862plf5z5uoi.cloudfront.net
-- MaiGida (third app): not deployed, local sandbox only. See "MaiGida" below.
-- Access code (the same for both deployed apps): `<judge code: see the private field>`
+- MaiGida (third app): https://d1ss7755fxbn4f.cloudfront.net/app/ See "MaiGida" below.
+- Access code (WaybillSafe and InputRun): `<judge code: see the private field>`
 - Access closes on 30 Jan 2027 00:00 UTC. Each app takes up to 200 judge accounts.
 - The first request after a quiet spell can take up to about 20 seconds while the database wakes. The page says so; wait and it continues.
 
@@ -51,11 +51,11 @@ The phones below are the ones in each app's `config/warden-kobo.php` (`staff` li
 | MaiGida | Handover Desk (destination, Kaduna) | 08030000302 | env `STAFF_PASSWORD_DESTINATION` |
 | MaiGida | MaiGida Dispute Resolver | 08030000303 | env `STAFF_PASSWORD_RESOLVER` |
 
-## MaiGida (third app, local sandbox only)
+## MaiGida (third app)
 
-MaiGida is the third app on the same package: a tenant locks rent into a hold, an agent hands over the keys, and the tenant's codes decide release or refund. It is **not deployed**. Production deploy (task M4.3) is deferred until after the hackathon, so there is no MaiGida URL and no judge access code for it. The reviewed build is the Flutter web app served by the Laravel app at `http://127.0.0.1:8210/app/` (built into `mai-gida/public/app` by `bin/build-flutter-web`), with the dev database `wk_dev_mai_gida`. `bin/deploy --app mai-gida --check-flutter` refuses a stale or missing build.
+MaiGida is the third app on the same package: a tenant locks rent into a hold, an agent hands over the keys, and the tenant's codes decide release or refund. It is live at https://d1ss7755fxbn4f.cloudfront.net/app/ (deployed 2 Dec 2026, AWS us-east-1). No access code is needed: sign up with a name, any Nigerian phone number and a password, then enter the verification code from the in-app Inbox (the SMS is simulated). The staff accounts in the table above exist on the live site too, with passwords from the private field. The same Flutter web app also runs locally, served by the Laravel app at `http://127.0.0.1:8210/app/` (built into `mai-gida/public/app` by `bin/build-flutter-web`), with the dev database `wk_dev_mai_gida`. `bin/deploy --app mai-gida --check-flutter` refuses a stale or missing build.
 
-Sample members in that local database. Sign in with the phone and the shared local password:
+Sample members in the local database (not on the live site). Sign in with the phone and the shared local password:
 
 | Phone | Person | Role |
 |---|---|---|
@@ -87,8 +87,8 @@ What is in the MaiGida build:
 ## Known limits
 
 - MaiGida arrival evidence is one optional photo or one optional video, sent with no location (purpose `arrival_video`, separate from `live_video`). Both come from the gallery or file chooser, not the camera, so neither is proven to be live. The app has no video player: the tenant's "Open the video" saves the file.
-- MaiGida production deploy (M4.3) is deferred until after the hackathon. The CloudFront Function that rewrites `/app/` to `index.html` has been tested only as YAML and as JavaScript under local node; it has never run on AWS. `/app` without the trailing slash is not rewritten, because CloudFront sends it to the Lambda origin instead.
-- The iOS app has not been built. The Android build with the `file_picker` dependency (needed for PDFs) has not been checked; only the web build has. No release APK has run on a device or emulator.
+- MaiGida: use `/app/` with the trailing slash. `/app` without it is not rewritten, because CloudFront sends it to the Lambda origin instead.
+- The iOS app has run only in the simulator (signed in against the live API on 2 Dec). The Android build with the `file_picker` dependency (needed for PDFs) has not been checked; only the web build has. No release APK has run on a device or emulator.
 - Independent review round 9 (`docs/ui/flutter-web/rebuild/compare-round-9.md`) found no A items. The Inbox and timeline time zone (one hour early) and the old waybill wording in Inbox copy were fixed afterwards (`closing-fixes.md`); old Inbox rows keep their old wording because the text is stored when written. Open B items: the date entry field gives no format hint; the dispute thread screen lacks the MaiGida header; the carrier screen shows a blank area after "The keys are at the flat".
 - On a wide window MaiGida uses a top bar plus a bottom dock, not the left rail of the mock. Letting panes are phone screens in a 460 px column, and keyboard tab order does not start at the skip link (`docs/ui/flutter-web/rebuild/post-hackathon-cleanups.md`).
-- Two submission tasks are done by Jamal himself and are not done in the repository yet: 15.4 (make the repository public) and 15.5 (record the demo video).
+- Two submission tasks were done by Jamal himself, outside the repository: 15.4 (make the repository public) and 15.5 (record the demo video).

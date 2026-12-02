@@ -6,7 +6,7 @@ Three different trust crises hit me in the same year.
 
 First, I bought an Xbox from a stranger in Lagos and needed it waybilled north to Kaduna. He wanted the money first; I wanted proof it wasn't a brick in a carton — so I ended up scrambling to find someone in Lagos to inspect it before a motor-park driver would carry it. Second, my agritech startup needed farm feed from distant mills we couldn't visit, and I wanted an AI agent to hunt quotes without ever being prompt-injected into paying the wrong account. Third, right after getting married, I went house-hunting in Nigeria and ran straight into inflated agency fees, unverified landlords, and paying a full year's rent upfront before even holding working keys.
 
-Every time, the underlying engineering problem was the same: **money moving on trust instead of proof.** Instead of rebuilding escrow and ledger logic three times — and getting edge cases wrong — I built one shared Laravel skeleton (`packages/warden-kobo/`) and built three independent apps on it: **WaybillSafe** (live), **InputRun** (live), and **MaiGida** (Laravel API + 23-screen Flutter app, local sandbox).
+Every time, the underlying engineering problem was the same: **money moving on trust instead of proof.** Instead of rebuilding escrow and ledger logic three times — and getting edge cases wrong — I built one shared Laravel skeleton (`packages/warden-kobo/`) and built three independent apps on it: **WaybillSafe** (live), **InputRun** (live), and **MaiGida** (Laravel API + 23-screen Flutter app, live).
 
 ## One skeleton, hard wall between drafting and paying
 
@@ -19,7 +19,7 @@ To prove it isn't just slides, both live apps ship **Try to Rob It (The Heist)**
 
 ## What Kiro's hooks actually caught
 
-I built the repo spec-first in Kiro CLI across **5 specs (242 ticked tasks)**, **8 steering files**, **7 custom agents**, and **17 hooks**. As of 1 Dec, `.kiro/hooks/logs/blocks.jsonl` logs **170 refused writes** (six deliberate tests; most are `protect-kiro` keeping agents from editing the hooks themselves). Two real catches stood out:
+I built the repo spec-first in Kiro CLI across **5 specs (245 ticked tasks)**, **8 steering files**, **7 custom agents**, and **17 hooks**. As of 1 Dec, `.kiro/hooks/logs/blocks.jsonl` logs **170 refused writes** (six deliberate tests; most are `protect-kiro` keeping agents from editing the hooks themselves). Two real catches stood out:
 
 ```text
 money column 'amount' uses decimal(). Money is a bigInteger named *_minor (kobo).
@@ -43,7 +43,7 @@ Five runs per condition is small and it was one prompt, so I don't oversell it �
 
 ## Honest limits & try it live
 
-Everything runs on a deterministic sandbox processor (no live Paystack; production requires a CBN-licensed escrow or trustee partner), SMS is simulated in an in-app inbox, and MaiGida's AWS deploy is deferred until after the hackathon.
+Everything runs on a deterministic sandbox processor (no live Paystack; production requires a CBN-licensed escrow or trustee partner), SMS is simulated in an in-app inbox.
 
 - **WaybillSafe (live):** https://dxbgjfmwujnbl.cloudfront.net
 - **InputRun (live):** https://d3862plf5z5uoi.cloudfront.net

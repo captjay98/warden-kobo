@@ -45,7 +45,7 @@ Generated evidence (written by hooks, not by hand):
 ## Honest gaps (kept here so nobody has to find them)
 
 - No test is red on 18 Nov 2026 and the package has zero todos (the 9A.5 inspector test is filled in). Earlier in the build 61 were red because tests were committed ahead of their implementation; they were turned green task by task.
-- Open on 1 Dec 2026: the MaiGida deploy (M4.3, deferred until after the hackathon), the public repository (15.4) and the demo video (15.5), both Jamal's. WaybillSafe and InputRun are deployed (see `docs/kiro-writeup.md`).
+- Open on 1 Dec 2026: the MaiGida deploy (M4.3), the public repository (15.4) and the demo video (15.5). On 2 Dec MaiGida was deployed (https://d1ss7755fxbn4f.cloudfront.net/app/) and Jamal reported 15.4 and 15.5 done, so nothing is open. All three apps are deployed (see `docs/kiro-writeup.md`).
 - Writes made through the shell skip the write guards; the Pest arch tests are the second gate. `protect-kiro` and `guard-shell` do read shell commands, but they are guardrails, not a sandbox (a command built from a variable or a script file cannot be read).
 - `guard-shell` reads a heredoc body line by line, so text inside a heredoc that looks like a destructive command is refused. Write such files with the file tools.
 - `protect-kiro` was registered with a defect (see the table row and `.kiro/README.md`). Neither the 17 Nov live session nor the tests used a chained interpreter command, so it was missed; it showed up as refusals of `python3` and `node` inline commands from another session in `blocks.jsonl`, and was then reproduced with `php artisan test && php .kiro/hooks/tests/run.php`.

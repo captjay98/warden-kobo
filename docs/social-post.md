@@ -11,14 +11,14 @@
 Three real trust problems in one year of my life in Nigeria led me to build **Warden + Kobo** for Kiroween 2026:
 1. Buying an Xbox from a stranger in Lagos and waybilling it to Kaduna → **WaybillSafe** (live)
 2. Sourcing farm inputs from distant mills for my startup without letting an AI get prompt-injected → **InputRun** (live)
-3. House-hunting after getting married and running into inflated agent fees and upfront annual rent → **MaiGida** (Laravel API + 23-screen Flutter app, local sandbox)
+3. House-hunting after getting married and running into inflated agent fees and upfront annual rent → **MaiGida** (Laravel API + 23-screen Flutter app, live)
 
 All three run on **one neutral Laravel skeleton** (`packages/warden-kobo/`): an integer-kobo double-entry ledger, an approval gate that hashes the exact deal, and an 18-row escrow state machine. Over MCP, AI agents can quote and draft — never approve or move kobo.
 
 Both live apps include **Try to Rob It (The Heist)** and a **Hostile MCP Agent** that tries to approve, smuggle a payout account, and swap the payee over real HTTP JSON-RPC. On InputRun's live drawer, the naive attacker wallet took **₦374,000**; Warden + Kobo paid **₦0**.
 
 How Kiro built and guarded it:
-- **5 specs, 242 ticked tasks** and **17 blocking hooks** (`170` refused writes logged, catching a `decimal()` money column and a price-setting MCP field before they landed)
+- **5 specs, 245 ticked tasks** and **17 blocking hooks** (`170` refused writes logged, catching a `decimal()` money column and a price-setting MCP field before they landed)
 - **Pre-registered Kiro Power A/B test (`p = 0.024`):** Kiro hand-built payment primitives in 4/5 runs without `powers/warden-kobo/` vs. 0/5 with it.
 
 Sandbox money only (no live payments). Try to rob it yourself:
