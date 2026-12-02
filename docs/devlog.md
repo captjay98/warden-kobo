@@ -637,6 +637,10 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - MaiGida repo: ignore the .tmp scratch folder
 - MaiGida docs: README, blog post, Devpost draft and social post edits
 
+**[auto] 02 Dec 19:18 UTC.** 2 commits, tasks ticked 181 of 181 (+2).
+- fix(mai-gida): live deploy works behind CloudFront (cache table, forwarded host, binary responses); M4.3 done
+- docs: MaiGida is live; 15.4 and 15.5 done by the owner; counts updated
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:

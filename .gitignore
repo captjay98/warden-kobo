@@ -78,3 +78,7 @@ review/
 /docs/ui/flutter-web/rebuild/fix-10/*.png
 /docs/ui/flutter-web/rebuild/compare-r10/
 /.tmp/
+
+# iOS / SwiftPM build artifacts
+/mai-gida/mobile/ios/Podfile.lock
+/mai-gida/mobile/ios/**/xcshareddata/swiftpm/
