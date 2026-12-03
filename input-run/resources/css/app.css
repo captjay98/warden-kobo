@@ -1279,3 +1279,4 @@ html[data-wk-menu-open] { overflow: hidden; }
 }
 .ir-v4.ir-v4--close { padding: calc(var(--ir-s8) * 2) 0; }
 @media (min-width: 900px) { .ir-v4.ir-v4--close { padding: calc(var(--ir-s8) * 2.5) 0; } }
+a.wk-console__drawer-button { display: inline-flex; align-items: center; text-decoration: none; }

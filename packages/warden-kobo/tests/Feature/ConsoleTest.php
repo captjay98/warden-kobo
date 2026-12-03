@@ -82,6 +82,14 @@ it('a deal with no money moved shows an empty tape and "No deal yet" before anyt
     Livewire::actingAs($user)->test(Console::class)->assertSee('No deal yet');
 });
 
+it('links the judge from the console to the shared ops panel', function () {
+    $ws = Workspace::create(['name' => 'Ops']);
+    CurrentWorkspace::set($ws->id);
+    $user = WkUser::create(['name' => 'Ops', 'password' => Hash::make('password-one'), 'kind' => 'judge', 'workspace_id' => $ws->id]);
+
+    Livewire::actingAs($user)->test(Console::class)->assertSee('href="'.route('warden-kobo.ops.overview').'"', false)->assertSee('Ops panel');
+});
+
 it('the Time Machine adds 24, 48 or 72 hours and refuses anything else', function () {
     $w = wkConsoleWorld();
 

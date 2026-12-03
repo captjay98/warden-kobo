@@ -110,6 +110,9 @@
         @if (app()->bound(\WardenKobo\Demo\BreakItAdapter::class))
             <button type="button" class="wk-console__drawer-button" x-bind:aria-expanded="drawer === 'breakit'" x-on:click="drawer = drawer === 'breakit' ? null : 'breakit'; if (drawer === 'breakit') Livewire.dispatch('wk-heist-open')">Break It</button>
         @endif
+        @if (\Illuminate\Support\Facades\Route::has('warden-kobo.ops.overview'))
+            <a class="wk-console__drawer-button" href="{{ route('warden-kobo.ops.overview') }}">Ops panel</a>
+        @endif
         <p class="wk-console__fx">{{ \WardenKobo\Money\Fx::LABEL }}</p>
     </nav>
 

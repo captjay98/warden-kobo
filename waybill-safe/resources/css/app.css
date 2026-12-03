@@ -932,3 +932,4 @@ html[data-wk-menu-open] { overflow: hidden; }
 #rob .wb-v3-moves li { padding: var(--wb-s3) 0; }
 #rob .wb-v3-result { padding: var(--wb-s4) var(--wb-s5); border: 1px solid var(--wb-board-line); border-left: 4px solid var(--wk-brand); border-radius: var(--wk-radius); }
 #rob .wb-v3-pair__art { padding-top: var(--wb-s2); }
+a.wk-console__drawer-button { display: inline-flex; align-items: center; text-decoration: none; }

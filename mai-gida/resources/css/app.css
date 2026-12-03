@@ -415,3 +415,4 @@ a { color: var(--brand); }
     .mg-btn:active { transform: scale(0.97); }
 }
 .mg-mono { font-family: var(--font-mono); }
+a.wk-console__drawer-button { display: inline-flex; align-items: center; text-decoration: none; }
