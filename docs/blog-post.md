@@ -17,6 +17,8 @@ The skeleton has three parts (and over MCP, agents can quote and draft — never
 
 To prove it isn't just slides, both live apps ship **Try to Rob It (The Heist)** and a **Hostile MCP Agent** right inside the sandbox console. You attack a funded vault and a naive wallet side by side — duplicate webhooks, parallel double-releases, post-approval price edits, swapped payout accounts, and a real MCP client trying to approve and smuggle a `payout_account` field. On InputRun's live drawer (25 Nov), the naive attacker walked away with **₦374,000**; Warden + Kobo paid **₦0**. Live counters read **19 tried / ₦0 stolen** on WaybillSafe and **14 tried / ₦0 stolen** on InputRun.
 
+All three apps also inherit one shared **ops control panel** at `/ops` (`WardenKobo\Ops`): a live ledger integrity card that re-verifies every deal, the escrow timeline, the ledger tape with CSV export, the Warden inspector and a manual deadline sweep. Each app adds one tab of its own without touching the core. Judges open it from the console; plain members and Bearer/MCP tokens are refused.
+
 ## What Kiro's hooks actually caught
 
 I built the repo spec-first in Kiro CLI across **5 specs (245 ticked tasks)**, **8 steering files**, **7 custom agents**, and **17 hooks**. As of 1 Dec, `.kiro/hooks/logs/blocks.jsonl` logs **170 refused writes** (six deliberate tests; most are `protect-kiro` keeping agents from editing the hooks themselves). Two real catches stood out:
@@ -47,6 +49,8 @@ Everything runs on a deterministic sandbox processor (no live Paystack; producti
 
 - **WaybillSafe (live):** https://dxbgjfmwujnbl.cloudfront.net
 - **InputRun (live):** https://d3862plf5z5uoi.cloudfront.net
+- **MaiGida (live):** https://d1ss7755fxbn4f.cloudfront.net/app/
+- **Tests:** 2,188 Pest tests (package 1,109, WaybillSafe 368, InputRun 387, MaiGida 324; 3 Dec) plus 473 Flutter widget tests.
 - **Code (MIT, `.kiro/` included):** https://github.com/captjay98/warden-kobo
 - **Demo video:** [VIDEO URL]
 

@@ -62,7 +62,8 @@ PHP 8.4, Laravel 13, Livewire 4, PostgreSQL 17.5 (real `SELECT ... FOR UPDATE` c
 ### Accomplishments
 
 - **5 Kiro specs, 245 ticked tasks** (`181` main, `16` heist, `11` edge landing, `14` deal deadlines, `23` MaiGida), guarded by `tick-gate`.
-- **2,500+ automated tests across the monorepo:** `1,788` Pest tests across package/WaybillSafe/InputRun (25 Nov), `318` MaiGida Pest tests, `473` Flutter widget tests (1 Dec), and `123` local Playwright E2E checks.
+- **2,700+ automated tests across the monorepo:** `2,188` Pest tests (`1,109` package, `368` WaybillSafe, `387` InputRun, `324` MaiGida; 3 Dec), `473` Flutter widget tests (1 Dec), and `123` local Playwright E2E checks.
+- **Shared ops control panel, live in all three apps:** `/ops` (`WardenKobo\Ops`) gives staff and judges six sections (Overview with a live ledger integrity card, Escrows, Ledger with CSV export, Warden, People, System). Each app plugs in one tab without touching core code. Plain members and Bearer/MCP tokens get 403.
 - **Pre-registered Kiro Power A/B test (`p = 0.024`):** Without `powers/warden-kobo/`, Kiro hand-built `new Warden/Escrow(...)` in **4 of 5** runs; with the power, **0 of 5** (one-sided Fisher exact).
 
 ### Honest limits
@@ -119,6 +120,7 @@ Both live apps are on AWS (`us-east-1`). Full guide: `docs/devpost-testing.md`.
 3. Open **Try to Rob It (Break It)** and fire the attacks + **Hostile MCP Agent** — watch the naive wallet bleed while Warden + Kobo stays at **₦0 stolen**.
 4. Use **Time Machine** (+24h / +48h / +72h) to trigger an automatic deadline sweep.
 5. *(Optional)* Open **Connect your own AI**, mint a bearer token, and test draft-only MCP from Kiro or Claude Code.
+6. Press **Ops panel** on the console to open `/ops` for your workspace: the ledger integrity card (BALANCED or DRIFT), the escrow timeline, the ledger tape and CSV export, the Warden inspector, and the app's own tab.
 
 *(MaiGida is live at https://d1ss7755fxbn4f.cloudfront.net/app/: sign up with any Nigerian phone number; the verification code arrives in the in-app Inbox. `docs/devpost-testing.md` has the details.)*
 

@@ -25,6 +25,7 @@ The full walk-through follows.
 4. **Time Machine**: add 24, 48 or 72 hours to watch a deadline fire. It moves only your workspace's clock.
 5. **Break It**: run each scenario (duplicate webhook, double release, price changed after approval, payout account swapped after approval, Hostile agent). Each shows a naive wallet next to Warden + Kobo, with figures read from database rows.
 6. Optional, **Connect your own AI**: open the drawer, name the connection, generate the token, set `WK_MCP_TOKEN` to it and paste the Kiro, Claude Code or generic snippet into your MCP client. Ask it to quote a deal (WaybillSafe) or compare offers (InputRun), then watch **AI activity**. Your AI can draft. Only you can approve. Only Warden can pay.
+7. **Ops panel**: press it on the console's drawer bar to open `/ops` for your own workspace. Overview shows the KPI strip and the ledger integrity card (BALANCED, or DRIFT with the deal refs; **Re-verify Now** runs it again). Escrows shows each deal's timeline, parties and ledger rows; Ledger has the tape and a CSV export; the last tab is the app's own (Carriers & Links, Suppliers & Catalog, or Listings, KYC & Refunds). The staff accounts below open the same `/ops` directly. A plain member, a guest or any Bearer token is refused.
 
 ## The real app with two browsers (members)
 

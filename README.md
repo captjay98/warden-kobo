@@ -13,6 +13,8 @@ Kiroween 2026 · Skeleton Crew · MIT licence.
 
 Three apps share one neutral package and know nothing about each other.
 
+**Ops control panel (`/ops`, live in all three apps):** one shared, extensible panel in the package (`WardenKobo\Ops`). It has six sections: Overview (KPIs, a live ledger integrity card that re-runs `LedgerVerifier` on every deal and shows BALANCED or DRIFT, and an attention queue), Escrows, Ledger (with CSV export), Warden (drafts, approvals, MCP calls, heist attempts), People (desk access, logged to the party log) and System (webhooks, simulated SMS, a manual deadline sweep). Each app adds only a profile and one tab: Carriers & Links (WaybillSafe), Suppliers & Catalog (InputRun), Listings, KYC & Refunds (MaiGida). Judges open it from the **Ops panel** button on the console; staff with a desk grant open `/ops` directly. Plain members, guests and any Bearer or MCP token are refused.
+
 **Try it live:**
 - WaybillSafe: https://dxbgjfmwujnbl.cloudfront.net
 - InputRun: https://d3862plf5z5uoi.cloudfront.net
@@ -75,7 +77,7 @@ e2e/                    Playwright: consoles, Break It, MCP end to end, UI walks
 - Time comes from the `Clock` classes only. The Time Machine moves one judge's workspace clock and nobody else's.
 - Persistence is PostgreSQL. Concurrency tests use real `SELECT ... FOR UPDATE` on Postgres, never SQLite.
 - Deadlines are swept on read and hourly (R27). Every route that shows a deal runs the `SweepOnRead` middleware (also a Livewire persistent middleware), which applies the due deadlines of up to 50 deals that request can show before anything renders; a person's event sweeps its own deal first, so a release after the pickup deadline meets the auto-release. `warden:sweep` runs hourly (`->hourly()` locally, one EventBridge rule live), not every minute, so a pausing database is woken at most once an hour. The judge console sweeps its workspace on each request and the Time Machine sweeps at once. Every sweep transition carries the key `sweep:{deal}:{state}:{deadline}`, so all of these together still act once (P6).
-- The ledger tape and the Warden inspector (full payload hash) live on the judge console only; role screens show whole naira and an 8-plus-8 character fingerprint.
+- The ledger tape and the Warden inspector (full payload hash) live on the judge console and the ops panel only; role screens show whole naira and an 8-plus-8 character fingerprint.
 
 ## Honesty notes
 
@@ -140,7 +142,7 @@ The console's **Break It** drawer runs each failure on a deliberately naive wall
 
 Judges sign in with the shared access code and get their own workspace with a seeded sample deal, the judge console, the Time Machine, Break It and, optionally, their own AI over MCP. Access closes on `JUDGE_ACCESS_UNTIL` (2027-01-30T00:00:00Z), accounts are capped, and each workspace is isolated: another judge's data is simply not found.
 
-Live URLs: WaybillSafe https://dxbgjfmwujnbl.cloudfront.net and InputRun https://d3862plf5z5uoi.cloudfront.net (AWS us-east-1, deployed 16 Nov 2026; MCP at `/mcp/waybill-safe` and `/mcp/input-run`). Judges need the access code from the private Devpost testing field.
+Live URLs: WaybillSafe https://dxbgjfmwujnbl.cloudfront.net, InputRun https://d3862plf5z5uoi.cloudfront.net and MaiGida https://d1ss7755fxbn4f.cloudfront.net/app/ (AWS us-east-1; MCP at `/mcp/waybill-safe` and `/mcp/input-run`; the ops panel at `/ops` on each, last deployed 3 Dec 2026). From the console, the **Ops panel** button opens `/ops` for your own workspace. Judges need the access code from the private Devpost testing field.
 
 ## Deploying to AWS (owner)
 
@@ -201,6 +203,8 @@ cd input-run && composer test
 cd mai-gida && composer test
 cd mai-gida/mobile && flutter test
 ```
+
+Last full run (3 Dec 2026, each suite on its own database): 2,188 Pest tests (package 1,109, WaybillSafe 368, InputRun 387, MaiGida 324; 3 Dec) plus 473 Flutter widget tests.
 
 `composer test` first runs `tests/pgsql-guard.php`, which fails the run unless the driver is `pgsql`.
 Each project reads `.env.testing`; any variable can be overridden from the shell, for example

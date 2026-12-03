@@ -641,6 +641,15 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - fix(mai-gida): live deploy works behind CloudFront (cache table, forwarded host, binary responses); M4.3 done
 - docs: MaiGida is live; 15.4 and 15.5 done by the owner; counts updated
 
+**[auto] 03 Dec 02:36 UTC.** 1 commit, tasks ticked 181 of 181.
+- chore: ignore iOS SwiftPM/CocoaPods artifacts and update devlog
+
+**[auto] 03 Dec 17:52 UTC.** 4 commits, tasks ticked 181 of 181.
+- feat(ops): shared ops control panel core, access gate, overview and escrows
+- feat(ops): ledger, warden, people and system sections
+- feat(ops): wire the ops panel into waybill-safe, input-run and mai-gida
+- docs(ops): desk access may change through the ops desk action; escrow link text in the lang file
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:
@@ -767,3 +776,19 @@ What failed:
 - **Review files never written:** the reviewer agent could not write its verdict files, so each verdict was saved by hand.
 
 Suites on their own `wk_ops_*` databases: package 1108, waybill-safe 368 (1 skipped), input-run 387 (1 skipped), mai-gida 324, all passed; hook suite passed.
+
+[live] 3 Dec. The ops panel is live in all three apps. I merged `ops-panel` into `build` and `main` and redeployed WaybillSafe, InputRun and MaiGida with osls. Each deploy ran the new `wk_party_log` migration. With the owner's approval, `roles.md` and the `PartyBoundaryTest` wording now say that desk access changes through the owner command or the `/ops/people` desk action. The test also checks that only those two routes change grants, and that the ops gate sits on their route group. The console gained an **Ops panel** link, test first, because judges had no way to reach `/ops` from it.
+
+Live smoke checks on all three CloudFront URLs, with a fresh judge session on each:
+- `/ops` returns 200 and the integrity card reads BALANCED.
+- The app's own tab returns 200 and shows its title.
+- `/ops/ledger/export.csv` returns 200 with the header row.
+- The console shows the link.
+- A guest is redirected to sign-in, and a Bearer header gets 403, both alone and on top of the judge session.
+
+What surprised me:
+- **`node_modules` disappeared.** The package's and every app's `node_modules` were missing from the main checkout. The icon tests failed, and osls could not find `serverless-lift`. I reinstalled each with `npm ci` from its lock file; no new dependencies.
+- **Parallel suites filled the disk.** Running the four suites at once, beside the other sessions on this machine, pushed swap to 18 GB and the disk down to 232 MiB. I ran them one at a time after that.
+- **Wrong AWS region.** The default AWS region is eu-central-1, so reading the SSM secrets needs `AWS_REGION=us-east-1`.
+
+Suites, one at a time on their own databases, all passed: package 1109, WaybillSafe 368 (1 skipped), InputRun 387 (1 skipped), MaiGida 324. The hook suite also passed.

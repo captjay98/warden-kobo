@@ -19,11 +19,14 @@ Both live apps include **Try to Rob It (The Heist)** and a **Hostile MCP Agent**
 
 How Kiro built and guarded it:
 - **5 specs, 245 ticked tasks** and **17 blocking hooks** (`170` refused writes logged, catching a `decimal()` money column and a price-setting MCP field before they landed)
+- **One shared ops panel** at `/ops` in all three apps: live ledger integrity check, escrow timeline, ledger CSV, Warden inspector; each app adds one tab
+- **2,188 Pest tests (package 1,109, WaybillSafe 368, InputRun 387, MaiGida 324; 3 Dec) plus 473 Flutter widget tests**
 - **Pre-registered Kiro Power A/B test (`p = 0.024`):** Kiro hand-built payment primitives in 4/5 runs without `powers/warden-kobo/` vs. 0/5 with it.
 
 Sandbox money only (no live payments). Try to rob it yourself:
 - WaybillSafe: https://dxbgjfmwujnbl.cloudfront.net
 - InputRun: https://d3862plf5z5uoi.cloudfront.net
+- MaiGida: https://d1ss7755fxbn4f.cloudfront.net/app/
 - Code (MIT): https://github.com/captjay98/warden-kobo
 - Demo video: [VIDEO URL]
 
