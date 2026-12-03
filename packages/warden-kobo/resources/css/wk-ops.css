@@ -22,5 +22,7 @@
 .wk-ops__notice { background: var(--wk-ok-soft); border: 1px solid var(--wk-ok); border-radius: var(--wk-radius); padding: 8px 12px; }
 .wk-ops__filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px; }
 .wk-ops__button { display: inline-block; padding: 8px 16px; min-height: 44px; box-sizing: border-box; background: var(--wk-brand); color: var(--wk-surface); border: 0; border-radius: var(--wk-radius); text-decoration: none; cursor: pointer; font: inherit; }
+.wk-ops code, .wk-ops__amount { font-family:var(--wk-font-mono); }
+.wk-ops__link { display: inline-flex; align-items: center; min-height: 44px; }
 .wk-ops__button:focus-visible, .wk-ops a:focus-visible { outline: 2px solid var(--wk-focus-ring); outline-offset: 2px; }
 .wk-ops pre { white-space: pre-wrap; word-break: break-word; font-family:var(--wk-font-mono); margin: 4px 0; }
