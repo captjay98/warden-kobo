@@ -650,6 +650,11 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - feat(ops): wire the ops panel into waybill-safe, input-run and mai-gida
 - docs(ops): desk access may change through the ops desk action; escrow link text in the lang file
 
+**[auto] 03 Dec 19:18 UTC.** 3 commits, tasks ticked 181 of 181.
+- feat(ops): the judge console links to the ops panel
+- chore(ops): refresh the built console CSS
+- docs: the shared ops panel is live in all three apps; test counts from 3 Dec
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:
