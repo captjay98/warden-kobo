@@ -1,0 +1,26 @@
+/* The operations panel. Tokens only: the app's theme.css supplies every colour, font and radius. */
+.wk-ops { margin: 0; background: var(--wk-bg); color: var(--wk-ink); font-family:var(--wk-font-body); line-height: 1.45; }
+.wk-ops a { color: var(--wk-brand); }
+.wk-ops--accent a { color: var(--wk-accent); }
+.wk-ops__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 12px 16px; background: var(--wk-surface); border-bottom: 1px solid var(--wk-line); }
+.wk-ops__title { font-family:var(--wk-font-display); }
+.wk-ops__nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.wk-ops__nav a { padding: 8px 4px; text-decoration: none; border-bottom: 2px solid transparent; }
+.wk-ops__nav a[aria-current="page"] { border-bottom-color: var(--wk-brand); font-weight: 600; }
+.wk-ops__main { max-width: 72rem; margin: 0 auto; padding: 16px; }
+.wk-ops__kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 12px; margin-bottom: 16px; }
+.wk-ops__kpi, .wk-ops__card { background: var(--wk-surface); border: 1px solid var(--wk-line); border-radius: var(--wk-radius); padding: 12px 16px; }
+.wk-ops__card { margin-bottom: 16px; overflow-x: auto; }
+.wk-ops__kpi-label, .wk-ops__hint { display: block; color: var(--wk-muted); font-size: .875rem; }
+.wk-ops__kpi-value { display: block; font-size: 1.5rem; font-family:var(--wk-font-mono); }
+.wk-ops__table { width: 100%; border-collapse: collapse; }
+.wk-ops__table th, .wk-ops__table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--wk-line); vertical-align: top; }
+.wk-ops__badge { display: inline-block; padding: 2px 8px; border-radius: var(--wk-radius); font-weight: 700; font-size: .8125rem; letter-spacing: .04em; }
+.wk-ops__badge--good { background: var(--wk-ok-soft); color: var(--wk-ink); border: 1px solid var(--wk-ok); }
+.wk-ops__badge--bad { background: var(--wk-danger-soft); color: var(--wk-ink); border: 1px solid var(--wk-danger); }
+.wk-ops__note { background: var(--wk-warn-soft); border: 1px solid var(--wk-warn); border-radius: var(--wk-radius); padding: 8px 12px; }
+.wk-ops__notice { background: var(--wk-ok-soft); border: 1px solid var(--wk-ok); border-radius: var(--wk-radius); padding: 8px 12px; }
+.wk-ops__filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px; }
+.wk-ops__button { display: inline-block; padding: 8px 16px; min-height: 44px; box-sizing: border-box; background: var(--wk-brand); color: var(--wk-surface); border: 0; border-radius: var(--wk-radius); text-decoration: none; cursor: pointer; font: inherit; }
+.wk-ops__button:focus-visible, .wk-ops a:focus-visible { outline: 2px solid var(--wk-focus-ring); outline-offset: 2px; }
+.wk-ops pre { white-space: pre-wrap; word-break: break-word; font-family:var(--wk-font-mono); margin: 4px 0; }

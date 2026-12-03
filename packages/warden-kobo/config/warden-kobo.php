@@ -45,6 +45,14 @@ return [
         'layout' => 'wk::judge.layout',
     ],
 
+    // The operations panel at /ops. Staff are members with a desk grant: reading needs one of read_roles, acting one of admin_roles.
+    'ops' => [
+        'enabled' => true,
+        'read_roles' => ['resolver', 'origin', 'destination'],
+        'admin_roles' => ['resolver'],
+        'layout' => 'wk::ops.layout',
+    ],
+
     // Break It's naive MCP server (design 19.12). Off unless the app turns it on; it answers only a token with ability mcp:demo.
     'demo' => [
         'naive_mcp' => (bool) env('WK_DEMO_NAIVE_MCP', false),

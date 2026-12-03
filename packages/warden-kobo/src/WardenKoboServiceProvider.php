@@ -51,6 +51,8 @@ final class WardenKoboServiceProvider extends ServiceProvider
         // Tokens only: no cookie or session ever authenticates an MCP call (R20.13).
         $this->app['config']->set('sanctum.stateful', []);
 
+        $this->app->singleton(\WardenKobo\Ops\OpsRegistry::class);
+
         $this->app->bindIf(ToolContextFactory::class, TokenToolContextFactory::class);
 
         $this->app->bind(JudgeSignup::class, fn ($app) => new JudgeSignup(
@@ -72,6 +74,9 @@ final class WardenKoboServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/judge.php');
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/demo.php');
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/accounts.php');
+        if ((bool) config('warden-kobo.ops.enabled', true)) {
+            $this->loadRoutesFrom(dirname(__DIR__).'/routes/ops.php');
+        }
 
         // Behind CloudFront an https APP_URL is the public address (design 16.1).
         \WardenKobo\Http\ForceAppUrl::apply($this->app['url'], (string) config('app.url'));
@@ -79,6 +84,7 @@ final class WardenKoboServiceProvider extends ServiceProvider
         // On Lambda the views compiled at build time live in a read-only directory; copy them into the writable compiled path.
         \WardenKobo\View\WarmViewCache::apply($this->app['files'], (string) config('warden-kobo.views.warm_from', ''), (string) config('view.compiled'));
 
+        $this->app['router']->aliasMiddleware('wk-ops', \WardenKobo\Ops\Http\OpsAccessMiddleware::class);
         $this->app['router']->aliasMiddleware('judge-mode', \WardenKobo\Http\Middleware\JudgeMode::class);
 
         // R21.7: creating, claiming, accepting and being a party need a member whose phone is verified.
