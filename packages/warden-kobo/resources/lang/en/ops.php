@@ -19,6 +19,9 @@ return [
         'sections' => 'Operations sections',
     ],
 
+    'escrow' => [
+        'open_resolve' => 'Open the resolve page',
+    ],
     'ledger' => [
         'title' => 'Ledger',
         'summary' => 'Accounts and active holds',

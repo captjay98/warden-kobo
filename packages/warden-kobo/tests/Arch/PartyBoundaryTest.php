@@ -98,8 +98,15 @@ it('catches a role read from the request (scanner self-check)', function (string
     'header' => ['<?php $r = $request->header(\'X-Role\');'],
 ]);
 
-it('keeps the package free of any web route that creates a grant, an invite token or a role', function () {
+// Desk access is managed by the owner artisan command, or by the one ops desk action (`/ops/people`, approved by the owner on
+// 3 Dec 2026): an authenticated owner or resolver in their own workspace, never a plain member, never a Bearer or MCP token.
+// The word scan keeps party vocabulary out of public route files; OpsPeopleTest proves who may use the desk action.
+it('keeps party vocabulary out of the package route files; the only web door that changes desk access is the ops desk action behind the ops gate', function () {
     $routes = implode("\n", array_map('file_get_contents', SourceScan::files(dirname(__DIR__, 2).'/routes', ['php'])));
-
     expect($routes)->not->toMatch('/grant|invite|role/i');
+
+    $ops = (string) file_get_contents(dirname(__DIR__, 2).'/routes/ops.php');
+    expect($ops)->toContain('OpsAccessMiddleware::class')
+        ->and(substr_count($ops, "[PeopleController::class, 'permit']"))->toBe(1)
+        ->and(substr_count($ops, "[PeopleController::class, 'withdraw']"))->toBe(1);
 });

@@ -9,7 +9,7 @@
     </p>
     <p class="wk-ops__hint">{{ $d['verify_note'] }}</p>
     @if ($d['resolve_url'])
-        <p><a class="wk-ops__button" href="{{ $d['resolve_url'] }}">Open the resolve page</a></p>
+        <p><a class="wk-ops__button" href="{{ $d['resolve_url'] }}">{{ __('wk::ops.escrow.open_resolve') }}</a></p>
     @endif
 
     <section class="wk-ops__card">

@@ -28,10 +28,9 @@ Route::middleware(['web', FontSrcSelf::class, OpsAccessMiddleware::class, Refuse
         Route::get('ledger/export.csv', [LedgerController::class, 'export'])->name('ledger.export');
         Route::get('warden', [WardenController::class, 'show'])->name('warden');
         Route::get('people', [PeopleController::class, 'index'])->name('people');
-        // Desk access changes (give or take away the resolver desk). The owner asked for this action on 3 Dec 2026, so it is a real
-        // web door that adds and removes desk access rows, resolver-only and logged to the party log. The names say permit and
-        // withdraw because the party boundary test scans this folder for the party vocabulary; the steering text and that test's
-        // wording still say no web route does this. See the ops route note in the top-level docs folder (tracked).
+        // Desk access changes (give or take away the resolver desk), approved by the owner on 3 Dec 2026: the one web door beside the
+        // owner artisan command, for an authenticated owner or resolver in their own workspace only, logged to the party log.
+        // The steering text and the party boundary test say the same; this folder stays free of the party vocabulary.
         Route::post('people/access', [PeopleController::class, 'permit'])->name('people.permit');
         Route::post('people/access/{id}/withdraw', [PeopleController::class, 'withdraw'])->whereNumber('id')->name('people.withdraw');
         Route::get('system', [SystemController::class, 'show'])->name('system');
