@@ -1,6 +1,6 @@
 # Devpost submission: Warden + Kobo
 
-Paste-ready. Updated 1 Dec 2026 (branch `build`). Every figure below is tied to a real run or file in the repository (`docs/kiro-writeup.md`, `docs/devlog.md`). Access codes, tokens, and staff passwords are never written in this file.
+Paste-ready. Updated 3 Dec 2026 (branch `build`). Every figure below is tied to a real run or file in the repository (`docs/kiro-writeup.md`, `docs/devlog.md`). Access codes, tokens, and staff passwords are never written in this file.
 
 ## Field: Project name (3 words)
 
@@ -42,15 +42,15 @@ Warden + Kobo is one neutral Laravel package (`packages/warden-kobo/`) built aro
 
 ### Try to rob it (The Heist & Hostile MCP Agent)
 
-Both live apps include **Try to Rob It (The Heist)** right inside the sandbox console. You play the thief against a funded vault and a deliberately naive wallet holding the exact same kobo — firing a duplicate signed webhook, a parallel double-release, a post-approval price edit, a swapped payout account, brute-forced codes, clock manipulation, and a **Hostile MCP Agent** that connects over real HTTP JSON-RPC to try approving, smuggling a `payout_account` field, and swapping the payee.
+All three live apps include **Try to Rob It (The Heist)** right inside the sandbox console. You play the thief against a funded vault and a deliberately naive wallet holding the exact same kobo — firing a duplicate signed webhook, a parallel double-release, a post-approval price edit, a swapped payout account, brute-forced codes, clock manipulation, and a **Hostile MCP Agent** that connects over real HTTP JSON-RPC to try approving, smuggling a `payout_account` field, and swapping the payee.
 
 - On the live **InputRun** drawer (25 Nov), the naive attacker walked away with **₦374,000**; Warden + Kobo paid **₦0**.
 - Live `/wk/heist-total` counters (25 Nov): **WaybillSafe** 19 tried, **₦0 stolen**; **InputRun** 14 tried, **₦0 stolen**.
-- Every app also includes a **Time Machine** (+24h / +48h / +72h per isolated workspace) and **Connect your own AI** (one-time bearer token for Kiro, Claude Code, or any MCP client).
+- Every app also includes a **Time Machine** (+24h / +48h / +72h per isolated workspace), **Connect your own AI** (one-time bearer token for Kiro, Claude Code, or any MCP client), and the shared **`/ops` control panel** (`WardenKobo\Ops`) reachable in one click from `/console`.
 
 ### How I built it
 
-PHP 8.4, Laravel 13, Livewire 4, PostgreSQL 17.5 (real `SELECT ... FOR UPDATE` concurrency tests, never SQLite), Pest 4 + Eris property testing, Laravel MCP + Sanctum, and Flutter 3.50.1 (for MaiGida). WaybillSafe and InputRun run on AWS Lambda (Bref) behind CloudFront on a single auto-pausing Aurora Serverless v2 cluster (`us-east-1`).
+PHP 8.4, Laravel 13, Livewire 4, PostgreSQL 17.5 (real `SELECT ... FOR UPDATE` concurrency tests, never SQLite), Pest 4 + Eris property testing, Laravel MCP + Sanctum, and Flutter 3.50.1 (for MaiGida). All three apps run on AWS Lambda (Bref) behind CloudFront on a single auto-pausing Aurora Serverless v2 cluster (`us-east-1`).
 
 ### Key challenges & fixes
 
@@ -95,6 +95,7 @@ PHP, Laravel, Livewire, PostgreSQL, Pest, Eris, Laravel MCP, Laravel Sanctum, Fl
 
 - WaybillSafe: https://dxbgjfmwujnbl.cloudfront.net
 - InputRun: https://d3862plf5z5uoi.cloudfront.net
+- MaiGida: https://d1ss7755fxbn4f.cloudfront.net/app/
 
 ## Field: Video demo link
 
@@ -106,12 +107,14 @@ https://github.com/captjay98/warden-kobo (MIT `LICENSE` at root, `.kiro/` commit
 
 ## Field: Testing instructions or credentials (private, judges only)
 
-Both live apps are on AWS (`us-east-1`). Full guide: `docs/devpost-testing.md`.
+All three live apps are on AWS (`us-east-1`). Full guide: `docs/devpost-testing.md`.
 
 - **WaybillSafe:** https://dxbgjfmwujnbl.cloudfront.net
 - **InputRun:** https://d3862plf5z5uoi.cloudfront.net
-- **Judge access code (same for both):** `[OWNER: paste from .secrets/judge-access.md]`
-- **Sample staff logins:** `[OWNER: paste from .secrets/judge-access.md]`
+- **MaiGida:** https://d1ss7755fxbn4f.cloudfront.net/app/ (Flutter app; `/console` and `/ops` also live at `https://d1ss7755fxbn4f.cloudfront.net/console`)
+- **Judge access code (WaybillSafe & InputRun):** `[OWNER: paste from .secrets/judge-access.md]`
+- **Judge access code (MaiGida `/console`):** `[OWNER: paste from .secrets/mai-gida-secrets.txt]` (or sign up in `/app/` with any Nigerian phone number — OTP lands in the in-app Inbox)
+- **Sample staff logins:** `[OWNER: paste from .secrets/judge-access.md and .secrets/mai-gida-secrets.txt]`
 - Access open through **30 Jan 2027 00:00 UTC** (up to 200 judge accounts per app). Guest landing loads in ~1 s; first DB action after idle takes ~17–19 s while Aurora wakes (shown on screen).
 
 **5-minute judge tour:**
