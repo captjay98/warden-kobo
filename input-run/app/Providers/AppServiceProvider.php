@@ -60,6 +60,24 @@ class AppServiceProvider extends ServiceProvider
         config(['warden-kobo.demo.naive_mcp' => true]);
         config(['warden-kobo.connect' => ['path' => '/mcp/input-run', 'ability' => \App\Mcp\InputRunServer::ABILITY, 'server' => 'input-run', 'note' => 'Your AI cannot approve, even with the link.', 'member_note' => 'Your AI can search the Sample Feed Mill Catalog and draft orders for you, on your own orders only. It cannot approve, pay or see a code. You approve in this app. No real money moves in this sandbox.']]);
         \App\Mcp\InputRunServer::registerAs('input-run', \App\Mcp\InputRunServer::REVIEWED_TOOLS);
+        $this->registerOps();
+    }
+
+    /** The shared ops panel at /ops: this app only names itself, its roles and its own links, and adds one tab. */
+    private function registerOps(): void
+    {
+        $ops = $this->app->make(\WardenKobo\Ops\OpsRegistry::class);
+        $ops->useProfile(new \WardenKobo\Ops\OpsProfile(
+            appLabel: 'InputRun',
+            entityLabel: __('ops.entity'),
+            entityPlural: __('ops.entity_plural'),
+            partyLabels: array_combine($roles = array_keys((array) config('roles')), array_map(fn (string $r): string => \App\Support\RoleLabel::for($r), $roles)),
+            accent: 'brand',
+            resolveUrl: fn (string $ref): string => route('orders.resolve', ['ref' => $ref], false),
+            proofUrl: fn (int $proofId): string => \Illuminate\Support\Facades\URL::signedRoute('proofs.photo', ['proof' => $proofId]),
+            homeUrl: '/orders',
+        ));
+        $ops->register(new \App\Ops\SupplierCatalogModule());
     }
 
     /**

@@ -40,13 +40,27 @@ final class LedgerController
         $f = $this->filters($request);
 
         return response()->streamDownload(function () use ($c, $f): void {
-            $out = fopen('php://output', 'w');
-            fputcsv($out, ['at', 'posting', 'operation', 'account', 'direction', 'amount_minor', 'amount_naira'], ',', '"', '');
+            echo self::line(['at', 'posting', 'operation', 'account', 'direction', 'amount_minor', 'amount_naira']);
             foreach (LedgerTape::export($c->workspaceId, $f) as $row) {
-                fputcsv($out, array_map(self::cell(...), $row), ',', '"', '');
+                echo self::line(array_map(self::cell(...), $row));
             }
-            fclose($out);
         }, 'ledger.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * One CSV line (RFC 4180): a field is quoted when it holds a comma, a quote or a line break. Written with echo, never a file write.
+     *
+     * @param  array<int, string|int>  $fields
+     */
+    private static function line(array $fields): string
+    {
+        $cells = array_map(static function (string|int $v): string {
+            $t = (string) $v;
+
+            return preg_match('/[",\r\n]/', $t) === 1 ? '"'.str_replace('"', '""', $t).'"' : $t;
+        }, $fields);
+
+        return implode(',', $cells)."\n";
     }
 
     /** A text cell that starts like a formula is quoted with a leading apostrophe; integers pass as they are. */

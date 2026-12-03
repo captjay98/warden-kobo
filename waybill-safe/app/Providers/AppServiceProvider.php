@@ -38,6 +38,24 @@ class AppServiceProvider extends ServiceProvider
         config(['warden-kobo.demo.naive_mcp' => true]);
         config(['warden-kobo.connect' => ['path' => '/mcp/waybill-safe', 'ability' => \App\Mcp\WaybillSafeServer::ABILITY, 'server' => 'waybill-safe', 'note' => 'Sandbox only: no real money moves. Anyone holding the buyer link can approve the deal, so share it only with the buyer; the token never can.', 'member_note' => 'Your AI can quote and draft deals for your own deals only, using your default accepted driver. It cannot approve, pay, claim a link or see a code. The buyer claims the link and approves in this app. No real money moves in this sandbox.']]);
         \App\Mcp\WaybillSafeServer::registerAs('waybill-safe', \App\Mcp\WaybillSafeServer::REVIEWED_TOOLS);
+        $this->registerOps();
+    }
+
+    /** The shared ops panel at /ops: this app only names itself, its roles and its own links, and adds one tab. */
+    private function registerOps(): void
+    {
+        $ops = $this->app->make(\WardenKobo\Ops\OpsRegistry::class);
+        $ops->useProfile(new \WardenKobo\Ops\OpsProfile(
+            appLabel: 'WaybillSafe',
+            entityLabel: __('ops.entity'),
+            entityPlural: __('ops.entity_plural'),
+            partyLabels: array_combine($roles = array_keys((array) config('roles')), array_map(fn (string $r): string => \App\Support\RoleLabel::for($r), $roles)),
+            accent: 'brand',
+            resolveUrl: fn (string $ref): string => route('deals.resolve', ['ref' => $ref], false),
+            proofUrl: fn (int $proofId): string => \Illuminate\Support\Facades\URL::signedRoute('proofs.photo', ['proof' => $proofId]),
+            homeUrl: '/deals',
+        ));
+        $ops->register(new \App\Ops\CarrierTabModule());
     }
 
     /**

@@ -12,6 +12,7 @@ use App\Contracts\VirtualAccountInterface;
 use App\Deals\BreakItDemo;
 use App\Deals\HostileDemo;
 use App\Mcp\MaiGidaServer;
+use App\Ops\ListingsKycRefundsModule;
 use App\Services\Ai\BillExtractorInterface;
 use App\Services\Ai\DeedExplainerInterface;
 use App\Services\Ai\DisputeSummarizerInterface;
@@ -37,6 +38,8 @@ use Illuminate\Support\ServiceProvider;
 use WardenKobo\Accounts\MemberPayoutAccountResolver;
 use WardenKobo\Demo\BreakItAdapter;
 use WardenKobo\Demo\Hostile\HostileScript;
+use WardenKobo\Ops\OpsProfile;
+use WardenKobo\Ops\OpsRegistry;
 use WardenKobo\Warden\PayoutAccountResolver;
 use WardenKobo\Warden\Warden;
 
@@ -118,6 +121,27 @@ class AppServiceProvider extends ServiceProvider
             LandlordApprovalCondition::class,
             StateRulePackCondition::class,
         ], Warden::LIVE_CONDITIONS_TAG);
+
+        $this->registerOps();
+    }
+
+    /**
+     * The shared ops panel at /ops: this app only names itself and its roles and adds one tab. Its member screens are the
+     * Flutter app, so the resolve link is the app root and there is no signed proof route to preview from.
+     */
+    private function registerOps(): void
+    {
+        $ops = $this->app->make(OpsRegistry::class);
+        $ops->useProfile(new OpsProfile(
+            appLabel: 'MaiGida',
+            entityLabel: __('ops.entity'),
+            entityPlural: __('ops.entity_plural'),
+            partyLabels: array_combine($roles = array_keys((array) config('roles')), array_map(fn (string $r): string => (string) config('roles.'.$r.'.label'), $roles)),
+            accent: 'brand',
+            resolveUrl: fn (string $ref): string => '/app/',
+            homeUrl: '/app/',
+        ));
+        $ops->register(new ListingsKycRefundsModule());
     }
 
     /**

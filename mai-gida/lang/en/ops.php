@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'entity' => 'Letting',
+    'entity_plural' => 'Lettings',
+    'listings' => [
+        'title' => 'Listings, KYC & Refunds',
+        'kpi_listings' => 'Listings',
+        'kpi_refunds' => 'Open refunds',
+        'missing' => 'Not available in this app: :table does not exist.',
+        'none' => 'Nothing to show.',
+        'listings' => 'Listings',
+        'proofs' => 'Property proofs',
+        'kyc' => ':seller bank checks (masked)',
+        'receipts' => 'Payment receipts',
+        'refunds' => 'Refund tasks',
+        'col_listings_title' => 'Title',
+        'col_listings_place' => 'Place',
+        'col_listings_source' => 'Source',
+        'col_listings_status' => 'Status',
+        'col_listings_rent' => 'Rent',
+        'col_proofs_type' => 'Proof',
+        'col_proofs_disco' => 'Disco',
+        'col_proofs_status' => 'Status',
+        'col_proofs_at' => 'When',
+        'col_kyc_bank' => 'Bank',
+        'col_kyc_account' => 'Account',
+        'col_kyc_name' => 'Account name',
+        'col_kyc_provider' => 'Provider',
+        'col_kyc_status' => 'Status',
+        'col_receipts_event' => 'Event',
+        'col_receipts_amount' => 'Amount',
+        'col_receipts_outcome' => 'Outcome',
+        'col_receipts_at' => 'When',
+        'col_refunds_amount' => 'Amount',
+        'col_refunds_reason' => 'Reason',
+        'col_refunds_status' => 'Status',
+        'col_refunds_at' => 'When',
+    ],
+];
