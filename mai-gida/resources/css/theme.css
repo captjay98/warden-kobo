@@ -49,3 +49,27 @@
     --scrim-strong: rgba(36, 22, 14, 0.86);
     --tag-ext: #7a6a24;
 }
+
+/* The package's shared screens (the /ops panel's ops.css) read --wk-* tokens; map them onto MaiGida's own (4 Dec 2026). */
+:root {
+    --wk-bg: var(--ground);
+    --wk-surface: var(--paper);
+    --wk-ink: var(--ink);
+    --wk-muted: var(--muted);
+    --wk-line: var(--hair);
+    --wk-brand: var(--brand);
+    --wk-brand-soft: var(--brand-soft);
+    --wk-accent: var(--brass);
+    --wk-accent-soft: var(--brass-soft);
+    --wk-ok: var(--ok);
+    --wk-ok-soft: var(--ok-soft);
+    --wk-danger: var(--stop);
+    --wk-danger-soft: var(--stop-soft);
+    --wk-warn: var(--brand-deep);
+    --wk-warn-soft: var(--brass-soft);
+    --wk-focus-ring: var(--brand);
+    --wk-font-body: var(--font-sans);
+    --wk-font-display: var(--font-display);
+    --wk-font-mono: var(--font-mono);
+    --wk-radius: var(--r-md);
+}
