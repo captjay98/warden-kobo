@@ -2,7 +2,7 @@
 
 **Updated 3 Dec 2026.** All three apps (`WaybillSafe`, `InputRun`, `MaiGida`) and the shared `/ops` control panel are live on AWS CloudFront.
 
-- Length: **175 s** (limit 180 s; 5 s of slack).
+- Length: **165 s** (limit 180 s; 15 s of slack; see the timing check below).
 - Music: none. Room tone or silence under the voice-over.
 - Order: Personal hook → Break It (WaybillSafe) → WaybillSafe flow → InputRun + Hostile MCP Agent → MaiGida (Flutter rent escrow) → Shared `/ops` Control Panel → Kiro proof → Honest close & 3-URL end card.
 - Voice-over pace: ~2.2 to 2.6 words/second.
@@ -15,6 +15,7 @@
 | WaybillSafe | https://dxbgjfmwujnbl.cloudfront.net |
 | InputRun | https://d3862plf5z5uoi.cloudfront.net |
 | MaiGida (Flutter app) | https://d1ss7755fxbn4f.cloudfront.net/app/ |
+| MaiGida (Judge Console & Ops) | https://d1ss7755fxbn4f.cloudfront.net/console (opens on a seeded sample hold after the 4 Dec MaiGida deploy) |
 
 Sign in off-camera before the take on `/judge/login` for each app (so each tab opens cleanly on `/console`), and open MaiGida `/app/` in a fourth tab.
 

@@ -114,6 +114,7 @@ All three live apps are on AWS (`us-east-1`). Full guide: `docs/devpost-testing.
 - **MaiGida:** https://d1ss7755fxbn4f.cloudfront.net/app/ (Flutter app, use the trailing slash). New here? Open https://d1ss7755fxbn4f.cloudfront.net/app/#/auth/sign-up, or press "New here? Create an account" on the Sign In screen.
 - **Judge access code (WaybillSafe & InputRun):** `[OWNER: paste from .secrets/judge-access.md]`
 - **MaiGida needs no access code:** sign up in `/app/` with any name, any Nigerian phone number and a password. The verification code lands in the in-app Inbox (the SMS is simulated).
+- **MaiGida judge console and `/ops`:** https://d1ss7755fxbn4f.cloudfront.net/console, with the code `[OWNER: paste from .secrets/mai-gida-secrets.txt]`. It opens on your own funded sample hold; the role screens are in `/app/`.
 - **Sample staff logins:** `[OWNER: paste from .secrets/judge-access.md and .secrets/mai-gida-secrets.txt]`
 - Access open through **30 Jan 2027 00:00 UTC** (up to 200 judge accounts per app). Guest landing loads in ~1 s; first DB action after idle takes ~17–19 s while Aurora wakes (shown on screen).
 
