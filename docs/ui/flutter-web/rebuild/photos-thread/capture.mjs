@@ -5,7 +5,7 @@ process.env.F9_LIVE = '1';
 import fs from 'node:fs';
 import { open, signIn, go } from '../fix-9/lib.mjs';
 
-const ROOT = '/Users/captjay98/projects/warden-kobo';
+const ROOT = '<repo>';
 const OUT = ROOT + '/docs/ui/flutter-web/rebuild/photos-thread/';
 fs.mkdirSync(OUT, { recursive: true });
 const P = [ROOT + '/.tmp/ptphotos/test-1.jpg', ROOT + '/.tmp/ptphotos/test-2.jpg'];

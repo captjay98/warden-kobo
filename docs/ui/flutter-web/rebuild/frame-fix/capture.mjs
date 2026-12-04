@@ -1,5 +1,5 @@
 // Usage: node capture.mjs <before|after> <width>. Serves from frame-server (:8213) with the API proxied to :8212.
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
+import { chromium } from '@playwright/test';
 const [, , build, width] = process.argv;
 const W = Number(width), B = `http://127.0.0.1:8213/${build}/`, OUT = new URL('.', import.meta.url).pathname;
 const browser = await chromium.launch();

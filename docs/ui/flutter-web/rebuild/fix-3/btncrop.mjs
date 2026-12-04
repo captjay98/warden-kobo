@@ -1,4 +1,4 @@
-import { chromium } from '/Users/captjay98/projects/warden-kobo/e2e/node_modules/@playwright/test/index.mjs';
+import { chromium } from '<repo>/e2e/node_modules/@playwright/test/index.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 const [,, a, b, out] = process.argv;
 const br = await chromium.launch(); const p = await br.newPage({viewport:{width:1200,height:300}});

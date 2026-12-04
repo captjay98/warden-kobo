@@ -1,4 +1,4 @@
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
+import { chromium } from '@playwright/test';
 const OUT = new URL('.', import.meta.url).pathname;
 const b = await chromium.launch();
 for (const [name, hash, label] of [['bank', '#/verify/bank', 'More banks'], ['states', '#/explore/post', 'More states']]) {

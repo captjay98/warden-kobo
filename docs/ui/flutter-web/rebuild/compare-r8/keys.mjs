@@ -1,4 +1,4 @@
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
+import { chromium } from '@playwright/test';
 const OUT = new URL('.', import.meta.url).pathname;
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 812 }, reducedMotion: 'reduce' });

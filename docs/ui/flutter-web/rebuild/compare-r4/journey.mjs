@@ -3,7 +3,7 @@ import { createHmac } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 const API = 'http://127.0.0.1:8210/api/v1';
 const PW = 'maigida-local-1';
-const secret = execFileSync('php', ['artisan', 'tinker', '--execute=echo config("mai-gida.payments.webhook_secret");'], { cwd: '/Users/captjay98/projects/warden-kobo/mai-gida' }).toString().trim().split('\n').pop();
+const secret = execFileSync('php', ['artisan', 'tinker', '--execute=echo config("mai-gida.payments.webhook_secret");'], { cwd: '<repo>/mai-gida' }).toString().trim().split('\n').pop();
 async function call(method, path, token, body, headers = {}) {
   const r = await fetch(API + path, { method, headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers }, body: body === undefined ? undefined : (typeof body === 'string' ? body : JSON.stringify(body)) });
   let j = null; try { j = await r.json(); } catch { /* none */ }
@@ -12,7 +12,7 @@ async function call(method, path, token, body, headers = {}) {
 const login = async (p) => (await call('POST', '/auth/login', null, { phone: p, password: PW })).j.data.token;
 const step = (n, r, pick) => console.log(n, r.s, JSON.stringify(pick ? pick(r.j) : r.j).slice(0, 400));
 const [tenant, landlord, agent] = await Promise.all([login('08030000001'), login('08030000002'), login('08030000003')]);
-const MG = '/Users/captjay98/projects/warden-kobo/mai-gida';
+const MG = '<repo>/mai-gida';
 const tinker = (code) => execFileSync('php', ['artisan', 'tinker', '--execute', code], { cwd: MG }).toString().trim().split('\n').pop();
 const today = new Date(); const iso = (d) => d.toISOString().slice(0, 10);
 const start = new Date(today.getTime() + (7 + 365 * (3 + Math.floor(Math.random() * 20))) * 864e5); const end = new Date(start.getTime() + 365 * 864e5);

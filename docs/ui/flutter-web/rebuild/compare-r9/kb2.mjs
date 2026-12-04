@@ -1,5 +1,5 @@
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
-const OUT = '/Users/captjay98/projects/warden-kobo/docs/ui/flutter-web/rebuild/compare-r9/d/';
+import { chromium } from '@playwright/test';
+const OUT = '<repo>/docs/ui/flutter-web/rebuild/compare-r9/d/';
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', colorScheme: 'light' });
 const page = await ctx.newPage();

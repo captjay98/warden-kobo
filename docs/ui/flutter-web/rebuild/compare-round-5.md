@@ -5,7 +5,7 @@ Independent review (file name follows the conductor's brief; this is the round a
 ## Deviations and unverified (read first)
 
 1. **Build.** `public/app` rebuilt once from committed HEAD `4b6265c` (detached worktree under `.tmp/r6-wt`, `fvm flutter build web --base-href /app/`, 25 s, `TMPDIR=.tmp/t`). Old build moved to `~/.Trash/app-before-r6-<epoch>`. Worktree removed and pruned. Dev server on :8210 (`CACHE_STORE=file`) is stopped (no listener). Free disk 51 GB. `.tmp/` is not in `.gitignore` (I did not edit `.gitignore`); it is untracked and not committed.
-2. **Playwright** was imported from `/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test`. Scripts are in `compare-r6/` (`capture.mjs`, `ui6.mjs`, `setup.mjs`, `journey-ui.mjs`, `s16.mjs`, `keys.mjs`). PNGs are untracked and not committed (several show real codes).
+2. **Playwright** was imported from `@playwright/test`. Scripts are in `compare-r6/` (`capture.mjs`, `ui6.mjs`, `setup.mjs`, `journey-ui.mjs`, `s16.mjs`, `keys.mjs`). PNGs are untracked and not committed (several show real codes).
 3. **Not verified:**
    - Screen 04 **"Matched" state**: the sandbox name check gave "Chinedu Eze / Not your name" for the unbanked test member (Hauwa Arbiter), so only the mismatch state was seen on screen. The Matched state was not reached.
    - Screen 11 **refund_due screen** ("Your money is coming back"): **unreachable in the app** (see finding F1). Only widget tests cover it.

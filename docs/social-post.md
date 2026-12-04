@@ -29,9 +29,3 @@ Sandbox money only (no live payments). Try to rob it yourself:
 - MaiGida: https://d1ss7755fxbn4f.cloudfront.net/app/
 - Code (MIT): https://github.com/captjay98/warden-kobo
 - Demo video: [VIDEO URL]
-
----
-
-## Owner notes (delete before posting)
-- Must start with `#KiroweenHackathon26`. Replace `[VIDEO URL]` before posting; never paste the judge access code or passwords.
-- X post is ~277 chars counting two 23-char t.co URLs — double-check X's counter after pasting.

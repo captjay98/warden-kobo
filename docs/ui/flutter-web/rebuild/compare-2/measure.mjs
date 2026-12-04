@@ -1,5 +1,5 @@
 // Measure row pitch on 18 and crop the 11/15 buttons. Reads mock-NN.png / app-NN.png next to this file.
-import { chromium } from '/Users/captjay98/projects/warden-kobo/e2e/node_modules/@playwright/test/index.mjs';
+import { chromium } from '<repo>/e2e/node_modules/@playwright/test/index.mjs';
 import { readFileSync } from 'node:fs';
 const OUT = new URL('.', import.meta.url).pathname;
 const browser = await chromium.launch();

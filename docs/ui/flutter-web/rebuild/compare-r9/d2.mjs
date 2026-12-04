@@ -1,8 +1,8 @@
 // Desktop misc + Appearance persistence. node d2.mjs <set>
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
+import { chromium } from '@playwright/test';
 import { appendFileSync } from 'node:fs';
-const OUT = '/Users/captjay98/projects/warden-kobo/docs/ui/flutter-web/rebuild/compare-r9/d/';
-const NET = '/Users/captjay98/projects/warden-kobo/.tmp/r8-net2.jsonl';
+const OUT = '<repo>/docs/ui/flutter-web/rebuild/compare-r9/d/';
+const NET = '<repo>/.tmp/r8-net2.jsonl';
 const SET = process.argv[2];
 const browser = await chromium.launch();
 const go = async (p, h, w = 3000) => { await p.evaluate((x) => { location.hash = x; }, h); await p.waitForTimeout(w); };

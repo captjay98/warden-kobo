@@ -5,7 +5,7 @@
 //         bar     top bar at 960, 1024, 1100, 1440
 //         phone   390 sign-in and My lettings from /before/ and /app/ (then cmp)
 // Never commit the pngs.
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
+import { chromium } from '@playwright/test';
 
 const ORIGIN = process.env.ORIGIN;
 const OUT = process.env.OUT;

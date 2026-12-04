@@ -1,5 +1,5 @@
 // Extra states: 19 with unread items (tenant 08030000001), 20 and 18 for the tenant, for the unread dot/pill/tab-dot check.
-import { chromium } from '/Users/captjay98/projects/warden-kobo/e2e/node_modules/@playwright/test/index.mjs';
+import { chromium } from '<repo>/e2e/node_modules/@playwright/test/index.mjs';
 const BASE = 'http://127.0.0.1:8210/app/';
 const OUT = new URL('.', import.meta.url).pathname;
 const browser = await chromium.launch();

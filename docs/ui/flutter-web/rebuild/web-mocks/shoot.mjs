@@ -1,5 +1,5 @@
 // Screenshots every [data-shot] frame of docs/ui/mocks/mai-gida-web.html. Run: node shoot.mjs
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
+import { chromium } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const here = path.dirname(fileURLToPath(import.meta.url));

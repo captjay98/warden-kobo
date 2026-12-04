@@ -1,4 +1,4 @@
-import { chromium } from '/Users/captjay98/projects/warden-kobo/e2e/node_modules/@playwright/test/index.mjs';
+import { chromium } from '<repo>/e2e/node_modules/@playwright/test/index.mjs';
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 812 }, reducedMotion: 'reduce' });
 const p = await ctx.newPage();

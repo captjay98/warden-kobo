@@ -70,7 +70,7 @@ The response body of the list is byte-identical before and after (54,266 bytes).
 
 Test: "the lettings list costs the same few queries for 2 lettings or for 8, and the detail stays under its cap" (list 8 rows must equal the 2-row count and be at most 40; detail at most 30). Mutation check: with the `LettingPrimer` call commented out the test fails ("list queries grew with the rows: 20 for 2, 68 for 8"); restored byte-identically (`cmp`).
 
-Profiling scripts (read-only, not committed): `/Users/captjay98/projects/warden-kobo/.tmp/f9b/prof*.php`.
+Profiling scripts (read-only, not committed): `<repo>/.tmp/f9b/prof*.php`.
 
 ## Flaky test
 

@@ -7,7 +7,7 @@ const tt = await login('08030000001');
 const rv = await (await fetch(`${API}/lettings/${REF}/codes/reveal`, { method: 'POST', headers: { Accept: 'application/json', Authorization: 'Bearer ' + tt } })).json();
 const code = JSON.stringify(rv).match(/"release_code":"?(\d{4})/)?.[1] ?? JSON.stringify(rv).match(/\b(\d{4})\b/)?.[1];
 console.log('reveal keys', Object.keys(rv.data ?? {}).join(','), 'got code', !!code);
-const state = () => execFileSync('php', ['artisan', 'tinker', '--execute', `echo DB::table("escrow_deals")->where("id", DB::table("lettings")->where("ref","${REF}")->value("deal_id"))->value("state");`], { cwd: '/Users/captjay98/projects/warden-kobo/mai-gida' }).toString().trim().split('\n').pop();
+const state = () => execFileSync('php', ['artisan', 'tinker', '--execute', `echo DB::table("escrow_deals")->where("id", DB::table("lettings")->where("ref","${REF}")->value("deal_id"))->value("state");`], { cwd: '<repo>/mai-gida' }).toString().trim().split('\n').pop();
 // tenant sees codes then they hide after 30 s
 const tp = await sess('08030000001'); await go(tp, `#/lettings/${REF}/codes`, 6000); await shot(tp, 'jd6-codes-visible');
 await tp.waitForTimeout(32000); await shot(tp, 'jd6-codes-after32s');

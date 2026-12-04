@@ -5,7 +5,7 @@ Independent review. No app code changed, nothing pushed. The reviewer wrote none
 ## Deviations and unverified (read first)
 
 1. **Budget overrun.** The 90 min budget was exceeded: one shell call (a `find /` for Playwright) stalled for about 90 min and a watchdog ended the turn. No work was lost.
-2. **Capture tooling.** `e2e/node_modules` is gone. I did NOT run `bun install` (the conductor's note arrived after the captures already worked). I imported Playwright from `/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test` (it drives the cached chromium-1255) by changing one import path in copies of the round 3 scripts. Nothing was installed.
+2. **Capture tooling.** `e2e/node_modules` is gone. I did NOT run `bun install` (the conductor's note arrived after the captures already worked). I imported Playwright from `@playwright/test` (it drives the cached chromium-1255) by changing one import path in copies of the round 3 scripts. Nothing was installed.
 3. **Build.** `public/app` was rebuilt from committed HEAD `a053ee7` (detached worktree `/tmp/mg-r4-wt`, `flutter build web --base-href /app/`, 27 s). The old build went to `~/.Trash/app-before-r4-<epoch>`. The worktree is removed and pruned. The dev server I started on :8210 (with `CACHE_STORE=file`) is stopped (no listener left). Free disk 50 GB.
 4. **Rule for "1:1 yes" in this round:** no A difference. B, C and D are listed but allowed. (Round 3 also excluded B; the B classes here are sample-data only.)
 5. **Not driven / not verified:**

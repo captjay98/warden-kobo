@@ -1,8 +1,8 @@
 // Keyboard, history, session, selection, overflow, leak capture. Signed in as Bala (08030000003) at 1440 light. Writes net.jsonl (responses) and prints findings.
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
+import { chromium } from '@playwright/test';
 import { writeFileSync, appendFileSync } from 'node:fs';
-const OUT = '/Users/captjay98/projects/warden-kobo/docs/ui/flutter-web/rebuild/compare-r9/';
-const NET = '/Users/captjay98/projects/warden-kobo/.tmp/r8-net.jsonl';
+const OUT = '<repo>/docs/ui/flutter-web/rebuild/compare-r9/';
+const NET = '<repo>/.tmp/r8-net.jsonl';
 writeFileSync(NET, '');
 const BASE = 'http://127.0.0.1:8210/app/';
 const PW = 'maigida-local-1';

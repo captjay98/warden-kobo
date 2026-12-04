@@ -43,7 +43,7 @@ Build time was 10 min 16 s, mostly the cold Gradle run. Emulator boot took 27 s.
 
 ## Artifact
 
-`/Users/captjay98/projects/warden-kobo/docs/ui/flutter-web/rebuild/apk/maigida-debug-76851a1.apk`, 169,113,131 bytes (about 161 MiB).
+`<repo>/docs/ui/flutter-web/rebuild/apk/maigida-debug-76851a1.apk`, 169,113,131 bytes (about 161 MiB).
 
 ## Emulator walk (screenshots in `apk/`)
 

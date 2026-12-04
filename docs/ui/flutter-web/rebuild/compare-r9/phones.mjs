@@ -1,6 +1,6 @@
 // Compare round 8 phones: app at W x 812 in SCHEME. Env: W (390), SCHEME (light|dark). Args: screen numbers. Output app-<scheme>-<W>-NN.png + overflow/console log lines.
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
-const OUT = '/Users/captjay98/projects/warden-kobo/docs/ui/flutter-web/rebuild/compare-r9/';
+import { chromium } from '@playwright/test';
+const OUT = '<repo>/docs/ui/flutter-web/rebuild/compare-r9/';
 const BASE = 'http://127.0.0.1:8210/app/';
 const W = Number(process.env.W || 390); const SCHEME = process.env.SCHEME || 'light';
 const PW = 'maigida-local-1';

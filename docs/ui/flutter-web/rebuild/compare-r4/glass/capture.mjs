@@ -1,11 +1,11 @@
 // Round 4: 7 glass-mock phones vs app. Glass states use reducedMotion no-preference; the reduced-transparency one uses reduce.
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
+import { chromium } from '@playwright/test';
 import { writeFileSync, readFileSync } from 'node:fs';
 
 const ORIGIN = 'http://127.0.0.1:8210';
 const BASE = `${ORIGIN}/app/`;
 const OUT = new URL('.', import.meta.url).pathname;
-const MOCK = 'file:///Users/captjay98/projects/warden-kobo/docs/ui/mocks/mai-gida-glass.html';
+const MOCK = 'file://<repo>/docs/ui/mocks/mai-gida-glass.html';
 const PW = 'maigida-local-1';
 const browser = await chromium.launch();
 const SHOTS = [

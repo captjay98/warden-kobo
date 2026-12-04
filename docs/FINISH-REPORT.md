@@ -1,3 +1,5 @@
+> Historical snapshot (1 Dec 2026)
+
 # Finish report, 19 Nov 2026 (closing update 1 Dec 2026 first)
 
 ## Closing update, 1 Dec 2026 (MaiGida)

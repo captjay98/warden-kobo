@@ -1,5 +1,5 @@
 // Ink extents of dark-ish text in a band: node bbox.mjs name x0 y0 x1 y1 [name2 ...]  (mock-NN / app-NN)
-import { chromium } from '/Users/captjay98/projects/warden-kobo/e2e/node_modules/@playwright/test/index.mjs';
+import { chromium } from '<repo>/e2e/node_modules/@playwright/test/index.mjs';
 import { readFileSync } from 'node:fs';
 const OUT = new URL('.', import.meta.url).pathname;
 const [,, ...a] = process.argv;

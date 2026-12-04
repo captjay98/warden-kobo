@@ -1,4 +1,4 @@
-import { chromium } from '/Users/captjay98/projects/warden-kobo/e2e/node_modules/@playwright/test/index.mjs';
+import { chromium } from '<repo>/e2e/node_modules/@playwright/test/index.mjs';
 import { readFileSync } from 'node:fs';
 const D = new URL('.', import.meta.url).pathname, B = D.replace('fix-3/', 'compare-2/');
 const b = await chromium.launch(); const p = await b.newPage(); await p.setContent('<canvas id=c></canvas>');

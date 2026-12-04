@@ -1,7 +1,7 @@
 // Pair: the mock's dark phone (right half of dark-mocks/pair-sNN.png) | the app, dark, 390 wide. Output pairs/pair-NN.png.
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
+import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-const R = '/Users/captjay98/projects/warden-kobo/docs/ui/flutter-web/rebuild/';
+const R = '<repo>/docs/ui/flutter-web/rebuild/';
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 880, height: 830 } });
 const list = process.argv.length > 2 ? process.argv.slice(2).map(Number) : Array.from({ length: 20 }, (_, k) => k + 1);
 for (const i of list) {

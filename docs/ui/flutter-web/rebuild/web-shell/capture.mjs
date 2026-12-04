@@ -2,7 +2,7 @@
 //   ORIGIN=http://127.0.0.1:8214 OUT=<dir>/ node capture.mjs phone   -> 390x812 sign-in and My lettings from /before/ and /app/ (then cmp)
 //   ORIGIN=... OUT=... node capture.mjs wide                         -> 1440/1024/768 x light/dark: Today, workspace, command bar, hidden dock
 // Never commit the pngs.
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
+import { chromium } from '@playwright/test';
 
 const ORIGIN = process.env.ORIGIN;
 const OUT = process.env.OUT;

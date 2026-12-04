@@ -51,7 +51,7 @@ Owner of `mai-gida/mobile` only. Local commits, nothing pushed. Kiro has not ver
 
 **Signed APK (LOCAL TEST key, not for distribution):**
 - Built from HEAD 8b5c920 with `--dart-define=MAIGIDA_API_BASE=https://sandbox.example.invalid/api/v1`.
-- Path: `/Users/captjay98/projects/warden-kobo/.tmp/release/maigida-release-LOCALTEST-8b5c920.apk`, 60,846,128 bytes (60.8 MB). APK SHA-256 `6259247343f995032bbf891cd6a86169d10159faa845a3bbb56fae1175d8ed60`.
+- Path: `<repo>/.tmp/release/maigida-release-LOCALTEST-8b5c920.apk`, 60,846,128 bytes (60.8 MB). APK SHA-256 `6259247343f995032bbf891cd6a86169d10159faa845a3bbb56fae1175d8ed60`.
 - `apksigner verify --print-certs`: signer DN `CN=MaiGida LOCAL TEST ONLY`, certificate SHA-256 `18e927f6fb923e14d8329dc707c14dbb42be63bf69d697d518652e56ff70254d`.
 - The test keystore and its password (a 0600 file) are under `.tmp/localkey/`, never printed or committed. The test `key.properties` is parked there too (`key.properties.parked`), so `android/` has no key file.
 

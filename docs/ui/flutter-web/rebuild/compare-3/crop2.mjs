@@ -1,4 +1,4 @@
-import { chromium } from '/Users/captjay98/projects/warden-kobo/e2e/node_modules/@playwright/test/index.mjs';
+import { chromium } from '<repo>/e2e/node_modules/@playwright/test/index.mjs';
 import { readFileSync } from 'node:fs';
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1000, height: 400 } });
 const m = readFileSync('mock-01.png').toString('base64'), a = readFileSync('app-01.png').toString('base64');

@@ -1,13 +1,13 @@
 // Compare round 2: 20 mock phones vs the app build at /app/ (390x812, DPR 1, reduced motion, fonts ready, pointer parked).
 // Usage: node capture.mjs [01 02 ...]. Output next to this file: mock-NN.png, app-NN.png, sbs-NN.png (mock | app | diff), diff.json.
 // Never commit the pngs (13 and 14 show real codes).
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
+import { chromium } from '@playwright/test';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 const ORIGIN = 'http://127.0.0.1:8210';
 const BASE = `${ORIGIN}/app/`;
-const OUT = '/Users/captjay98/projects/warden-kobo/docs/ui/flutter-web/rebuild/compare-r8/';
-const MOCK_HTML = readFileSync('/Users/captjay98/projects/warden-kobo/docs/ui/mocks/mai-gida.html', 'utf8');
+const OUT = '<repo>/docs/ui/flutter-web/rebuild/compare-r8/';
+const MOCK_HTML = readFileSync('<repo>/docs/ui/mocks/mai-gida.html', 'utf8');
 const PW = 'maigida-local-1';
 const browser = await chromium.launch();
 const which = process.argv.slice(2);

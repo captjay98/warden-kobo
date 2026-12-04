@@ -53,8 +53,3 @@ Everything runs on a deterministic sandbox processor (no live Paystack; producti
 - **Tests:** 2,188 Pest tests (package 1,109, WaybillSafe 368, InputRun 387, MaiGida 324; 3 Dec) plus 473 Flutter widget tests.
 - **Code (MIT, `.kiro/` included):** https://github.com/captjay98/warden-kobo
 - **Demo video:** [VIDEO URL]
-
----
-
-## Owner notes (delete before posting)
-- Recount `blocks.jsonl` and `/wk/heist-total` right before publishing; replace `[VIDEO URL]`. Never paste the judge access code or staff passwords.

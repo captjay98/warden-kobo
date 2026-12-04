@@ -2,7 +2,7 @@
 import { createHmac } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { sess, kb, go, shot, browser } from './ui9.mjs';
-const MG = '/Users/captjay98/projects/warden-kobo/mai-gida';
+const MG = '<repo>/mai-gida';
 const AGENT = process.env.AGENT || '08030000002', LAND = process.env.LAND || '08030000093', LPH = LAND, CHIP = process.env.CHIP || 'Chinedu';
 const API = 'http://127.0.0.1:8210/api/v1';
 const tinker = (c) => execFileSync('php', ['artisan', 'tinker', '--execute', c], { cwd: MG }).toString().trim().split('\n').pop();

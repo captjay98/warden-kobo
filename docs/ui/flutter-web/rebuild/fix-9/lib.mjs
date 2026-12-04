@@ -1,10 +1,10 @@
 // Shared helpers for the fix-9 browser scripts. Serves the build under test from disk at /app/ (route
 // interception) so the :8210 server and public/app are never touched.
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
+import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const ROOT = '/Users/captjay98/projects/warden-kobo';
+export const ROOT = '<repo>';
 export const BUILD = process.env.F9_BUILD || ROOT + '/.tmp/f9/web';
 export const OUT = ROOT + '/.tmp/f9/out/';
 fs.mkdirSync(OUT, { recursive: true });

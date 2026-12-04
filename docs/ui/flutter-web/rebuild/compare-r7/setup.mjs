@@ -4,7 +4,7 @@ import { createHmac } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 const API = 'http://127.0.0.1:8210/api/v1';
 const PW = 'maigida-local-1';
-const MG = '/Users/captjay98/projects/warden-kobo/mai-gida';
+const MG = '<repo>/mai-gida';
 const secret = execFileSync('php', ['artisan', 'tinker', '--execute=echo config("mai-gida.payments.webhook_secret");'], { cwd: MG }).toString().trim().split('\n').pop();
 const tinker = (code) => execFileSync('php', ['artisan', 'tinker', '--execute', code], { cwd: MG }).toString().trim().split('\n').pop();
 async function call(method, path, token, body, headers = {}) {

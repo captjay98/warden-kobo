@@ -1,12 +1,12 @@
 // Fix round 2 core, screens 03 13 17 18: capture mock (s03 s13 s17 s18) and the app build at /app/, 390x812, then a pair (mock | app).
 // Usage: node capture-08-13.mjs [08 09 ...]. Output next to this file: mock-NN.png, app-NN.png, pair-NN.png. Never commit (13 shows real codes).
-import { chromium } from '/Users/captjay98/projects/warden-kobo/e2e/node_modules/@playwright/test/index.mjs';
+import { chromium } from '<repo>/e2e/node_modules/@playwright/test/index.mjs';
 import { readFileSync } from 'node:fs';
 
 const ORIGIN = 'http://127.0.0.1:8210';
 const BASE = `${ORIGIN}/app/`;
 const OUT = new URL('.', import.meta.url).pathname;
-const MOCK_HTML = readFileSync('/Users/captjay98/projects/warden-kobo/docs/ui/mocks/mai-gida.html', 'utf8');
+const MOCK_HTML = readFileSync('<repo>/docs/ui/mocks/mai-gida.html', 'utf8');
 const PW = 'maigida-local-1';
 const browser = await chromium.launch();
 const which = process.argv.slice(2);

@@ -1,12 +1,12 @@
 // Glass pairs: phones of docs/ui/mocks/mai-gida-glass.html vs the app build at /app/ (390x812, DPR 1).
 // Usage: node capture.mjs [nav-lettings nav-inbox pay flat explore filters flat-rt ...]. Writes mock-X.png, app-X.png, pair-X.png here. Never commit the pngs.
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/playwright/index.mjs';
+import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 
 const ORIGIN = 'http://127.0.0.1:8210';
 const BASE = `${ORIGIN}/app/`;
 const OUT = new URL('.', import.meta.url).pathname;
-const MOCK = 'file:///Users/captjay98/projects/warden-kobo/docs/ui/mocks/mai-gida-glass.html';
+const MOCK = 'file://<repo>/docs/ui/mocks/mai-gida-glass.html';
 const PW = 'maigida-local-1';
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
 const which = process.argv.slice(2);

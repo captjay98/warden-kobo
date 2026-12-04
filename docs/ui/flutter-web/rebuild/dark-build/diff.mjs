@@ -1,7 +1,7 @@
 // Pixel diff of base-light vs new-light for the listed screens: count of differing pixels and their bounding box.
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
+import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-const D = '/Users/captjay98/projects/warden-kobo/docs/ui/flutter-web/rebuild/dark-build/';
+const D = '<repo>/docs/ui/flutter-web/rebuild/dark-build/';
 const b = await chromium.launch(); const p = await b.newPage();
 await p.setContent('<canvas id=c></canvas>');
 for (const n of process.argv.slice(2)) {

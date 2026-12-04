@@ -1,5 +1,5 @@
 // Live check of token persistence on web: sign in, reload, still signed in; sign out, reload, sign-in; bad token -> sign-in.
-import { chromium } from '/Users/captjay98/projects/warden-kobo/e2e/node_modules/@playwright/test/index.mjs';
+import { chromium } from '<repo>/e2e/node_modules/@playwright/test/index.mjs';
 const BASE = 'http://127.0.0.1:8210/app/';
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 812 } });

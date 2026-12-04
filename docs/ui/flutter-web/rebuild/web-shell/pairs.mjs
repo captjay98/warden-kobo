@@ -1,7 +1,7 @@
 // Mock frame (left) beside the build capture (right). Inputs: web-mocks/*.png and .tmp/ws/out/*.png. Never commit the pngs.
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
+import { chromium } from '@playwright/test';
 import { writeFileSync, mkdirSync } from 'node:fs';
-const R = '/Users/captjay98/projects/warden-kobo/';
+const R = '<repo>/';
 const M = R + 'docs/ui/flutter-web/rebuild/web-mocks/';
 const O = R + '.tmp/ws/out/';
 const P = R + '.tmp/ws/pairs/';

@@ -1,5 +1,5 @@
 // Zoomed, stacked crops: node crop.mjs out.png scale  name x y w h  name x y w h ...
-import { chromium } from '/Users/captjay98/projects/warden-kobo/e2e/node_modules/@playwright/test/index.mjs';
+import { chromium } from '<repo>/e2e/node_modules/@playwright/test/index.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 const OUT = new URL('.', import.meta.url).pathname;
 const [, , out, scale, ...a] = process.argv;

@@ -1,5 +1,5 @@
 // Ink of the primary button label (light pixels inside the brown button), mock vs app, to check label weight.
-import { chromium } from '/Users/captjay98/projects/warden-kobo/e2e/node_modules/@playwright/test/index.mjs';
+import { chromium } from '<repo>/e2e/node_modules/@playwright/test/index.mjs';
 import { readFileSync } from 'node:fs';
 const OUT = new URL('.', import.meta.url).pathname;
 const b = await chromium.launch();

@@ -655,6 +655,14 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 - chore(ops): refresh the built console CSS
 - docs: the shared ops panel is live in all three apps; test counts from 3 Dec
 
+**[auto] 04 Dec 08:46 UTC.** 3 commits, tasks ticked 181 of 181.
+- docs: devlog auto entry for 3 Dec ops panel commits
+- docs: refresh devpost draft, 3-app demo script, and devlog for 3 Dec
+- fix(mai-gida): serve /landing/* from S3 and give the account and judge pages the MaiGida layout
+
+**[auto] 04 Dec 09:23 UTC.** 1 commit, tasks ticked 181 of 181.
+- chore: drop the AWS account id from the deploy skill and untrack Python bytecode
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:

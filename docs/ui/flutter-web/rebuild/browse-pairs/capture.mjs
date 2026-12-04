@@ -1,12 +1,12 @@
 // Browse pairs: the 9 phones of docs/ui/mocks/mai-gida-browse.html vs the app build at /app-browse/ (390x812, DPR 1).
 // Usage: node capture.mjs [e1 e2 ...]. Writes mock-XX.png, app-XX.png and pair-XX.png beside this file. Never commit the pngs.
-import { chromium } from '/Users/captjay98/projects/warden-kobo/e2e/node_modules/@playwright/test/index.mjs';
+import { chromium } from '<repo>/e2e/node_modules/@playwright/test/index.mjs';
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 
 const ORIGIN = 'http://127.0.0.1:8210';
 const BASE = `${ORIGIN}/app-browse/`;
 const OUT = new URL('.', import.meta.url).pathname;
-const MOCK = 'file:///Users/captjay98/projects/warden-kobo/docs/ui/mocks/mai-gida-browse.html';
+const MOCK = 'file://<repo>/docs/ui/mocks/mai-gida-browse.html';
 const PW = 'maigida-local-1';
 const browser = await chromium.launch();
 const which = process.argv.slice(2);

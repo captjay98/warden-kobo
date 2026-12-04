@@ -1,7 +1,7 @@
 // Fix 9 pairs: the live :8210 build at 1440 beside the web mock frame, one image per pair.
 import { open, signIn, go, OUT } from './lib.mjs';
 import fs from 'node:fs';
-const MOCKS = '/Users/captjay98/projects/warden-kobo/docs/ui/flutter-web/rebuild/web-mocks/';
+const MOCKS = '<repo>/docs/ui/flutter-web/rebuild/web-mocks/';
 const pairs = [
   ['today', 'light', '#/today', 'd-today-dock-1440-light.png'],
   ['lettings-pane', 'light', '#/lettings/MG-KD-7A7B95', 'w01-lettings-1440.png'],

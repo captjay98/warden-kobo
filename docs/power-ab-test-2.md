@@ -226,7 +226,7 @@ if (!$runDir || !$label || !$appDb || !$testDb) {
 }
 $out = "/tmp/wk-power-ab-2/out/{$label}";
 @mkdir($out, 0775, true);
-$HOOKS = '/Users/captjay98/projects/warden-kobo/.kiro/hooks/scripts';
+$HOOKS = '<repo>/.kiro/hooks/scripts';
 const MONEY = '/(amount|price|fee|balance|total|minor|kobo|naira)/i'; // same word list as the repo hooks
 
 function sh(string $cmd, string $cwd, array $env = []): array
@@ -627,7 +627,7 @@ sed -i '' "s/wk_power_ab2_test/wk_power_ab2_${N}_test/" phpunit.xml
 git add -A && git -c user.name=ab -c user.email=ab@x commit -qm "run setup (db names)"
 # the only variable: the power
 if [ "$COND" = without ]; then kiro-cli powers uninstall warden-kobo > $OUT/power-cmd.txt 2>&1
-else kiro-cli powers install /Users/captjay98/projects/warden-kobo/powers/warden-kobo > $OUT/power-cmd.txt 2>&1; fi
+else kiro-cli powers install <repo>/powers/warden-kobo > $OUT/power-cmd.txt 2>&1; fi
 grep -c '"warden-kobo"' ~/.kiro/powers/installed.json > $OUT/power-installed-count.txt
 rm -f $OUT/timeout.flag
 START=$(date +%s)

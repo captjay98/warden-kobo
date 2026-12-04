@@ -1,7 +1,7 @@
 // Montage + diff share. node pairs.mjs <scheme> [W]. Output pairs-<scheme>-<W>-<k>.png (5 screens per sheet, mock|app each at 0.6) and pairs-<scheme>.json
-import { chromium } from '/Users/captjay98/projects/tatsuniya/node_modules/@playwright/test/index.mjs';
+import { chromium } from '@playwright/test';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-const R = '/Users/captjay98/projects/warden-kobo/docs/ui/flutter-web/rebuild/';
+const R = '<repo>/docs/ui/flutter-web/rebuild/';
 const O = R + 'compare-r9/';
 const scheme = process.argv[2] || 'light'; const W = process.argv[3] || '390';
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 2200, height: 1000 } });
