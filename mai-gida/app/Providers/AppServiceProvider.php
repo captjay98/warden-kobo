@@ -112,6 +112,7 @@ class AppServiceProvider extends ServiceProvider
         ]);
         MaiGidaServer::registerAs('mai-gida', MaiGidaServer::REVIEWED_TOOLS);
         $this->app->bind(BreakItAdapter::class, BreakItDemo::class);
+        $this->app->bind(\WardenKobo\Workspace\SampleDealSeeder::class, \App\Deals\JudgeSampleSeeder::class);
         $this->app->bind(HostileScript::class, HostileDemo::class);
 
         // Every Warden built in this app runs MaiGida's commit-time guards (R5.4).
@@ -156,7 +157,8 @@ class AppServiceProvider extends ServiceProvider
     private function consoleRoles(): array
     {
         $label = fn (string $role): string => (string) config('roles.'.$role.'.label');
-        $pane = fn (string $role): array => ['key' => $role, 'label' => $label($role), 'default' => [null, null], 'screens' => []];
+        // MaiGida's role screens are the Flutter app; each tab shows the hold and links to /app/ (MG-R12.1).
+        $pane = fn (string $role): array => ['key' => $role, 'label' => $label($role), 'default' => [\App\Livewire\RoleInApp::class, 'ref'], 'screens' => []];
 
         return [$pane('seller'), $pane('buyer'), $pane('carrier'), $pane('resolver')];
     }
