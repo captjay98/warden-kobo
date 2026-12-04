@@ -666,6 +666,20 @@ with the tests; we followed the tests (see `docs/spec-issues.md`). 34 of 146 tas
 **[auto] 04 Dec 09:32 UTC.** 1 commit, tasks ticked 181 of 181.
 - chore: prune MaiGida review screenshots and logs, local paths, lane briefs and owner notes before going public
 
+**[auto] 04 Dec 19:39 UTC.** 6 commits, tasks ticked 181 of 181.
+- MaiGida: link Sign In to Sign Up; point judge docs at /app sign-up, drop empty /console link
+- docs: cite the committed hook transcripts, add portfolio post, devlog
+- MaiGida: seed a funded sample hold for each new judge; console role tabs show the hold and link to /app/
+- docs: demo script length matches its timing check; MaiGida console row back (seeded hold)
+- chore: no .kiro paths in .gitignore (Kiroween rule); local-only entries moved to .git/info/exclude
+- docs: demo script M1 pre-staged, YouTube upload must be Public
+
+**[auto] 04 Dec 19:46 UTC.** 1 commit, tasks ticked 181 of 181.
+- MaiGida: size package icons and style status chips in the judge console
+
+**[auto] 04 Dec 20:16 UTC.** 1 commit, tasks ticked 181 of 181.
+- MaiGida: map the package --wk-* tokens to MaiGida's theme so /ops is styled
+
 ## Next
 
 Counted from `tasks.md` on 18 Nov 2026: 173 of 181 task lines ticked; 8 open (10A.7, 11A.7, 12A.4, 14.3, 15.1, 15.2, 15.4, 15.5). What is left:
