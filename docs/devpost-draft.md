@@ -76,7 +76,7 @@ PHP 8.4, Laravel 13, Livewire 4, PostgreSQL 17.5 (real `SELECT ... FOR UPDATE` c
 
 ## Field: How I used Kiro (~620 words)
 
-Built end-to-end in **Kiro CLI**, spec-first. Every number below is verifiable in `docs/kiro-writeup.md`, `docs/kiro-usage-tracker.md`, and `.kiro/hooks/logs/blocks.jsonl`.
+Built end-to-end in **Kiro CLI**, spec-first. Every number below is verifiable in `docs/kiro-writeup.md`, `docs/kiro-usage-tracker.md`, and the committed hook transcripts `.kiro/hooks/logs/live-session-*.txt` (the raw `blocks.jsonl` log is local and not committed).
 
 - **Specs (`.kiro/specs/`):** Five specs (`warden-kobo` R1–R29, `heist`, `edge-landing`, `deal-deadlines`, `mai-gida` MG-R1–MG-R13) with **245 ticked tasks**. The `tick-gate` hook refuses any task tick unless tests passed on that exact git tree.
 - **Steering (`.kiro/steering/`):** Eight files across always-on (`product`, `tech`, `structure`, `boundary`), file-match (`money`, `roles`, `ui`), and auto (`mcp`). `money.md` enforced integer `*_minor` kobo across every table and service.

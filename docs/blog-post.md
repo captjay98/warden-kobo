@@ -21,7 +21,7 @@ All three apps also inherit one shared **ops control panel** at `/ops` (`WardenK
 
 ## What Kiro's hooks actually caught
 
-I built the repo spec-first in Kiro CLI across **5 specs (245 ticked tasks)**, **8 steering files**, **7 custom agents**, and **17 hooks**. As of 1 Dec, `.kiro/hooks/logs/blocks.jsonl` logs **170 refused writes** (six deliberate tests; most are `protect-kiro` keeping agents from editing the hooks themselves). Two real catches stood out:
+I built the repo spec-first in Kiro CLI across **5 specs (245 ticked tasks)**, **8 steering files**, **7 custom agents**, and **17 hooks**. As of 1 Dec, the local hook log `.kiro/hooks/logs/blocks.jsonl` (not committed; the committed evidence is `.kiro/hooks/logs/live-session-*.txt`) recorded **170 refused writes** (six deliberate tests; most are `protect-kiro` keeping agents from editing the hooks themselves). Two real catches stood out:
 
 ```text
 money column 'amount' uses decimal(). Money is a bigInteger named *_minor (kobo).

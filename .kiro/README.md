@@ -3,6 +3,8 @@
 Every Kiro feature used here, the file that holds it, the rule it enforces and where to see it work.
 Check everything with `php .kiro/hooks/tests/run.php` (hooks) and `php .kiro/hooks/tests/ready.php` (whole `.kiro`).
 
+Note on evidence: `hooks/logs/blocks.jsonl` and `sessions.jsonl` are local files that are not committed (they are git-ignored). The committed hook evidence is `hooks/logs/live-session-2026-11-15.txt` and `hooks/logs/live-session-2026-11-17.txt`, plus the hook sources in `hooks/` and their tests.
+
 | Kiro feature | File | What it enforces | Evidence |
 |---|---|---|---|
 | Spec | `specs/warden-kobo/` | Requirements, design and a task list the build follows red first | `tasks.md` ticks; `docs/devlog.md` |
