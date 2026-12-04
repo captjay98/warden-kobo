@@ -98,6 +98,8 @@ class AppServiceProvider extends ServiceProvider
 
         config([
             'warden-kobo.accounts.home' => '/app/',
+            'warden-kobo.accounts.layout' => 'layouts.account',
+            'warden-kobo.judge.layout' => 'layouts.account',
             'warden-kobo.judge.home' => '/console',
             'warden-kobo.console.layout' => 'layouts.console',
             'warden-kobo.console.roles' => $this->consoleRoles(),

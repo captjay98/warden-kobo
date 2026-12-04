@@ -11,6 +11,20 @@ function scConfig(): array
     return Yaml::parseFile(dirname(__DIR__, 2).'/serverless.yml');
 }
 
+// M4.3 live finding (3 Dec): the landing page's own CSS, JS and images live under /landing/; without a behaviour they hit Lambda and 404.
+test('/landing/* is served from the S3 assets origin like /css/* and /js/*', function (): void {
+    $behaviours = scConfig()['resources']['Resources']['Cdn']['Properties']['DistributionConfig']['CacheBehaviors'];
+    $by = fn (string $p): array => array_values(array_filter($behaviours, fn (array $b): bool => $b['PathPattern'] === $p))[0] ?? [];
+    $landing = $by('/landing/*');
+    $css = $by('/css/*');
+
+    expect($landing)->not->toBe([])
+        ->and($landing['TargetOriginId'])->toBe('assets')
+        ->and($landing['CachePolicyId'])->toBe($css['CachePolicyId'])
+        ->and($landing['ViewerProtocolPolicy'])->toBe('https-only')
+        ->and($landing['AllowedMethods'])->toBe(['GET', 'HEAD']);
+});
+
 test('Lambda keeps every upload, receipt and dispute file on s3', function (): void {
     $env = scConfig()['provider']['environment'];
 

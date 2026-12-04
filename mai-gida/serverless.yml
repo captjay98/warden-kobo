@@ -339,6 +339,13 @@ resources:
                             AllowedMethods: [GET, HEAD]
                             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
                             Compress: true
+                        # The landing page's own CSS, JS and images (public/landing/), synced to the assets bucket like /css and /js.
+                        -   PathPattern: /landing/*
+                            TargetOriginId: assets
+                            ViewerProtocolPolicy: https-only
+                            AllowedMethods: [GET, HEAD]
+                            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+                            Compress: true
                         -   PathPattern: /images/*
                             TargetOriginId: assets
                             ViewerProtocolPolicy: https-only

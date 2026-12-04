@@ -797,3 +797,10 @@ What surprised me:
 - **Wrong AWS region.** The default AWS region is eu-central-1, so reading the SSM secrets needs `AWS_REGION=us-east-1`.
 
 Suites, one at a time on their own databases, all passed: package 1109, WaybillSafe 368 (1 skipped), InputRun 387 (1 skipped), MaiGida 324. The hook suite also passed.
+
+[live] 3 Dec. Fixed two live MaiGida CSS bugs.
+
+1. `/landing/*` (the landing page's own CSS, JS and images) had no CloudFront behaviour, so it went to Lambda and returned 404. It now goes to the S3 assets origin like `/css/*`, and a red-first check in `ServerlessConfigTest` covers it.
+2. The member pages (`/sign-in`, `/sign-up`, `/verify-phone`, `/profile`) and the judge pages (`/judge/login`, `/judge/signup`) fell back to the package's bare layout, which loads no stylesheet. MaiGida never set `warden-kobo.accounts.layout` or `warden-kobo.judge.layout`. Both now use a new `layouts/account.blade.php` with theme, app and motion CSS. MaiGida's `app.css` had no rules for the package's account classes, so those were added with MaiGida's own tokens. The new `AccountLayoutTest` failed first: 200 but no `/css/theme.css`.
+
+The full suite stalled twice under heavy swap while other projects' suites were running, and composer killed one run at its 300-second limit. Run in two chunks, the suite passed: 329 tests.
