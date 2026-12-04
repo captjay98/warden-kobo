@@ -15,7 +15,6 @@
 | WaybillSafe | https://dxbgjfmwujnbl.cloudfront.net |
 | InputRun | https://d3862plf5z5uoi.cloudfront.net |
 | MaiGida (Flutter app) | https://d1ss7755fxbn4f.cloudfront.net/app/ |
-| MaiGida (Judge Console & Ops) | https://d1ss7755fxbn4f.cloudfront.net/console |
 
 Sign in off-camera before the take on `/judge/login` for each app (so each tab opens cleanly on `/console`), and open MaiGida `/app/` in a fourth tab.
 

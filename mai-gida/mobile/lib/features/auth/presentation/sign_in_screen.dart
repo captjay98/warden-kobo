@@ -95,6 +95,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             ),
             // shortcut: the mock's "Face ID / Biometric unlock" strip is left out: this build has no biometric plugin
             // (no local_auth), so showing it would only say "not available". Add it back when local_auth is wired.
+            TextButton(
+              key: const Key('signIn.signUpLink'),
+              onPressed: () => context.go(AppRoutes.signUp),
+              child: const Text('New here? Create an account'),
+            ),
             if (_error != null) ...[
               const SizedBox(height: TubaliTokens.s3),
               Text(

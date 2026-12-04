@@ -163,6 +163,24 @@ void main() {
   });
 
   group('02 Sign In', () {
+    testWidgets('a new visitor can reach Sign Up from the Sign In screen', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        const SignInScreen(),
+        overrides: [
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+        ],
+      );
+
+      expect(find.text('New here? Create an account'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('signIn.signUpLink')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('SIGNUP_NEXT'), findsOneWidget);
+    });
+
     testWidgets('no biometric strip while the build cannot do biometrics', (
       tester,
     ) async {
