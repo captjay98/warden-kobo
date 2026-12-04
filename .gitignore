@@ -82,3 +82,7 @@ review/
 # iOS / SwiftPM build artifacts
 /mai-gida/mobile/ios/Podfile.lock
 /mai-gida/mobile/ios/**/xcshareddata/swiftpm/
+
+# Python bytecode
+__pycache__/
+*.pyc

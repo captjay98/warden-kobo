@@ -9,7 +9,7 @@ metadata:
 
 # Deploy to AWS (proven recipe, 16 to 17 Nov 2026)
 
-This is what actually worked for WaybillSafe and InputRun, in account `000000000000`, region `us-east-1`. Read it before touching `serverless.yml`, `bin/build-lambda` or `bin/deploy`. It is a judging sandbox with fake data, not a production deployment.
+This is what actually worked for WaybillSafe and InputRun, in one AWS account, region `us-east-1`. Read it before touching `serverless.yml`, `bin/build-lambda` or `bin/deploy`. It is a judging sandbox with fake data, not a production deployment.
 
 ## Architecture (minimum cost)
 
