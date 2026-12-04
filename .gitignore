@@ -1,13 +1,10 @@
-.kiro/settings/.kirocrew-cli-settings.lock
 # regenerable from docs/ui/mocks
 docs/ui/shots/**/*.png
 docs/ui/shots/**/*.jpg
 
 # kirocrew
-.kiro/settings/.kirocrew-cli-settings.lock
 
 # per-machine record of the last green test run (tick-gate reads it; post-task-verify writes it)
-.kiro/hooks/logs/green.json
 
 # env
 .env
@@ -43,7 +40,6 @@ blob-report/
 !/docs/notes/cold-start.md
 
 # machine state that the devlog hook rewrites on every commit (the evidence is docs/devlog.md)
-.kiro/hooks/logs/devlog.state
 review/
 
 # rehearsal screenshots: some showed throwaway tokens and codes; keep local only
@@ -56,7 +52,6 @@ review/
 /docs/ui/tour-*/**/*.png
 /docs/ui/tour-*/*.png
 /docs/ui/landing-v*/shots/
-/.kiro/workflow-output/
 /docs/ui/tour-*/*.mjs
 /docs/ui/tour-*/*.json
 /docs/ui/tour-*/index.html
@@ -73,7 +68,6 @@ review/
 /docs/ui/flutter-web/rebuild/compare-2/*.png
 /docs/ui/flutter-web/rebuild/side-by-side/
 /docs/ui/flutter-web/rebuild/apk/
-.kiro/hooks/logs/*.jsonl
 /mai-gida/storage/framework/testing/
 /docs/ui/flutter-web/rebuild/fix-10/*.png
 /docs/ui/flutter-web/rebuild/compare-r10/
