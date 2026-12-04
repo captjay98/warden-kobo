@@ -437,3 +437,10 @@ a.wk-console__drawer-button { display: inline-flex; align-items: center; text-de
 .mg-account-page .wk-judge__guide-list { margin: 0; padding: 0; list-style: none; counter-reset: guide; display: grid; gap: 8px; font-size: 14px; overflow-wrap: anywhere; }
 .mg-account-page .wk-judge__guide-step { counter-increment: guide; }
 .mg-account-page .wk-judge__guide-step::before { content: counter(guide) ". "; font-weight: 700; }
+
+/* Package icons and status chips in the judge console (the seeded sample hold shows them; 4 Dec 2026). */
+.wk-icon { width: 18px; height: 18px; flex: none; vertical-align: -3px; }
+.wk-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-pill); font-size: 13px; font-weight: 600; border: 1px solid var(--hair); background: var(--paper); color: var(--ink); }
+.wk-chip--paid, .wk-chip--done, .wk-chip--release { color: var(--ok); background: var(--ok-soft); border-color: var(--ok); }
+.wk-chip--blocked, .wk-chip--reject { color: var(--stop); background: var(--stop-soft); border-color: var(--stop); }
+.wk-chip--waiting { color: var(--brand-deep); background: var(--brand-soft); border-color: var(--brand); }
